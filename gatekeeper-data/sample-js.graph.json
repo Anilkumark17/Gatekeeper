@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "root": "C:/Users/anilk/Desktop/coding/Visualize/sample-js",
+  "root": "/Users/hrisha/Desktop/github/Gatekeeper/sample-js",
   "nodes": {
     "module:src/constants.js": {
       "id": "module:src/constants.js",
@@ -16,8 +16,8 @@
         "params": [],
         "returns": null
       },
-      "summary": "The module defines and exports three constants: APP_NAME (\"Till\"), DISCOUNT_RATE (0.1), and TAX_RATE (0.08).",
-      "summary_hash": "9e435f550188e53e65161a24d312f0f22d02f431511f28e22daadf303827bc32",
+      "summary": "The module defines and exports three application constants: APP_NAME (\"Till\"), DISCOUNT_RATE (0.1), and TAX_RATE (0.08).",
+      "summary_hash": "4c15badb3c8c173b53bd8d26683621b6d5078cd568247516de263693a9a43faf",
       "stale": false,
       "tokens": [
         "APP_NAME",
@@ -44,8 +44,8 @@
         "params": [],
         "returns": null
       },
-      "summary": "The module exports a constant CUSTOMER set to \"ada lovelace\" and a greet function that returns a greeting string by concatenating \"Hello \" with a provided name.",
-      "summary_hash": "3afdc16f58fe771ec62f6061f2b1199ddf6515ea1033b0d2c9a763eea19f7290",
+      "summary": "The module exports a constant CUSTOMER set to \"ada lovelace\" and a greet function that returns a greeting string by concatenating 'Hello ' with a provided name parameter.",
+      "summary_hash": "edab652e4c937d1738c17e1b67daea5c33618e11472822d6fe07c28b6c2a93c1",
       "stale": false,
       "tokens": [
         "CUSTOMER",
@@ -71,8 +71,8 @@
         "params": [],
         "returns": null
       },
-      "summary": "The formatMoney function formats a given amount to two decimal places and returns a string prefixed with the application name and a dollar sign.",
-      "summary_hash": "79559c487924100b8d4dd0f6430af6d573fac2111fc6b45dcb24c1380283e66e",
+      "summary": "The module exports a formatMoney function that formats a numeric amount to two decimal places and returns a string prefixed with the application name and a dollar sign.",
+      "summary_hash": "8945a3051433e50c037d9fd65cf05b0414179c93ff0af66701d34c027d8d7381",
       "stale": false,
       "tokens": [
         "APP_NAME",
@@ -100,8 +100,8 @@
         "params": [],
         "returns": null
       },
-      "summary": "The kmp function implements the Knuth-Morris-Pratt algorithm by computing a prefix table for the pattern and iterating through the text to find matches, advancing indices on a match or resetting the pattern index based on the prefix table on a mismatch.",
-      "summary_hash": "d124e5ad785fa49618285e5035a69bc45e09fe5c90dbab0fef4fa13fca4643f6",
+      "summary": "The kmp function implements the Knuth-Morris-Pratt algorithm by computing a prefix table for the pattern and iterating through the text to find matches, adjusting the pattern index using the prefix table upon mismatches.",
+      "summary_hash": "e66fb7bfa8582f925f849f1cc576e3a88d30598114e3233915fca28b3cba1df6",
       "stale": false,
       "tokens": [
         "ReadableStreamDefaultController",
@@ -127,7 +127,7 @@
         "start": 1,
         "end": 28
       },
-      "hash": "69b3469fc95b7ecedcd726d71438e16a8a3359cd",
+      "hash": "198f271b76130618b12dc98aa4bd90e5e44e791d",
       "signature": {
         "props": [],
         "params": [],
@@ -139,7 +139,6 @@
       "tokens": [
         "DISCOUNT_RATE",
         "ITEMS",
-        "Number",
         "TAX_RATE",
         "add",
         "applyDiscount",
@@ -175,7 +174,7 @@
         "./utils/index.js",
         "0",
         "10",
-        "2.50",
+        "2.5",
         "5",
         "coffee",
         "daily total",
@@ -189,16 +188,16 @@
       "file": "src/math.js",
       "range": {
         "start": 1,
-        "end": 22
+        "end": 13
       },
-      "hash": "bc685afacc5b1e2b2882131fab4eb5dcd5c7b9d4",
+      "hash": "0e9f3bc04b5d968c3b7c62a8adc6db95ec4acab7",
       "signature": {
         "props": [],
         "params": [],
         "returns": null
       },
-      "summary": "The module exports four mathematical utility function: add, multiply, applyTax, and applyDiscount.",
-      "summary_hash": "769950b698c15e59e5829f494c311d58438c2433c052288325a0a4e0179b0d49",
+      "summary": "The module exports four mathematical utility functions: add and multiply for basic arithmetic, applyTax to calculate the total after adding tax, and applyDiscount to calculate the final price after subtracting a discount.",
+      "summary_hash": "fdbc3f12d8f8e283aa9765646217b9ee097ef13337613a319d3e07428ad0938f",
       "stale": false,
       "tokens": [
         "a",
@@ -207,8 +206,6 @@
         "applyDiscount",
         "applyTax",
         "b",
-        "divide",
-        "modulus",
         "multiply",
         "rate"
       ],
@@ -222,17 +219,16 @@
         "start": 1,
         "end": 9
       },
-      "hash": "e932051cc982fbe0094dbdcbc3111d60d5f70985",
+      "hash": "c5e329a8447f6fe514f2ce1e2444fb2727483d11",
       "signature": {
         "props": [],
         "params": [],
         "returns": null
       },
-      "summary": "The module exports lineFor, which formats a receipt line by combining the title-cased item name with its price to two decimal places, and receiptLines, which maps the lineFor function over an array of items to generate a list of receipt lines.",
-      "summary_hash": "a1661a9e699722cdec14e2e710389bc6ad64f70ea1ed0cad5d33431b64da1f1d",
+      "summary": "The module exports lineFor, which formats a receipt line by combining the title-cased item name with its price to two decimal places, and receiptLines, which maps an array of items through lineFor to generate the full list of receipt lines.",
+      "summary_hash": "2fc8b266247b9b26465a629045100b4f0830f2f882ac010921d91c206f9806ef",
       "stale": false,
       "tokens": [
-        "Number",
         "item",
         "items",
         "lineFor",
@@ -263,8 +259,8 @@
         "params": [],
         "returns": null
       },
-      "summary": "The module exports itemCount, which returns the length of an items array, and header, which generates a greeting string by combining a title-cased customer name with the total item count.",
-      "summary_hash": "883aa7fb2c8ed962f8305fec7d9189051aef700677d99ac4d43007ee58bae285",
+      "summary": "The module exports `itemCount` to return the length of an items array and `header` to generate a greeting string combining a title-cased customer name with the total item count.",
+      "summary_hash": "0c94fe25b643194012792f54547c226b656d51c60054de84ad175a2ab7cdd334",
       "stale": false,
       "tokens": [
         "CUSTOMER",
@@ -322,8 +318,8 @@
         "params": [],
         "returns": null
       },
-      "summary": "The join function in src/utils/join.js takes an array of lines and returns a single string with the elements joined by newline characters.",
-      "summary_hash": "db4b8124ed8f46162b2b4f680cc5bac05837b60b3e1f26e2fc38b530e1f3a57d",
+      "summary": "The joinLines function takes an array of lines and returns a single string with the elements joined by newline characters.",
+      "summary_hash": "f3d5be5e9af62be1fec960495040f966a1d8f60fe341320d188e45071e285f5e",
       "stale": false,
       "tokens": [
         "join",
@@ -369,8 +365,8 @@
         "params": [],
         "returns": null
       },
-      "summary": "src/constants.js defines and exports three constants: APP_NAME (\"Till\"), DISCOUNT_RATE (0.1), and TAX_RATE (0.08).",
-      "summary_hash": "b7251e3124318c5a51cab6a8abb4ba2df4c78f7a53330999d9001f871d1a6f9e",
+      "summary": "src/constants.js defines and exports three application constants: APP_NAME (\"Till\"), DISCOUNT_RATE (0.1), and TAX_RATE (0.08).",
+      "summary_hash": "ca618f85bb0aff344009af11a83fb76fabc6cff9c82ad071a67a19862c9cca99",
       "stale": false,
       "tokens": [
         "APP_NAME",
@@ -421,8 +417,8 @@
         "params": [],
         "returns": null
       },
-      "summary": "DISCOUNT_RATE is a constant defined in src/constants.js with a value of 0.1.",
-      "summary_hash": "8d21c7d8bed1085a97b469fc01760f9a38bf842941d92855fe7df8a17ab779dd",
+      "summary": "Defines the constant DISCOUNT_RATE with a value of 0.1.",
+      "summary_hash": "5f82f916fc112e1d482e128bcd5f4a081f0a3b998ef4bc7c7010613b90ea3fd4",
       "stale": false,
       "tokens": [
         "DISCOUNT_RATE"
@@ -466,8 +462,8 @@
         "params": [],
         "returns": null
       },
-      "summary": "The file defines a constant CUSTOMER with the value \"ada lovelace\" and exports a greet function that returns a greeting string by concatenating \"Hello \" with a provided name parameter.",
-      "summary_hash": "556c589e5d9a2774b37926f956f9de65b8d70baceee818d2696857a7da7a9163",
+      "summary": "src/customer.js exports a constant CUSTOMER set to \"ada lovelace\" and a greet function that returns a greeting string by concatenating 'Hello ' with a provided name parameter.",
+      "summary_hash": "794ecb5c1a505a2bf92e3ee0d501dca39b9ac15d62a4068e500526176c7eebbb",
       "stale": false,
       "tokens": [
         "CUSTOMER",
@@ -519,8 +515,8 @@
         ],
         "returns": null
       },
-      "summary": "The `greet` function takes a `name` parameter and returns a string concatenating \"Hello \" with the provided name.",
-      "summary_hash": "3589ae9e725df615d41f789c912a46e45d642af8821c9a10b1fa5032f8387999",
+      "summary": "The greet function takes a name parameter and returns a string concatenating 'Hello ' with the provided name.",
+      "summary_hash": "c9e4a29dd713a0982d799acc667379154c459a6a825f0abc9daf67e993dcc4e0",
       "stale": false,
       "tokens": [
         "greet",
@@ -597,8 +593,8 @@
         "params": [],
         "returns": null
       },
-      "summary": "The kmp function implements the Knuth-Morris-Pratt algorithm by computing a prefix table for the pattern and iterating through the text to find matches, advancing indices on a match or resetting the pattern index based on the prefix table on a mismatch.",
-      "summary_hash": "d124e5ad785fa49618285e5035a69bc45e09fe5c90dbab0fef4fa13fca4643f6",
+      "summary": "The kmp function implements the Knuth-Morris-Pratt algorithm by computing a prefix table for the pattern and iterating through the text to find matches, adjusting the pattern index using the prefix table upon mismatches.",
+      "summary_hash": "e66fb7bfa8582f925f849f1cc576e3a88d30598114e3233915fca28b3cba1df6",
       "stale": false,
       "tokens": [
         "ReadableStreamDefaultController",
@@ -633,8 +629,8 @@
         ],
         "returns": null
       },
-      "summary": "The kmp function takes a pattern and text, computes the prefix table for the pattern, and iterates through the text to find matches by advancing indices or resetting the pattern index based on the prefix table.",
-      "summary_hash": "a517babed10b9f866d444836172cdd5cd70ed3708c508320f787d487357308a3",
+      "summary": "The kmp function takes a pattern and text, computes the prefix table for the pattern, and iterates through the text to find matches by adjusting the pattern index using the prefix table when a mismatch occurs.",
+      "summary_hash": "bad13adc72090faec8803cf598452a84468b56d58d2db777b19cf8816debbe89",
       "stale": false,
       "tokens": [
         "getPrefix",
@@ -656,7 +652,7 @@
       "kind": "file",
       "file": "src/main.js",
       "range": null,
-      "hash": "69b3469fc95b7ecedcd726d71438e16a8a3359cd",
+      "hash": "198f271b76130618b12dc98aa4bd90e5e44e791d",
       "signature": {
         "props": [],
         "params": [],
@@ -668,7 +664,6 @@
       "tokens": [
         "DISCOUNT_RATE",
         "ITEMS",
-        "Number",
         "TAX_RATE",
         "add",
         "applyDiscount",
@@ -704,7 +699,7 @@
         "./utils/index.js",
         "0",
         "10",
-        "2.50",
+        "2.5",
         "5",
         "coffee",
         "daily total",
@@ -720,7 +715,7 @@
         "start": 15,
         "end": 19
       },
-      "hash": "0acb00aa5d350862615c3ae2174ff8e3835c1a5e",
+      "hash": "f824c90828a60c91f7455a8f0370e5031ac6b705",
       "signature": {
         "props": [],
         "params": [],
@@ -736,7 +731,7 @@
       ],
       "literals": [
         "10",
-        "2.50",
+        "2.5",
         "5",
         "coffee",
         "muffin",
@@ -815,7 +810,7 @@
       "kind": "file",
       "file": "src/math.js",
       "range": null,
-      "hash": "bc685afacc5b1e2b2882131fab4eb5dcd5c7b9d4",
+      "hash": "0e9f3bc04b5d968c3b7c62a8adc6db95ec4acab7",
       "signature": {
         "props": [],
         "params": [],
@@ -831,8 +826,6 @@
         "applyDiscount",
         "applyTax",
         "b",
-        "divide",
-        "modulus",
         "multiply",
         "rate"
       ],
@@ -855,9 +848,9 @@
         ],
         "returns": null
       },
-      "summary": null,
-      "summary_hash": null,
-      "stale": true,
+      "summary": "The add function takes two parameters, a and b, and returns their sum.",
+      "summary_hash": "943e5e6c7002b090e018788816872de49bc3018e09a554c80b5737aa43cc683c",
+      "stale": false,
       "tokens": [
         "a",
         "add",
@@ -882,8 +875,8 @@
         ],
         "returns": null
       },
-      "summary": "The applyDiscount function calculates the final price by subtracting the discount (amount multiplied by rate) from the original amount.",
-      "summary_hash": "925e2dcb532fe1fbc770572365900ebef1354a6ad1b9f251bc565d270ef32758",
+      "summary": "The applyDiscount function calculates the final price by subtracting the discount amount (amount multiplied by rate) from the original amount.",
+      "summary_hash": "c7b862e6f46474bdb3a1ef7ca08e72fead4967c6c68f09f21331944cb8bbaa4c",
       "stale": false,
       "tokens": [
         "amount",
@@ -919,60 +912,6 @@
       ],
       "literals": []
     },
-    "src/math.js#divide": {
-      "id": "src/math.js#divide",
-      "kind": "function",
-      "file": "src/math.js",
-      "range": {
-        "start": 16,
-        "end": 18
-      },
-      "hash": "41755ff60a067bd27ab64018339a5323ab93332b",
-      "signature": {
-        "props": [],
-        "params": [
-          "a",
-          "b"
-        ],
-        "returns": null
-      },
-      "summary": null,
-      "summary_hash": null,
-      "stale": true,
-      "tokens": [
-        "a",
-        "b",
-        "divide"
-      ],
-      "literals": []
-    },
-    "src/math.js#modulus": {
-      "id": "src/math.js#modulus",
-      "kind": "function",
-      "file": "src/math.js",
-      "range": {
-        "start": 20,
-        "end": 22
-      },
-      "hash": "37b12f5397a1504df3364908712bb7fbad2eac2d",
-      "signature": {
-        "props": [],
-        "params": [
-          "a",
-          "b"
-        ],
-        "returns": null
-      },
-      "summary": null,
-      "summary_hash": null,
-      "stale": true,
-      "tokens": [
-        "a",
-        "b",
-        "modulus"
-      ],
-      "literals": []
-    },
     "src/math.js#multiply": {
       "id": "src/math.js#multiply",
       "kind": "function",
@@ -1005,17 +944,16 @@
       "kind": "file",
       "file": "src/receipt.js",
       "range": null,
-      "hash": "e932051cc982fbe0094dbdcbc3111d60d5f70985",
+      "hash": "c5e329a8447f6fe514f2ce1e2444fb2727483d11",
       "signature": {
         "props": [],
         "params": [],
         "returns": null
       },
-      "summary": "The file exports lineFor, which formats a receipt line by combining the title-cased item name with its price to two decimal places, and receiptLines, which maps the lineFor function over an array of items to generate a list of receipt lines.",
-      "summary_hash": "9e5b25d1c5cbdc2da2e67d1c473a5eea7a19edc32cafed222843f93899108ce9",
+      "summary": "The file exports lineFor, which formats a receipt line by combining the title-cased item name with its price to two decimal places, and receiptLines, which maps an array of items through lineFor to generate the full list of receipt lines.",
+      "summary_hash": "ff952274404c0df1eefcfa44b8b11a281003e3360d7daa6111f2153caf3da0c4",
       "stale": false,
       "tokens": [
-        "Number",
         "item",
         "items",
         "lineFor",
@@ -1040,7 +978,7 @@
         "start": 3,
         "end": 5
       },
-      "hash": "0a1ef944b59cdb568f9ff99ea088a31f1ed91472",
+      "hash": "2b84a4f23d38350d4a5d9550a82c5113eda4620a",
       "signature": {
         "props": [],
         "params": [
@@ -1052,7 +990,6 @@
       "summary_hash": "33c5ece5fc15a1a5634c827ae6bea97f95342ac7b025521615e0e1bb252813a3",
       "stale": false,
       "tokens": [
-        "Number",
         "item",
         "lineFor",
         "name",
@@ -1081,8 +1018,8 @@
         ],
         "returns": null
       },
-      "summary": "The receipt function maps over the provided items array, applying the lineFor function to each element to generate a list of receipt lines.",
-      "summary_hash": "4ab4f3cea5ae00dfaf10586f8844a2a4b05542eff8a14e94e475b6e1f312c2e3",
+      "summary": "The receiptLines function maps over an array of items using the lineFor function to generate receipt lines.",
+      "summary_hash": "b995e317b4ca057f5990a11775076b1bf76372ab932fdaef7475aa78ea2be4a4",
       "stale": false,
       "tokens": [
         "items",
@@ -1103,8 +1040,8 @@
         "params": [],
         "returns": null
       },
-      "summary": "The file exports itemCount, which returns the length of an items array, and header, which generates a greeting string by combining a title-cased customer name with the total item count.",
-      "summary_hash": "f44f9c477206a0047044339c5e53339816b3a86d478f047e63cd1aedb9cc784d",
+      "summary": "The file exports `itemCount` to return the length of an items array and `header` to generate a greeting string combining a title-cased customer name with the total item count.",
+      "summary_hash": "d8bfc23982c3086a739593246913cf7d0d5253db508194f702f3295a846e9df9",
       "stale": false,
       "tokens": [
         "CUSTOMER",
@@ -1138,8 +1075,8 @@
         ],
         "returns": null
       },
-      "summary": "The header function generates a greeting string by combining a title-cased customer name with the total item count from the provided items array.",
-      "summary_hash": "f6ea41a10bc1523190312b4460a34ae9ebc6f941d6a19efa8c5b602921c25583",
+      "summary": "The `header` function generates a greeting string by combining a title-cased customer name with the total item count from the provided `items` array.",
+      "summary_hash": "1a1ad51a6bb012dba06e854a0e5d772f274038d74631f87d2a1b4628d284e3bd",
       "stale": false,
       "tokens": [
         "CUSTOMER",
@@ -1170,8 +1107,8 @@
         ],
         "returns": null
       },
-      "summary": "The itemCount function takes an array of items as a parameter and returns the length of that array.",
-      "summary_hash": "73f9a08f6f8786fdc384daacc483588ce66238643a4da8a72a1dac0a5017137d",
+      "summary": "Returns the length of the provided items array.",
+      "summary_hash": "066a9c50259ae262593d7399bf50de008ef1e6fd578248a798eec2e7e36e55d8",
       "stale": false,
       "tokens": [
         "itemCount",
@@ -1590,7 +1527,7 @@
       "props": [],
       "raw": null,
       "args": [
-        "(item) => Number(item.price)"
+        "(item) => item.price"
       ]
     },
     {
@@ -1605,7 +1542,7 @@
       "raw": null,
       "args": [
         "\"daily total\"",
-        "ITEMS.map((item) => Number(item.price))"
+        "ITEMS.map((item) => item.price)"
       ]
     },
     {
@@ -1977,30 +1914,6 @@
     },
     {
       "from": "src/math.js",
-      "to": "src/math.js#divide",
-      "type": "contains",
-      "evidence": {
-        "file": "src/math.js",
-        "line": 16
-      },
-      "props": [],
-      "raw": null,
-      "args": []
-    },
-    {
-      "from": "src/math.js",
-      "to": "src/math.js#modulus",
-      "type": "contains",
-      "evidence": {
-        "file": "src/math.js",
-        "line": 20
-      },
-      "props": [],
-      "raw": null,
-      "args": []
-    },
-    {
-      "from": "src/math.js",
       "to": "src/math.js#multiply",
       "type": "contains",
       "evidence": {
@@ -2233,19 +2146,16 @@
       "src/format.js#formatMoney"
     ],
     "src/constants.js#DISCOUNT_RATE": [
-      "src/main.js#checkout",
-      "src/math.js#applyDiscount"
+      "src/main.js#checkout"
     ],
     "src/constants.js#TAX_RATE": [
-      "src/main.js#checkout",
-      "src/math.js#applyTax"
+      "src/main.js#checkout"
     ],
     "src/customer.js": [
       "src/summary.js"
     ],
     "src/customer.js#CUSTOMER": [
-      "src/summary.js#header",
-      "src/utils/string.js#titleCase"
+      "src/summary.js#header"
     ],
     "src/customer.js#greet": [
       "src/summary.js#header"
@@ -2257,9 +2167,7 @@
       "src/main.js#checkout"
     ],
     "src/main.js#ITEMS": [
-      "src/main.js",
-      "src/receipt.js#receiptLines",
-      "src/summary.js#header"
+      "src/main.js"
     ],
     "src/main.js#checkout": [
       "src/main.js"
@@ -2274,9 +2182,11 @@
       "src/main.js#checkout"
     ],
     "src/math.js#applyDiscount": [
+      "src/constants.js#DISCOUNT_RATE",
       "src/main.js#checkout"
     ],
     "src/math.js#applyTax": [
+      "src/constants.js#TAX_RATE",
       "src/main.js#checkout"
     ],
     "src/receipt.js": [
@@ -2286,13 +2196,15 @@
       "src/receipt.js#receiptLines"
     ],
     "src/receipt.js#receiptLines": [
-      "src/main.js"
+      "src/main.js",
+      "src/main.js#ITEMS"
     ],
     "src/summary.js": [
       "src/main.js"
     ],
     "src/summary.js#header": [
-      "src/main.js"
+      "src/main.js",
+      "src/main.js#ITEMS"
     ],
     "src/summary.js#itemCount": [
       "src/summary.js#header"
@@ -2312,6 +2224,7 @@
       "src/utils/index.js"
     ],
     "src/utils/string.js#titleCase": [
+      "src/customer.js#CUSTOMER",
       "src/main.js#checkout",
       "src/receipt.js#lineFor",
       "src/summary.js#header"
@@ -2329,10 +2242,8 @@
       "src/summary.js#header"
     ],
     " add and multiply for basic arithmetic, applytax to calculate the total after adding tax, and applydiscount to calculate the final price after subtracting a discount": [
+      "module:src/math.js",
       "src/math.js"
-    ],
-    " add, multiply, applytax, and applydiscount": [
-      "module:src/math.js"
     ],
     " app_name (\"till\"), discount_rate (0": [
       "module:src/constants.js",
@@ -2428,12 +2339,7 @@
       "src/main.js",
       "src/main.js#ITEMS"
     ],
-    "2.50": [
-      "module:src/main.js",
-      "src/main.js",
-      "src/main.js#ITEMS"
-    ],
-    "50": [
+    "2.5": [
       "module:src/main.js",
       "src/main.js",
       "src/main.js#ITEMS"
@@ -2457,15 +2363,17 @@
       "src/math.js#add"
     ],
     "adding": [
+      "module:src/math.js",
       "src/math.js",
       "src/math.js#applyTax"
     ],
-    "advancing": [
+    "adjusting": [
       "module:src/kmp.js",
       "src/kmp.js",
       "src/kmp.js#kmp"
     ],
     "after": [
+      "module:src/math.js",
       "src/math.js",
       "src/math.js#applyTax"
     ],
@@ -2501,8 +2409,8 @@
       "module:src/utils/join.js",
       "src/format.js#formatMoney",
       "src/receipt.js",
+      "src/receipt.js#receiptLines",
       "src/summary.js",
-      "src/summary.js#itemCount",
       "src/utils/join.js",
       "src/utils/join.js#joinLines"
     ],
@@ -2527,11 +2435,11 @@
       "src/main.js",
       "src/main.js#checkout",
       "src/math.js",
+      "src/math.js#add",
       "src/math.js#applyTax",
       "src/math.js#multiply",
       "src/receipt.js",
       "src/summary.js",
-      "src/summary.js#itemCount",
       "src/utils/index.js",
       "src/utils/join.js",
       "src/utils/join.js#joinLines"
@@ -2545,7 +2453,9 @@
       "src/format.js#formatMoney"
     ],
     "application": [
+      "module:src/constants.js",
       "module:src/format.js",
+      "src/constants.js",
       "src/constants.js#APP_NAME",
       "src/format.js",
       "src/format.js#formatMoney"
@@ -2558,12 +2468,8 @@
       "src/math.js",
       "src/math.js#applyDiscount"
     ],
-    "applydiscount.": [
-      "module:src/math.js"
-    ],
     "applying": [
-      "src/main.js#checkout",
-      "src/receipt.js#receiptLines"
+      "src/main.js#checkout"
     ],
     "applytax": [
       "module:src/main.js",
@@ -2577,6 +2483,7 @@
       "src/utils/join.js#joinLines"
     ],
     "arithmetic": [
+      "module:src/math.js",
       "src/math.js"
     ],
     "array": [
@@ -2589,7 +2496,6 @@
       "src/receipt.js",
       "src/receipt.js#receiptLines",
       "src/summary.js",
-      "src/summary.js#itemCount",
       "src/utils/join.js",
       "src/utils/join.js#joinLines"
     ],
@@ -2598,22 +2504,16 @@
       "src/summary.js#itemCount"
     ],
     "as": [
-      "src/summary.js#itemCount",
       "src/utils/join.js#joinLines"
     ],
-    "based": [
-      "module:src/kmp.js",
-      "src/kmp.js",
-      "src/kmp.js#kmp"
-    ],
     "basic": [
+      "module:src/math.js",
       "src/math.js"
     ],
     "by": [
       "module:src/customer.js",
       "module:src/kmp.js",
       "module:src/receipt.js",
-      "module:src/summary.js",
       "module:src/utils/join.js",
       "src/customer.js",
       "src/kmp.js",
@@ -2623,12 +2523,12 @@
       "src/math.js#applyTax",
       "src/receipt.js",
       "src/receipt.js#lineFor",
-      "src/summary.js",
       "src/summary.js#header",
       "src/utils/join.js",
       "src/utils/join.js#joinLines"
     ],
     "calculate": [
+      "module:src/math.js",
       "src/math.js"
     ],
     "calculated": [
@@ -2750,7 +2650,6 @@
       "src/receipt.js#lineFor"
     ],
     "defined": [
-      "src/constants.js#DISCOUNT_RATE",
       "src/constants.js#TAX_RATE"
     ],
     "defines": [
@@ -2758,7 +2657,7 @@
       "module:src/main.js",
       "src/constants.js",
       "src/constants.js#APP_NAME",
-      "src/customer.js",
+      "src/constants.js#DISCOUNT_RATE",
       "src/customer.js#CUSTOMER",
       "src/main.js"
     ],
@@ -2768,11 +2667,15 @@
     "defines the application name constant app_name with the value \"till\"": [
       "src/constants.js#APP_NAME"
     ],
+    "defines the constant discount_rate with a value of 0": [
+      "src/constants.js#DISCOUNT_RATE"
+    ],
     "discount": [
       "src/main.js#checkout",
       "src/math.js#applyDiscount"
     ],
     "discount.": [
+      "module:src/math.js",
       "src/math.js"
     ],
     "discount_rate": [
@@ -2783,9 +2686,6 @@
       "src/main.js",
       "src/main.js#checkout"
     ],
-    "discount_rate is a constant defined in src": [
-      "src/constants.js#DISCOUNT_RATE"
-    ],
     "discounted": [
       "module:src/main.js",
       "src/main.js",
@@ -2794,11 +2694,6 @@
     "display": [
       "module:src/main.js",
       "src/main.js"
-    ],
-    "divide": [
-      "module:src/math.js",
-      "src/math.js",
-      "src/math.js#divide"
     ],
     "dollar": [
       "module:src/format.js",
@@ -2814,12 +2709,8 @@
     ],
     "each": [
       "module:src/utils/string.js",
-      "src/receipt.js#receiptLines",
       "src/utils/string.js",
       "src/utils/string.js#titleCase"
-    ],
-    "element": [
-      "src/receipt.js#receiptLines"
     ],
     "elements": [
       "module:src/utils/join.js",
@@ -2833,6 +2724,7 @@
     "exports": [
       "module:src/constants.js",
       "module:src/customer.js",
+      "module:src/format.js",
       "module:src/math.js",
       "module:src/receipt.js",
       "module:src/summary.js",
@@ -2851,7 +2743,6 @@
       "module:src/utils/string.js"
     ],
     "file": [
-      "src/customer.js",
       "src/main.js",
       "src/math.js",
       "src/receipt.js",
@@ -2859,6 +2750,7 @@
       "src/utils/index.js"
     ],
     "final": [
+      "module:src/math.js",
       "src/main.js#checkout",
       "src/math.js",
       "src/math.js#applyDiscount"
@@ -2876,6 +2768,7 @@
     "for": [
       "module:src/kmp.js",
       "module:src/main.js",
+      "module:src/math.js",
       "src/kmp.js",
       "src/kmp.js#kmp",
       "src/main.js",
@@ -2920,13 +2813,15 @@
       "src/summary.js#header",
       "src/utils/index.js"
     ],
+    "full": [
+      "module:src/receipt.js",
+      "src/receipt.js"
+    ],
     "function": [
       "module:src/customer.js",
       "module:src/format.js",
       "module:src/kmp.js",
       "module:src/main.js",
-      "module:src/math.js",
-      "module:src/receipt.js",
       "module:src/utils/index.js",
       "module:src/utils/join.js",
       "module:src/utils/string.js",
@@ -2939,14 +2834,13 @@
       "src/main.js",
       "src/main.js#checkout",
       "src/main.js#loadExtra",
+      "src/math.js#add",
       "src/math.js#applyDiscount",
       "src/math.js#applyTax",
       "src/math.js#multiply",
-      "src/receipt.js",
       "src/receipt.js#lineFor",
       "src/receipt.js#receiptLines",
       "src/summary.js#header",
-      "src/summary.js#itemCount",
       "src/utils/index.js",
       "src/utils/join.js",
       "src/utils/join.js#joinLines",
@@ -2954,16 +2848,17 @@
       "src/utils/string.js#titleCase"
     ],
     "functions": [
+      "module:src/math.js",
       "src/math.js"
     ],
     "generate": [
       "module:src/receipt.js",
+      "module:src/summary.js",
       "src/receipt.js",
-      "src/receipt.js#receiptLines"
+      "src/receipt.js#receiptLines",
+      "src/summary.js"
     ],
     "generates": [
-      "module:src/summary.js",
-      "src/summary.js",
       "src/summary.js#header"
     ],
     "getprefix": [
@@ -2972,7 +2867,6 @@
       "src/kmp.js#kmp"
     ],
     "given": [
-      "module:src/format.js",
       "src/format.js",
       "src/utils/string.js"
     ],
@@ -3020,9 +2914,7 @@
       "src/main.js#loadExtra"
     ],
     "in": [
-      "module:src/utils/join.js",
       "module:src/utils/string.js",
-      "src/constants.js#DISCOUNT_RATE",
       "src/utils/string.js",
       "src/utils/string.js#titleCase"
     ],
@@ -3039,17 +2931,11 @@
       "src/summary.js",
       "src/utils/index.js"
     ],
-    "indices": [
-      "module:src/kmp.js",
-      "src/kmp.js",
-      "src/kmp.js#kmp"
-    ],
     "input": [
       "src/utils/join.js#joinLines",
       "src/utils/string.js#titleCase"
     ],
     "is": [
-      "src/constants.js#DISCOUNT_RATE",
       "src/constants.js#TAX_RATE",
       "src/main.js#ITEMS"
     ],
@@ -3152,8 +3038,6 @@
       "src/math.js#add",
       "src/math.js#applyDiscount",
       "src/math.js#applyTax",
-      "src/math.js#divide",
-      "src/math.js#modulus",
       "src/math.js#multiply",
       "src/receipt.js",
       "src/receipt.js#lineFor",
@@ -3174,17 +3058,14 @@
     "js converts the first letter of each word in a given string to uppercase using a regular expression replacement": [
       "src/utils/string.js"
     ],
-    "js defines and exports three constants": [
+    "js defines and exports three application constants": [
       "src/constants.js"
+    ],
+    "js exports a constant customer set to \"ada lovelace\" and a greet function that returns a greeting string by concatenating 'hello ' with a provided name parameter": [
+      "src/customer.js"
     ],
     "js module": [
       "src/main.js#loadExtra"
-    ],
-    "js takes an array of lines and returns a single string with the elements joined by newline characters": [
-      "module:src/utils/join.js"
-    ],
-    "js with a value of 0": [
-      "src/constants.js#DISCOUNT_RATE"
     ],
     "js#add": [
       "src/math.js#add"
@@ -3206,9 +3087,6 @@
     ],
     "js#discount_rate": [
       "src/constants.js#DISCOUNT_RATE"
-    ],
-    "js#divide": [
-      "src/math.js#divide"
     ],
     "js#formatmoney": [
       "src/format.js#formatMoney"
@@ -3236,9 +3114,6 @@
     ],
     "js#loadextra": [
       "src/main.js#loadExtra"
-    ],
-    "js#modulus": [
-      "src/math.js#modulus"
     ],
     "js#multiply": [
       "src/math.js#multiply"
@@ -3309,8 +3184,7 @@
       "module:src/main.js",
       "module:src/receipt.js",
       "src/main.js",
-      "src/receipt.js",
-      "src/receipt.js#receiptLines"
+      "src/receipt.js"
     ],
     "loadextra": [
       "module:src/main.js",
@@ -3349,10 +3223,6 @@
       "src/receipt.js",
       "src/receipt.js#receiptLines"
     ],
-    "match": [
-      "module:src/kmp.js",
-      "src/kmp.js"
-    ],
     "matches": [
       "module:src/kmp.js",
       "src/kmp.js",
@@ -3367,8 +3237,6 @@
       "src/math.js#add",
       "src/math.js#applyDiscount",
       "src/math.js#applyTax",
-      "src/math.js#divide",
-      "src/math.js#modulus",
       "src/math.js#multiply"
     ],
     "math.js": [
@@ -3383,7 +3251,10 @@
       "src/main.js",
       "src/main.js#ITEMS"
     ],
-    "mismatch.": [
+    "mismatch": [
+      "src/kmp.js#kmp"
+    ],
+    "mismatches.": [
       "module:src/kmp.js",
       "src/kmp.js"
     ],
@@ -3404,11 +3275,6 @@
       "module:src/main.js",
       "src/main.js",
       "src/main.js#loadExtra"
-    ],
-    "modulus": [
-      "module:src/math.js",
-      "src/math.js",
-      "src/math.js#modulus"
     ],
     "muffin": [
       "module:src/main.js",
@@ -3442,7 +3308,6 @@
       "src/summary.js#header"
     ],
     "name.": [
-      "module:src/customer.js",
       "src/customer.js#greet"
     ],
     "named": [
@@ -3453,15 +3318,14 @@
       "src/utils/join.js",
       "src/utils/join.js#joinLines"
     ],
-    "number": [
-      "module:src/main.js",
-      "module:src/receipt.js",
-      "src/main.js",
-      "src/receipt.js",
-      "src/receipt.js#lineFor"
+    "numeric": [
+      "module:src/format.js"
     ],
     "objects": [
       "src/main.js#ITEMS"
+    ],
+    "occurs.": [
+      "src/kmp.js#kmp"
     ],
     "of": [
       "module:src/main.js",
@@ -3482,33 +3346,22 @@
       "src/utils/string.js",
       "src/utils/string.js#titleCase"
     ],
-    "on": [
-      "module:src/kmp.js",
-      "src/kmp.js",
-      "src/kmp.js#kmp"
-    ],
-    "or": [
-      "module:src/kmp.js",
-      "src/kmp.js",
-      "src/kmp.js#kmp"
-    ],
     "original": [
       "src/math.js#applyDiscount",
       "src/math.js#applyTax"
     ],
     "over": [
-      "module:src/receipt.js",
-      "src/receipt.js",
       "src/receipt.js#receiptLines"
     ],
     "parameter": [
-      "src/customer.js#greet",
-      "src/summary.js#itemCount"
+      "src/customer.js#greet"
     ],
     "parameter.": [
+      "module:src/customer.js",
       "src/customer.js"
     ],
     "parameters": [
+      "src/math.js#add",
       "src/math.js#multiply"
     ],
     "pattern": [
@@ -3538,6 +3391,7 @@
     ],
     "price": [
       "module:src/main.js",
+      "module:src/math.js",
       "module:src/receipt.js",
       "src/main.js",
       "src/main.js#ITEMS",
@@ -3566,8 +3420,8 @@
       "src/customer.js",
       "src/customer.js#greet",
       "src/main.js#checkout",
-      "src/receipt.js#receiptLines",
-      "src/summary.js#header"
+      "src/summary.js#header",
+      "src/summary.js#itemCount"
     ],
     "rate": [
       "module:src/math.js",
@@ -3620,32 +3474,34 @@
     "representing": [
       "src/main.js#ITEMS"
     ],
-    "resetting": [
-      "module:src/kmp.js",
-      "src/kmp.js",
-      "src/kmp.js#kmp"
-    ],
     "respective": [
       "src/main.js#ITEMS"
+    ],
+    "return": [
+      "module:src/summary.js",
+      "src/summary.js"
     ],
     "returns": [
       "module:src/customer.js",
       "module:src/format.js",
-      "module:src/summary.js",
       "module:src/utils/join.js",
       "src/customer.js",
       "src/customer.js#greet",
       "src/format.js",
       "src/format.js#formatMoney",
       "src/main.js#checkout",
+      "src/math.js#add",
       "src/math.js#multiply",
-      "src/summary.js",
       "src/summary.js#itemCount",
       "src/utils/join.js",
       "src/utils/join.js#joinLines"
     ],
+    "returns the length of the provided items array": [
+      "src/summary.js#itemCount"
+    ],
     "set": [
-      "module:src/customer.js"
+      "module:src/customer.js",
+      "src/customer.js"
     ],
     "sign": [
       "src/format.js#formatMoney"
@@ -3690,8 +3546,6 @@
       "src/math.js#add",
       "src/math.js#applyDiscount",
       "src/math.js#applyTax",
-      "src/math.js#divide",
-      "src/math.js#modulus",
       "src/math.js#multiply",
       "src/receipt.js",
       "src/receipt.js#lineFor",
@@ -3741,8 +3595,6 @@
       "src/math.js#add",
       "src/math.js#applyDiscount",
       "src/math.js#applyTax",
-      "src/math.js#divide",
-      "src/math.js#modulus",
       "src/math.js#multiply"
     ],
     "src/receipt.js": [
@@ -3798,6 +3650,7 @@
       "src/main.js#checkout"
     ],
     "subtracting": [
+      "module:src/math.js",
       "src/math.js",
       "src/math.js#applyDiscount"
     ],
@@ -3805,6 +3658,9 @@
       "module:src/main.js",
       "src/main.js",
       "src/main.js#checkout"
+    ],
+    "sum.": [
+      "src/math.js#add"
     ],
     "summary": [
       "module:src/main.js",
@@ -3822,20 +3678,18 @@
       "src/kmp.js",
       "src/kmp.js#kmp"
     ],
-    "table.": [
-      "src/kmp.js#kmp"
-    ],
     "takes": [
       "module:src/utils/join.js",
       "src/customer.js#greet",
       "src/format.js#formatMoney",
       "src/kmp.js#kmp",
+      "src/math.js#add",
       "src/math.js#multiply",
-      "src/summary.js#itemCount",
       "src/utils/join.js",
       "src/utils/join.js#joinLines"
     ],
     "tax": [
+      "module:src/math.js",
       "src/main.js#checkout",
       "src/math.js",
       "src/math.js#applyTax"
@@ -3864,11 +3718,11 @@
     ],
     "that": [
       "module:src/customer.js",
+      "module:src/format.js",
       "module:src/main.js",
       "module:src/utils/string.js",
       "src/customer.js",
-      "src/main.js",
-      "src/summary.js#itemCount"
+      "src/main.js"
     ],
     "the": [
       "module:src/constants.js",
@@ -3883,8 +3737,8 @@
       "module:src/utils/join.js",
       "module:src/utils/string.js",
       "src/constants.js#APP_NAME",
+      "src/constants.js#DISCOUNT_RATE",
       "src/constants.js#TAX_RATE",
-      "src/customer.js",
       "src/customer.js#CUSTOMER",
       "src/customer.js#greet",
       "src/format.js",
@@ -3895,6 +3749,7 @@
       "src/main.js#checkout",
       "src/main.js#loadExtra",
       "src/math.js",
+      "src/math.js#add",
       "src/math.js#applyDiscount",
       "src/math.js#applyTax",
       "src/math.js#multiply",
@@ -3910,10 +3765,13 @@
       "src/utils/string.js",
       "src/utils/string.js#titleCase"
     ],
-    "the `greet` function takes a `name` parameter and returns a string concatenating \"hello \" with the provided name": [
-      "src/customer.js#greet"
+    "the `header` function generates a greeting string by combining a title-cased customer name with the total item count from the provided `items` array": [
+      "src/summary.js#header"
     ],
-    "the applydiscount function calculates the final price by subtracting the discount (amount multiplied by rate) from the original amount": [
+    "the add function takes two parameters, a and b, and returns their sum": [
+      "src/math.js#add"
+    ],
+    "the applydiscount function calculates the final price by subtracting the discount amount (amount multiplied by rate) from the original amount": [
       "src/math.js#applyDiscount"
     ],
     "the applytax function calculates the total amount after tax by adding the product of the amount and the tax rate to the original amount": [
@@ -3928,45 +3786,36 @@
     "the file defines a checkout function that calculates a discounted and taxed total from a list of prices, along with a constant array of menu items and a dynamic import function for the math module": [
       "src/main.js"
     ],
-    "the file defines a constant customer with the value \"ada lovelace\" and exports a greet function that returns a greeting string by concatenating \"hello \" with a provided name parameter": [
-      "src/customer.js"
+    "the file exports `itemcount` to return the length of an items array and `header` to generate a greeting string combining a title-cased customer name with the total item count": [
+      "src/summary.js"
     ],
     "the file exports four mathematical utility functions": [
       "src/math.js"
     ],
-    "the file exports itemcount, which returns the length of an items array, and header, which generates a greeting string by combining a title-cased customer name with the total item count": [
-      "src/summary.js"
-    ],
-    "the file exports linefor, which formats a receipt line by combining the title-cased item name with its price to two decimal places, and receiptlines, which maps the linefor function over an array of items to generate a list of receipt lines": [
+    "the file exports linefor, which formats a receipt line by combining the title-cased item name with its price to two decimal places, and receiptlines, which maps an array of items through linefor to generate the full list of receipt lines": [
       "src/receipt.js"
     ],
     "the formatmoney function formats a given amount to two decimal places and returns a string prefixed with the application name and a dollar sign": [
-      "module:src/format.js",
       "src/format.js"
     ],
     "the formatmoney function takes an amount and returns a string prefixed with the application name and a dollar sign, with the amount formatted to two decimal places": [
       "src/format.js#formatMoney"
     ],
-    "the header function generates a greeting string by combining a title-cased customer name with the total item count from the provided items array": [
-      "src/summary.js#header"
-    ],
-    "the itemcount function takes an array of items as a parameter and returns the length of that array": [
-      "src/summary.js#itemCount"
-    ],
-    "the join function in src": [
-      "module:src/utils/join.js"
+    "the greet function takes a name parameter and returns a string concatenating 'hello ' with the provided name": [
+      "src/customer.js#greet"
     ],
     "the joinlines function takes an array of lines and returns a single string with the elements joined by newline characters": [
+      "module:src/utils/join.js",
       "src/utils/join.js"
     ],
     "the joinlines function takes an array of lines as input and returns a single string where the elements are joined by newline characters": [
       "src/utils/join.js#joinLines"
     ],
-    "the kmp function implements the knuth-morris-pratt algorithm by computing a prefix table for the pattern and iterating through the text to find matches, advancing indices on a match or resetting the pattern index based on the prefix table on a mismatch": [
+    "the kmp function implements the knuth-morris-pratt algorithm by computing a prefix table for the pattern and iterating through the text to find matches, adjusting the pattern index using the prefix table upon mismatches": [
       "module:src/kmp.js",
       "src/kmp.js"
     ],
-    "the kmp function takes a pattern and text, computes the prefix table for the pattern, and iterates through the text to find matches by advancing indices or resetting the pattern index based on the prefix table": [
+    "the kmp function takes a pattern and text, computes the prefix table for the pattern, and iterates through the text to find matches by adjusting the pattern index using the prefix table when a mismatch occurs": [
       "src/kmp.js#kmp"
     ],
     "the linefor function formats a receipt line by combining the title-cased item name with its price formatted to two decimal places": [
@@ -3978,28 +3827,31 @@
     "the module defines a checkout function that calculates a discounted and taxed total from a list of prices, along with a constant array of menu items and a dynamic import function for the math module": [
       "module:src/main.js"
     ],
-    "the module defines and exports three constants": [
+    "the module defines and exports three application constants": [
       "module:src/constants.js"
     ],
-    "the module exports a constant customer set to \"ada lovelace\" and a greet function that returns a greeting string by concatenating \"hello \" with a provided name": [
+    "the module exports `itemcount` to return the length of an items array and `header` to generate a greeting string combining a title-cased customer name with the total item count": [
+      "module:src/summary.js"
+    ],
+    "the module exports a constant customer set to \"ada lovelace\" and a greet function that returns a greeting string by concatenating 'hello ' with a provided name parameter": [
       "module:src/customer.js"
+    ],
+    "the module exports a formatmoney function that formats a numeric amount to two decimal places and returns a string prefixed with the application name and a dollar sign": [
+      "module:src/format.js"
     ],
     "the module exports a titlecase function that converts the first letter of each word in a string to uppercase using a regular expression": [
       "module:src/utils/string.js"
     ],
-    "the module exports four mathematical utility function": [
+    "the module exports four mathematical utility functions": [
       "module:src/math.js"
     ],
-    "the module exports itemcount, which returns the length of an items array, and header, which generates a greeting string by combining a title-cased customer name with the total item count": [
-      "module:src/summary.js"
-    ],
-    "the module exports linefor, which formats a receipt line by combining the title-cased item name with its price to two decimal places, and receiptlines, which maps the linefor function over an array of items to generate a list of receipt lines": [
+    "the module exports linefor, which formats a receipt line by combining the title-cased item name with its price to two decimal places, and receiptlines, which maps an array of items through linefor to generate the full list of receipt lines": [
       "module:src/receipt.js"
     ],
     "the multiply function takes two parameters, a and b, and returns their product": [
       "src/math.js#multiply"
     ],
-    "the receipt function maps over the provided items array, applying the linefor function to each element to generate a list of receipt lines": [
+    "the receiptlines function maps over an array of items using the linefor function to generate receipt lines": [
       "src/receipt.js#receiptLines"
     ],
     "the titlecase function converts the first letter of each word in the input string to uppercase using a regular expression replacement": [
@@ -4010,6 +3862,7 @@
     ],
     "their": [
       "src/main.js#ITEMS",
+      "src/math.js#add",
       "src/math.js#multiply"
     ],
     "this": [
@@ -4029,8 +3882,10 @@
     ],
     "through": [
       "module:src/kmp.js",
+      "module:src/receipt.js",
       "src/kmp.js",
-      "src/kmp.js#kmp"
+      "src/kmp.js#kmp",
+      "src/receipt.js"
     ],
     "till": [
       "module:src/constants.js",
@@ -4067,8 +3922,11 @@
       "module:src/format.js",
       "module:src/kmp.js",
       "module:src/main.js",
+      "module:src/math.js",
       "module:src/receipt.js",
+      "module:src/summary.js",
       "module:src/utils/string.js",
+      "src/customer.js",
       "src/format.js",
       "src/format.js#formatMoney",
       "src/kmp.js",
@@ -4079,6 +3937,7 @@
       "src/receipt.js",
       "src/receipt.js#lineFor",
       "src/receipt.js#receiptLines",
+      "src/summary.js",
       "src/utils/string.js",
       "src/utils/string.js#titleCase"
     ],
@@ -4092,6 +3951,7 @@
     ],
     "total": [
       "module:src/main.js",
+      "module:src/math.js",
       "module:src/summary.js",
       "src/main.js",
       "src/main.js#checkout",
@@ -4114,9 +3974,14 @@
       "module:src/receipt.js",
       "src/format.js",
       "src/format.js#formatMoney",
+      "src/math.js#add",
       "src/math.js#multiply",
       "src/receipt.js",
       "src/receipt.js#lineFor"
+    ],
+    "upon": [
+      "module:src/kmp.js",
+      "src/kmp.js"
     ],
     "uppercase": [
       "module:src/utils/string.js",
@@ -4124,7 +3989,11 @@
       "src/utils/string.js#titleCase"
     ],
     "using": [
+      "module:src/kmp.js",
       "module:src/utils/string.js",
+      "src/kmp.js",
+      "src/kmp.js#kmp",
+      "src/receipt.js#receiptLines",
       "src/utils/string.js",
       "src/utils/string.js#titleCase"
     ],
@@ -4153,19 +4022,19 @@
       "src/constants.js#APP_NAME",
       "src/constants.js#DISCOUNT_RATE",
       "src/constants.js#TAX_RATE",
-      "src/customer.js",
       "src/customer.js#CUSTOMER",
       "src/utils/string.js",
       "src/utils/string.js#titleCase"
+    ],
+    "when": [
+      "src/kmp.js#kmp"
     ],
     "where": [
       "src/utils/join.js#joinLines"
     ],
     "which": [
       "module:src/receipt.js",
-      "module:src/summary.js",
-      "src/receipt.js",
-      "src/summary.js"
+      "src/receipt.js"
     ],
     "with": [
       "module:src/customer.js",

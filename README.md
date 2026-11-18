@@ -1,185 +1,217 @@
 # GateKeeper
 
-Three folders:
+This folder has three pieces. `sample-js` is a small till app. `gatekeeper-graph` reads that app and answers questions about it. `gatekeeper-data` holds the graph file. The scanner does not write into `sample-js`.
 
-| Folder | Role |
-| --- | --- |
-| `sample-js` | Small till app (read-only for the scanner) |
-| `gatekeeper-graph` | Python project — run all `uv` commands here |
-| `gatekeeper-data` | `sample-js.graph.json`, packs, indexes |
+Run every `uv` command from `gatekeeper-graph`. That directory is the Python project. Running them from `gatekeeper-data` makes `uv` miss the environment and makes relative paths point at the wrong place.
 
-**Tests (2026-11-11):** ruff and mypy clean, **113 passed**, 3 skipped (live Groq only).
+Last check of `gatekeeper-graph` on 2026-11-06: `ruff` clean, `mypy` clean, **95 passed, 3 skipped**. The skipped tests call Groq and run only when the environment below is set.
 
-**Model:** Groq via `gatekeeper-graph\.env` (`GATEKEEPER_LLM_*`, `GROQ_API_KEY`). The key is gitignored. Shell vars override `.env`. Loading also works when your cwd is `gatekeeper-data`.
-
----
-
-## What it does today
+## Layout
 
 ```mermaid
 flowchart LR
-  repo["sample-js"] --> build["build / watch / daemon"]
-  build --> jsonFile["graph JSON in gatekeeper-data"]
-  jsonFile --> ctx["context agent"]
-  repo --> ctx
-  ctx --> pack["ContextPack"]
-  pack --> later["diagnosis — not built"]
+  sampleJs["sample-js source"] --> graphPkg["gatekeeper-graph"]
+  graphPkg --> graphFile["gatekeeper-data/sample-js.graph.json"]
+  graphFile --> contextAgent["context agent"]
+  sampleJs --> contextAgent
+  contextAgent --> pack["ContextPack JSON"]
+  pack --> diagnosis["diagnosis agent, not built yet"]
 ```
 
-| Done | Not built yet |
-| --- | --- |
-| Parse JS/TS, build schema v2 graph, watch + summaries | Impact view, `changes.jsonl`, browser |
-| Question → `Intent` → `ContextPack` | Diagnosis agent, code edits |
-| `gatekeeper daemon` (watch + stdin questions) | Incremental rebuild, JSX edges |
-| `diff_graphs` (library only, not on save) | |
-
----
-
-## Phases (build history)
-
-| # | Phase | Status |
-| --- | --- | --- |
-| 1 | Fixtures, parser, models, extractor, resolver | Done |
-| 2 | `build`, store, LLM layer, `watch` | Done |
-| 3 | Context agent (`analyse`, `context`) | Done |
-| 4 | Daemon, `flows_into` direction, `diff_graphs` | Done |
-| 5 | Impact view, diagnosis | Planned |
-
----
-
-## Key rules (short)
-
-- **Read-only scan** — output never goes inside the repo (`--out` inside the repo exits 2).
-- **Structure from tree-sitter** — the model only adds summaries and (for vague questions) intent JSON, never new node ids.
-- **Evidence** — every edge has `file` + `line`.
-- **One graph file** — sorted JSON, schema v2, no DB.
-- **`flows_into`** — stored as value → consumer; walks use `dependencies()` / `users()` so callers of a constant count as downstream.
-- **Context agent** — fetches context only; packs go to `packs/<timestamp>.pack.json`.
-- **Tests** — use `tests/fixtures/shop`, not live `sample-js`.
-
-More: [gatekeeper-graph/docs/llm.md](gatekeeper-graph/docs/llm.md), [gatekeeper-graph/docs/context.md](gatekeeper-graph/docs/context.md).
-
----
-
-## Flow: build and watch
+## Build and watch
 
 ```mermaid
 flowchart TD
-  files["Source files"] --> parse["Parse"]
-  parse --> extract["Extract symbols and edges"]
-  extract --> resolve["Resolve imports"]
-  resolve --> jsonOut["Write graph.json"]
-  events["File events"] --> debounce["300ms debounce"]
+  files["JS and TS files"] --> parse["tree-sitter parse"]
+  parse --> extract["symbols, imports, exports, calls, references, flows"]
+  extract --> resolve["relative paths, jsconfig aliases, barrels"]
+  resolve --> graph["schema v2 graph.json"]
+  events["Filesystem events"] --> debounce["300ms debounce"]
   debounce --> parse
-  jsonOut --> summaries["LLM summaries when hash changed"]
-  summaries --> save["Atomic save"]
+  graph --> summaries["symbol, file, then module summaries"]
+  summaries --> save["atomic replace of the graph file"]
 ```
 
-`build` = one pass, no model. `watch` = full rebuild on each burst of saves (not per-file incremental).
+`gatekeeper build` walks the repo once and does not call a model. `gatekeeper watch` writes the graph immediately, then rebuilds the whole repo when the operating system reports a `created`, `modified`, `deleted`, or `moved` event. After each rebuild it fills summaries through `LLMClient` and keeps a summary when the content hash is unchanged. One save can emit several events; they are grouped for 300ms. Changes under `node_modules`, `dist`, `build`, `.git`, `coverage`, `.next`, `.turbo`, and `out` are ignored. `--out` inside the scanned repo exits 2.
 
-Node id examples: `src/main.js#checkout`, `module:src/main.js`. Edges: `calls`, `imports`, `references`, `flows_into`, `unresolved`, …
+The graph is schema version 2. Node ids look like `src/main.js#checkout`, `module:src/main.js`, and `external:react`. Symbol nodes carry `tokens`, `literals`, `summary`, and `summary_hash`. Edges include `contains`, `imports`, `calls`, `references`, `flows_into`, and `unresolved`. JSON is sorted and has no timestamps.
 
----
+## Context agent
 
-## Flow: context agent
+The context agent does two things and then stops. It does not diagnose, rank root causes, write an answer, or edit code.
 
 ```mermaid
 flowchart TD
-  q["Question"] --> prepass["Quotes, paths, stack frames"]
-  prepass --> route{"Explicit?"}
-  route -->|yes| rules["Rules"]
-  route -->|no| llm["LLM intent"]
-  llm -->|fail| rules
+  question["Question"] --> prepass["Pre-pass: quotes, files, frames, error types"]
+  prepass --> router{"Backtick, file, or frame, and a known type?"}
+  router -->|yes| rules["Keyword rules"]
+  router -->|no| model["LLMClient structured JSON"]
+  model -->|unavailable or invalid JSON| rules
   rules --> intent["Intent"]
-  llm --> intent
-  intent --> pack["Context pack + snippets"]
+  model --> intent
+  intent --> shortlist["Pin names and frames, BM25 search"]
+  shortlist --> select["Pick anchors"]
+  select --> expand["Walk calls, references, and flows"]
+  expand --> rank["Score by relevance, hops, and edge type"]
+  rank --> budget["3000 token budget and source snippets"]
+  budget --> pack["gatekeeper.context.v1 pack"]
+  pack --> handoff["packs/timestamp.pack.json"]
 ```
 
-Explicit = backticks, file path, or stack frame plus a known problem type → **no LLM**. Otherwise Groq (or rules if unavailable).
+An explicit question, one that names `checkout` in backticks or includes a file or stack frame, is classified with keywords and does not call the model. A vague question goes to the model. If Groq is down, keyword rules are used and `fallback_reason` says why. The model may only pick numbers from the shortlist. It never invents node ids.
 
-Paste a **Node error** at `question>` in daemon (not a `node ...` shell command). Paths like `src/main.js` in a stack are recognized.
+Missing summaries, literals, `references` edges, `flows_into` edges, `search_index.json`, `changes.jsonl`, or `tests.json` do not crash the agent. Each gap is listed on the pack.
 
----
+## How to run
 
-## Flow: daemon
+Prerequisites: Python 3.12 or newer and [uv](https://docs.astral.sh/uv/). Node.js is needed only to run the sample app. The watcher uses `watchdog` and supports Windows, macOS, and Linux.
 
-```mermaid
-flowchart TD
-  cmd["gatekeeper daemon"] --> idx["Build + summarize"]
-  idx --> w["Background watch"]
-  w --> rebuild["Rebuild under lock"]
-  in["stdin question"] --> ans["build_context under lock"]
-  rebuild --> gjson["graph.json"]
-  gjson --> ans
+From the repository root, enter the Python project. The relative paths in the examples below work from this directory on Windows, macOS, and Linux:
+
+```sh
+cd gatekeeper-graph
+uv sync --extra langchain
 ```
 
-Type `quit` or Ctrl+C to stop. `--json` for JSON packs.
+Groq is selected only by the environment. The key is not stored in config, source, or logs. Set these variables in your shell:
 
----
-
-## Graph diff (`diff_graphs`)
-
-Compare two in-memory graphs: added / removed / modified symbols, renames, `signature_changed`, edge add/remove. **No CLI yet.** File/module nodes are skipped unless the file only exists on one side (so a one-line body edit does not flag the whole file).
-
----
-
-## Quick start
+```sh
+# macOS / Linux
+export GATEKEEPER_LLM_PROVIDER=langchain_groq
+export GATEKEEPER_LLM_MODEL=qwen/qwen3.8-27b
+export GROQ_API_KEY="<your key>"
+```
 
 ```powershell
-cd C:\Users\anilk\Desktop\coding\Visualize\gatekeeper-graph
-uv sync --extra langchain
+# Windows PowerShell
+$env:GATEKEEPER_LLM_PROVIDER = "langchain_groq"
+$env:GATEKEEPER_LLM_MODEL = "qwen/qwen3.8-27b"
+$env:GROQ_API_KEY = "<your key>"
+```
+
+Then run:
+
+```sh
 uv run gatekeeper llm-check
 ```
 
-**One process — index + ask questions:**
+`llm-check` exits 0 when Groq answers, 2 when it is unavailable, and 3 when the JSON does not match the schema.
 
-```powershell
-uv run gatekeeper daemon C:\Users\anilk\Desktop\coding\Visualize\sample-js --out C:\Users\anilk\Desktop\coding\Visualize\gatekeeper-data\sample-js.graph.json
+Build the live graph without a model:
+
+```sh
+uv run gatekeeper build ../sample-js --out ../gatekeeper-data/sample-js.graph.json
 ```
 
-**Build graph only (no LLM):**
+Watch the till app and store summaries:
 
-```powershell
-uv run gatekeeper build C:\Users\anilk\Desktop\coding\Visualize\sample-js --out C:\Users\anilk\Desktop\coding\Visualize\gatekeeper-data\sample-js.graph.json
+```sh
+uv run gatekeeper watch ../sample-js --out ../gatekeeper-data/sample-js.graph.json
 ```
 
-**Context pack (separate terminal):**
+Ctrl+C stops `watch`.
 
-```powershell
-uv run gatekeeper context C:\Users\anilk\Desktop\coding\Visualize\gatekeeper-data\sample-js.graph.json "explain checkout" --root C:\Users\anilk\Desktop\coding\Visualize\sample-js --md
+Inspect and search that file:
+
+```sh
+uv run gatekeeper show ../gatekeeper-data/sample-js.graph.json --kind function
+uv run gatekeeper show ../gatekeeper-data/sample-js.graph.json --node src/receipt.js#lineFor
+uv run gatekeeper search ../gatekeeper-data/sample-js.graph.json titleCase
 ```
 
-Use single quotes around the question when it contains backticks (PowerShell).
+Classify a question. `--json` prints one `gatekeeper.analyse.v1` document. A bad path prints `{"ok": false, "error": "..."}` and exits 2.
 
-**Run the till app:**
-
-```powershell
-node "C:\Users\anilk\Desktop\coding\Visualize\sample-js\src\main.js"
+```sh
+uv run gatekeeper analyse ../gatekeeper-data/sample-js.graph.json "the receipt shows customer names in the wrong case" --json
 ```
 
-**Quality:**
+Build a context pack. `--md` prints ranked nodes, paths, snippets, and gaps. `--json` prints one `gatekeeper.context.v1` document. `--root` is the repo the snippets are read from, and it is required.
 
-```powershell
+```sh
+uv run gatekeeper context ../gatekeeper-data/sample-js.graph.json "the receipt shows customer names in the wrong case" --root ../sample-js --md
+```
+
+The same command also writes `../gatekeeper-data/packs/<timestamp>.pack.json`. `--out pack.json` writes a second copy. `--budget 3000` is the default token budget. `--file src/receipt.js` adds that file when it exists in the graph. `--write-index` stores `search_index.json` beside the graph.
+
+The shop fixture is the copy tests use. It does not require the live `sample-js` tree. Put questions that contain backticks in single quotes so the command works in PowerShell and POSIX shells:
+
+```sh
+uv run gatekeeper analyse tests/fixtures/golden/shop.graph.json 'explain `checkout`' --json
+uv run gatekeeper context tests/fixtures/golden/shop.graph.json 'explain `checkout`' --root tests/fixtures/shop --md
+```
+
+Run the till app itself:
+
+```sh
+node ../sample-js/src/main.js
+```
+
+Check the package:
+
+```sh
 uv run ruff check .
 uv run mypy
 uv run pytest -q
 ```
 
----
-
 ## Commands
 
-| Command | Purpose |
+| Command | What it does |
 | --- | --- |
-| `build` / `watch` | Graph file; watch adds summaries |
-| `daemon` | Watch + questions on stdin |
-| `show` / `search` | Inspect saved graph |
-| `llm-check` | Probe configured model |
-| `analyse` / `context` | Intent or full pack |
-| `eval-intent` / `eval-context` | Regression on shop fixture |
+| `build <root> --out <graph>` | Parse the repo and write the graph. No model call. |
+| `watch <root> --out <graph>` | Rebuild on file events and fill summaries. |
+| `show <graph> [--kind KIND] [--node ID]` | Print nodes, or one node's edges and dependents. |
+| `search <graph> <query>` | Print node ids from the in-graph term index. |
+| `llm-check` | Call the configured model once and print `CallStats`. |
+| `analyse <graph> "<question>" [--file PATH] [--json]` | Return an `Intent`. |
+| `context <graph> "<question>" --root <repo> [--md \| --json] [--budget N] [--out FILE]` | Return a `ContextPack`. |
+| `eval-intent <graph> [--set PATH] [--json]` | Score the labelled shop questions. |
+| `eval-context <fixture> [--json]` | Plant bugs in a temp copy and print recall. |
 
----
+Config precedence for the model is built-in defaults, then `[llm]` in `./gatekeeper.toml`, then `GATEKEEPER_LLM_PROVIDER`, `GATEKEEPER_LLM_MODEL`, and `GATEKEEPER_LLM_BASE_URL`. The default provider is local Ollama with `qwen2.5-coder:3b`. This project uses Groq through the same client. More detail is in `gatekeeper-graph/docs/llm.md` and `gatekeeper-graph/docs/context.md`.
+
+## What is implemented
+
+```mermaid
+flowchart TB
+  subgraph done [Implemented]
+    parse["JS and TS parser"]
+    graph["Schema v2 graph, references, flows, search terms"]
+    watch["Watch and full rebuild"]
+    summaries["Summaries on watch"]
+    context["Intent and ContextPack"]
+  end
+  subgraph later [Not implemented]
+    jsx["JSX render, prop, hook, context, and test edges"]
+    incremental["Rebuild only the changed file"]
+    diagnosis["Diagnosis agent"]
+  end
+  done --> graphFile["sample-js.graph.json"]
+  later --> graphFile
+```
+
+Implemented in `gatekeeper-graph`:
+
+- Parser for `.js`, `.jsx`, `.mjs`, `.cjs`, `.ts`, `.mts`, `.cts`, and `.tsx`. `.d.ts` is skipped. Line numbers outside the parser are 1-based.
+- Extractor and resolver for files, modules, symbols, imports, re-exports, calls, references, and value flow. Relative imports, `jsconfig` aliases, and barrel re-exports resolve. Unresolved dynamic imports stay on an `unresolved` edge.
+- Atomic graph writes, a reverse index, and `gatekeeper search` over names, paths, summaries, tokens, and literals.
+- Summaries on watch: symbols first, then file nodes, then module nodes. A failed model call keeps the previous summary and sets `stale`.
+- Context agent under `src/gatekeeper_graph/context/`. Tests live in `tests/context/` and use `tests/fixtures/shop`, not the live `sample-js` path.
+
+Not implemented:
+
+- JSX render, prop, hook, context, and test edges. `react_mini` is only a fixture. The edge type names exist, and the resolver does not emit those edges.
+- Incremental rebuilds. `incremental.py` is empty. `watch` rebuilds the whole repo.
+- The diagnosis agent. The hand-off writes a pack file. A later agent can register a handler.
 
 ## sample-js
 
-ESM till: discount 10%, tax 8%, receipt lines via `titleCase`. After recent fixes: `header` uses `CUSTOMER` as a string, prices coerced with `Number`, `checkout(label, prices)` argument order corrected. Expected run output includes `Hello Ada Lovelace (3 items)` and `Till: $17.01 Daily Total`.
+Vanilla ESM, no dependencies. `checkout` sums the prices, takes 10% off (`DISCOUNT_RATE`), then adds 8% tax (`TAX_RATE`). The receipt header greets Ada Lovelace. `titleCase` is re-exported through `src/utils/index.js`. `loadExtra` dynamically imports `./math.js`, and that import stays unresolved in the graph.
+
+Source files:
+
+- `src/main.js`
+- `src/constants.js`, `src/math.js`, `src/format.js`
+- `src/receipt.js`, `src/customer.js`, `src/summary.js`
+- `src/utils/string.js`, `src/utils/join.js`, `src/utils/index.js`
+- `src/kmp.js`

@@ -37,7 +37,19 @@ Every model call goes through `LLMClient.generate_structured`. The package defau
 
 The project `.env` supplies `GATEKEEPER_LLM_PROVIDER`, `GATEKEEPER_LLM_MODEL`, and `GROQ_API_KEY` when they are unset.
 
+```sh
+# macOS / Linux; run from gatekeeper-graph
+export GATEKEEPER_LLM_PROVIDER=langchain_groq
+export GATEKEEPER_LLM_MODEL=qwen/qwen3.8-27b
+export GROQ_API_KEY="<your key>"
+uv run gatekeeper context <graph> "<question>" --root <repo> --json
+```
+
 ```powershell
+# Windows PowerShell; run from gatekeeper-graph
+$env:GATEKEEPER_LLM_PROVIDER = "langchain_groq"
+$env:GATEKEEPER_LLM_MODEL = "qwen/qwen3.8-27b"
+$env:GROQ_API_KEY = "<your key>"
 uv run gatekeeper context <graph> "<question>" --root <repo> --json
 ```
 
