@@ -13,6 +13,7 @@ from gatekeeper_graph.builder import build_graph
 from gatekeeper_graph.context.agent import build_context
 from gatekeeper_graph.context.pack import ContextPack
 from gatekeeper_graph.llm.base import LLMClient
+from gatekeeper_graph.llm.stats import CallStats
 from gatekeeper_graph.store import save_graph
 
 
@@ -25,6 +26,7 @@ class ScenarioScore(BaseModel):
     pack_nodes: int
     tokens: int
     qwen_calls: int
+    model_tokens: int | None
     latency_ms: float
 
 
@@ -38,7 +40,8 @@ class ContextEvalReport(BaseModel):
         for item in self.scenarios:
             lines.append(
                 f"- {item.name} recall={item.recall} nodes={item.pack_nodes} "
-                f"tokens={item.tokens} qwen_calls={item.qwen_calls} "
+                f"pack_tokens={item.tokens} qwen_calls={item.qwen_calls} "
+                f"model_tokens={item.model_tokens} "
                 f"ms={item.latency_ms:.1f} {item.detail}"
             )
         lines.append("")
@@ -71,9 +74,9 @@ def _run(
     question = plant(root)
     graph_path = work / f"{name}.graph.json"
     save_graph(build_graph(root).graph, graph_path)
-    before = _calls(client)
+    measured = _MeasuredClient(client)
     started = time.perf_counter()
-    pack = build_context(question, graph_path, root, client)
+    pack = build_context(question, graph_path, root, measured)
     recall, detail = expect(pack)
     return ScenarioScore(
         name=name,
@@ -81,7 +84,8 @@ def _run(
         detail=str(detail),
         pack_nodes=len(pack.nodes),
         tokens=pack.budget.used,
-        qwen_calls=_calls(client) - before,
+        qwen_calls=measured.calls,
+        model_tokens=measured.tokens,
         latency_ms=(time.perf_counter() - started) * 1000,
     )
 
@@ -156,6 +160,33 @@ def _expect_line_for(pack: ContextPack) -> tuple[bool, str]:
     return ok, f"lineFor={line_role} titleCase={title_role}"
 
 
-def _calls(client: LLMClient) -> int:
-    calls = getattr(client, "calls", None)
-    return len(calls) if isinstance(calls, list) else 0
+class _MeasuredClient:
+    """Count requests at the provider interface and total reported token usage."""
+
+    def __init__(self, client: LLMClient) -> None:
+        self.client = client
+        self.calls = 0
+        self.tokens: int | None = 0
+
+    def generate_structured[T: BaseModel](
+        self, system: str, user: str, schema: type[T]
+    ) -> tuple[T, CallStats]:
+        self.calls += 1
+        result, stats = self.client.generate_structured(system, user, schema)
+        self._record(stats)
+        return result, stats
+
+    def generate_text(self, system: str, user: str) -> tuple[str, CallStats]:
+        self.calls += 1
+        result, stats = self.client.generate_text(system, user)
+        self._record(stats)
+        return result, stats
+
+    def is_available(self) -> bool:
+        return self.client.is_available()
+
+    def _record(self, stats: CallStats) -> None:
+        if self.tokens is None or stats.prompt_tokens is None or stats.output_tokens is None:
+            self.tokens = None
+        else:
+            self.tokens += stats.prompt_tokens + stats.output_tokens

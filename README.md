@@ -4,7 +4,7 @@ This folder has three pieces. `sample-js` is a small till app. `gatekeeper-graph
 
 Run every `uv` command from `gatekeeper-graph`. That directory is the Python project. Running them from `gatekeeper-data` makes `uv` miss the environment and makes relative paths point at the wrong place.
 
-Last check of `gatekeeper-graph` on 2026-11-06: `ruff` clean, `mypy` clean, **95 passed, 3 skipped**. The skipped tests call Groq and run only when the environment below is set.
+On November 18, 2026, the offline suite passed 98 tests, skipped one, and deselected three live-provider tests.
 
 ## Layout
 
@@ -15,7 +15,7 @@ flowchart LR
   graphFile --> contextAgent["context agent"]
   sampleJs --> contextAgent
   contextAgent --> pack["ContextPack JSON"]
-  pack --> diagnosis["diagnosis agent, not built yet"]
+  pack --> diagnosis["diagnose CLI"]
 ```
 
 ## Build and watch
@@ -165,6 +165,7 @@ uv run pytest -q
 | `llm-check` | Call the configured model once and print `CallStats`. |
 | `analyse <graph> "<question>" [--file PATH] [--json]` | Return an `Intent`. |
 | `context <graph> "<question>" --root <repo> [--md \| --json] [--budget N] [--out FILE]` | Return a `ContextPack`. |
+| `diagnose <pack> --root <repo> --baseline <known-good repo> --test <relative JS test>` | Rank changed symbols from the pack and print a JSON diagnosis. |
 | `eval-intent <graph> [--set PATH] [--json]` | Score the labelled shop questions. |
 | `eval-context <fixture> [--json]` | Plant bugs in a temp copy and print recall. |
 
@@ -180,11 +181,11 @@ flowchart TB
     watch["Watch and full rebuild"]
     summaries["Summaries on watch"]
     context["Intent and ContextPack"]
+    diagnosis["Baseline-backed CLI diagnosis"]
   end
   subgraph later [Not implemented]
     jsx["JSX render, prop, hook, context, and test edges"]
     incremental["Rebuild only the changed file"]
-    diagnosis["Diagnosis agent"]
   end
   done --> graphFile["sample-js.graph.json"]
   later --> graphFile
@@ -202,7 +203,42 @@ Not implemented:
 
 - JSX render, prop, hook, context, and test edges. `react_mini` is only a fixture. The edge type names exist, and the resolver does not emit those edges.
 - Incremental rebuilds. `incremental.py` is empty. `watch` rebuilds the whole repo.
-- The diagnosis agent. The hand-off writes a pack file. A later agent can register a handler.
+- Typed requirement, contract, and assumption nodes, the JSON-RPC daemon, and the VS Code sidebar.
+
+## Diagnosis demo
+
+From `gatekeeper-graph`, run the four planted scenarios with Node installed.
+
+```sh
+uv run pytest tests/test_diagnosis.py -v
+```
+
+Each scenario builds a graph from a broken copy, sends the bug report through `context`,
+and passes the resulting pack to `diagnose`. The diagnosis compares symbols in the pack with
+a known-good source tree and orders changed symbols by their context scores. Node runs the
+specified test before and after replacing the top symbol's source lines in a temporary copy.
+The JSON report includes the candidate list, graph gaps, test output, and a suggested replacement
+when the test changes from failing to passing. Exit codes are `0` for verified, `1` for
+unverified, and `2` for a command error. The probe expects tests that run with `node --test`
+without installed dependencies.
+
+The four fixtures cover discount rate, discount formula, receipt capitalization, and a receipt
+line throwing on an empty name. They demonstrate diagnosis from existing code and executable
+contracts expressed as tests. The Phase 1 build-time workflow, including prompt decomposition,
+decision capture, per-step smoke tests, and warnings, remains open.
+
+A local `qwen2.5-coder:3b` context evaluation retrieved the planted cause in all four cases.
+The three model-assisted cases took 1.55–6.75 seconds for context retrieval and reported
+331–674 model tokens per case. The explicit stack-frame case used the rule-based route.
+The token count sums the usage reported by successful provider responses. The diagnosis test
+suite separately verifies ranking and probes with the offline fallback.
+
+For the next evaluation, expand to 15–20 labeled system failures. On each case, run the same
+symptom and failing test against GateKeeper, the coding agent alone, and the agent with
+`CLAUDE.md`, decision files, and Git history. Give each run the same available revision history,
+start from fresh copies, and record the top three causes before revealing the label. Record time
+to root cause, test-verified fixes, model tokens, and added runtime per case. Use the proposal's
+stop rule of below 50% top-three accuracy or no gain over the `CLAUDE.md` baseline.
 
 ## sample-js
 
