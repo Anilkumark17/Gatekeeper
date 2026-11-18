@@ -145,12 +145,7 @@ def _expect_discount(pack: ContextPack) -> tuple[bool, str]:
 
 def _expect_rate(pack: ContextPack) -> tuple[bool, str]:
     present = "src/constants.js#DISCOUNT_RATE" in {node.id for node in pack.nodes}
-    gap = any("references" in gap.detail for gap in pack.gaps)
-    if present:
-        return True, "DISCOUNT_RATE in pack"
-    if gap:
-        return True, "missing references edges"
-    return False, "DISCOUNT_RATE missing and references edges exist"
+    return present, "DISCOUNT_RATE in pack" if present else "DISCOUNT_RATE missing"
 
 
 def _expect_line_for(pack: ContextPack) -> tuple[bool, str]:
