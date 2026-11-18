@@ -35,7 +35,16 @@ flowchart TD
 
 Every model call goes through `LLMClient.generate_structured`. The package default is the local Ollama client. Groq is the same client with environment settings, and the API key stays in the environment:
 
+```sh
+# macOS / Linux; run from gatekeeper-graph
+export GATEKEEPER_LLM_PROVIDER=langchain_groq
+export GATEKEEPER_LLM_MODEL=qwen/qwen3.8-27b
+export GROQ_API_KEY="<your key>"
+uv run gatekeeper context <graph> "<question>" --root <repo> --json
+```
+
 ```powershell
+# Windows PowerShell; run from gatekeeper-graph
 $env:GATEKEEPER_LLM_PROVIDER = "langchain_groq"
 $env:GATEKEEPER_LLM_MODEL = "qwen/qwen3.8-27b"
 $env:GROQ_API_KEY = "<your key>"

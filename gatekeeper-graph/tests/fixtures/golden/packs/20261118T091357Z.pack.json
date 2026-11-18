@@ -1,0 +1,623 @@
+{
+  "schema": "gatekeeper.context.v1",
+  "question": "explain `checkout`",
+  "intent": {
+    "question": "explain `checkout`",
+    "problem_type": "explain",
+    "observed": null,
+    "expected": null,
+    "key_phrases": [
+      "checkout",
+      "explain"
+    ],
+    "quoted_text": [],
+    "backtick_names": [
+      "checkout"
+    ],
+    "files": [],
+    "frames": [],
+    "confidence": "high",
+    "source": "rules"
+  },
+  "analysis": {
+    "route": "rules",
+    "fallback_reason": null,
+    "stats": null
+  },
+  "nodes": [
+    {
+      "id": "src/main.js#checkout",
+      "kind": "function",
+      "file": "src/main.js",
+      "range": [
+        8,
+        13
+      ],
+      "signature": "(label, prices)",
+      "summary": null,
+      "literals": [
+        " ",
+        "0"
+      ],
+      "role": "anchor",
+      "score": 0.63,
+      "hops": 0,
+      "snippet": {
+        "start": 8,
+        "end": 13,
+        "text": "export function checkout(label, prices) {\n  const subtotal = prices.reduce((sum, price) => add(sum, price), 0);\n  const discounted = applyDiscount(subtotal, DISCOUNT_RATE);\n  const total = applyTax(discounted, TAX_RATE);\n  return formatMoney(total) + \" \" + titleCase(label);\n}"
+      }
+    },
+    {
+      "id": "src/format.js#formatMoney",
+      "kind": "function",
+      "file": "src/format.js",
+      "range": [
+        3,
+        5
+      ],
+      "signature": "(amount)",
+      "summary": null,
+      "literals": [
+        "2",
+        ": $"
+      ],
+      "role": "upstream",
+      "score": 0.30500000000000005,
+      "hops": 1,
+      "snippet": {
+        "start": 3,
+        "end": 5,
+        "text": "export function formatMoney(amount) {\n  return `${APP_NAME}: $${amount.toFixed(2)}`;\n}"
+      }
+    },
+    {
+      "id": "src/main.js",
+      "kind": "file",
+      "file": "src/main.js",
+      "range": null,
+      "signature": "()",
+      "summary": null,
+      "literals": [
+        " ",
+        "./constants.js",
+        "./format.js",
+        "./math.js",
+        "./receipt.js",
+        "./summary.js",
+        "./utils/index.js",
+        "0",
+        "10",
+        "2.5",
+        "5",
+        "coffee",
+        "daily total",
+        "muffin",
+        "tea"
+      ],
+      "role": "file",
+      "score": 0.30500000000000005,
+      "hops": 1,
+      "snippet": null
+    },
+    {
+      "id": "src/math.js#add",
+      "kind": "function",
+      "file": "src/math.js",
+      "range": [
+        1,
+        3
+      ],
+      "signature": "(a, b)",
+      "summary": null,
+      "literals": [],
+      "role": "upstream",
+      "score": 0.30500000000000005,
+      "hops": 1,
+      "snippet": {
+        "start": 1,
+        "end": 3,
+        "text": "export function add(a, b) {\n  return a + b;\n}"
+      }
+    },
+    {
+      "id": "src/math.js#applyDiscount",
+      "kind": "function",
+      "file": "src/math.js",
+      "range": [
+        9,
+        11
+      ],
+      "signature": "(amount, rate)",
+      "summary": null,
+      "literals": [],
+      "role": "upstream",
+      "score": 0.30500000000000005,
+      "hops": 1,
+      "snippet": {
+        "start": 9,
+        "end": 11,
+        "text": "export function applyDiscount(amount, rate) {\n  return amount - amount * rate;\n}"
+      }
+    },
+    {
+      "id": "src/math.js#applyTax",
+      "kind": "function",
+      "file": "src/math.js",
+      "range": [
+        5,
+        7
+      ],
+      "signature": "(amount, rate)",
+      "summary": null,
+      "literals": [],
+      "role": "upstream",
+      "score": 0.30500000000000005,
+      "hops": 1,
+      "snippet": {
+        "start": 5,
+        "end": 7,
+        "text": "export function applyTax(amount, rate) {\n  return amount + amount * rate;\n}"
+      }
+    },
+    {
+      "id": "src/utils/string.js#titleCase",
+      "kind": "function",
+      "file": "src/utils/string.js",
+      "range": [
+        1,
+        3
+      ],
+      "signature": "(value)",
+      "summary": null,
+      "literals": [],
+      "role": "upstream",
+      "score": 0.30500000000000005,
+      "hops": 1,
+      "snippet": {
+        "start": 1,
+        "end": 3,
+        "text": "export function titleCase(value) {\n  return value.replace(/\\b\\w/g, (char) => char.toUpperCase());\n}"
+      }
+    },
+    {
+      "id": "src/constants.js#DISCOUNT_RATE",
+      "kind": "constant",
+      "file": "src/constants.js",
+      "range": [
+        2,
+        2
+      ],
+      "signature": "()",
+      "summary": null,
+      "literals": [
+        "0.1"
+      ],
+      "role": "upstream",
+      "score": 0.29000000000000004,
+      "hops": 1,
+      "snippet": {
+        "start": 2,
+        "end": 2,
+        "text": "export const DISCOUNT_RATE = 0.1;"
+      }
+    },
+    {
+      "id": "src/constants.js#TAX_RATE",
+      "kind": "constant",
+      "file": "src/constants.js",
+      "range": [
+        1,
+        1
+      ],
+      "signature": "()",
+      "summary": null,
+      "literals": [
+        "0.08"
+      ],
+      "role": "upstream",
+      "score": 0.29000000000000004,
+      "hops": 1,
+      "snippet": {
+        "start": 1,
+        "end": 1,
+        "text": "export const TAX_RATE = 0.08;"
+      }
+    },
+    {
+      "id": "src/receipt.js",
+      "kind": "file",
+      "file": "src/receipt.js",
+      "range": null,
+      "signature": "()",
+      "summary": null,
+      "literals": [
+        " ",
+        "./utils/index.js",
+        "2"
+      ],
+      "role": "file",
+      "score": 0.215,
+      "hops": 1,
+      "snippet": null
+    },
+    {
+      "id": "src/summary.js",
+      "kind": "file",
+      "file": "src/summary.js",
+      "range": null,
+      "signature": "()",
+      "summary": null,
+      "literals": [
+        " (",
+        " items)",
+        "./customer.js",
+        "./utils/index.js"
+      ],
+      "role": "file",
+      "score": 0.215,
+      "hops": 1,
+      "snippet": null
+    },
+    {
+      "id": "src/utils/index.js",
+      "kind": "file",
+      "file": "src/utils/index.js",
+      "range": null,
+      "signature": "()",
+      "summary": null,
+      "literals": [
+        "./join.js",
+        "./string.js"
+      ],
+      "role": "file",
+      "score": 0.215,
+      "hops": 1,
+      "snippet": null
+    },
+    {
+      "id": "src/constants.js",
+      "kind": "file",
+      "file": "src/constants.js",
+      "range": null,
+      "signature": "()",
+      "summary": null,
+      "literals": [
+        "0.08",
+        "0.1",
+        "Till"
+      ],
+      "role": "file",
+      "score": 0.185,
+      "hops": 1,
+      "snippet": null
+    },
+    {
+      "id": "src/format.js",
+      "kind": "file",
+      "file": "src/format.js",
+      "range": null,
+      "signature": "()",
+      "summary": null,
+      "literals": [
+        "./constants.js",
+        "2",
+        ": $"
+      ],
+      "role": "file",
+      "score": 0.185,
+      "hops": 1,
+      "snippet": null
+    },
+    {
+      "id": "src/math.js",
+      "kind": "file",
+      "file": "src/math.js",
+      "range": null,
+      "signature": "()",
+      "summary": null,
+      "literals": [],
+      "role": "file",
+      "score": 0.185,
+      "hops": 1,
+      "snippet": null
+    },
+    {
+      "id": "src/utils/string.js",
+      "kind": "file",
+      "file": "src/utils/string.js",
+      "range": null,
+      "signature": "()",
+      "summary": null,
+      "literals": [],
+      "role": "file",
+      "score": 0.185,
+      "hops": 1,
+      "snippet": null
+    }
+  ],
+  "edges": [
+    {
+      "from": "src/constants.js",
+      "to": "src/constants.js#DISCOUNT_RATE",
+      "type": "contains",
+      "file": "src/constants.js",
+      "line": 2
+    },
+    {
+      "from": "src/constants.js",
+      "to": "src/constants.js#TAX_RATE",
+      "type": "contains",
+      "file": "src/constants.js",
+      "line": 1
+    },
+    {
+      "from": "src/constants.js#DISCOUNT_RATE",
+      "to": "src/math.js#applyDiscount",
+      "type": "flows_into",
+      "file": "src/main.js",
+      "line": 10
+    },
+    {
+      "from": "src/constants.js#TAX_RATE",
+      "to": "src/math.js#applyTax",
+      "type": "flows_into",
+      "file": "src/main.js",
+      "line": 11
+    },
+    {
+      "from": "src/format.js",
+      "to": "src/format.js#formatMoney",
+      "type": "contains",
+      "file": "src/format.js",
+      "line": 3
+    },
+    {
+      "from": "src/format.js",
+      "to": "src/constants.js",
+      "type": "imports",
+      "file": "src/format.js",
+      "line": 1
+    },
+    {
+      "from": "src/main.js",
+      "to": "src/main.js#checkout",
+      "type": "calls",
+      "file": "src/main.js",
+      "line": 26
+    },
+    {
+      "from": "src/main.js",
+      "to": "src/main.js#checkout",
+      "type": "contains",
+      "file": "src/main.js",
+      "line": 8
+    },
+    {
+      "from": "src/main.js",
+      "to": "src/constants.js",
+      "type": "imports",
+      "file": "src/main.js",
+      "line": 1
+    },
+    {
+      "from": "src/main.js",
+      "to": "src/format.js",
+      "type": "imports",
+      "file": "src/main.js",
+      "line": 3
+    },
+    {
+      "from": "src/main.js",
+      "to": "src/math.js",
+      "type": "imports",
+      "file": "src/main.js",
+      "line": 2
+    },
+    {
+      "from": "src/main.js",
+      "to": "src/receipt.js",
+      "type": "imports",
+      "file": "src/main.js",
+      "line": 4
+    },
+    {
+      "from": "src/main.js",
+      "to": "src/summary.js",
+      "type": "imports",
+      "file": "src/main.js",
+      "line": 5
+    },
+    {
+      "from": "src/main.js",
+      "to": "src/utils/index.js",
+      "type": "imports",
+      "file": "src/main.js",
+      "line": 6
+    },
+    {
+      "from": "src/main.js#checkout",
+      "to": "src/format.js#formatMoney",
+      "type": "calls",
+      "file": "src/main.js",
+      "line": 12
+    },
+    {
+      "from": "src/main.js#checkout",
+      "to": "src/math.js#add",
+      "type": "calls",
+      "file": "src/main.js",
+      "line": 9
+    },
+    {
+      "from": "src/main.js#checkout",
+      "to": "src/math.js#applyDiscount",
+      "type": "calls",
+      "file": "src/main.js",
+      "line": 10
+    },
+    {
+      "from": "src/main.js#checkout",
+      "to": "src/math.js#applyTax",
+      "type": "calls",
+      "file": "src/main.js",
+      "line": 11
+    },
+    {
+      "from": "src/main.js#checkout",
+      "to": "src/utils/string.js#titleCase",
+      "type": "calls",
+      "file": "src/main.js",
+      "line": 12
+    },
+    {
+      "from": "src/main.js#checkout",
+      "to": "src/constants.js#DISCOUNT_RATE",
+      "type": "references",
+      "file": "src/main.js",
+      "line": 10
+    },
+    {
+      "from": "src/main.js#checkout",
+      "to": "src/constants.js#TAX_RATE",
+      "type": "references",
+      "file": "src/main.js",
+      "line": 11
+    },
+    {
+      "from": "src/math.js",
+      "to": "src/math.js#add",
+      "type": "contains",
+      "file": "src/math.js",
+      "line": 1
+    },
+    {
+      "from": "src/math.js",
+      "to": "src/math.js#applyDiscount",
+      "type": "contains",
+      "file": "src/math.js",
+      "line": 9
+    },
+    {
+      "from": "src/math.js",
+      "to": "src/math.js#applyTax",
+      "type": "contains",
+      "file": "src/math.js",
+      "line": 5
+    },
+    {
+      "from": "src/receipt.js",
+      "to": "src/utils/index.js",
+      "type": "imports",
+      "file": "src/receipt.js",
+      "line": 1
+    },
+    {
+      "from": "src/summary.js",
+      "to": "src/utils/index.js",
+      "type": "imports",
+      "file": "src/summary.js",
+      "line": 2
+    },
+    {
+      "from": "src/utils/index.js",
+      "to": "src/utils/string.js",
+      "type": "imports",
+      "file": "src/utils/index.js",
+      "line": 2
+    },
+    {
+      "from": "src/utils/string.js",
+      "to": "src/utils/string.js#titleCase",
+      "type": "contains",
+      "file": "src/utils/string.js",
+      "line": 1
+    }
+  ],
+  "paths": [],
+  "changes": [],
+  "tests": {
+    "mapped": {},
+    "failing": []
+  },
+  "gaps": [
+    {
+      "kind": "missing_summaries",
+      "detail": "symbol nodes have no summaries"
+    },
+    {
+      "kind": "no_changes_file",
+      "detail": "changes.jsonl is absent"
+    },
+    {
+      "kind": "no_tests_file",
+      "detail": "tests.json is absent"
+    }
+  ],
+  "trace": {
+    "src/constants.js": [
+      "expanded"
+    ],
+    "src/constants.js#DISCOUNT_RATE": [
+      "expanded"
+    ],
+    "src/constants.js#TAX_RATE": [
+      "expanded"
+    ],
+    "src/format.js": [
+      "expanded"
+    ],
+    "src/format.js#formatMoney": [
+      "expanded"
+    ],
+    "src/main.js": [
+      "expanded"
+    ],
+    "src/main.js#checkout": [
+      "shortlist",
+      "selected",
+      "expanded"
+    ],
+    "src/math.js": [
+      "expanded"
+    ],
+    "src/math.js#add": [
+      "expanded"
+    ],
+    "src/math.js#applyDiscount": [
+      "expanded"
+    ],
+    "src/math.js#applyTax": [
+      "expanded"
+    ],
+    "src/receipt.js": [
+      "expanded"
+    ],
+    "src/summary.js": [
+      "expanded"
+    ],
+    "src/utils/index.js": [
+      "expanded"
+    ],
+    "src/utils/string.js": [
+      "expanded"
+    ],
+    "src/utils/string.js#titleCase": [
+      "expanded"
+    ]
+  },
+  "budget": {
+    "limit": 3000,
+    "used": 582
+  },
+  "timings_ms": {
+    "index": 0.898958183825016,
+    "analyse": 0.31512463465332985,
+    "search": 0.20295800641179085,
+    "shortlist": 0.1299576833844185,
+    "select": 0.009207986295223236,
+    "expand": 0.06166566163301468,
+    "rank": 0.19462499767541885,
+    "budget": 1.535249873995781
+  }
+}

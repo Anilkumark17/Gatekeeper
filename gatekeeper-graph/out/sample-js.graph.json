@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "root": "C:/Users/anilk/Desktop/coding/Visualize/sample-js",
+  "root": "../sample-js",
   "nodes": {
     "src/constants.js": {
       "id": "src/constants.js",

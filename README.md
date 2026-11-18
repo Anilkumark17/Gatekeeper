@@ -26,13 +26,13 @@ flowchart TD
   parse --> extract["symbols, imports, exports, calls, references, flows"]
   extract --> resolve["relative paths, jsconfig aliases, barrels"]
   resolve --> graph["schema v2 graph.json"]
-  events["Windows file events"] --> debounce["300ms debounce"]
+  events["Filesystem events"] --> debounce["300ms debounce"]
   debounce --> parse
   graph --> summaries["symbol, file, then module summaries"]
   summaries --> save["atomic replace of the graph file"]
 ```
 
-`gatekeeper build` walks the repo once and does not call a model. `gatekeeper watch` writes the graph immediately, then rebuilds the whole repo when Windows reports `created`, `modified`, `deleted`, or `moved`. After each rebuild it fills summaries through `LLMClient` and keeps a summary when the content hash is unchanged. One save can emit several events; they are grouped for 300ms. Changes under `node_modules`, `dist`, `build`, `.git`, `coverage`, `.next`, `.turbo`, and `out` are ignored. `--out` inside the scanned repo exits 2.
+`gatekeeper build` walks the repo once and does not call a model. `gatekeeper watch` writes the graph immediately, then rebuilds the whole repo when the operating system reports a `created`, `modified`, `deleted`, or `moved` event. After each rebuild it fills summaries through `LLMClient` and keeps a summary when the content hash is unchanged. One save can emit several events; they are grouped for 300ms. Changes under `node_modules`, `dist`, `build`, `.git`, `coverage`, `.next`, `.turbo`, and `out` are ignored. `--out` inside the scanned repo exits 2.
 
 The graph is schema version 2. Node ids look like `src/main.js#checkout`, `module:src/main.js`, and `external:react`. Symbol nodes carry `tokens`, `literals`, `summary`, and `summary_hash`. Edges include `contains`, `imports`, `calls`, `references`, `flows_into`, and `unresolved`. JSON is sorted and has no timestamps.
 
@@ -64,19 +64,34 @@ Missing summaries, literals, `references` edges, `flows_into` edges, `search_ind
 
 ## How to run
 
-From `gatekeeper-graph`:
+Prerequisites: Python 3.12 or newer and [uv](https://docs.astral.sh/uv/). Node.js is needed only to run the sample app. The watcher uses `watchdog` and supports Windows, macOS, and Linux.
 
-```powershell
-cd C:\Users\anilk\Desktop\coding\Visualize\gatekeeper-graph
+From the repository root, enter the Python project. The relative paths in the examples below work from this directory on Windows, macOS, and Linux:
+
+```sh
+cd gatekeeper-graph
 uv sync --extra langchain
 ```
 
-Groq is selected only by the environment. The key is not stored in config, source, or logs.
+Groq is selected only by the environment. The key is not stored in config, source, or logs. Set these variables in your shell:
+
+```sh
+# macOS / Linux
+export GATEKEEPER_LLM_PROVIDER=langchain_groq
+export GATEKEEPER_LLM_MODEL=qwen/qwen3.8-27b
+export GROQ_API_KEY="<your key>"
+```
 
 ```powershell
+# Windows PowerShell
 $env:GATEKEEPER_LLM_PROVIDER = "langchain_groq"
 $env:GATEKEEPER_LLM_MODEL = "qwen/qwen3.8-27b"
 $env:GROQ_API_KEY = "<your key>"
+```
+
+Then run:
+
+```sh
 uv run gatekeeper llm-check
 ```
 
@@ -84,56 +99,56 @@ uv run gatekeeper llm-check
 
 Build the live graph without a model:
 
-```powershell
-uv run gatekeeper build C:\Users\anilk\Desktop\coding\Visualize\sample-js --out C:\Users\anilk\Desktop\coding\Visualize\gatekeeper-data\sample-js.graph.json
+```sh
+uv run gatekeeper build ../sample-js --out ../gatekeeper-data/sample-js.graph.json
 ```
 
 Watch the till app and store summaries:
 
-```powershell
-uv run gatekeeper watch C:\Users\anilk\Desktop\coding\Visualize\sample-js --out C:\Users\anilk\Desktop\coding\Visualize\gatekeeper-data\sample-js.graph.json
+```sh
+uv run gatekeeper watch ../sample-js --out ../gatekeeper-data/sample-js.graph.json
 ```
 
 Ctrl+C stops `watch`.
 
 Inspect and search that file:
 
-```powershell
-uv run gatekeeper show C:\Users\anilk\Desktop\coding\Visualize\gatekeeper-data\sample-js.graph.json --kind function
-uv run gatekeeper show C:\Users\anilk\Desktop\coding\Visualize\gatekeeper-data\sample-js.graph.json --node src/receipt.js#lineFor
-uv run gatekeeper search C:\Users\anilk\Desktop\coding\Visualize\gatekeeper-data\sample-js.graph.json titleCase
+```sh
+uv run gatekeeper show ../gatekeeper-data/sample-js.graph.json --kind function
+uv run gatekeeper show ../gatekeeper-data/sample-js.graph.json --node src/receipt.js#lineFor
+uv run gatekeeper search ../gatekeeper-data/sample-js.graph.json titleCase
 ```
 
 Classify a question. `--json` prints one `gatekeeper.analyse.v1` document. A bad path prints `{"ok": false, "error": "..."}` and exits 2.
 
-```powershell
-uv run gatekeeper analyse C:\Users\anilk\Desktop\coding\Visualize\gatekeeper-data\sample-js.graph.json "the receipt shows customer names in the wrong case" --json
+```sh
+uv run gatekeeper analyse ../gatekeeper-data/sample-js.graph.json "the receipt shows customer names in the wrong case" --json
 ```
 
 Build a context pack. `--md` prints ranked nodes, paths, snippets, and gaps. `--json` prints one `gatekeeper.context.v1` document. `--root` is the repo the snippets are read from, and it is required.
 
-```powershell
-uv run gatekeeper context C:\Users\anilk\Desktop\coding\Visualize\gatekeeper-data\sample-js.graph.json "the receipt shows customer names in the wrong case" --root C:\Users\anilk\Desktop\coding\Visualize\sample-js --md
+```sh
+uv run gatekeeper context ../gatekeeper-data/sample-js.graph.json "the receipt shows customer names in the wrong case" --root ../sample-js --md
 ```
 
-The same command also writes `gatekeeper-data\packs\<timestamp>.pack.json`. `--out pack.json` writes a second copy. `--budget 3000` is the default token budget. `--file src/receipt.js` adds that file when it exists in the graph. `--write-index` stores `search_index.json` beside the graph.
+The same command also writes `../gatekeeper-data/packs/<timestamp>.pack.json`. `--out pack.json` writes a second copy. `--budget 3000` is the default token budget. `--file src/receipt.js` adds that file when it exists in the graph. `--write-index` stores `search_index.json` beside the graph.
 
-The shop fixture is the copy tests use. It does not require the live `sample-js` tree. In PowerShell, a backtick inside double quotes is an escape, so put a question that contains a backtick in single quotes:
+The shop fixture is the copy tests use. It does not require the live `sample-js` tree. Put questions that contain backticks in single quotes so the command works in PowerShell and POSIX shells:
 
-```powershell
-uv run gatekeeper analyse tests\fixtures\golden\shop.graph.json 'explain `checkout`' --json
-uv run gatekeeper context tests\fixtures\golden\shop.graph.json 'explain `checkout`' --root tests\fixtures\shop --md
+```sh
+uv run gatekeeper analyse tests/fixtures/golden/shop.graph.json 'explain `checkout`' --json
+uv run gatekeeper context tests/fixtures/golden/shop.graph.json 'explain `checkout`' --root tests/fixtures/shop --md
 ```
 
 Run the till app itself:
 
-```powershell
-node C:\Users\anilk\Desktop\coding\Visualize\sample-js\src\main.js
+```sh
+node ../sample-js/src/main.js
 ```
 
 Check the package:
 
-```powershell
+```sh
 uv run ruff check .
 uv run mypy
 uv run pytest -q

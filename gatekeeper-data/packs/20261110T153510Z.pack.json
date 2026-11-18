@@ -1,0 +1,680 @@
+{
+  "schema": "gatekeeper.context.v1",
+  "question": "customer names show in the wrong case on the receipt",
+  "intent": {
+    "question": "customer names show in the wrong case on the receipt",
+    "problem_type": "bug",
+    "observed": "customer names show in the wrong case",
+    "expected": null,
+    "key_phrases": [
+      "customer names",
+      "receipt"
+    ],
+    "quoted_text": [],
+    "backtick_names": [],
+    "files": [],
+    "frames": [],
+    "confidence": "medium",
+    "source": "llm"
+  },
+  "analysis": {
+    "route": "llm",
+    "fallback_reason": null,
+    "stats": {
+      "backend": "ollama_http",
+      "model": "qwen2.5-coder:3b",
+      "prompt_tokens": 445,
+      "output_tokens": 127,
+      "total_ms": 8428.923625,
+      "load_ms": 8.141667,
+      "retries": 0
+    }
+  },
+  "nodes": [
+    {
+      "id": "src/utils/string.js#titleCase",
+      "kind": "function",
+      "file": "src/utils/string.js",
+      "range": [
+        1,
+        3
+      ],
+      "signature": "(value)",
+      "summary": "This function converts the first letter of each word in a string to uppercase.",
+      "literals": [],
+      "role": "symptom",
+      "score": 0.69,
+      "hops": 0,
+      "snippet": {
+        "start": 1,
+        "end": 3,
+        "text": "export function titleCase(value) {\n  return value.replace(/\\b\\w/g, (char) => char.toUpperCase());\n}"
+      }
+    },
+    {
+      "id": "src/constants.js#APP_NAME",
+      "kind": "constant",
+      "file": "src/constants.js",
+      "range": [
+        3,
+        3
+      ],
+      "signature": "()",
+      "summary": "This constant defines the application name as 'Till'.",
+      "literals": [
+        "Till"
+      ],
+      "role": "symptom",
+      "score": 0.66,
+      "hops": 0,
+      "snippet": {
+        "start": 3,
+        "end": 3,
+        "text": "export const APP_NAME = \"Till\";"
+      }
+    },
+    {
+      "id": "src/receipt.js#receiptLines",
+      "kind": "function",
+      "file": "src/receipt.js",
+      "range": [
+        7,
+        9
+      ],
+      "signature": "(items)",
+      "summary": "The `receiptLines` function takes an array of items and returns a new array with each item transformed into a line using the `lineFor` function.",
+      "literals": [],
+      "role": "downstream",
+      "score": 0.64,
+      "hops": 1,
+      "snippet": {
+        "start": 7,
+        "end": 9,
+        "text": "export function receiptLines(items) {\n  return items.map(lineFor);\n}"
+      }
+    },
+    {
+      "id": "src/customer.js#CUSTOMER",
+      "kind": "constant",
+      "file": "src/customer.js",
+      "range": [
+        1,
+        1
+      ],
+      "signature": "()",
+      "summary": "This JavaScript file exports a constant named CUSTOMER with the value 'ada lovelace'.",
+      "literals": [
+        "ada lovelace"
+      ],
+      "role": "symptom",
+      "score": 0.63,
+      "hops": 0,
+      "snippet": {
+        "start": 1,
+        "end": 1,
+        "text": "export const CUSTOMER = \"ada lovelace\";"
+      }
+    },
+    {
+      "id": "src/format.js#formatMoney",
+      "kind": "function",
+      "file": "src/format.js",
+      "range": [
+        3,
+        5
+      ],
+      "signature": "(amount)",
+      "summary": "This function formats a given amount into a string with the company name and two decimal places.",
+      "literals": [
+        "2",
+        ": $"
+      ],
+      "role": "symptom",
+      "score": 0.63,
+      "hops": 0,
+      "snippet": {
+        "start": 3,
+        "end": 5,
+        "text": "export function formatMoney(amount) {\n  return `${APP_NAME}: $${amount.toFixed(2)}`;\n}"
+      }
+    },
+    {
+      "id": "src/receipt.js#lineFor",
+      "kind": "function",
+      "file": "src/receipt.js",
+      "range": [
+        3,
+        5
+      ],
+      "signature": "(item)",
+      "summary": "This function takes an item object as input and returns a string formatted as the item's name in title case followed by its price rounded to two decimal places.",
+      "literals": [
+        " ",
+        "2"
+      ],
+      "role": "symptom",
+      "score": 0.63,
+      "hops": 0,
+      "snippet": {
+        "start": 3,
+        "end": 5,
+        "text": "export function lineFor(item) {\n  return titleCase(item.name) + \" \" + item.price.toFixed(2);\n}"
+      }
+    },
+    {
+      "id": "src/summary.js#header",
+      "kind": "function",
+      "file": "src/summary.js",
+      "range": [
+        8,
+        10
+      ],
+      "signature": "(items)",
+      "summary": "This function generates a header string that includes the customer's title case name and the total number of items in the provided list.",
+      "literals": [
+        " (",
+        " items)"
+      ],
+      "role": "downstream",
+      "score": 0.42463430133086466,
+      "hops": 1,
+      "snippet": {
+        "start": 8,
+        "end": 10,
+        "text": "export function header(items) {\n  return greet(titleCase(CUSTOMER)) + \" (\" + itemCount(items) + \" items)\";\n}"
+      }
+    },
+    {
+      "id": "src/constants.js",
+      "kind": "file",
+      "file": "src/constants.js",
+      "range": null,
+      "signature": "()",
+      "summary": "This JavaScript file defines constants for the application name, discount rate, and tax rate.",
+      "literals": [
+        "0.08",
+        "0.1",
+        "Till"
+      ],
+      "role": "file",
+      "score": 0.31000000000000005,
+      "hops": 0,
+      "snippet": null
+    },
+    {
+      "id": "src/customer.js",
+      "kind": "file",
+      "file": "src/customer.js",
+      "range": null,
+      "signature": "()",
+      "summary": "This JavaScript file defines a constant CUSTOMER with the value 'ada lovelace' and a function greet that returns a greeting message.",
+      "literals": [
+        "Hello ",
+        "ada lovelace"
+      ],
+      "role": "file",
+      "score": 0.31000000000000005,
+      "hops": 0,
+      "snippet": null
+    },
+    {
+      "id": "src/format.js",
+      "kind": "file",
+      "file": "src/format.js",
+      "range": null,
+      "signature": "()",
+      "summary": "This function formats a given amount into a string with the company name and two decimal places.",
+      "literals": [
+        "./constants.js",
+        "2",
+        ": $"
+      ],
+      "role": "file",
+      "score": 0.31000000000000005,
+      "hops": 0,
+      "snippet": null
+    },
+    {
+      "id": "src/receipt.js",
+      "kind": "file",
+      "file": "src/receipt.js",
+      "range": null,
+      "signature": "()",
+      "summary": "This JavaScript file defines two functions: `lineFor` and `receiptLines`. The `lineFor` function formats an item's name and price, while `receiptLines` maps an array of items to their formatted lines.",
+      "literals": [
+        " ",
+        "./utils/index.js",
+        "2"
+      ],
+      "role": "file",
+      "score": 0.31000000000000005,
+      "hops": 0,
+      "snippet": null
+    },
+    {
+      "id": "src/utils/string.js",
+      "kind": "file",
+      "file": "src/utils/string.js",
+      "range": null,
+      "signature": "()",
+      "summary": "This function converts the first letter of each word in a string to uppercase.",
+      "literals": [],
+      "role": "file",
+      "score": 0.31000000000000005,
+      "hops": 0,
+      "snippet": null
+    },
+    {
+      "id": "src/main.js#checkout",
+      "kind": "function",
+      "file": "src/main.js",
+      "range": [
+        8,
+        13
+      ],
+      "signature": "(label, prices)",
+      "summary": "This function calculates the total cost of items, applies a discount, and adds tax, then formats the result with the item's title.",
+      "literals": [
+        " ",
+        "0"
+      ],
+      "role": "downstream",
+      "score": 0.30500000000000005,
+      "hops": 1,
+      "snippet": {
+        "start": 8,
+        "end": 13,
+        "text": "export function checkout(label, prices) {\n  const subtotal = prices.reduce((sum, price) => add(sum, price), 0);\n  const discounted = applyDiscount(subtotal, DISCOUNT_RATE);\n  const total = applyTax(discounted, TAX_RATE);\n  return formatMoney(total) + \" \" + titleCase(label);\n}"
+      }
+    },
+    {
+      "id": "src/math.js",
+      "kind": "file",
+      "file": "src/math.js",
+      "range": null,
+      "signature": "()",
+      "summary": "This JavaScript file contains functions for performing basic arithmetic operations such as addition, applying discounts, and calculating taxes.",
+      "literals": [],
+      "role": "file",
+      "score": 0.215,
+      "hops": 1,
+      "snippet": null
+    },
+    {
+      "id": "src/utils/index.js",
+      "kind": "file",
+      "file": "src/utils/index.js",
+      "range": null,
+      "signature": "()",
+      "summary": "This file exports functions from the 'join' and 'string' modules.",
+      "literals": [
+        "./join.js",
+        "./string.js"
+      ],
+      "role": "file",
+      "score": 0.215,
+      "hops": 1,
+      "snippet": null
+    },
+    {
+      "id": "src/main.js",
+      "kind": "file",
+      "file": "src/main.js",
+      "range": null,
+      "signature": "()",
+      "summary": "This JavaScript code defines a checkout function that calculates the total cost of items, applies a discount, and adds tax, then formats the result with the item's title. It also includes constants, functions, and imports for handling discounts, taxes, formatting, and receipt lines.",
+      "literals": [
+        " ",
+        "./constants.js",
+        "./format.js",
+        "./math.js",
+        "./receipt.js",
+        "./summary.js",
+        "./utils/index.js",
+        "0",
+        "10",
+        "2.5",
+        "5",
+        "coffee",
+        "daily total",
+        "muffin",
+        "tea"
+      ],
+      "role": "file",
+      "score": 0.185,
+      "hops": 1,
+      "snippet": null
+    },
+    {
+      "id": "src/summary.js",
+      "kind": "file",
+      "file": "src/summary.js",
+      "range": null,
+      "signature": "()",
+      "summary": "This JavaScript file exports functions to generate a header string and count the number of items in a list, using utility functions from other modules.",
+      "literals": [
+        " (",
+        " items)",
+        "./customer.js",
+        "./utils/index.js"
+      ],
+      "role": "file",
+      "score": 0.185,
+      "hops": 1,
+      "snippet": null
+    }
+  ],
+  "edges": [
+    {
+      "from": "src/constants.js",
+      "to": "src/constants.js#APP_NAME",
+      "type": "contains",
+      "file": "src/constants.js",
+      "line": 3
+    },
+    {
+      "from": "src/customer.js",
+      "to": "src/customer.js#CUSTOMER",
+      "type": "contains",
+      "file": "src/customer.js",
+      "line": 1
+    },
+    {
+      "from": "src/customer.js#CUSTOMER",
+      "to": "src/utils/string.js#titleCase",
+      "type": "flows_into",
+      "file": "src/summary.js",
+      "line": 9
+    },
+    {
+      "from": "src/format.js",
+      "to": "src/format.js#formatMoney",
+      "type": "contains",
+      "file": "src/format.js",
+      "line": 3
+    },
+    {
+      "from": "src/format.js",
+      "to": "src/constants.js",
+      "type": "imports",
+      "file": "src/format.js",
+      "line": 1
+    },
+    {
+      "from": "src/format.js#formatMoney",
+      "to": "src/constants.js#APP_NAME",
+      "type": "references",
+      "file": "src/format.js",
+      "line": 4
+    },
+    {
+      "from": "src/main.js",
+      "to": "src/main.js#checkout",
+      "type": "calls",
+      "file": "src/main.js",
+      "line": 26
+    },
+    {
+      "from": "src/main.js",
+      "to": "src/receipt.js#receiptLines",
+      "type": "calls",
+      "file": "src/main.js",
+      "line": 24
+    },
+    {
+      "from": "src/main.js",
+      "to": "src/summary.js#header",
+      "type": "calls",
+      "file": "src/main.js",
+      "line": 23
+    },
+    {
+      "from": "src/main.js",
+      "to": "src/main.js#checkout",
+      "type": "contains",
+      "file": "src/main.js",
+      "line": 8
+    },
+    {
+      "from": "src/main.js",
+      "to": "src/constants.js",
+      "type": "imports",
+      "file": "src/main.js",
+      "line": 1
+    },
+    {
+      "from": "src/main.js",
+      "to": "src/format.js",
+      "type": "imports",
+      "file": "src/main.js",
+      "line": 3
+    },
+    {
+      "from": "src/main.js",
+      "to": "src/math.js",
+      "type": "imports",
+      "file": "src/main.js",
+      "line": 2
+    },
+    {
+      "from": "src/main.js",
+      "to": "src/receipt.js",
+      "type": "imports",
+      "file": "src/main.js",
+      "line": 4
+    },
+    {
+      "from": "src/main.js",
+      "to": "src/summary.js",
+      "type": "imports",
+      "file": "src/main.js",
+      "line": 5
+    },
+    {
+      "from": "src/main.js",
+      "to": "src/utils/index.js",
+      "type": "imports",
+      "file": "src/main.js",
+      "line": 6
+    },
+    {
+      "from": "src/main.js#checkout",
+      "to": "src/format.js#formatMoney",
+      "type": "calls",
+      "file": "src/main.js",
+      "line": 12
+    },
+    {
+      "from": "src/main.js#checkout",
+      "to": "src/utils/string.js#titleCase",
+      "type": "calls",
+      "file": "src/main.js",
+      "line": 12
+    },
+    {
+      "from": "src/receipt.js",
+      "to": "src/receipt.js#lineFor",
+      "type": "contains",
+      "file": "src/receipt.js",
+      "line": 3
+    },
+    {
+      "from": "src/receipt.js",
+      "to": "src/receipt.js#receiptLines",
+      "type": "contains",
+      "file": "src/receipt.js",
+      "line": 7
+    },
+    {
+      "from": "src/receipt.js",
+      "to": "src/utils/index.js",
+      "type": "imports",
+      "file": "src/receipt.js",
+      "line": 1
+    },
+    {
+      "from": "src/receipt.js#lineFor",
+      "to": "src/utils/string.js#titleCase",
+      "type": "calls",
+      "file": "src/receipt.js",
+      "line": 4
+    },
+    {
+      "from": "src/receipt.js#receiptLines",
+      "to": "src/receipt.js#lineFor",
+      "type": "references",
+      "file": "src/receipt.js",
+      "line": 8
+    },
+    {
+      "from": "src/summary.js",
+      "to": "src/summary.js#header",
+      "type": "contains",
+      "file": "src/summary.js",
+      "line": 8
+    },
+    {
+      "from": "src/summary.js",
+      "to": "src/customer.js",
+      "type": "imports",
+      "file": "src/summary.js",
+      "line": 1
+    },
+    {
+      "from": "src/summary.js",
+      "to": "src/utils/index.js",
+      "type": "imports",
+      "file": "src/summary.js",
+      "line": 2
+    },
+    {
+      "from": "src/summary.js#header",
+      "to": "src/utils/string.js#titleCase",
+      "type": "calls",
+      "file": "src/summary.js",
+      "line": 9
+    },
+    {
+      "from": "src/summary.js#header",
+      "to": "src/customer.js#CUSTOMER",
+      "type": "references",
+      "file": "src/summary.js",
+      "line": 9
+    },
+    {
+      "from": "src/utils/index.js",
+      "to": "src/utils/string.js",
+      "type": "imports",
+      "file": "src/utils/index.js",
+      "line": 2
+    },
+    {
+      "from": "src/utils/string.js",
+      "to": "src/utils/string.js#titleCase",
+      "type": "contains",
+      "file": "src/utils/string.js",
+      "line": 1
+    }
+  ],
+  "paths": [],
+  "changes": [],
+  "tests": {
+    "mapped": {},
+    "failing": []
+  },
+  "gaps": [
+    {
+      "kind": "no_changes_file",
+      "detail": "changes.jsonl is absent"
+    },
+    {
+      "kind": "no_tests_file",
+      "detail": "tests.json is absent"
+    }
+  ],
+  "trace": {
+    "src/constants.js": [
+      "expanded"
+    ],
+    "src/constants.js#APP_NAME": [
+      "shortlist",
+      "selected",
+      "expanded"
+    ],
+    "src/customer.js": [
+      "expanded"
+    ],
+    "src/customer.js#CUSTOMER": [
+      "shortlist",
+      "selected",
+      "expanded"
+    ],
+    "src/customer.js#greet": [
+      "shortlist"
+    ],
+    "src/format.js": [
+      "expanded"
+    ],
+    "src/format.js#formatMoney": [
+      "shortlist",
+      "selected",
+      "expanded"
+    ],
+    "src/main.js": [
+      "expanded"
+    ],
+    "src/main.js#ITEMS": [
+      "shortlist"
+    ],
+    "src/main.js#checkout": [
+      "expanded"
+    ],
+    "src/math.js": [
+      "expanded"
+    ],
+    "src/receipt.js": [
+      "expanded"
+    ],
+    "src/receipt.js#lineFor": [
+      "shortlist",
+      "selected",
+      "expanded"
+    ],
+    "src/receipt.js#receiptLines": [
+      "shortlist",
+      "expanded"
+    ],
+    "src/summary.js": [
+      "expanded"
+    ],
+    "src/summary.js#header": [
+      "shortlist",
+      "expanded"
+    ],
+    "src/utils/index.js": [
+      "expanded"
+    ],
+    "src/utils/string.js": [
+      "expanded"
+    ],
+    "src/utils/string.js#titleCase": [
+      "shortlist",
+      "selected",
+      "expanded"
+    ]
+  },
+  "budget": {
+    "limit": 3000,
+    "used": 622
+  },
+  "timings_ms": {
+    "index": 1.8370826728641987,
+    "analyse": 7181.29204120487,
+    "search": 4.8532080836594105,
+    "shortlist": 0.5983328446745872,
+    "select": 9626.595875248313,
+    "expand": 39.595292415469885,
+    "rank": 162.8292091190815,
+    "budget": 24.523334112018347
+  }
+}

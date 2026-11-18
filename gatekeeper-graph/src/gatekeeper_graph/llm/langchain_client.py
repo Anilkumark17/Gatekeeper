@@ -80,6 +80,10 @@ class LangChainClient:
                 structured = self._llm.with_structured_output(schema, method="json_schema")
                 result = structured.invoke(messages)
             except Exception as exc:
+                if _is_authentication_error(exc):
+                    raise LLMUnavailable(
+                        "Groq authentication failed; check that GROQ_API_KEY is valid and active"
+                    ) from exc
                 if _is_unavailable(exc):
                     if attempt >= self._config.retries:
                         raise LLMUnavailable(f"llm unreachable model={self._config.model}") from exc
@@ -115,6 +119,10 @@ class LangChainClient:
             try:
                 result = self._llm.invoke(messages)
             except Exception as exc:
+                if _is_authentication_error(exc):
+                    raise LLMUnavailable(
+                        "Groq authentication failed; check that GROQ_API_KEY is valid and active"
+                    ) from exc
                 if _is_unavailable(exc) and attempt >= self._config.retries:
                     raise LLMUnavailable(f"llm unreachable model={self._config.model}") from exc
                 if _is_unavailable(exc):
@@ -217,6 +225,10 @@ def _as_int(value: object) -> int | None:
 
 def _log_retry(provider: str, attempt: int) -> None:
     logger.info("llm retry backend=%s attempt=%s", provider, attempt + 1)
+
+
+def _is_authentication_error(exc: Exception) -> bool:
+    return type(exc).__name__ == "AuthenticationError"
 
 
 def _is_unavailable(exc: Exception) -> bool:
