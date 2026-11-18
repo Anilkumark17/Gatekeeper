@@ -13,6 +13,8 @@ from pydantic import BaseModel, ValidationError
 from gatekeeper_graph.builder import build_graph
 from gatekeeper_graph.context.commands import add_commands, dispatch
 from gatekeeper_graph.daemon import Daemon, write_update
+from gatekeeper_graph.diagnosis import add_command as add_diagnosis_command
+from gatekeeper_graph.diagnosis import diagnose
 from gatekeeper_graph.llm import LLMClient, load_config, make_client
 from gatekeeper_graph.llm.config import load_dotenv
 from gatekeeper_graph.llm.errors import LLMOutputInvalid, LLMUnavailable
@@ -56,8 +58,11 @@ def main(argv: list[str] | None = None) -> int:
     show.add_argument("--kind")
     show.add_argument("--node")
     add_commands(commands)
+    add_diagnosis_command(commands)
 
     args = parser.parse_args(argv)
+    if args.command == "diagnose":
+        return diagnose(args)
     handled = dispatch(args)
     if handled is not None:
         return handled
