@@ -42,7 +42,7 @@ reported token usage, patch-check result, and run time. Completed runs are reuse
 command is restarted. An infrastructure failure stops the run for diagnosis before retrying.
 
 ```sh
-GATEKEEPER_LLM_PROVIDER=ollama_http GATEKEEPER_LLM_MODEL=qwen2.5-coder:3b uv run gatekeeper benchmark --agent-model gpt-6.2-sol --effort medium --out /tmp/gatekeeper-comparison
+GATEKEEPER_LLM_PROVIDER=ollama_http GATEKEEPER_LLM_MODEL=qwen2.5-coder:3b GATEKEEPER_LLM_BASE_URL=http://127.0.0.1:11434 uv run gatekeeper benchmark --agent-model gpt-6.2-sol --effort medium --out /tmp/gatekeeper-comparison
 ```
 
 Use `--case case-01` with a separate output directory for a three-run smoke check.

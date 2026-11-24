@@ -1,0 +1,334 @@
+{
+  "context": {
+    "schema": "gatekeeper.context.v1",
+    "question": "Books borrowed yesterday are already shown as overdue.",
+    "intent": {
+      "question": "Books borrowed yesterday are already shown as overdue.",
+      "problem_type": "bug",
+      "observed": "books borrowed yesterday shown as overdue",
+      "expected": "books borrowed yesterday not shown as overdue",
+      "key_phrases": [
+        "books borrowed yesterday",
+        "overdue"
+      ],
+      "quoted_text": [],
+      "backtick_names": [],
+      "files": [],
+      "frames": [],
+      "confidence": "medium",
+      "source": "llm"
+    },
+    "analysis": {
+      "route": "llm",
+      "fallback_reason": null,
+      "stats": {
+        "backend": "ollama_http",
+        "model": "qwen2.5-coder:3b",
+        "prompt_tokens": 306,
+        "output_tokens": 43,
+        "total_ms": 1736.752166,
+        "load_ms": 23.7945,
+        "retries": 0
+      }
+    },
+    "nodes": [
+      {
+        "id": "src/loans.mjs#isOverdueBook",
+        "kind": "function",
+        "file": "src/loans.mjs",
+        "range": [
+          1,
+          3
+        ],
+        "signature": "(loan)",
+        "summary": null,
+        "literals": [
+          "0"
+        ],
+        "role": "symptom",
+        "score": 0.705,
+        "hops": 0,
+        "snippet": {
+          "start": 1,
+          "end": 3,
+          "text": "export function isOverdueBook(loan) {\n  return loan.daysLate > 0 && !loan.returned;\n}"
+        }
+      },
+      {
+        "id": "src/library.mjs#overdueBooks",
+        "kind": "function",
+        "file": "src/library.mjs",
+        "range": [
+          3,
+          5
+        ],
+        "signature": "(loans)",
+        "summary": null,
+        "literals": [],
+        "role": "symptom",
+        "score": 0.63,
+        "hops": 0,
+        "snippet": {
+          "start": 3,
+          "end": 5,
+          "text": "export function overdueBooks(loans) {\n  return loans.filter(isOverdueBook).map((loan) => loan.title);\n}"
+        }
+      },
+      {
+        "id": "src/library.mjs",
+        "kind": "file",
+        "file": "src/library.mjs",
+        "range": null,
+        "signature": "()",
+        "summary": null,
+        "literals": [
+          "./loans.mjs"
+        ],
+        "role": "file",
+        "score": 0.31000000000000005,
+        "hops": 0,
+        "snippet": null
+      },
+      {
+        "id": "src/loans.mjs",
+        "kind": "file",
+        "file": "src/loans.mjs",
+        "range": null,
+        "signature": "()",
+        "summary": null,
+        "literals": [
+          "0"
+        ],
+        "role": "file",
+        "score": 0.31000000000000005,
+        "hops": 0,
+        "snippet": null
+      },
+      {
+        "id": "benchmark.test.mjs",
+        "kind": "file",
+        "file": "benchmark.test.mjs",
+        "range": null,
+        "signature": "()",
+        "summary": null,
+        "literals": [
+          "./src/library.mjs",
+          "./src/loan.mjs",
+          "0",
+          "86400000",
+          "Recent",
+          "application behavior",
+          "node:assert/strict",
+          "node:test"
+        ],
+        "role": "file",
+        "score": 0.30500000000000005,
+        "hops": 1,
+        "snippet": null
+      },
+      {
+        "id": "external:node:assert",
+        "kind": "external",
+        "file": null,
+        "range": null,
+        "signature": "()",
+        "summary": null,
+        "literals": [],
+        "role": "file",
+        "score": 0.215,
+        "hops": 1,
+        "snippet": null
+      },
+      {
+        "id": "external:node:test",
+        "kind": "external",
+        "file": null,
+        "range": null,
+        "signature": "()",
+        "summary": null,
+        "literals": [],
+        "role": "file",
+        "score": 0.215,
+        "hops": 1,
+        "snippet": null
+      },
+      {
+        "id": "src/loan.mjs",
+        "kind": "file",
+        "file": "src/loan.mjs",
+        "range": null,
+        "signature": "()",
+        "summary": null,
+        "literals": [
+          "./dates.mjs",
+          "./policy.mjs"
+        ],
+        "role": "file",
+        "score": 0.215,
+        "hops": 1,
+        "snippet": null
+      }
+    ],
+    "edges": [
+      {
+        "from": "benchmark.test.mjs",
+        "to": "external:node:assert",
+        "type": "calls",
+        "file": "benchmark.test.mjs",
+        "line": 6
+      },
+      {
+        "from": "benchmark.test.mjs",
+        "to": "external:node:test",
+        "type": "calls",
+        "file": "benchmark.test.mjs",
+        "line": 5
+      },
+      {
+        "from": "benchmark.test.mjs",
+        "to": "src/library.mjs#overdueBooks",
+        "type": "calls",
+        "file": "benchmark.test.mjs",
+        "line": 6
+      },
+      {
+        "from": "benchmark.test.mjs",
+        "to": "external:node:assert",
+        "type": "imports",
+        "file": "benchmark.test.mjs",
+        "line": 2
+      },
+      {
+        "from": "benchmark.test.mjs",
+        "to": "external:node:test",
+        "type": "imports",
+        "file": "benchmark.test.mjs",
+        "line": 1
+      },
+      {
+        "from": "benchmark.test.mjs",
+        "to": "src/library.mjs",
+        "type": "imports",
+        "file": "benchmark.test.mjs",
+        "line": 3
+      },
+      {
+        "from": "benchmark.test.mjs",
+        "to": "src/loan.mjs",
+        "type": "imports",
+        "file": "benchmark.test.mjs",
+        "line": 4
+      },
+      {
+        "from": "benchmark.test.mjs",
+        "to": "external:node:assert",
+        "type": "references",
+        "file": "benchmark.test.mjs",
+        "line": 6
+      },
+      {
+        "from": "src/library.mjs",
+        "to": "src/library.mjs#overdueBooks",
+        "type": "contains",
+        "file": "src/library.mjs",
+        "line": 3
+      },
+      {
+        "from": "src/library.mjs",
+        "to": "src/loans.mjs",
+        "type": "imports",
+        "file": "src/library.mjs",
+        "line": 1
+      },
+      {
+        "from": "src/library.mjs#overdueBooks",
+        "to": "src/loans.mjs#isOverdueBook",
+        "type": "references",
+        "file": "src/library.mjs",
+        "line": 4
+      },
+      {
+        "from": "src/loans.mjs",
+        "to": "src/loans.mjs#isOverdueBook",
+        "type": "contains",
+        "file": "src/loans.mjs",
+        "line": 1
+      }
+    ],
+    "paths": [],
+    "changes": [],
+    "tests": {
+      "mapped": {},
+      "failing": []
+    },
+    "gaps": [
+      {
+        "kind": "missing_flows_into",
+        "detail": "missing flows_into edges"
+      },
+      {
+        "kind": "missing_summaries",
+        "detail": "symbol nodes have no summaries"
+      },
+      {
+        "kind": "no_changes_file",
+        "detail": "changes.jsonl is absent"
+      },
+      {
+        "kind": "no_tests_file",
+        "detail": "tests.json is absent"
+      }
+    ],
+    "trace": {
+      "benchmark.test.mjs": [
+        "expanded"
+      ],
+      "external:node:assert": [
+        "expanded"
+      ],
+      "external:node:test": [
+        "expanded"
+      ],
+      "src/library.mjs": [
+        "expanded"
+      ],
+      "src/library.mjs#overdueBooks": [
+        "shortlist",
+        "selected",
+        "expanded"
+      ],
+      "src/loan.mjs": [
+        "expanded"
+      ],
+      "src/loans.mjs": [
+        "expanded"
+      ],
+      "src/loans.mjs#isOverdueBook": [
+        "shortlist",
+        "selected",
+        "expanded"
+      ]
+    },
+    "budget": {
+      "limit": 3000,
+      "used": 403
+    },
+    "timings_ms": {
+      "index": 0.45591697562485933,
+      "analyse": 1776.8437090562657,
+      "search": 0.4659169935621321,
+      "shortlist": 0.3095829742960632,
+      "select": 0.029499991796910763,
+      "expand": 0.2887920127250254,
+      "rank": 0.44041703222319484,
+      "budget": 0.6187499966472387
+    }
+  },
+  "ranked_candidates": [],
+  "probe": {
+    "verified": false,
+    "before_exit_code": 1,
+    "before_output": "TAP version 13\n# Subtest: application behavior\nnot ok 1 - application behavior\n  ---\n  duration_ms: 1.197208\n  type: 'test'\n  location: '/private/var/folders/t4/t4f_62f17vq_jjr6k507nhzw0000gn/T/gatekeeper-probe-8_vvltx4/repo/benchmark.test.mjs:5:1'\n  failureType: 'testCodeFailure'\n  error: |-\n    Expected values to be strictly deep-equal:\n    + actual - expected\n    \n    + [\n    +   'Recent'\n    + ]\n    - []\n    \n  code: 'ERR_ASSERTION'\n  name: 'AssertionError'\n  expected:\n  actual:\n    0: 'Recent'\n  operator: 'deepStrictEqual'\n  stack: |-\n    TestContext.<anonymous> (file:///private/var/folders/t4/t4f_62f17vq_jjr6k507nhzw0000gn/T/gatekeeper-probe-8_vvltx4/repo/benchmark.test.mjs:6:8)\n    Test.runInAsyncScope (node:async_hooks:226:14)\n    Test.run (node:internal/test_runner/test:1402:25)\n    Test.start (node:internal/test_runner/test:1262:17)\n    startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)\n  ...\n1..1\n# tests 1\n# suites 0\n# pass 0\n# fail 1\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 59.89675\n"
+  },
+  "suggested_fix": null
+}

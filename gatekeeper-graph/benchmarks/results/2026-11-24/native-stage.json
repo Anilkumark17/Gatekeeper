@@ -1,0 +1,10 @@
+{
+  "cases": 15,
+  "context_recall": 0.8666666666666667,
+  "top_three_accuracy": 0.8666666666666667,
+  "verified_repairs": 13,
+  "median_stage_seconds": 2.057676625030581,
+  "median_successful_stage_seconds": 2.0903921669814736,
+  "median_model_tokens": 349,
+  "fallback_runs": 0
+}
