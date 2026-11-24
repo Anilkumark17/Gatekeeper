@@ -4,7 +4,7 @@ This folder has three pieces. `sample-js` is a small till app. `gatekeeper-graph
 
 Run every `uv` command from `gatekeeper-graph`. That directory is the Python project. Running them from `gatekeeper-data` makes `uv` miss the environment and makes relative paths point at the wrong place.
 
-On November 24, 2026, the offline suite passed 112 tests, skipped one, and deselected three live-provider tests.
+On November 24, 2026, the offline suite passed 124 tests, skipped one, and deselected three live-provider tests.
 
 ## Layout
 
@@ -165,7 +165,8 @@ uv run pytest -q
 | `llm-check` | Call the configured model once and print `CallStats`. |
 | `analyse <graph> "<question>" [--file PATH] [--json]` | Return an `Intent`. |
 | `context <graph> "<question>" --root <repo> [--md \| --json] [--budget N] [--out FILE]` | Return a `ContextPack`. |
-| `diagnose <pack> --root <repo> --baseline <known-good repo> --test <relative JS test>` | Rank changed symbols from the pack and print a JSON diagnosis. |
+| `diagnose <pack> --root <repo> --baseline <known-good repo> --test <relative JS test> [--out FILE]` | Rank changed symbols from the pack and probe with Node. |
+| `diagnose --vitest-report <report> --graph <graph> --root <repo> --baseline <known-good repo> [--test FILE] [--out FILE]` | Retrieve context from failed tests, probe with local Vitest, and write suggestions. |
 | `eval-intent <graph> [--set PATH] [--json]` | Score the labelled shop questions. |
 | `eval-context <fixture> [--json]` | Plant bugs in a temp copy and print recall. |
 
@@ -301,6 +302,53 @@ symptom and failing test against GateKeeper, the coding agent alone, and the age
 start from fresh copies, and record the top three causes before revealing the label. Record time
 to root cause, test-verified fixes, model tokens, and added runtime per case. Use the proposal's
 stop rule of below 50% top-three accuracy or no gain over the `CLAUDE.md` baseline.
+
+## Vitest diagnosis
+
+Vitest report input starts the workflow from failed assertion names, error messages, and stack
+traces. GateKeeper normalizes paths, retrieves context and contracts, ranks changed symbols,
+and runs the selected test file before and after restoring the top candidate.
+The probe uses the repository's installed `node_modules/vitest/vitest.mjs` and copies dependencies
+into the temporary checkout. Test and configuration files are copied with the app.
+
+A verified repair requires the original failed assertions to fail before the replacement and
+pass afterward. Skipped or missing assertions and unhandled errors leave the repair unverified.
+One test file is diagnosed per invocation. If several files failed, select one with `--test`.
+A report containing only collection errors is rejected because it has no failed assertions.
+
+Vitest input writes `suggestions.json` in the working directory by default. `--out` selects
+another path. The file is written atomically and includes ranked candidates, contract states,
+the suggested replacement, and the before and after assertion results under `vitest.runs`.
+Pack input writes a file when `--out` is supplied. Both modes also print JSON to stdout.
+
+The `shop_vitest` fixture overlays the existing shop source with a Vitest test, contract
+mapping, and a package manifest pinned to Vitest 5.0.5. From `gatekeeper-graph`, reproduce the
+discount failure and diagnosis with the following POSIX-shell commands. The initial test run
+exits 1 and writes the failure report.
+
+```sh
+demo_dir=$(mktemp -d)
+cp -R tests/fixtures/shop "$demo_dir/shop"
+cp -R tests/fixtures/shop_vitest/. "$demo_dir/shop/"
+npm install --prefix "$demo_dir/shop"
+sed -i.bak 's/DISCOUNT_RATE = 0.1;/DISCOUNT_RATE = 0.01;/' "$demo_dir/shop/src/constants.js"
+node "$demo_dir/shop/node_modules/vitest/vitest.mjs" run tests/discount.vitest.test.mjs --root "$demo_dir/shop" --reporter=json --outputFile="$demo_dir/vitest.json"
+uv run gatekeeper build "$demo_dir/shop" --out "$demo_dir/graph.json"
+uv run gatekeeper diagnose --vitest-report "$demo_dir/vitest.json" --graph "$demo_dir/graph.json" --root "$demo_dir/shop" --baseline tests/fixtures/shop --out "$demo_dir/suggestions.json"
+cat "$demo_dir/suggestions.json"
+```
+
+The verified fix restores `DISCOUNT_RATE` from 0.01 to 0.1. The Vitest assertion then observes
+97.20 instead of 106.92, and the discount contract's probe status is verified.
+To run the integration regression check using those installed dependencies:
+
+```sh
+GATEKEEPER_TEST_VITEST_MODULES="$demo_dir/shop/node_modules" uv run pytest tests/test_vitest.py -v
+```
+
+The integration test skips when that environment variable is absent. Report parsing and probe
+safeguard tests run without a Vitest installation. The runner and JSON options follow the
+[Vitest reporters documentation](https://vitest.dev/guide/reporters).
 
 ## sample-js
 

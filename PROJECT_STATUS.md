@@ -2,7 +2,7 @@
 
 **November 24, 2026 · `debug` branch**
 
-GateKeeper can take a bug report, find relevant JS/TS code, rank changed symbols, and check a suggested rollback against a failing test. This works end to end through the CLI on four planted bugs across four fixture apps. The shop now also traces a declared discount contract through the code and a test. The largest remaining commitments are capturing requirements and design decisions, integrating with the planned test runner and editor, and measuring whether GateKeeper improves debugging on a broader benchmark.
+GateKeeper can take a bug report, find relevant JS/TS code, rank changed symbols, and check a suggested rollback against a failing test. This works end to end through the CLI on four planted bugs across four fixture apps. The shop also traces a declared discount contract through the code and a test, including a workflow driven by a Vitest JSON failure report. The largest remaining commitments are capturing requirements and design decisions, completing the editor integration, and measuring whether GateKeeper improves debugging on a broader benchmark.
 
 ## What works today
 
@@ -11,11 +11,12 @@ GateKeeper can take a bug report, find relevant JS/TS code, rank changed symbols
 | Code graph | Local parsers build a deterministic JSON graph of files, symbols, imports, calls, references, and some value flow. Edges carry source locations. The file watcher rebuilds the graph after edits and can reuse summaries based on source hashes. |
 | Context agent | R1 turns a report into structured intent with a rules fallback. R2 uses a weighted search index, a shortlist, optional Qwen selection, graph expansion, and a token budget to build a `ContextPack`. |
 | Diagnosis | The CLI compares symbols in the pack with a supplied known-good source tree and ranks changed symbols by context score. It restores the top candidate's source lines in a temporary copy and reruns a supplied `node --test` file. When the test changes from failing to passing, the JSON report includes the suggested replacement. The source checkout is untouched by the replacement. |
-| Demo | The shop discount, booking expiry, library overdue list, and shipping weight cases each ranked the planted cause first and passed the rollback probe in the offline tests. The probe expects tests that run without installed dependencies. |
+| Demo | The shop discount, booking expiry, library overdue list, and shipping weight cases each ranked the planted cause first and passed the rollback probe in the offline tests. The Node cases run without dependencies. The additional Vitest integration uses installed dependencies in an isolated checkout. |
 | Contract trace | The shop discount rule is stored as a typed graph node linked to checkout, the discount rate and function, and a dedicated test. Diagnosis reports declared, failing, or verified evidence, with a separate status for the temporary repair. |
+| Vitest integration | The CLI reads a failure report, retrieves context from failed assertion names and errors, reruns the selected test file with local Vitest, and writes an atomic `suggestions.json` report. The discount assertion was reproduced failing and then passing after the repair. |
 | Local model | The recorded local Qwen 3B run retrieved all four planted causes in the separate shop-only retrieval suite. The three model-assisted retrievals took 1.55–6.75 seconds and reported 331–674 model tokens each. The explicit stack-frame case used rules. These figures cover context retrieval. |
 
-**Verification on November 24.** The offline pytest suite passed 112 tests, skipped one, and deselected three live-provider tests. Ruff and strict mypy passed. Checks ran in a temporary copy to preserve the existing README edit, generated graph, and untracked verification outputs. Local model figures come from the earlier [recorded demo results](README.md#diagnosis-demo).
+**Verification on November 24.** The offline pytest suite passed 124 tests, skipped one, and deselected three live-provider tests. The run included real Vitest 5.0.5 integration using the installed dependency directory. Ruff and strict mypy passed. Checks ran in a temporary copy to preserve the existing README edit, generated graph, and untracked verification outputs. Local model figures come from the earlier [recorded demo results](README.md#diagnosis-demo).
 
 ## Phase 2 milestone status
 
@@ -24,7 +25,7 @@ GateKeeper can take a bug report, find relevant JS/TS code, rank changed symbols
 | **M1 · Graph correctness and updates** | Partial | Value-flow direction is corrected in reverse indexes, graph expansion, and ranked paths. Method calls on known array or object constants produce references. Folder-level module grouping is open. Add JSX render, prop, hook, and context edges. Implement per-file updates and verify the result matches a full rebuild. |
 | **M2 · Context retrieval** | Implemented for the demo | Weighted BM25, identifier splitting, shortlist selection, graph expansion, and the versioned `ContextPack` are in place. The true cause was retrieved for all four cases in the shop-only retrieval suite. Broader recall and behavior when the cause is outside the graph remain to be evaluated. |
 | **M3 · Contracts and assumptions** | Partial | Typed contract declarations, explicit code and test links, and test-backed trace states now work for the discount example. Requirements, assumptions, decision capture, developer confirmation, and a visual status interface remain open. The trace reports an unmapped contract area explicitly. |
-| **M4 · Diagnosis and resolution** | Partial | Extend the baseline-backed CLI probe to accept Vitest JSON and write the planned `suggestions.json` artifact. Handle cases that the current same-symbol rollback cannot represent, such as added or renamed symbols and fixes that require multiple changes. The current workflow verifies one candidate and emits JSON on stdout. |
+| **M4 · Diagnosis and resolution** | Partial | Vitest JSON input, a local Vitest repair probe, and atomic `suggestions.json` output are implemented. Handle cases the current same-symbol rollback cannot represent, including added or renamed symbols and fixes requiring multiple changes. One test file and the top candidate are probed per invocation. |
 | **M5 · Daemon and VS Code** | Open | Build the JSON-RPC daemon and sidebar, then demonstrate the full report-to-diagnosis workflow inside VS Code. The existing CLI is already a usable integration point for an external harness. Claude Code hooks and MCP were deferred in Phase 2. |
 | **M6 · Comparative evaluation** | Preliminary | Assemble 15–20 real and seeded system failures. Run the coding agent alone, the agent with `CLAUDE.md`, decision files and Git history, and the GateKeeper-assisted workflow. Measure top-three accuracy, median time to root cause, fix pass rate, added tokens and runtime, map coverage, and the share of warnings that prove real. The proposal's stop rule is top-three accuracy below 50% or no gain over the documented-agent baseline. |
 
@@ -53,9 +54,10 @@ The discount contract milestone is complete. The rule is explicitly declared in 
 
 The value-flow and false-call corrections are complete. Regression checks isolate the flow path, exercise CLI impact queries, and cover imported arrays through a barrel export alongside callable arrow functions. Loading an existing graph refreshes its reverse index. Building a graph applies the call classification correction.
 
-1. **Integrate Vitest results** and write the planned `suggestions.json` output through the diagnosis workflow.
-2. **Start building the benchmark now.** Use it to test retrieval, ranking, and probing on realistic cases with several changed symbols. Keep the four planted cases as smoke tests.
-3. **Wire the proven workflow into VS Code and decide how much of the Phase 1 build-time workflow goes into the final submission.** If it remains in scope, demonstrate one feature request through decomposition, a recorded decision, a pre-build warning, and a smoke test.
+The Vitest milestone is complete for the discount case. A real JSON report led to the correct candidate and a passing rerun, with assertion and contract evidence saved in `suggestions.json`. This adds an integration case alongside the four-app Node diagnosis suite.
+
+1. **Start building the benchmark now.** Use it to test retrieval, ranking, and probing on realistic cases with several changed symbols. Keep the four planted cases as smoke tests.
+2. **Wire the proven workflow into VS Code and decide how much of the Phase 1 build-time workflow goes into the final submission.** If it remains in scope, demonstrate one feature request through decomposition, a recorded decision, a pre-build warning, and a smoke test.
 
 ## Sources
 
