@@ -123,3 +123,30 @@ class VitestRunner:
                 result.args, 2, result.stdout + "\nRequired test outcomes were not reproduced."
             )
         return result
+
+    def regression(self, root: Path) -> subprocess.CompletedProcess[str]:
+        path = root.parent / "vitest-regression.json"
+        result = subprocess.run(
+            [
+                "node",
+                str(root / "node_modules/vitest/vitest.mjs"),
+                "run",
+                "--reporter=json",
+                f"--outputFile={path}",
+            ],
+            cwd=root,
+            capture_output=True,
+            text=True,
+            timeout=60,
+            check=False,
+        )
+        report = VitestReport.model_validate_json(path.read_bytes())
+        passed = {
+            item.fullName
+            for suite in report.testResults
+            for item in suite.assertionResults
+            if item.status == "passed"
+        }
+        if not report.success or report.numUnhandledErrors or not self.required.issubset(passed):
+            return subprocess.CompletedProcess(result.args, 1, result.stdout, result.stderr)
+        return result

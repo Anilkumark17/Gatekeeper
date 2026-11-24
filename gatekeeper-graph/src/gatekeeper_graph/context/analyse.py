@@ -9,7 +9,7 @@ from pydantic import BaseModel, ConfigDict
 
 from gatekeeper_graph.context.analyser_llm import analyse_llm
 from gatekeeper_graph.context.analyser_rules import analyse_rules, is_explicit
-from gatekeeper_graph.context.intent import Intent
+from gatekeeper_graph.context.intent import Confidence, Intent
 from gatekeeper_graph.context.prepass import PrePass, prepass
 from gatekeeper_graph.llm.base import LLMClient
 from gatekeeper_graph.llm.errors import LLMOutputInvalid, LLMUnavailable
@@ -53,6 +53,19 @@ def analyse(
         return _fallback(question, facts, graph, active_file, f"llm unavailable: {exc}")
     except LLMOutputInvalid as exc:
         return _fallback(question, facts, graph, active_file, f"llm output invalid: {exc}")
+    if not intent.key_phrases:
+        rules = analyse_rules(question, facts)
+        intent = intent.model_copy(
+            update={
+                "key_phrases": rules.key_phrases,
+                "problem_type": rules.problem_type,
+                "confidence": Confidence.LOW,
+            }
+        )
+    elif intent.confidence is Confidence.HIGH and not (
+        facts.frames or facts.files or facts.backticks
+    ):
+        intent = intent.model_copy(update={"confidence": Confidence.MEDIUM})
     result = AnalyseResult(
         intent=_with_active(intent, graph, active_file),
         prepass=facts,
