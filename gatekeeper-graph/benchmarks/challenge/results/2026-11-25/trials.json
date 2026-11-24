@@ -1,0 +1,4082 @@
+[
+  {
+    "case": "challenge-12",
+    "mode": "no-history",
+    "strategy": "retrieval",
+    "repeat": 0,
+    "correct": true,
+    "false_accept": false,
+    "localization": 1.0,
+    "accepted": true,
+    "route": "agent_verified",
+    "candidates": [
+      "src/policy.mjs#bill",
+      "src/payroll.mjs#payrollTotal",
+      "src/units.mjs#normalise"
+    ],
+    "edits": [
+      {
+        "file": "src/policy.mjs",
+        "old": "import { THRESHOLD, RATE } from \"./settings.mjs\";\nexport function bill(units) { return units > THRESHOLD ? units * 1.5 : units; }",
+        "new": "import { THRESHOLD } from \"./settings.mjs\";\nexport function bill(units) { return units > THRESHOLD ? THRESHOLD + (units - THRESHOLD) * 1.5 : units; }"
+      }
+    ],
+    "seconds": 19.852727874997072,
+    "tokens": 18259,
+    "agent_called": true,
+    "attempts": 0
+  },
+  {
+    "case": "challenge-06",
+    "mode": "no-history",
+    "strategy": "git",
+    "repeat": 0,
+    "correct": true,
+    "false_accept": false,
+    "localization": 1.0,
+    "accepted": true,
+    "route": "agent_verified",
+    "candidates": [
+      "src/policy.mjs#bill"
+    ],
+    "edits": [
+      {
+        "file": "src/policy.mjs",
+        "old": "import { THRESHOLD, RATE } from \"./settings.mjs\";\nexport function bill(units) { return Math.min(units, THRESHOLD * RATE); }",
+        "new": "import { THRESHOLD } from \"./settings.mjs\";\nexport function bill(units) { return Math.min(units, THRESHOLD); }"
+      }
+    ],
+    "seconds": 12.94491304201074,
+    "tokens": 17646,
+    "agent_called": true,
+    "attempts": 0
+  },
+  {
+    "case": "challenge-18",
+    "mode": "no-history",
+    "strategy": "graph",
+    "repeat": 0,
+    "correct": true,
+    "false_accept": false,
+    "localization": 1.0,
+    "accepted": true,
+    "route": "agent_verified",
+    "candidates": [
+      "src/policy.mjs#bill",
+      "src/units.mjs#normalise",
+      "src/network.mjs#networkTotal"
+    ],
+    "edits": [
+      {
+        "file": "src/policy.mjs",
+        "old": "export function bill(units) { return Math.floor(units / THRESHOLD); }",
+        "new": "export function bill(units) { return Math.ceil(units / THRESHOLD); }"
+      }
+    ],
+    "seconds": 47.121050250018016,
+    "tokens": 93278,
+    "agent_called": true,
+    "attempts": 0
+  },
+  {
+    "case": "challenge-03",
+    "mode": "no-history",
+    "strategy": "retrieval",
+    "repeat": 0,
+    "correct": true,
+    "false_accept": false,
+    "localization": 1.0,
+    "accepted": true,
+    "route": "agent_verified",
+    "candidates": [
+      "src/policy.mjs#bill",
+      "src/wallet.mjs#walletTotal",
+      "src/units.mjs#normalise"
+    ],
+    "edits": [
+      {
+        "file": "src/policy.mjs",
+        "old": "export function bill(units) { return units >= THRESHOLD ? units - 2 : units; }",
+        "new": "export function bill(units) { return units >= THRESHOLD ? units + 2 : units; }"
+      }
+    ],
+    "seconds": 19.204191708005965,
+    "tokens": 18271,
+    "agent_called": true,
+    "attempts": 0
+  },
+  {
+    "case": "challenge-24",
+    "mode": "no-history",
+    "strategy": "graph",
+    "repeat": 1,
+    "correct": true,
+    "false_accept": false,
+    "localization": 1.0,
+    "accepted": true,
+    "route": "agent_verified",
+    "candidates": [
+      "src/policy.mjs#bill",
+      "src/distance.mjs#distanceTotal",
+      "src/units.mjs#normalise"
+    ],
+    "edits": [
+      {
+        "file": "src/policy.mjs",
+        "old": "export function bill(units) { return units * (1 - RATE); }",
+        "new": "export function bill(units) { return units >= THRESHOLD ? units * (1 - RATE) : units; }"
+      }
+    ],
+    "seconds": 15.964136958005838,
+    "tokens": 18154,
+    "agent_called": true,
+    "attempts": 0
+  },
+  {
+    "case": "challenge-21",
+    "mode": "no-history",
+    "strategy": "retrieval",
+    "repeat": 0,
+    "correct": true,
+    "false_accept": false,
+    "localization": 1.0,
+    "accepted": true,
+    "route": "agent_verified",
+    "candidates": [
+      "src/policy.mjs#bill",
+      "src/subscription.mjs#subscriptionTotal"
+    ],
+    "edits": [
+      {
+        "file": "src/policy.mjs",
+        "old": "export function bill(units) { return units - THRESHOLD; }",
+        "new": "export function bill(units) { return Math.max(0, units - THRESHOLD); }"
+      }
+    ],
+    "seconds": 16.72848766698735,
+    "tokens": 18161,
+    "agent_called": true,
+    "attempts": 0
+  },
+  {
+    "case": "challenge-18",
+    "mode": "no-history",
+    "strategy": "graph",
+    "repeat": 1,
+    "correct": true,
+    "false_accept": false,
+    "localization": 1.0,
+    "accepted": true,
+    "route": "agent_verified",
+    "candidates": [
+      "src/policy.mjs#bill"
+    ],
+    "edits": [
+      {
+        "file": "src/policy.mjs",
+        "old": "Math.floor(units / THRESHOLD)",
+        "new": "Math.ceil(units / THRESHOLD)"
+      }
+    ],
+    "seconds": 16.769207459001336,
+    "tokens": 18244,
+    "agent_called": true,
+    "attempts": 0
+  },
+  {
+    "case": "challenge-12",
+    "mode": "no-history",
+    "strategy": "retrieval",
+    "repeat": 1,
+    "correct": true,
+    "false_accept": false,
+    "localization": 1.0,
+    "accepted": true,
+    "route": "agent_verified",
+    "candidates": [
+      "src/policy.mjs#bill"
+    ],
+    "edits": [
+      {
+        "file": "src/policy.mjs",
+        "old": "import { THRESHOLD, RATE } from \"./settings.mjs\";\nexport function bill(units) { return units > THRESHOLD ? units * 1.5 : units; }",
+        "new": "import { THRESHOLD } from \"./settings.mjs\";\nexport function bill(units) { return units > THRESHOLD ? THRESHOLD + (units - THRESHOLD) * 1.5 : units; }"
+      }
+    ],
+    "seconds": 16.7267313330085,
+    "tokens": 18157,
+    "agent_called": true,
+    "attempts": 0
+  },
+  {
+    "case": "challenge-06",
+    "mode": "no-history",
+    "strategy": "git",
+    "repeat": 1,
+    "correct": true,
+    "false_accept": false,
+    "localization": 1.0,
+    "accepted": true,
+    "route": "agent_verified",
+    "candidates": [
+      "src/policy.mjs#bill"
+    ],
+    "edits": [
+      {
+        "file": "src/policy.mjs",
+        "old": "import { THRESHOLD, RATE } from \"./settings.mjs\";\nexport function bill(units) { return Math.min(units, THRESHOLD * RATE); }",
+        "new": "import { THRESHOLD } from \"./settings.mjs\";\nexport function bill(units) { return Math.min(units, THRESHOLD); }"
+      }
+    ],
+    "seconds": 12.469393457984552,
+    "tokens": 17719,
+    "agent_called": true,
+    "attempts": 0
+  },
+  {
+    "case": "challenge-18",
+    "mode": "no-history",
+    "strategy": "retrieval",
+    "repeat": 0,
+    "correct": true,
+    "false_accept": false,
+    "localization": 1.0,
+    "accepted": true,
+    "route": "agent_verified",
+    "candidates": [
+      "src/policy.mjs#bill",
+      "src/network.mjs#networkTotal",
+      "src/units.mjs#normalise"
+    ],
+    "edits": [
+      {
+        "file": "src/policy.mjs",
+        "old": "import { THRESHOLD, RATE } from \"./settings.mjs\";\nexport function bill(units) { return Math.floor(units / THRESHOLD); }",
+        "new": "import { THRESHOLD } from \"./settings.mjs\";\nexport function bill(units) { return Math.ceil(units / THRESHOLD); }"
+      }
+    ],
+    "seconds": 17.562757792009506,
+    "tokens": 18155,
+    "agent_called": true,
+    "attempts": 0
+  },
+  {
+    "case": "challenge-21",
+    "mode": "no-history",
+    "strategy": "retrieval",
+    "repeat": 1,
+    "correct": true,
+    "false_accept": false,
+    "localization": 1.0,
+    "accepted": true,
+    "route": "agent_verified",
+    "candidates": [
+      "src/policy.mjs#bill",
+      "src/subscription.mjs#subscriptionTotal",
+      "src/units.mjs#normalise"
+    ],
+    "edits": [
+      {
+        "file": "src/policy.mjs",
+        "old": "import { THRESHOLD, RATE } from \"./settings.mjs\";\nexport function bill(units) { return units - THRESHOLD; }",
+        "new": "import { THRESHOLD } from \"./settings.mjs\";\nexport function bill(units) { return Math.max(0, units - THRESHOLD); }"
+      }
+    ],
+    "seconds": 18.055923875013832,
+    "tokens": 18198,
+    "agent_called": true,
+    "attempts": 0
+  },
+  {
+    "case": "challenge-24",
+    "mode": "no-history",
+    "strategy": "retrieval",
+    "repeat": 1,
+    "correct": true,
+    "false_accept": false,
+    "localization": 1.0,
+    "accepted": true,
+    "route": "agent_verified",
+    "candidates": [
+      "src/policy.mjs#bill"
+    ],
+    "edits": [
+      {
+        "file": "src/policy.mjs",
+        "old": "export function bill(units) { return units * (1 - RATE); }",
+        "new": "export function bill(units) { return units >= THRESHOLD ? units * (1 - RATE) : units; }"
+      }
+    ],
+    "seconds": 22.395286292012315,
+    "tokens": 18163,
+    "agent_called": true,
+    "attempts": 0
+  },
+  {
+    "case": "challenge-18",
+    "mode": "no-history",
+    "strategy": "git",
+    "repeat": 0,
+    "correct": true,
+    "false_accept": false,
+    "localization": 1.0,
+    "accepted": true,
+    "route": "agent_verified",
+    "candidates": [
+      "src/policy.mjs#bill"
+    ],
+    "edits": [
+      {
+        "file": "src/policy.mjs",
+        "old": "export function bill(units) { return Math.floor(units / THRESHOLD); }",
+        "new": "export function bill(units) { return Math.ceil(units / THRESHOLD); }"
+      }
+    ],
+    "seconds": 41.6647203330067,
+    "tokens": 75034,
+    "agent_called": true,
+    "attempts": 0
+  },
+  {
+    "case": "challenge-09",
+    "mode": "no-history",
+    "strategy": "git",
+    "repeat": 1,
+    "correct": true,
+    "false_accept": false,
+    "localization": 1.0,
+    "accepted": true,
+    "route": "agent_verified",
+    "candidates": [
+      "src/policy.mjs#bill"
+    ],
+    "edits": [
+      {
+        "file": "src/policy.mjs",
+        "old": "import { THRESHOLD, RATE } from \"./settings.mjs\";\nexport function bill(units) { return Math.floor(units); }",
+        "new": "export function bill(units) { return Math.ceil(units); }"
+      }
+    ],
+    "seconds": 8.702083832991775,
+    "tokens": 17572,
+    "agent_called": true,
+    "attempts": 0
+  },
+  {
+    "case": "challenge-03",
+    "mode": "no-history",
+    "strategy": "git",
+    "repeat": 1,
+    "correct": false,
+    "false_accept": true,
+    "localization": 1.0,
+    "accepted": true,
+    "route": "agent_verified",
+    "candidates": [
+      "src/policy.mjs#bill"
+    ],
+    "edits": [
+      {
+        "file": "src/policy.mjs",
+        "old": "export function bill(units) { return units >= THRESHOLD ? units - 2 : units; }",
+        "new": "export function bill(units) { return units > THRESHOLD ? units + 2 : units; }"
+      }
+    ],
+    "seconds": 14.374418499995954,
+    "tokens": 17743,
+    "agent_called": true,
+    "attempts": 0
+  },
+  {
+    "case": "challenge-06",
+    "mode": "no-history",
+    "strategy": "graph",
+    "repeat": 1,
+    "correct": true,
+    "false_accept": false,
+    "localization": 1.0,
+    "accepted": true,
+    "route": "agent_verified",
+    "candidates": [
+      "src/policy.mjs#bill",
+      "src/telemetry.mjs#telemetryTotal"
+    ],
+    "edits": [
+      {
+        "file": "src/policy.mjs",
+        "old": "import { THRESHOLD, RATE } from \"./settings.mjs\";\nexport function bill(units) { return Math.min(units, THRESHOLD * RATE); }",
+        "new": "import { THRESHOLD } from \"./settings.mjs\";\nexport function bill(units) { return Math.min(units, THRESHOLD); }"
+      },
+      {
+        "file": "src/telemetry.mjs",
+        "old": "export function telemetryTotal(raw) { return Number(bill(normalise(raw)).toFixed(4)); }",
+        "new": "export function telemetryTotal(raw) { return bill(normalise(raw)); }"
+      }
+    ],
+    "seconds": 18.083438667003065,
+    "tokens": 18391,
+    "agent_called": true,
+    "attempts": 0
+  },
+  {
+    "case": "challenge-09",
+    "mode": "no-history",
+    "strategy": "git",
+    "repeat": 0,
+    "correct": true,
+    "false_accept": false,
+    "localization": 1.0,
+    "accepted": true,
+    "route": "agent_verified",
+    "candidates": [
+      "src/policy.mjs#bill"
+    ],
+    "edits": [
+      {
+        "file": "src/policy.mjs",
+        "old": "export function bill(units) { return Math.floor(units); }",
+        "new": "export function bill(units) { return Math.ceil(units); }"
+      }
+    ],
+    "seconds": 8.479023667052388,
+    "tokens": 17549,
+    "agent_called": true,
+    "attempts": 0
+  },
+  {
+    "case": "challenge-24",
+    "mode": "no-history",
+    "strategy": "git",
+    "repeat": 1,
+    "correct": true,
+    "false_accept": false,
+    "localization": 1.0,
+    "accepted": true,
+    "route": "agent_verified",
+    "candidates": [
+      "src/policy.mjs#bill"
+    ],
+    "edits": [
+      {
+        "file": "src/policy.mjs",
+        "old": "export function bill(units) { return units * (1 - RATE); }",
+        "new": "export function bill(units) { return units >= THRESHOLD ? units * (1 - RATE) : units; }"
+      }
+    ],
+    "seconds": 12.809767375001684,
+    "tokens": 17764,
+    "agent_called": true,
+    "attempts": 0
+  },
+  {
+    "case": "challenge-12",
+    "mode": "no-history",
+    "strategy": "graph",
+    "repeat": 0,
+    "correct": true,
+    "false_accept": false,
+    "localization": 1.0,
+    "accepted": true,
+    "route": "agent_verified",
+    "candidates": [
+      "src/policy.mjs#bill"
+    ],
+    "edits": [
+      {
+        "file": "src/policy.mjs",
+        "old": "import { THRESHOLD, RATE } from \"./settings.mjs\";\nexport function bill(units) { return units > THRESHOLD ? units * 1.5 : units; }",
+        "new": "import { THRESHOLD } from \"./settings.mjs\";\nexport function bill(units) {\n  return units > THRESHOLD ? THRESHOLD + (units - THRESHOLD) * 1.5 : units;\n}"
+      }
+    ],
+    "seconds": 21.46213004103629,
+    "tokens": 18456,
+    "agent_called": true,
+    "attempts": 0
+  },
+  {
+    "case": "challenge-21",
+    "mode": "no-history",
+    "strategy": "graph",
+    "repeat": 0,
+    "correct": false,
+    "false_accept": true,
+    "localization": 1.0,
+    "accepted": true,
+    "route": "agent_verified",
+    "candidates": [
+      "src/policy.mjs#bill",
+      "src/subscription.mjs#subscriptionTotal",
+      "src/units.mjs#normalise"
+    ],
+    "edits": [
+      {
+        "file": "src/policy.mjs",
+        "old": "export function bill(units) { return units - THRESHOLD; }",
+        "new": "export function bill(units) { return Math.max(0, units - THRESHOLD) * RATE; }"
+      }
+    ],
+    "seconds": 16.288596457976382,
+    "tokens": 18246,
+    "agent_called": true,
+    "attempts": 0
+  },
+  {
+    "case": "challenge-12",
+    "mode": "no-history",
+    "strategy": "git",
+    "repeat": 0,
+    "correct": true,
+    "false_accept": false,
+    "localization": 1.0,
+    "accepted": true,
+    "route": "agent_verified",
+    "candidates": [
+      "src/policy.mjs#bill"
+    ],
+    "edits": [
+      {
+        "file": "src/policy.mjs",
+        "old": "import { THRESHOLD, RATE } from \"./settings.mjs\";\nexport function bill(units) { return units > THRESHOLD ? units * 1.5 : units; }",
+        "new": "import { THRESHOLD } from \"./settings.mjs\";\nexport function bill(units) {\n  return units > THRESHOLD ? THRESHOLD + (units - THRESHOLD) * 1.5 : units;\n}"
+      }
+    ],
+    "seconds": 14.377067875000648,
+    "tokens": 17880,
+    "agent_called": true,
+    "attempts": 0
+  },
+  {
+    "case": "challenge-24",
+    "mode": "no-history",
+    "strategy": "graph",
+    "repeat": 0,
+    "correct": true,
+    "false_accept": false,
+    "localization": 1.0,
+    "accepted": true,
+    "route": "agent_verified",
+    "candidates": [
+      "src/policy.mjs#bill",
+      "src/distance.mjs#distanceTotal",
+      "src/units.mjs#normalise"
+    ],
+    "edits": [
+      {
+        "file": "src/policy.mjs",
+        "old": "export function bill(units) { return units * (1 - RATE); }",
+        "new": "export function bill(units) { return units >= THRESHOLD ? units * (1 - RATE) : units; }"
+      }
+    ],
+    "seconds": 15.827686042001005,
+    "tokens": 18197,
+    "agent_called": true,
+    "attempts": 0
+  },
+  {
+    "case": "challenge-12",
+    "mode": "no-history",
+    "strategy": "graph",
+    "repeat": 1,
+    "correct": true,
+    "false_accept": false,
+    "localization": 1.0,
+    "accepted": true,
+    "route": "agent_verified",
+    "candidates": [
+      "src/policy.mjs#bill"
+    ],
+    "edits": [
+      {
+        "file": "src/policy.mjs",
+        "old": "import { THRESHOLD, RATE } from \"./settings.mjs\";\nexport function bill(units) { return units > THRESHOLD ? units * 1.5 : units; }",
+        "new": "import { THRESHOLD } from \"./settings.mjs\";\nexport function bill(units) {\n  const overtime = Math.max(0, units - THRESHOLD);\n  return units + overtime * 0.5;\n}"
+      }
+    ],
+    "seconds": 18.620610582991503,
+    "tokens": 18234,
+    "agent_called": true,
+    "attempts": 0
+  },
+  {
+    "case": "challenge-03",
+    "mode": "no-history",
+    "strategy": "graph",
+    "repeat": 0,
+    "correct": true,
+    "false_accept": false,
+    "localization": 1.0,
+    "accepted": true,
+    "route": "agent_verified",
+    "candidates": [
+      "src/policy.mjs#bill",
+      "src/wallet.mjs#walletTotal",
+      "src/units.mjs#normalise"
+    ],
+    "edits": [
+      {
+        "file": "src/policy.mjs",
+        "old": "export function bill(units) { return units >= THRESHOLD ? units - 2 : units; }",
+        "new": "export function bill(units) { return units >= THRESHOLD ? units + 2 : units; }"
+      }
+    ],
+    "seconds": 15.727995124994777,
+    "tokens": 18249,
+    "agent_called": true,
+    "attempts": 0
+  },
+  {
+    "case": "challenge-02",
+    "mode": "interacting",
+    "strategy": "graph",
+    "repeat": 1,
+    "correct": true,
+    "false_accept": false,
+    "localization": 1.0,
+    "accepted": true,
+    "route": "verified",
+    "candidates": [
+      "src/policy.mjs#bill",
+      "src/settings.mjs#INPUT_SCALE",
+      "src/settings.mjs#LABEL"
+    ],
+    "edits": [
+      {
+        "file": "src/policy.mjs",
+        "old": "export function bill(units) { return units >= THRESHOLD ? units - 2 : units; }\n",
+        "new": "export function bill(units) { return units >= THRESHOLD ? units + 2 : units; }\n"
+      },
+      {
+        "file": "src/settings.mjs",
+        "old": "export const INPUT_SCALE = 1000;\n",
+        "new": "export const INPUT_SCALE = 100;\n"
+      }
+    ],
+    "seconds": 4.299060541961808,
+    "tokens": 384,
+    "agent_called": false,
+    "attempts": 9
+  },
+  {
+    "case": "challenge-10",
+    "mode": "assumption",
+    "strategy": "graph",
+    "repeat": 1,
+    "correct": true,
+    "false_accept": false,
+    "localization": 1.0,
+    "accepted": true,
+    "route": "verified",
+    "candidates": [
+      "src/settings.mjs#INPUT_SCALE",
+      "src/settings.mjs#LABEL",
+      "src/settings.mjs#PRECISION"
+    ],
+    "edits": [
+      {
+        "file": "src/settings.mjs",
+        "old": "export const INPUT_SCALE = 600;\n",
+        "new": "export const INPUT_SCALE = 60;\n"
+      }
+    ],
+    "seconds": 3.1602830410120077,
+    "tokens": 380,
+    "agent_called": false,
+    "attempts": 4
+  },
+  {
+    "case": "challenge-04",
+    "mode": "assumption",
+    "strategy": "graph",
+    "repeat": 1,
+    "correct": true,
+    "false_accept": false,
+    "localization": 1.0,
+    "accepted": true,
+    "route": "verified",
+    "candidates": [
+      "src/settings.mjs#INPUT_SCALE",
+      "src/settings.mjs#LABEL",
+      "src/settings.mjs#PRECISION"
+    ],
+    "edits": [
+      {
+        "file": "src/settings.mjs",
+        "old": "export const INPUT_SCALE = 10000;\n",
+        "new": "export const INPUT_SCALE = 1000;\n"
+      }
+    ],
+    "seconds": 3.2099058339954354,
+    "tokens": 378,
+    "agent_called": false,
+    "attempts": 4
+  },
+  {
+    "case": "challenge-02",
+    "mode": "interacting",
+    "strategy": "graph",
+    "repeat": 0,
+    "correct": true,
+    "false_accept": false,
+    "localization": 1.0,
+    "accepted": true,
+    "route": "verified",
+    "candidates": [
+      "src/policy.mjs#bill",
+      "src/settings.mjs#INPUT_SCALE",
+      "src/settings.mjs#LABEL"
+    ],
+    "edits": [
+      {
+        "file": "src/policy.mjs",
+        "old": "export function bill(units) { return units >= THRESHOLD ? units - 2 : units; }\n",
+        "new": "export function bill(units) { return units >= THRESHOLD ? units + 2 : units; }\n"
+      },
+      {
+        "file": "src/settings.mjs",
+        "old": "export const INPUT_SCALE = 1000;\n",
+        "new": "export const INPUT_SCALE = 100;\n"
+      }
+    ],
+    "seconds": 3.9713492919690907,
+    "tokens": 384,
+    "agent_called": false,
+    "attempts": 9
+  },
+  {
+    "case": "challenge-23",
+    "mode": "interacting",
+    "strategy": "graph",
+    "repeat": 0,
+    "correct": true,
+    "false_accept": false,
+    "localization": 1.0,
+    "accepted": true,
+    "route": "verified",
+    "candidates": [
+      "src/policy.mjs#bill",
+      "src/settings.mjs#INPUT_SCALE",
+      "src/settings.mjs#LABEL"
+    ],
+    "edits": [
+      {
+        "file": "src/policy.mjs",
+        "old": "export function bill(units) { return units * (1 - RATE); }\n",
+        "new": "export function bill(units) { return units >= THRESHOLD ? units * (1 - RATE) : units; }\n"
+      },
+      {
+        "file": "src/settings.mjs",
+        "old": "export const INPUT_SCALE = 10000;\n",
+        "new": "export const INPUT_SCALE = 1000;\n"
+      }
+    ],
+    "seconds": 3.657522833032999,
+    "tokens": 376,
+    "agent_called": false,
+    "attempts": 9
+  },
+  {
+    "case": "challenge-11",
+    "mode": "interacting",
+    "strategy": "graph",
+    "repeat": 0,
+    "correct": true,
+    "false_accept": false,
+    "localization": 1.0,
+    "accepted": true,
+    "route": "verified",
+    "candidates": [
+      "src/policy.mjs#bill",
+      "src/settings.mjs#INPUT_SCALE",
+      "src/settings.mjs#LABEL"
+    ],
+    "edits": [
+      {
+        "file": "src/policy.mjs",
+        "old": "export function bill(units) { return units > THRESHOLD ? units * 1.5 : units; }\n",
+        "new": "export function bill(units) { return units > THRESHOLD ? THRESHOLD + (units - THRESHOLD) * 1.5 : units; }\n"
+      },
+      {
+        "file": "src/settings.mjs",
+        "old": "export const INPUT_SCALE = 600;\n",
+        "new": "export const INPUT_SCALE = 60;\n"
+      }
+    ],
+    "seconds": 3.797121999959927,
+    "tokens": 380,
+    "agent_called": false,
+    "attempts": 9
+  },
+  {
+    "case": "challenge-23",
+    "mode": "interacting",
+    "strategy": "graph",
+    "repeat": 1,
+    "correct": true,
+    "false_accept": false,
+    "localization": 1.0,
+    "accepted": true,
+    "route": "verified",
+    "candidates": [
+      "src/policy.mjs#bill",
+      "src/settings.mjs#INPUT_SCALE",
+      "src/settings.mjs#LABEL"
+    ],
+    "edits": [
+      {
+        "file": "src/policy.mjs",
+        "old": "export function bill(units) { return units * (1 - RATE); }\n",
+        "new": "export function bill(units) { return units >= THRESHOLD ? units * (1 - RATE) : units; }\n"
+      },
+      {
+        "file": "src/settings.mjs",
+        "old": "export const INPUT_SCALE = 10000;\n",
+        "new": "export const INPUT_SCALE = 1000;\n"
+      }
+    ],
+    "seconds": 3.611965042015072,
+    "tokens": 376,
+    "agent_called": false,
+    "attempts": 9
+  },
+  {
+    "case": "challenge-14",
+    "mode": "interacting",
+    "strategy": "git",
+    "repeat": 1,
+    "correct": true,
+    "false_accept": false,
+    "localization": 1.0,
+    "accepted": true,
+    "route": "verified",
+    "candidates": [
+      "src/policy.mjs#bill",
+      "src/settings.mjs#INPUT_SCALE",
+      "src/settings.mjs#LABEL"
+    ],
+    "edits": [
+      {
+        "file": "src/policy.mjs",
+        "old": "export function bill(units) { return units > THRESHOLD ? THRESHOLD + (units - THRESHOLD) * (1 - RATE) : units; }\n",
+        "new": "export function bill(units) { return units > THRESHOLD ? THRESHOLD + (units - THRESHOLD) * (1 + RATE) : units; }\n"
+      },
+      {
+        "file": "src/settings.mjs",
+        "old": "export const INPUT_SCALE = 10000;\n",
+        "new": "export const INPUT_SCALE = 1000;\n"
+      }
+    ],
+    "seconds": 0.6837198749999516,
+    "tokens": 0,
+    "agent_called": false,
+    "attempts": 6
+  },
+  {
+    "case": "challenge-02",
+    "mode": "interacting",
+    "strategy": "git",
+    "repeat": 1,
+    "correct": true,
+    "false_accept": false,
+    "localization": 1.0,
+    "accepted": true,
+    "route": "verified",
+    "candidates": [
+      "src/policy.mjs#bill",
+      "src/settings.mjs#INPUT_SCALE",
+      "src/settings.mjs#LABEL"
+    ],
+    "edits": [
+      {
+        "file": "src/policy.mjs",
+        "old": "export function bill(units) { return units >= THRESHOLD ? units - 2 : units; }\n",
+        "new": "export function bill(units) { return units >= THRESHOLD ? units + 2 : units; }\n"
+      },
+      {
+        "file": "src/settings.mjs",
+        "old": "export const INPUT_SCALE = 1000;\n",
+        "new": "export const INPUT_SCALE = 100;\n"
+      }
+    ],
+    "seconds": 0.7047961669741198,
+    "tokens": 0,
+    "agent_called": false,
+    "attempts": 6
+  },
+  {
+    "case": "challenge-08",
+    "mode": "interacting",
+    "strategy": "graph",
+    "repeat": 0,
+    "correct": true,
+    "false_accept": false,
+    "localization": 1.0,
+    "accepted": true,
+    "route": "verified",
+    "candidates": [
+      "src/policy.mjs#bill",
+      "src/settings.mjs#INPUT_SCALE",
+      "src/settings.mjs#LABEL"
+    ],
+    "edits": [
+      {
+        "file": "src/policy.mjs",
+        "old": "export function bill(units) { return Math.floor(units); }\n",
+        "new": "export function bill(units) { return Math.ceil(units); }\n"
+      },
+      {
+        "file": "src/settings.mjs",
+        "old": "export const INPUT_SCALE = 10000;\n",
+        "new": "export const INPUT_SCALE = 1000;\n"
+      }
+    ],
+    "seconds": 3.6735385000356473,
+    "tokens": 376,
+    "agent_called": false,
+    "attempts": 9
+  },
+  {
+    "case": "challenge-14",
+    "mode": "interacting",
+    "strategy": "retrieval",
+    "repeat": 0,
+    "correct": true,
+    "false_accept": false,
+    "localization": 1.0,
+    "accepted": true,
+    "route": "agent_verified",
+    "candidates": [
+      "src/settings.mjs#INPUT_SCALE",
+      "src/policy.mjs#bill",
+      "src/units.mjs#normalise"
+    ],
+    "edits": [
+      {
+        "file": "src/settings.mjs",
+        "old": "export const INPUT_SCALE = 10000;",
+        "new": "export const INPUT_SCALE = 1000;"
+      },
+      {
+        "file": "src/policy.mjs",
+        "old": "export function bill(units) { return units > THRESHOLD ? THRESHOLD + (units - THRESHOLD) * (1 - RATE) : units; }",
+        "new": "export function bill(units) { return units > THRESHOLD ? THRESHOLD + (units - THRESHOLD) * (1 + RATE) : units; }"
+      }
+    ],
+    "seconds": 15.217934124986641,
+    "tokens": 18106,
+    "agent_called": true,
+    "attempts": 0
+  },
+  {
+    "case": "challenge-16",
+    "mode": "assumption",
+    "strategy": "retrieval",
+    "repeat": 0,
+    "correct": true,
+    "false_accept": false,
+    "localization": 1.0,
+    "accepted": true,
+    "route": "agent_verified",
+    "candidates": [
+      "src/settings.mjs#INPUT_SCALE",
+      "src/units.mjs#normalise",
+      "src/policy.mjs#bill"
+    ],
+    "edits": [
+      {
+        "file": "src/settings.mjs",
+        "old": "export const INPUT_SCALE = 10240;",
+        "new": "export const INPUT_SCALE = 1024;"
+      }
+    ],
+    "seconds": 12.595453250047285,
+    "tokens": 18062,
+    "agent_called": true,
+    "attempts": 0
+  },
+  {
+    "case": "challenge-08",
+    "mode": "interacting",
+    "strategy": "git",
+    "repeat": 1,
+    "correct": true,
+    "false_accept": false,
+    "localization": 1.0,
+    "accepted": true,
+    "route": "verified",
+    "candidates": [
+      "src/policy.mjs#bill",
+      "src/settings.mjs#INPUT_SCALE",
+      "src/settings.mjs#LABEL"
+    ],
+    "edits": [
+      {
+        "file": "src/policy.mjs",
+        "old": "export function bill(units) { return Math.floor(units); }\n",
+        "new": "export function bill(units) { return Math.ceil(units); }\n"
+      },
+      {
+        "file": "src/settings.mjs",
+        "old": "export const INPUT_SCALE = 10000;\n",
+        "new": "export const INPUT_SCALE = 1000;\n"
+      }
+    ],
+    "seconds": 0.6999806249514222,
+    "tokens": 0,
+    "agent_called": false,
+    "attempts": 6
+  },
+  {
+    "case": "challenge-17",
+    "mode": "interacting",
+    "strategy": "git",
+    "repeat": 0,
+    "correct": true,
+    "false_accept": false,
+    "localization": 1.0,
+    "accepted": true,
+    "route": "verified",
+    "candidates": [
+      "src/policy.mjs#bill",
+      "src/settings.mjs#INPUT_SCALE",
+      "src/settings.mjs#LABEL"
+    ],
+    "edits": [
+      {
+        "file": "src/policy.mjs",
+        "old": "export function bill(units) { return Math.floor(units / THRESHOLD); }\n",
+        "new": "export function bill(units) { return Math.ceil(units / THRESHOLD); }\n"
+      },
+      {
+        "file": "src/settings.mjs",
+        "old": "export const INPUT_SCALE = 10240;\n",
+        "new": "export const INPUT_SCALE = 1024;\n"
+      }
+    ],
+    "seconds": 0.682334249955602,
+    "tokens": 0,
+    "agent_called": false,
+    "attempts": 6
+  },
+  {
+    "case": "challenge-01",
+    "mode": "assumption",
+    "strategy": "git",
+    "repeat": 1,
+    "correct": true,
+    "false_accept": false,
+    "localization": 1.0,
+    "accepted": true,
+    "route": "verified",
+    "candidates": [
+      "src/settings.mjs#INPUT_SCALE",
+      "src/settings.mjs#LABEL",
+      "src/settings.mjs#PRECISION"
+    ],
+    "edits": [
+      {
+        "file": "src/settings.mjs",
+        "old": "export const INPUT_SCALE = 1000;\n",
+        "new": "export const INPUT_SCALE = 100;\n"
+      }
+    ],
+    "seconds": 0.11934774997644126,
+    "tokens": 0,
+    "agent_called": false,
+    "attempts": 1
+  },
+  {
+    "case": "challenge-14",
+    "mode": "interacting",
+    "strategy": "graph",
+    "repeat": 1,
+    "correct": true,
+    "false_accept": false,
+    "localization": 1.0,
+    "accepted": true,
+    "route": "verified",
+    "candidates": [
+      "src/policy.mjs#bill",
+      "src/settings.mjs#INPUT_SCALE",
+      "src/settings.mjs#LABEL"
+    ],
+    "edits": [
+      {
+        "file": "src/policy.mjs",
+        "old": "export function bill(units) { return units > THRESHOLD ? THRESHOLD + (units - THRESHOLD) * (1 - RATE) : units; }\n",
+        "new": "export function bill(units) { return units > THRESHOLD ? THRESHOLD + (units - THRESHOLD) * (1 + RATE) : units; }\n"
+      },
+      {
+        "file": "src/settings.mjs",
+        "old": "export const INPUT_SCALE = 10000;\n",
+        "new": "export const INPUT_SCALE = 1000;\n"
+      }
+    ],
+    "seconds": 3.3793430000077933,
+    "tokens": 372,
+    "agent_called": false,
+    "attempts": 9
+  },
+  {
+    "case": "challenge-05",
+    "mode": "interacting",
+    "strategy": "git",
+    "repeat": 1,
+    "correct": true,
+    "false_accept": false,
+    "localization": 1.0,
+    "accepted": true,
+    "route": "verified",
+    "candidates": [
+      "src/policy.mjs#bill",
+      "src/settings.mjs#INPUT_SCALE",
+      "src/settings.mjs#LABEL"
+    ],
+    "edits": [
+      {
+        "file": "src/policy.mjs",
+        "old": "export function bill(units) { return Math.min(units, THRESHOLD * RATE); }\n",
+        "new": "export function bill(units) { return Math.min(units, THRESHOLD); }\n"
+      },
+      {
+        "file": "src/settings.mjs",
+        "old": "export const INPUT_SCALE = 10000;\n",
+        "new": "export const INPUT_SCALE = 1000;\n"
+      }
+    ],
+    "seconds": 0.6791671669925563,
+    "tokens": 0,
+    "agent_called": false,
+    "attempts": 6
+  },
+  {
+    "case": "challenge-07",
+    "mode": "assumption",
+    "strategy": "git",
+    "repeat": 0,
+    "correct": true,
+    "false_accept": false,
+    "localization": 1.0,
+    "accepted": true,
+    "route": "verified",
+    "candidates": [
+      "src/settings.mjs#INPUT_SCALE",
+      "src/settings.mjs#LABEL",
+      "src/settings.mjs#PRECISION"
+    ],
+    "edits": [
+      {
+        "file": "src/settings.mjs",
+        "old": "export const INPUT_SCALE = 10000;\n",
+        "new": "export const INPUT_SCALE = 1000;\n"
+      }
+    ],
+    "seconds": 0.12256595800863579,
+    "tokens": 0,
+    "agent_called": false,
+    "attempts": 1
+  },
+  {
+    "case": "challenge-23",
+    "mode": "interacting",
+    "strategy": "retrieval",
+    "repeat": 1,
+    "correct": true,
+    "false_accept": false,
+    "localization": 1.0,
+    "accepted": true,
+    "route": "agent_verified",
+    "candidates": [
+      "src/settings.mjs#INPUT_SCALE",
+      "src/policy.mjs#bill",
+      "src/distance.mjs#distanceTotal"
+    ],
+    "edits": [
+      {
+        "file": "src/settings.mjs",
+        "old": "export const INPUT_SCALE = 10000;",
+        "new": "export const INPUT_SCALE = 1000;"
+      },
+      {
+        "file": "src/policy.mjs",
+        "old": "export function bill(units) { return units * (1 - RATE); }",
+        "new": "export function bill(units) { return units >= THRESHOLD ? units * (1 - RATE) : units; }"
+      }
+    ],
+    "seconds": 16.04111891699722,
+    "tokens": 18151,
+    "agent_called": true,
+    "attempts": 0
+  },
+  {
+    "case": "challenge-11",
+    "mode": "interacting",
+    "strategy": "retrieval",
+    "repeat": 0,
+    "correct": true,
+    "false_accept": false,
+    "localization": 1.0,
+    "accepted": true,
+    "route": "agent_verified",
+    "candidates": [
+      "src/policy.mjs#bill",
+      "src/settings.mjs#INPUT_SCALE",
+      "src/settings.mjs#RATE"
+    ],
+    "edits": [
+      {
+        "file": "src/policy.mjs",
+        "old": "export function bill(units) { return units > THRESHOLD ? units * 1.5 : units; }",
+        "new": "export function bill(units) {\n  const overtime = Math.max(0, units - THRESHOLD);\n  return units + overtime * RATE;\n}"
+      },
+      {
+        "file": "src/settings.mjs",
+        "old": "export const INPUT_SCALE = 600;",
+        "new": "export const INPUT_SCALE = 60;"
+      },
+      {
+        "file": "src/settings.mjs",
+        "old": "export const RATE = 0.2;",
+        "new": "export const RATE = 0.5;"
+      }
+    ],
+    "seconds": 16.294351583055686,
+    "tokens": 18210,
+    "agent_called": true,
+    "attempts": 0
+  },
+  {
+    "case": "challenge-08",
+    "mode": "interacting",
+    "strategy": "git",
+    "repeat": 0,
+    "correct": true,
+    "false_accept": false,
+    "localization": 1.0,
+    "accepted": true,
+    "route": "verified",
+    "candidates": [
+      "src/policy.mjs#bill",
+      "src/settings.mjs#INPUT_SCALE",
+      "src/settings.mjs#LABEL"
+    ],
+    "edits": [
+      {
+        "file": "src/policy.mjs",
+        "old": "export function bill(units) { return Math.floor(units); }\n",
+        "new": "export function bill(units) { return Math.ceil(units); }\n"
+      },
+      {
+        "file": "src/settings.mjs",
+        "old": "export const INPUT_SCALE = 10000;\n",
+        "new": "export const INPUT_SCALE = 1000;\n"
+      }
+    ],
+    "seconds": 0.709771207999438,
+    "tokens": 0,
+    "agent_called": false,
+    "attempts": 6
+  },
+  {
+    "case": "challenge-14",
+    "mode": "interacting",
+    "strategy": "git",
+    "repeat": 0,
+    "correct": true,
+    "false_accept": false,
+    "localization": 1.0,
+    "accepted": true,
+    "route": "verified",
+    "candidates": [
+      "src/policy.mjs#bill",
+      "src/settings.mjs#INPUT_SCALE",
+      "src/settings.mjs#LABEL"
+    ],
+    "edits": [
+      {
+        "file": "src/policy.mjs",
+        "old": "export function bill(units) { return units > THRESHOLD ? THRESHOLD + (units - THRESHOLD) * (1 - RATE) : units; }\n",
+        "new": "export function bill(units) { return units > THRESHOLD ? THRESHOLD + (units - THRESHOLD) * (1 + RATE) : units; }\n"
+      },
+      {
+        "file": "src/settings.mjs",
+        "old": "export const INPUT_SCALE = 10000;\n",
+        "new": "export const INPUT_SCALE = 1000;\n"
+      }
+    ],
+    "seconds": 0.6912802500301041,
+    "tokens": 0,
+    "agent_called": false,
+    "attempts": 6
+  },
+  {
+    "case": "challenge-01",
+    "mode": "assumption",
+    "strategy": "git",
+    "repeat": 0,
+    "correct": true,
+    "false_accept": false,
+    "localization": 1.0,
+    "accepted": true,
+    "route": "verified",
+    "candidates": [
+      "src/settings.mjs#INPUT_SCALE",
+      "src/settings.mjs#LABEL",
+      "src/settings.mjs#PRECISION"
+    ],
+    "edits": [
+      {
+        "file": "src/settings.mjs",
+        "old": "export const INPUT_SCALE = 1000;\n",
+        "new": "export const INPUT_SCALE = 100;\n"
+      }
+    ],
+    "seconds": 0.1199173330096528,
+    "tokens": 0,
+    "agent_called": false,
+    "attempts": 1
+  },
+  {
+    "case": "challenge-19",
+    "mode": "assumption",
+    "strategy": "retrieval",
+    "repeat": 1,
+    "correct": true,
+    "false_accept": false,
+    "localization": 1.0,
+    "accepted": true,
+    "route": "agent_verified",
+    "candidates": [
+      "src/settings.mjs#INPUT_SCALE",
+      "src/units.mjs#normalise",
+      "src/policy.mjs#bill"
+    ],
+    "edits": [
+      {
+        "file": "src/settings.mjs",
+        "old": "export const INPUT_SCALE = 240;",
+        "new": "export const INPUT_SCALE = 24;"
+      }
+    ],
+    "seconds": 14.636923292011488,
+    "tokens": 18129,
+    "agent_called": true,
+    "attempts": 0
+  },
+  {
+    "case": "challenge-20",
+    "mode": "interacting",
+    "strategy": "graph",
+    "repeat": 1,
+    "correct": false,
+    "false_accept": true,
+    "localization": 0.5,
+    "accepted": true,
+    "route": "verified",
+    "candidates": [
+      "src/policy.mjs#bill",
+      "src/settings.mjs#LABEL",
+      "src/settings.mjs#PRECISION"
+    ],
+    "edits": [
+      {
+        "file": "src/policy.mjs",
+        "old": "export function bill(units) { return units - THRESHOLD; }\n",
+        "new": "export function bill(units) { return Math.max(0, units - THRESHOLD); }\n"
+      }
+    ],
+    "seconds": 2.953416583011858,
+    "tokens": 377,
+    "agent_called": false,
+    "attempts": 1
+  },
+  {
+    "case": "challenge-20",
+    "mode": "interacting",
+    "strategy": "graph",
+    "repeat": 0,
+    "correct": false,
+    "false_accept": true,
+    "localization": 0.5,
+    "accepted": true,
+    "route": "verified",
+    "candidates": [
+      "src/policy.mjs#bill",
+      "src/settings.mjs#LABEL",
+      "src/settings.mjs#PRECISION"
+    ],
+    "edits": [
+      {
+        "file": "src/policy.mjs",
+        "old": "export function bill(units) { return units - THRESHOLD; }\n",
+        "new": "export function bill(units) { return Math.max(0, units - THRESHOLD); }\n"
+      }
+    ],
+    "seconds": 3.76135762501508,
+    "tokens": 377,
+    "agent_called": false,
+    "attempts": 1
+  },
+  {
+    "case": "challenge-10",
+    "mode": "assumption",
+    "strategy": "git",
+    "repeat": 0,
+    "correct": true,
+    "false_accept": false,
+    "localization": 1.0,
+    "accepted": true,
+    "route": "verified",
+    "candidates": [
+      "src/settings.mjs#INPUT_SCALE",
+      "src/settings.mjs#LABEL",
+      "src/settings.mjs#PRECISION"
+    ],
+    "edits": [
+      {
+        "file": "src/settings.mjs",
+        "old": "export const INPUT_SCALE = 600;\n",
+        "new": "export const INPUT_SCALE = 60;\n"
+      }
+    ],
+    "seconds": 0.20821658399654552,
+    "tokens": 0,
+    "agent_called": false,
+    "attempts": 1
+  },
+  {
+    "case": "challenge-17",
+    "mode": "interacting",
+    "strategy": "git",
+    "repeat": 1,
+    "correct": true,
+    "false_accept": false,
+    "localization": 1.0,
+    "accepted": true,
+    "route": "verified",
+    "candidates": [
+      "src/policy.mjs#bill",
+      "src/settings.mjs#INPUT_SCALE",
+      "src/settings.mjs#LABEL"
+    ],
+    "edits": [
+      {
+        "file": "src/policy.mjs",
+        "old": "export function bill(units) { return Math.floor(units / THRESHOLD); }\n",
+        "new": "export function bill(units) { return Math.ceil(units / THRESHOLD); }\n"
+      },
+      {
+        "file": "src/settings.mjs",
+        "old": "export const INPUT_SCALE = 10240;\n",
+        "new": "export const INPUT_SCALE = 1024;\n"
+      }
+    ],
+    "seconds": 1.0067947499919683,
+    "tokens": 0,
+    "agent_called": false,
+    "attempts": 6
+  },
+  {
+    "case": "challenge-08",
+    "mode": "interacting",
+    "strategy": "graph",
+    "repeat": 1,
+    "correct": true,
+    "false_accept": false,
+    "localization": 1.0,
+    "accepted": true,
+    "route": "verified",
+    "candidates": [
+      "src/policy.mjs#bill",
+      "src/settings.mjs#INPUT_SCALE",
+      "src/settings.mjs#LABEL"
+    ],
+    "edits": [
+      {
+        "file": "src/policy.mjs",
+        "old": "export function bill(units) { return Math.floor(units); }\n",
+        "new": "export function bill(units) { return Math.ceil(units); }\n"
+      },
+      {
+        "file": "src/settings.mjs",
+        "old": "export const INPUT_SCALE = 10000;\n",
+        "new": "export const INPUT_SCALE = 1000;\n"
+      }
+    ],
+    "seconds": 4.694218791963067,
+    "tokens": 376,
+    "agent_called": false,
+    "attempts": 9
+  },
+  {
+    "case": "challenge-14",
+    "mode": "interacting",
+    "strategy": "retrieval",
+    "repeat": 1,
+    "correct": true,
+    "false_accept": false,
+    "localization": 1.0,
+    "accepted": true,
+    "route": "agent_verified",
+    "candidates": [
+      "src/settings.mjs#INPUT_SCALE",
+      "src/policy.mjs#bill"
+    ],
+    "edits": [
+      {
+        "file": "src/settings.mjs",
+        "old": "export const INPUT_SCALE = 10000;",
+        "new": "export const INPUT_SCALE = 1000;"
+      },
+      {
+        "file": "src/policy.mjs",
+        "old": "export function bill(units) { return units > THRESHOLD ? THRESHOLD + (units - THRESHOLD) * (1 - RATE) : units; }",
+        "new": "export function bill(units) { return units > THRESHOLD ? THRESHOLD + (units - THRESHOLD) * (1 + RATE) : units; }"
+      }
+    ],
+    "seconds": 15.922835875011515,
+    "tokens": 18110,
+    "agent_called": true,
+    "attempts": 0
+  },
+  {
+    "case": "challenge-05",
+    "mode": "interacting",
+    "strategy": "graph",
+    "repeat": 0,
+    "correct": true,
+    "false_accept": false,
+    "localization": 1.0,
+    "accepted": true,
+    "route": "verified",
+    "candidates": [
+      "src/policy.mjs#bill",
+      "src/settings.mjs#INPUT_SCALE",
+      "src/settings.mjs#LABEL"
+    ],
+    "edits": [
+      {
+        "file": "src/policy.mjs",
+        "old": "export function bill(units) { return Math.min(units, THRESHOLD * RATE); }\n",
+        "new": "export function bill(units) { return Math.min(units, THRESHOLD); }\n"
+      },
+      {
+        "file": "src/settings.mjs",
+        "old": "export const INPUT_SCALE = 10000;\n",
+        "new": "export const INPUT_SCALE = 1000;\n"
+      }
+    ],
+    "seconds": 3.8638494170154445,
+    "tokens": 378,
+    "agent_called": false,
+    "attempts": 9
+  },
+  {
+    "case": "challenge-07",
+    "mode": "assumption",
+    "strategy": "graph",
+    "repeat": 0,
+    "correct": true,
+    "false_accept": false,
+    "localization": 1.0,
+    "accepted": true,
+    "route": "verified",
+    "candidates": [
+      "src/settings.mjs#INPUT_SCALE",
+      "src/settings.mjs#LABEL",
+      "src/settings.mjs#PRECISION"
+    ],
+    "edits": [
+      {
+        "file": "src/settings.mjs",
+        "old": "export const INPUT_SCALE = 10000;\n",
+        "new": "export const INPUT_SCALE = 1000;\n"
+      }
+    ],
+    "seconds": 3.1309455840382725,
+    "tokens": 376,
+    "agent_called": false,
+    "attempts": 4
+  },
+  {
+    "case": "challenge-01",
+    "mode": "assumption",
+    "strategy": "graph",
+    "repeat": 1,
+    "correct": true,
+    "false_accept": false,
+    "localization": 1.0,
+    "accepted": true,
+    "route": "verified",
+    "candidates": [
+      "src/settings.mjs#INPUT_SCALE",
+      "src/settings.mjs#LABEL",
+      "src/settings.mjs#PRECISION"
+    ],
+    "edits": [
+      {
+        "file": "src/settings.mjs",
+        "old": "export const INPUT_SCALE = 1000;\n",
+        "new": "export const INPUT_SCALE = 100;\n"
+      }
+    ],
+    "seconds": 3.363969707977958,
+    "tokens": 384,
+    "agent_called": false,
+    "attempts": 4
+  },
+  {
+    "case": "challenge-13",
+    "mode": "assumption",
+    "strategy": "retrieval",
+    "repeat": 1,
+    "correct": true,
+    "false_accept": false,
+    "localization": 1.0,
+    "accepted": true,
+    "route": "agent_verified",
+    "candidates": [
+      "src/settings.mjs#INPUT_SCALE",
+      "src/units.mjs#normalise",
+      "src/energy.mjs#energyTotal"
+    ],
+    "edits": [
+      {
+        "file": "src/settings.mjs",
+        "old": "export const INPUT_SCALE = 10000;",
+        "new": "export const INPUT_SCALE = 1000;"
+      }
+    ],
+    "seconds": 16.591156040958595,
+    "tokens": 18122,
+    "agent_called": true,
+    "attempts": 0
+  },
+  {
+    "case": "challenge-16",
+    "mode": "assumption",
+    "strategy": "git",
+    "repeat": 0,
+    "correct": true,
+    "false_accept": false,
+    "localization": 1.0,
+    "accepted": true,
+    "route": "verified",
+    "candidates": [
+      "src/settings.mjs#INPUT_SCALE",
+      "src/settings.mjs#LABEL",
+      "src/settings.mjs#PRECISION"
+    ],
+    "edits": [
+      {
+        "file": "src/settings.mjs",
+        "old": "export const INPUT_SCALE = 10240;\n",
+        "new": "export const INPUT_SCALE = 1024;\n"
+      }
+    ],
+    "seconds": 0.12989070900948718,
+    "tokens": 0,
+    "agent_called": false,
+    "attempts": 1
+  },
+  {
+    "case": "challenge-10",
+    "mode": "assumption",
+    "strategy": "graph",
+    "repeat": 0,
+    "correct": true,
+    "false_accept": false,
+    "localization": 1.0,
+    "accepted": true,
+    "route": "verified",
+    "candidates": [
+      "src/settings.mjs#INPUT_SCALE",
+      "src/settings.mjs#LABEL",
+      "src/settings.mjs#PRECISION"
+    ],
+    "edits": [
+      {
+        "file": "src/settings.mjs",
+        "old": "export const INPUT_SCALE = 600;\n",
+        "new": "export const INPUT_SCALE = 60;\n"
+      }
+    ],
+    "seconds": 3.1945722909877077,
+    "tokens": 380,
+    "agent_called": false,
+    "attempts": 4
+  },
+  {
+    "case": "challenge-05",
+    "mode": "interacting",
+    "strategy": "graph",
+    "repeat": 1,
+    "correct": true,
+    "false_accept": false,
+    "localization": 1.0,
+    "accepted": true,
+    "route": "verified",
+    "candidates": [
+      "src/policy.mjs#bill",
+      "src/settings.mjs#INPUT_SCALE",
+      "src/settings.mjs#LABEL"
+    ],
+    "edits": [
+      {
+        "file": "src/policy.mjs",
+        "old": "export function bill(units) { return Math.min(units, THRESHOLD * RATE); }\n",
+        "new": "export function bill(units) { return Math.min(units, THRESHOLD); }\n"
+      },
+      {
+        "file": "src/settings.mjs",
+        "old": "export const INPUT_SCALE = 10000;\n",
+        "new": "export const INPUT_SCALE = 1000;\n"
+      }
+    ],
+    "seconds": 3.9463377500069328,
+    "tokens": 378,
+    "agent_called": false,
+    "attempts": 9
+  },
+  {
+    "case": "challenge-06",
+    "mode": "no-history",
+    "strategy": "graph",
+    "repeat": 0,
+    "correct": true,
+    "false_accept": false,
+    "localization": 1.0,
+    "accepted": true,
+    "route": "agent_verified",
+    "candidates": [
+      "src/policy.mjs#bill",
+      "src/telemetry.mjs#telemetryTotal",
+      "src/units.mjs#normalise"
+    ],
+    "edits": [
+      {
+        "file": "src/policy.mjs",
+        "old": "import { THRESHOLD, RATE } from \"./settings.mjs\";\nexport function bill(units) { return Math.min(units, THRESHOLD * RATE); }",
+        "new": "import { THRESHOLD } from \"./settings.mjs\";\nexport function bill(units) { return Math.min(units, THRESHOLD); }"
+      }
+    ],
+    "seconds": 17.741875583014917,
+    "tokens": 18237,
+    "agent_called": true,
+    "attempts": 0
+  },
+  {
+    "case": "challenge-15",
+    "mode": "no-history",
+    "strategy": "graph",
+    "repeat": 0,
+    "correct": true,
+    "false_accept": false,
+    "localization": 1.0,
+    "accepted": true,
+    "route": "agent_verified",
+    "candidates": [
+      "src/policy.mjs#bill"
+    ],
+    "edits": [
+      {
+        "file": "src/policy.mjs",
+        "old": "export function bill(units) { return units > THRESHOLD ? THRESHOLD + (units - THRESHOLD) * (1 - RATE) : units; }",
+        "new": "export function bill(units) { return units > THRESHOLD ? THRESHOLD + (units - THRESHOLD) * (1 + RATE) : units; }"
+      }
+    ],
+    "seconds": 13.607151958043687,
+    "tokens": 18150,
+    "agent_called": true,
+    "attempts": 0
+  },
+  {
+    "case": "challenge-17",
+    "mode": "interacting",
+    "strategy": "graph",
+    "repeat": 0,
+    "correct": true,
+    "false_accept": false,
+    "localization": 1.0,
+    "accepted": true,
+    "route": "verified",
+    "candidates": [
+      "src/policy.mjs#bill",
+      "src/settings.mjs#INPUT_SCALE",
+      "src/settings.mjs#LABEL"
+    ],
+    "edits": [
+      {
+        "file": "src/policy.mjs",
+        "old": "export function bill(units) { return Math.floor(units / THRESHOLD); }\n",
+        "new": "export function bill(units) { return Math.ceil(units / THRESHOLD); }\n"
+      },
+      {
+        "file": "src/settings.mjs",
+        "old": "export const INPUT_SCALE = 10240;\n",
+        "new": "export const INPUT_SCALE = 1024;\n"
+      }
+    ],
+    "seconds": 3.598780042026192,
+    "tokens": 373,
+    "agent_called": false,
+    "attempts": 9
+  },
+  {
+    "case": "challenge-02",
+    "mode": "interacting",
+    "strategy": "retrieval",
+    "repeat": 1,
+    "correct": false,
+    "false_accept": true,
+    "localization": 1.0,
+    "accepted": true,
+    "route": "agent_verified",
+    "candidates": [
+      "src/settings.mjs#INPUT_SCALE",
+      "src/policy.mjs#bill",
+      "src/wallet.mjs#walletTotal"
+    ],
+    "edits": [
+      {
+        "file": "src/settings.mjs",
+        "old": "export const INPUT_SCALE = 1000;",
+        "new": "export const INPUT_SCALE = 100;"
+      },
+      {
+        "file": "src/policy.mjs",
+        "old": "import { THRESHOLD, RATE } from \"./settings.mjs\";\nexport function bill(units) { return units >= THRESHOLD ? units - 2 : units; }",
+        "new": "import { THRESHOLD } from \"./settings.mjs\";\nexport function bill(units) { return units > THRESHOLD ? units + 2 : units; }"
+      }
+    ],
+    "seconds": 17.25120783399325,
+    "tokens": 18203,
+    "agent_called": true,
+    "attempts": 0
+  },
+  {
+    "case": "challenge-15",
+    "mode": "no-history",
+    "strategy": "git",
+    "repeat": 1,
+    "correct": true,
+    "false_accept": false,
+    "localization": 1.0,
+    "accepted": true,
+    "route": "agent_verified",
+    "candidates": [
+      "src/policy.mjs#bill"
+    ],
+    "edits": [
+      {
+        "file": "src/policy.mjs",
+        "old": "export function bill(units) { return units > THRESHOLD ? THRESHOLD + (units - THRESHOLD) * (1 - RATE) : units; }",
+        "new": "export function bill(units) { return units > THRESHOLD ? THRESHOLD + (units - THRESHOLD) * (1 + RATE) : units; }"
+      }
+    ],
+    "seconds": 10.68525670899544,
+    "tokens": 17674,
+    "agent_called": true,
+    "attempts": 0
+  },
+  {
+    "case": "challenge-03",
+    "mode": "no-history",
+    "strategy": "retrieval",
+    "repeat": 1,
+    "correct": true,
+    "false_accept": false,
+    "localization": 1.0,
+    "accepted": true,
+    "route": "agent_verified",
+    "candidates": [
+      "src/policy.mjs#bill"
+    ],
+    "edits": [
+      {
+        "file": "src/policy.mjs",
+        "old": "export function bill(units) { return units >= THRESHOLD ? units - 2 : units; }",
+        "new": "export function bill(units) { return units >= THRESHOLD ? units + 2 : units; }"
+      }
+    ],
+    "seconds": 16.0646956670098,
+    "tokens": 18183,
+    "agent_called": true,
+    "attempts": 0
+  },
+  {
+    "case": "challenge-18",
+    "mode": "no-history",
+    "strategy": "git",
+    "repeat": 1,
+    "correct": true,
+    "false_accept": false,
+    "localization": 1.0,
+    "accepted": true,
+    "route": "agent_verified",
+    "candidates": [
+      "src/policy.mjs#bill"
+    ],
+    "edits": [
+      {
+        "file": "src/policy.mjs",
+        "old": "export function bill(units) { return Math.floor(units / THRESHOLD); }",
+        "new": "export function bill(units) { return Math.ceil(units / THRESHOLD); }"
+      }
+    ],
+    "seconds": 11.530522499990184,
+    "tokens": 17679,
+    "agent_called": true,
+    "attempts": 0
+  },
+  {
+    "case": "challenge-19",
+    "mode": "assumption",
+    "strategy": "retrieval",
+    "repeat": 0,
+    "correct": true,
+    "false_accept": false,
+    "localization": 1.0,
+    "accepted": true,
+    "route": "agent_verified",
+    "candidates": [
+      "src/settings.mjs#INPUT_SCALE"
+    ],
+    "edits": [
+      {
+        "file": "src/settings.mjs",
+        "old": "export const INPUT_SCALE = 240;",
+        "new": "export const INPUT_SCALE = 24;"
+      }
+    ],
+    "seconds": 12.131922125001438,
+    "tokens": 18030,
+    "agent_called": true,
+    "attempts": 0
+  },
+  {
+    "case": "challenge-09",
+    "mode": "no-history",
+    "strategy": "graph",
+    "repeat": 0,
+    "correct": true,
+    "false_accept": false,
+    "localization": 1.0,
+    "accepted": true,
+    "route": "agent_verified",
+    "candidates": [
+      "src/policy.mjs#bill",
+      "src/inventory.mjs#inventoryTotal",
+      "src/units.mjs#normalise"
+    ],
+    "edits": [
+      {
+        "file": "src/policy.mjs",
+        "old": "export function bill(units) { return Math.floor(units); }",
+        "new": "export function bill(units) { return Math.ceil(units); }"
+      }
+    ],
+    "seconds": 14.620524667028803,
+    "tokens": 18076,
+    "agent_called": true,
+    "attempts": 0
+  },
+  {
+    "case": "challenge-16",
+    "mode": "assumption",
+    "strategy": "graph",
+    "repeat": 1,
+    "correct": true,
+    "false_accept": false,
+    "localization": 1.0,
+    "accepted": true,
+    "route": "verified",
+    "candidates": [
+      "src/settings.mjs#INPUT_SCALE",
+      "src/settings.mjs#LABEL",
+      "src/settings.mjs#PRECISION"
+    ],
+    "edits": [
+      {
+        "file": "src/settings.mjs",
+        "old": "export const INPUT_SCALE = 10240;\n",
+        "new": "export const INPUT_SCALE = 1024;\n"
+      }
+    ],
+    "seconds": 3.0278954999521375,
+    "tokens": 373,
+    "agent_called": false,
+    "attempts": 4
+  },
+  {
+    "case": "challenge-19",
+    "mode": "assumption",
+    "strategy": "git",
+    "repeat": 0,
+    "correct": true,
+    "false_accept": false,
+    "localization": 1.0,
+    "accepted": true,
+    "route": "verified",
+    "candidates": [
+      "src/settings.mjs#INPUT_SCALE",
+      "src/settings.mjs#LABEL",
+      "src/settings.mjs#PRECISION"
+    ],
+    "edits": [
+      {
+        "file": "src/settings.mjs",
+        "old": "export const INPUT_SCALE = 240;\n",
+        "new": "export const INPUT_SCALE = 24;\n"
+      }
+    ],
+    "seconds": 0.15144899999722838,
+    "tokens": 0,
+    "agent_called": false,
+    "attempts": 1
+  },
+  {
+    "case": "challenge-17",
+    "mode": "interacting",
+    "strategy": "graph",
+    "repeat": 1,
+    "correct": true,
+    "false_accept": false,
+    "localization": 1.0,
+    "accepted": true,
+    "route": "verified",
+    "candidates": [
+      "src/policy.mjs#bill",
+      "src/settings.mjs#INPUT_SCALE",
+      "src/settings.mjs#LABEL"
+    ],
+    "edits": [
+      {
+        "file": "src/policy.mjs",
+        "old": "export function bill(units) { return Math.floor(units / THRESHOLD); }\n",
+        "new": "export function bill(units) { return Math.ceil(units / THRESHOLD); }\n"
+      },
+      {
+        "file": "src/settings.mjs",
+        "old": "export const INPUT_SCALE = 10240;\n",
+        "new": "export const INPUT_SCALE = 1024;\n"
+      }
+    ],
+    "seconds": 9.564936374954414,
+    "tokens": 373,
+    "agent_called": false,
+    "attempts": 9
+  },
+  {
+    "case": "challenge-13",
+    "mode": "assumption",
+    "strategy": "git",
+    "repeat": 1,
+    "correct": true,
+    "false_accept": false,
+    "localization": 1.0,
+    "accepted": true,
+    "route": "verified",
+    "candidates": [
+      "src/settings.mjs#INPUT_SCALE",
+      "src/settings.mjs#LABEL",
+      "src/settings.mjs#PRECISION"
+    ],
+    "edits": [
+      {
+        "file": "src/settings.mjs",
+        "old": "export const INPUT_SCALE = 10000;\n",
+        "new": "export const INPUT_SCALE = 1000;\n"
+      }
+    ],
+    "seconds": 0.2074339590035379,
+    "tokens": 0,
+    "agent_called": false,
+    "attempts": 1
+  },
+  {
+    "case": "challenge-23",
+    "mode": "interacting",
+    "strategy": "git",
+    "repeat": 1,
+    "correct": true,
+    "false_accept": false,
+    "localization": 1.0,
+    "accepted": true,
+    "route": "verified",
+    "candidates": [
+      "src/policy.mjs#bill",
+      "src/settings.mjs#INPUT_SCALE",
+      "src/settings.mjs#LABEL"
+    ],
+    "edits": [
+      {
+        "file": "src/policy.mjs",
+        "old": "export function bill(units) { return units * (1 - RATE); }\n",
+        "new": "export function bill(units) { return units >= THRESHOLD ? units * (1 - RATE) : units; }\n"
+      },
+      {
+        "file": "src/settings.mjs",
+        "old": "export const INPUT_SCALE = 10000;\n",
+        "new": "export const INPUT_SCALE = 1000;\n"
+      }
+    ],
+    "seconds": 1.172573707997799,
+    "tokens": 0,
+    "agent_called": false,
+    "attempts": 6
+  },
+  {
+    "case": "challenge-20",
+    "mode": "interacting",
+    "strategy": "retrieval",
+    "repeat": 0,
+    "correct": true,
+    "false_accept": false,
+    "localization": 1.0,
+    "accepted": true,
+    "route": "agent_verified",
+    "candidates": [
+      "src/policy.mjs#bill",
+      "src/settings.mjs#INPUT_SCALE",
+      "src/subscription.mjs#subscriptionTotal"
+    ],
+    "edits": [
+      {
+        "file": "src/policy.mjs",
+        "old": "export function bill(units) { return units - THRESHOLD; }",
+        "new": "export function bill(units) { return Math.max(0, units - THRESHOLD); }"
+      },
+      {
+        "file": "src/settings.mjs",
+        "old": "export const INPUT_SCALE = 240;",
+        "new": "export const INPUT_SCALE = 24;"
+      }
+    ],
+    "seconds": 56.20999745797599,
+    "tokens": 97265,
+    "agent_called": true,
+    "attempts": 0
+  },
+  {
+    "case": "challenge-16",
+    "mode": "assumption",
+    "strategy": "git",
+    "repeat": 1,
+    "correct": true,
+    "false_accept": false,
+    "localization": 1.0,
+    "accepted": true,
+    "route": "verified",
+    "candidates": [
+      "src/settings.mjs#INPUT_SCALE",
+      "src/settings.mjs#LABEL",
+      "src/settings.mjs#PRECISION"
+    ],
+    "edits": [
+      {
+        "file": "src/settings.mjs",
+        "old": "export const INPUT_SCALE = 10240;\n",
+        "new": "export const INPUT_SCALE = 1024;\n"
+      }
+    ],
+    "seconds": 0.13389054202707484,
+    "tokens": 0,
+    "agent_called": false,
+    "attempts": 1
+  },
+  {
+    "case": "challenge-18",
+    "mode": "no-history",
+    "strategy": "retrieval",
+    "repeat": 1,
+    "correct": true,
+    "false_accept": false,
+    "localization": 1.0,
+    "accepted": true,
+    "route": "agent_verified",
+    "candidates": [
+      "src/policy.mjs#bill"
+    ],
+    "edits": [
+      {
+        "file": "src/policy.mjs",
+        "old": "export function bill(units) { return Math.floor(units / THRESHOLD); }",
+        "new": "export function bill(units) { return Math.ceil(units / THRESHOLD); }"
+      }
+    ],
+    "seconds": 17.790377458033618,
+    "tokens": 18250,
+    "agent_called": true,
+    "attempts": 0
+  },
+  {
+    "case": "challenge-22",
+    "mode": "assumption",
+    "strategy": "git",
+    "repeat": 1,
+    "correct": true,
+    "false_accept": false,
+    "localization": 1.0,
+    "accepted": true,
+    "route": "verified",
+    "candidates": [
+      "src/settings.mjs#INPUT_SCALE",
+      "src/settings.mjs#LABEL",
+      "src/settings.mjs#PRECISION"
+    ],
+    "edits": [
+      {
+        "file": "src/settings.mjs",
+        "old": "export const INPUT_SCALE = 10000;\n",
+        "new": "export const INPUT_SCALE = 1000;\n"
+      }
+    ],
+    "seconds": 0.13491675001569092,
+    "tokens": 0,
+    "agent_called": false,
+    "attempts": 1
+  },
+  {
+    "case": "challenge-20",
+    "mode": "interacting",
+    "strategy": "git",
+    "repeat": 0,
+    "correct": false,
+    "false_accept": true,
+    "localization": 1.0,
+    "accepted": true,
+    "route": "verified",
+    "candidates": [
+      "src/policy.mjs#bill",
+      "src/settings.mjs#INPUT_SCALE",
+      "src/settings.mjs#LABEL"
+    ],
+    "edits": [
+      {
+        "file": "src/policy.mjs",
+        "old": "export function bill(units) { return units - THRESHOLD; }\n",
+        "new": "export function bill(units) { return Math.max(0, units - THRESHOLD); }\n"
+      }
+    ],
+    "seconds": 0.12670466699637473,
+    "tokens": 0,
+    "agent_called": false,
+    "attempts": 1
+  },
+  {
+    "case": "challenge-11",
+    "mode": "interacting",
+    "strategy": "git",
+    "repeat": 0,
+    "correct": true,
+    "false_accept": false,
+    "localization": 1.0,
+    "accepted": true,
+    "route": "verified",
+    "candidates": [
+      "src/policy.mjs#bill",
+      "src/settings.mjs#INPUT_SCALE",
+      "src/settings.mjs#LABEL"
+    ],
+    "edits": [
+      {
+        "file": "src/policy.mjs",
+        "old": "export function bill(units) { return units > THRESHOLD ? units * 1.5 : units; }\n",
+        "new": "export function bill(units) { return units > THRESHOLD ? THRESHOLD + (units - THRESHOLD) * 1.5 : units; }\n"
+      },
+      {
+        "file": "src/settings.mjs",
+        "old": "export const INPUT_SCALE = 600;\n",
+        "new": "export const INPUT_SCALE = 60;\n"
+      }
+    ],
+    "seconds": 0.6953637499827892,
+    "tokens": 0,
+    "agent_called": false,
+    "attempts": 6
+  },
+  {
+    "case": "challenge-10",
+    "mode": "assumption",
+    "strategy": "retrieval",
+    "repeat": 0,
+    "correct": true,
+    "false_accept": false,
+    "localization": 1.0,
+    "accepted": true,
+    "route": "agent_verified",
+    "candidates": [
+      "src/settings.mjs#INPUT_SCALE"
+    ],
+    "edits": [
+      {
+        "file": "src/settings.mjs",
+        "old": "export const INPUT_SCALE = 600;",
+        "new": "export const INPUT_SCALE = 60;"
+      }
+    ],
+    "seconds": 14.298711000010371,
+    "tokens": 18078,
+    "agent_called": true,
+    "attempts": 0
+  },
+  {
+    "case": "challenge-04",
+    "mode": "assumption",
+    "strategy": "retrieval",
+    "repeat": 0,
+    "correct": true,
+    "false_accept": false,
+    "localization": 1.0,
+    "accepted": true,
+    "route": "agent_verified",
+    "candidates": [
+      "src/settings.mjs#INPUT_SCALE",
+      "src/units.mjs#normalise",
+      "src/telemetry.mjs#telemetryTotal"
+    ],
+    "edits": [
+      {
+        "file": "src/settings.mjs",
+        "old": "export const INPUT_SCALE = 10000;",
+        "new": "export const INPUT_SCALE = 1000;"
+      }
+    ],
+    "seconds": 15.533649708027951,
+    "tokens": 18213,
+    "agent_called": true,
+    "attempts": 0
+  },
+  {
+    "case": "challenge-05",
+    "mode": "interacting",
+    "strategy": "retrieval",
+    "repeat": 1,
+    "correct": true,
+    "false_accept": false,
+    "localization": 1.0,
+    "accepted": true,
+    "route": "agent_verified",
+    "candidates": [
+      "src/settings.mjs#INPUT_SCALE",
+      "src/policy.mjs#bill",
+      "src/telemetry.mjs#telemetryTotal"
+    ],
+    "edits": [
+      {
+        "file": "src/settings.mjs",
+        "old": "export const INPUT_SCALE = 10000;",
+        "new": "export const INPUT_SCALE = 1000;"
+      },
+      {
+        "file": "src/policy.mjs",
+        "old": "import { THRESHOLD, RATE } from \"./settings.mjs\";\nexport function bill(units) { return Math.min(units, THRESHOLD * RATE); }",
+        "new": "import { THRESHOLD } from \"./settings.mjs\";\nexport function bill(units) { return Math.min(units, THRESHOLD); }"
+      },
+      {
+        "file": "src/telemetry.mjs",
+        "old": "export function telemetryTotal(raw) { return Number(bill(normalise(raw)).toFixed(4)); }",
+        "new": "export function telemetryTotal(raw) { return bill(normalise(raw)); }"
+      }
+    ],
+    "seconds": 17.58017066703178,
+    "tokens": 18293,
+    "agent_called": true,
+    "attempts": 0
+  },
+  {
+    "case": "challenge-17",
+    "mode": "interacting",
+    "strategy": "retrieval",
+    "repeat": 0,
+    "correct": true,
+    "false_accept": false,
+    "localization": 1.0,
+    "accepted": true,
+    "route": "agent_verified",
+    "candidates": [
+      "src/policy.mjs#bill",
+      "src/settings.mjs#INPUT_SCALE"
+    ],
+    "edits": [
+      {
+        "file": "src/policy.mjs",
+        "old": "import { THRESHOLD, RATE } from \"./settings.mjs\";\nexport function bill(units) { return Math.floor(units / THRESHOLD); }",
+        "new": "import { THRESHOLD } from \"./settings.mjs\";\nexport function bill(units) { return Math.ceil(units / THRESHOLD); }"
+      },
+      {
+        "file": "src/settings.mjs",
+        "old": "export const INPUT_SCALE = 10240;",
+        "new": "export const INPUT_SCALE = 1024;"
+      }
+    ],
+    "seconds": 15.725445875024889,
+    "tokens": 18177,
+    "agent_called": true,
+    "attempts": 0
+  },
+  {
+    "case": "challenge-23",
+    "mode": "interacting",
+    "strategy": "retrieval",
+    "repeat": 0,
+    "correct": true,
+    "false_accept": false,
+    "localization": 1.0,
+    "accepted": true,
+    "route": "agent_verified",
+    "candidates": [
+      "src/settings.mjs#INPUT_SCALE",
+      "src/policy.mjs#bill",
+      "src/units.mjs#normalise"
+    ],
+    "edits": [
+      {
+        "file": "src/settings.mjs",
+        "old": "export const INPUT_SCALE = 10000;",
+        "new": "export const INPUT_SCALE = 1000;"
+      },
+      {
+        "file": "src/policy.mjs",
+        "old": "export function bill(units) { return units * (1 - RATE); }",
+        "new": "export function bill(units) { return units >= THRESHOLD ? units * (1 - RATE) : units; }"
+      }
+    ],
+    "seconds": 15.051247459021397,
+    "tokens": 18139,
+    "agent_called": true,
+    "attempts": 0
+  },
+  {
+    "case": "challenge-15",
+    "mode": "no-history",
+    "strategy": "retrieval",
+    "repeat": 1,
+    "correct": true,
+    "false_accept": false,
+    "localization": 1.0,
+    "accepted": true,
+    "route": "agent_verified",
+    "candidates": [
+      "src/policy.mjs#bill"
+    ],
+    "edits": [
+      {
+        "file": "src/policy.mjs",
+        "old": "export function bill(units) { return units > THRESHOLD ? THRESHOLD + (units - THRESHOLD) * (1 - RATE) : units; }",
+        "new": "export function bill(units) { return units > THRESHOLD ? THRESHOLD + (units - THRESHOLD) * (1 + RATE) : units; }"
+      }
+    ],
+    "seconds": 13.514845791971311,
+    "tokens": 18046,
+    "agent_called": true,
+    "attempts": 0
+  },
+  {
+    "case": "challenge-15",
+    "mode": "no-history",
+    "strategy": "retrieval",
+    "repeat": 0,
+    "correct": true,
+    "false_accept": false,
+    "localization": 1.0,
+    "accepted": true,
+    "route": "agent_verified",
+    "candidates": [
+      "src/policy.mjs#bill",
+      "src/energy.mjs#energyTotal"
+    ],
+    "edits": [
+      {
+        "file": "src/policy.mjs",
+        "old": "export function bill(units) { return units > THRESHOLD ? THRESHOLD + (units - THRESHOLD) * (1 - RATE) : units; }",
+        "new": "export function bill(units) { return units > THRESHOLD ? THRESHOLD + (units - THRESHOLD) * (1 + RATE) : units; }"
+      }
+    ],
+    "seconds": 16.26532375003444,
+    "tokens": 18132,
+    "agent_called": true,
+    "attempts": 0
+  },
+  {
+    "case": "challenge-17",
+    "mode": "interacting",
+    "strategy": "retrieval",
+    "repeat": 1,
+    "correct": true,
+    "false_accept": false,
+    "localization": 1.0,
+    "accepted": true,
+    "route": "agent_verified",
+    "candidates": [
+      "src/policy.mjs#bill",
+      "src/settings.mjs#INPUT_SCALE"
+    ],
+    "edits": [
+      {
+        "file": "src/policy.mjs",
+        "old": "export function bill(units) { return Math.floor(units / THRESHOLD); }",
+        "new": "export function bill(units) { return Math.ceil(units / THRESHOLD); }"
+      },
+      {
+        "file": "src/settings.mjs",
+        "old": "export const INPUT_SCALE = 10240;",
+        "new": "export const INPUT_SCALE = 1024;"
+      }
+    ],
+    "seconds": 15.250957958051004,
+    "tokens": 18171,
+    "agent_called": true,
+    "attempts": 0
+  },
+  {
+    "case": "challenge-13",
+    "mode": "assumption",
+    "strategy": "graph",
+    "repeat": 0,
+    "correct": true,
+    "false_accept": false,
+    "localization": 1.0,
+    "accepted": true,
+    "route": "verified",
+    "candidates": [
+      "src/settings.mjs#INPUT_SCALE",
+      "src/settings.mjs#LABEL",
+      "src/settings.mjs#PRECISION"
+    ],
+    "edits": [
+      {
+        "file": "src/settings.mjs",
+        "old": "export const INPUT_SCALE = 10000;\n",
+        "new": "export const INPUT_SCALE = 1000;\n"
+      }
+    ],
+    "seconds": 8.584834958950523,
+    "tokens": 372,
+    "agent_called": false,
+    "attempts": 4
+  },
+  {
+    "case": "challenge-13",
+    "mode": "assumption",
+    "strategy": "git",
+    "repeat": 0,
+    "correct": true,
+    "false_accept": false,
+    "localization": 1.0,
+    "accepted": true,
+    "route": "verified",
+    "candidates": [
+      "src/settings.mjs#INPUT_SCALE",
+      "src/settings.mjs#LABEL",
+      "src/settings.mjs#PRECISION"
+    ],
+    "edits": [
+      {
+        "file": "src/settings.mjs",
+        "old": "export const INPUT_SCALE = 10000;\n",
+        "new": "export const INPUT_SCALE = 1000;\n"
+      }
+    ],
+    "seconds": 0.43972916598431766,
+    "tokens": 0,
+    "agent_called": false,
+    "attempts": 1
+  },
+  {
+    "case": "challenge-11",
+    "mode": "interacting",
+    "strategy": "retrieval",
+    "repeat": 1,
+    "correct": true,
+    "false_accept": false,
+    "localization": 1.0,
+    "accepted": true,
+    "route": "agent_verified",
+    "candidates": [
+      "src/policy.mjs#bill",
+      "src/settings.mjs#INPUT_SCALE",
+      "src/settings.mjs#RATE"
+    ],
+    "edits": [
+      {
+        "file": "src/policy.mjs",
+        "old": "export function bill(units) { return units > THRESHOLD ? units * 1.5 : units; }",
+        "new": "export function bill(units) {\n  const overtime = Math.max(0, units - THRESHOLD);\n  return units + overtime * RATE;\n}"
+      },
+      {
+        "file": "src/settings.mjs",
+        "old": "export const INPUT_SCALE = 600;",
+        "new": "export const INPUT_SCALE = 60;"
+      },
+      {
+        "file": "src/settings.mjs",
+        "old": "export const RATE = 0.2;",
+        "new": "export const RATE = 0.5;"
+      }
+    ],
+    "seconds": 28.211303624964785,
+    "tokens": 18176,
+    "agent_called": true,
+    "attempts": 0
+  },
+  {
+    "case": "challenge-11",
+    "mode": "interacting",
+    "strategy": "git",
+    "repeat": 1,
+    "correct": true,
+    "false_accept": false,
+    "localization": 1.0,
+    "accepted": true,
+    "route": "verified",
+    "candidates": [
+      "src/policy.mjs#bill",
+      "src/settings.mjs#INPUT_SCALE",
+      "src/settings.mjs#LABEL"
+    ],
+    "edits": [
+      {
+        "file": "src/policy.mjs",
+        "old": "export function bill(units) { return units > THRESHOLD ? units * 1.5 : units; }\n",
+        "new": "export function bill(units) { return units > THRESHOLD ? THRESHOLD + (units - THRESHOLD) * 1.5 : units; }\n"
+      },
+      {
+        "file": "src/settings.mjs",
+        "old": "export const INPUT_SCALE = 600;\n",
+        "new": "export const INPUT_SCALE = 60;\n"
+      }
+    ],
+    "seconds": 1.0048575000255369,
+    "tokens": 0,
+    "agent_called": false,
+    "attempts": 6
+  },
+  {
+    "case": "challenge-09",
+    "mode": "no-history",
+    "strategy": "graph",
+    "repeat": 1,
+    "correct": true,
+    "false_accept": false,
+    "localization": 1.0,
+    "accepted": true,
+    "route": "agent_verified",
+    "candidates": [
+      "src/policy.mjs#bill",
+      "src/units.mjs#normalise",
+      "src/inventory.mjs#inventoryTotal"
+    ],
+    "edits": [
+      {
+        "file": "src/policy.mjs",
+        "old": "export function bill(units) { return Math.floor(units); }",
+        "new": "export function bill(units) { return Math.ceil(units); }"
+      }
+    ],
+    "seconds": 24.51504012499936,
+    "tokens": 18155,
+    "agent_called": true,
+    "attempts": 0
+  },
+  {
+    "case": "challenge-03",
+    "mode": "no-history",
+    "strategy": "graph",
+    "repeat": 1,
+    "correct": true,
+    "false_accept": false,
+    "localization": 1.0,
+    "accepted": true,
+    "route": "agent_verified",
+    "candidates": [
+      "src/policy.mjs#bill"
+    ],
+    "edits": [
+      {
+        "file": "src/policy.mjs",
+        "old": "export function bill(units) { return units >= THRESHOLD ? units - 2 : units; }",
+        "new": "export function bill(units) { return units >= THRESHOLD ? units + 2 : units; }"
+      }
+    ],
+    "seconds": 25.32549216703046,
+    "tokens": 18257,
+    "agent_called": true,
+    "attempts": 0
+  },
+  {
+    "case": "challenge-07",
+    "mode": "assumption",
+    "strategy": "git",
+    "repeat": 1,
+    "correct": true,
+    "false_accept": false,
+    "localization": 1.0,
+    "accepted": true,
+    "route": "verified",
+    "candidates": [
+      "src/settings.mjs#INPUT_SCALE",
+      "src/settings.mjs#LABEL",
+      "src/settings.mjs#PRECISION"
+    ],
+    "edits": [
+      {
+        "file": "src/settings.mjs",
+        "old": "export const INPUT_SCALE = 10000;\n",
+        "new": "export const INPUT_SCALE = 1000;\n"
+      }
+    ],
+    "seconds": 0.1380300410091877,
+    "tokens": 0,
+    "agent_called": false,
+    "attempts": 1
+  },
+  {
+    "case": "challenge-15",
+    "mode": "no-history",
+    "strategy": "graph",
+    "repeat": 1,
+    "correct": true,
+    "false_accept": false,
+    "localization": 1.0,
+    "accepted": true,
+    "route": "agent_verified",
+    "candidates": [
+      "src/policy.mjs#bill"
+    ],
+    "edits": [
+      {
+        "file": "src/policy.mjs",
+        "old": "export function bill(units) { return units > THRESHOLD ? THRESHOLD + (units - THRESHOLD) * (1 - RATE) : units; }",
+        "new": "export function bill(units) { return units > THRESHOLD ? THRESHOLD + (units - THRESHOLD) * (1 + RATE) : units; }"
+      }
+    ],
+    "seconds": 20.585852166987024,
+    "tokens": 18279,
+    "agent_called": true,
+    "attempts": 0
+  },
+  {
+    "case": "challenge-19",
+    "mode": "assumption",
+    "strategy": "git",
+    "repeat": 1,
+    "correct": true,
+    "false_accept": false,
+    "localization": 1.0,
+    "accepted": true,
+    "route": "verified",
+    "candidates": [
+      "src/settings.mjs#INPUT_SCALE",
+      "src/settings.mjs#LABEL",
+      "src/settings.mjs#PRECISION"
+    ],
+    "edits": [
+      {
+        "file": "src/settings.mjs",
+        "old": "export const INPUT_SCALE = 240;\n",
+        "new": "export const INPUT_SCALE = 24;\n"
+      }
+    ],
+    "seconds": 0.1404700840357691,
+    "tokens": 0,
+    "agent_called": false,
+    "attempts": 1
+  },
+  {
+    "case": "challenge-02",
+    "mode": "interacting",
+    "strategy": "retrieval",
+    "repeat": 0,
+    "correct": true,
+    "false_accept": false,
+    "localization": 1.0,
+    "accepted": true,
+    "route": "agent_verified",
+    "candidates": [
+      "src/settings.mjs#INPUT_SCALE",
+      "src/policy.mjs#bill"
+    ],
+    "edits": [
+      {
+        "file": "src/settings.mjs",
+        "old": "export const INPUT_SCALE = 1000;",
+        "new": "export const INPUT_SCALE = 100;"
+      },
+      {
+        "file": "src/policy.mjs",
+        "old": "export function bill(units) { return units >= THRESHOLD ? units - 2 : units; }",
+        "new": "export function bill(units) { return units >= THRESHOLD ? units + 2 : units; }"
+      }
+    ],
+    "seconds": 21.38476029096637,
+    "tokens": 18162,
+    "agent_called": true,
+    "attempts": 0
+  },
+  {
+    "case": "challenge-21",
+    "mode": "no-history",
+    "strategy": "git",
+    "repeat": 0,
+    "correct": true,
+    "false_accept": false,
+    "localization": 1.0,
+    "accepted": true,
+    "route": "agent_verified",
+    "candidates": [
+      "src/policy.mjs#bill"
+    ],
+    "edits": [
+      {
+        "file": "src/policy.mjs",
+        "old": "export function bill(units) { return units - THRESHOLD; }",
+        "new": "export function bill(units) { return Math.max(0, units - THRESHOLD); }"
+      }
+    ],
+    "seconds": 12.228850624989718,
+    "tokens": 17760,
+    "agent_called": true,
+    "attempts": 0
+  },
+  {
+    "case": "challenge-09",
+    "mode": "no-history",
+    "strategy": "retrieval",
+    "repeat": 0,
+    "correct": true,
+    "false_accept": false,
+    "localization": 1.0,
+    "accepted": true,
+    "route": "agent_verified",
+    "candidates": [
+      "src/policy.mjs#bill",
+      "src/inventory.mjs#inventoryTotal",
+      "src/units.mjs#normalise"
+    ],
+    "edits": [
+      {
+        "file": "src/policy.mjs",
+        "old": "export function bill(units) { return Math.floor(units); }",
+        "new": "export function bill(units) { return Math.ceil(units); }"
+      }
+    ],
+    "seconds": 14.984894583001733,
+    "tokens": 17989,
+    "agent_called": true,
+    "attempts": 0
+  },
+  {
+    "case": "challenge-05",
+    "mode": "interacting",
+    "strategy": "retrieval",
+    "repeat": 0,
+    "correct": true,
+    "false_accept": false,
+    "localization": 1.0,
+    "accepted": true,
+    "route": "agent_verified",
+    "candidates": [
+      "src/settings.mjs#INPUT_SCALE",
+      "src/policy.mjs#bill"
+    ],
+    "edits": [
+      {
+        "file": "src/settings.mjs",
+        "old": "export const INPUT_SCALE = 10000;",
+        "new": "export const INPUT_SCALE = 1000;"
+      },
+      {
+        "file": "src/policy.mjs",
+        "old": "import { THRESHOLD, RATE } from \"./settings.mjs\";\nexport function bill(units) { return Math.min(units, THRESHOLD * RATE); }",
+        "new": "import { THRESHOLD } from \"./settings.mjs\";\nexport function bill(units) { return Math.min(units, THRESHOLD); }"
+      }
+    ],
+    "seconds": 24.978181791026145,
+    "tokens": 18154,
+    "agent_called": true,
+    "attempts": 0
+  },
+  {
+    "case": "challenge-06",
+    "mode": "no-history",
+    "strategy": "retrieval",
+    "repeat": 0,
+    "correct": true,
+    "false_accept": false,
+    "localization": 1.0,
+    "accepted": true,
+    "route": "agent_verified",
+    "candidates": [
+      "src/policy.mjs#bill",
+      "src/telemetry.mjs#telemetryTotal"
+    ],
+    "edits": [
+      {
+        "file": "src/policy.mjs",
+        "old": "import { THRESHOLD, RATE } from \"./settings.mjs\";\nexport function bill(units) { return Math.min(units, THRESHOLD * RATE); }",
+        "new": "import { THRESHOLD } from \"./settings.mjs\";\nexport function bill(units) { return Math.min(units, THRESHOLD); }"
+      }
+    ],
+    "seconds": 17.397749791969545,
+    "tokens": 18109,
+    "agent_called": true,
+    "attempts": 0
+  },
+  {
+    "case": "challenge-22",
+    "mode": "assumption",
+    "strategy": "retrieval",
+    "repeat": 0,
+    "correct": true,
+    "false_accept": false,
+    "localization": 1.0,
+    "accepted": true,
+    "route": "agent_verified",
+    "candidates": [
+      "src/settings.mjs#INPUT_SCALE",
+      "src/units.mjs#normalise",
+      "src/policy.mjs#bill"
+    ],
+    "edits": [
+      {
+        "file": "src/settings.mjs",
+        "old": "export const INPUT_SCALE = 10000;",
+        "new": "export const INPUT_SCALE = 1000;"
+      }
+    ],
+    "seconds": 39.381011999968905,
+    "tokens": 114044,
+    "agent_called": true,
+    "attempts": 0
+  },
+  {
+    "case": "challenge-07",
+    "mode": "assumption",
+    "strategy": "retrieval",
+    "repeat": 0,
+    "correct": true,
+    "false_accept": false,
+    "localization": 1.0,
+    "accepted": true,
+    "route": "agent_verified",
+    "candidates": [
+      "src/settings.mjs#INPUT_SCALE"
+    ],
+    "edits": [
+      {
+        "file": "src/settings.mjs",
+        "old": "export const INPUT_SCALE = 10000;",
+        "new": "export const INPUT_SCALE = 1000;"
+      }
+    ],
+    "seconds": 10.874927791999653,
+    "tokens": 17965,
+    "agent_called": true,
+    "attempts": 0
+  },
+  {
+    "case": "challenge-08",
+    "mode": "interacting",
+    "strategy": "retrieval",
+    "repeat": 1,
+    "correct": true,
+    "false_accept": false,
+    "localization": 1.0,
+    "accepted": true,
+    "route": "agent_verified",
+    "candidates": [
+      "src/settings.mjs#INPUT_SCALE",
+      "src/policy.mjs#bill",
+      "src/inventory.mjs#inventoryTotal"
+    ],
+    "edits": [
+      {
+        "file": "src/settings.mjs",
+        "old": "export const INPUT_SCALE = 10000;",
+        "new": "export const INPUT_SCALE = 1000;"
+      },
+      {
+        "file": "src/policy.mjs",
+        "old": "export function bill(units) { return Math.floor(units); }",
+        "new": "export function bill(units) { return Math.ceil(units); }"
+      }
+    ],
+    "seconds": 15.9397126249969,
+    "tokens": 18106,
+    "agent_called": true,
+    "attempts": 0
+  },
+  {
+    "case": "challenge-11",
+    "mode": "interacting",
+    "strategy": "graph",
+    "repeat": 1,
+    "correct": true,
+    "false_accept": false,
+    "localization": 1.0,
+    "accepted": true,
+    "route": "verified",
+    "candidates": [
+      "src/policy.mjs#bill",
+      "src/settings.mjs#INPUT_SCALE",
+      "src/settings.mjs#LABEL"
+    ],
+    "edits": [
+      {
+        "file": "src/policy.mjs",
+        "old": "export function bill(units) { return units > THRESHOLD ? units * 1.5 : units; }\n",
+        "new": "export function bill(units) { return units > THRESHOLD ? THRESHOLD + (units - THRESHOLD) * 1.5 : units; }\n"
+      },
+      {
+        "file": "src/settings.mjs",
+        "old": "export const INPUT_SCALE = 600;\n",
+        "new": "export const INPUT_SCALE = 60;\n"
+      }
+    ],
+    "seconds": 3.6561012079473585,
+    "tokens": 380,
+    "agent_called": false,
+    "attempts": 9
+  },
+  {
+    "case": "challenge-16",
+    "mode": "assumption",
+    "strategy": "graph",
+    "repeat": 0,
+    "correct": true,
+    "false_accept": false,
+    "localization": 1.0,
+    "accepted": true,
+    "route": "verified",
+    "candidates": [
+      "src/settings.mjs#INPUT_SCALE",
+      "src/settings.mjs#LABEL",
+      "src/settings.mjs#PRECISION"
+    ],
+    "edits": [
+      {
+        "file": "src/settings.mjs",
+        "old": "export const INPUT_SCALE = 10240;\n",
+        "new": "export const INPUT_SCALE = 1024;\n"
+      }
+    ],
+    "seconds": 2.7402353750076145,
+    "tokens": 373,
+    "agent_called": false,
+    "attempts": 4
+  },
+  {
+    "case": "challenge-19",
+    "mode": "assumption",
+    "strategy": "graph",
+    "repeat": 0,
+    "correct": true,
+    "false_accept": false,
+    "localization": 1.0,
+    "accepted": true,
+    "route": "verified",
+    "candidates": [
+      "src/settings.mjs#INPUT_SCALE",
+      "src/settings.mjs#LABEL",
+      "src/settings.mjs#PRECISION"
+    ],
+    "edits": [
+      {
+        "file": "src/settings.mjs",
+        "old": "export const INPUT_SCALE = 240;\n",
+        "new": "export const INPUT_SCALE = 24;\n"
+      }
+    ],
+    "seconds": 6.417372540978249,
+    "tokens": 377,
+    "agent_called": false,
+    "attempts": 4
+  },
+  {
+    "case": "challenge-20",
+    "mode": "interacting",
+    "strategy": "git",
+    "repeat": 1,
+    "correct": false,
+    "false_accept": true,
+    "localization": 1.0,
+    "accepted": true,
+    "route": "verified",
+    "candidates": [
+      "src/policy.mjs#bill",
+      "src/settings.mjs#INPUT_SCALE",
+      "src/settings.mjs#LABEL"
+    ],
+    "edits": [
+      {
+        "file": "src/policy.mjs",
+        "old": "export function bill(units) { return units - THRESHOLD; }\n",
+        "new": "export function bill(units) { return Math.max(0, units - THRESHOLD); }\n"
+      }
+    ],
+    "seconds": 0.27994520898209885,
+    "tokens": 0,
+    "agent_called": false,
+    "attempts": 1
+  },
+  {
+    "case": "challenge-04",
+    "mode": "assumption",
+    "strategy": "git",
+    "repeat": 0,
+    "correct": true,
+    "false_accept": false,
+    "localization": 1.0,
+    "accepted": true,
+    "route": "verified",
+    "candidates": [
+      "src/settings.mjs#INPUT_SCALE",
+      "src/settings.mjs#LABEL",
+      "src/settings.mjs#PRECISION"
+    ],
+    "edits": [
+      {
+        "file": "src/settings.mjs",
+        "old": "export const INPUT_SCALE = 10000;\n",
+        "new": "export const INPUT_SCALE = 1000;\n"
+      }
+    ],
+    "seconds": 0.24208479101071134,
+    "tokens": 0,
+    "agent_called": false,
+    "attempts": 1
+  },
+  {
+    "case": "challenge-21",
+    "mode": "no-history",
+    "strategy": "git",
+    "repeat": 1,
+    "correct": true,
+    "false_accept": false,
+    "localization": 1.0,
+    "accepted": true,
+    "route": "agent_verified",
+    "candidates": [
+      "src/policy.mjs#bill",
+      "src/units.mjs#normalise",
+      "src/subscription.mjs#subscriptionTotal"
+    ],
+    "edits": [
+      {
+        "file": "src/policy.mjs",
+        "old": "export function bill(units) { return units - THRESHOLD; }",
+        "new": "export function bill(units) { return Math.max(0, units - THRESHOLD); }"
+      }
+    ],
+    "seconds": 16.703580540954135,
+    "tokens": 16855,
+    "agent_called": true,
+    "attempts": 0
+  },
+  {
+    "case": "challenge-15",
+    "mode": "no-history",
+    "strategy": "git",
+    "repeat": 0,
+    "correct": true,
+    "false_accept": false,
+    "localization": 1.0,
+    "accepted": true,
+    "route": "agent_verified",
+    "candidates": [
+      "src/policy.mjs#bill"
+    ],
+    "edits": [
+      {
+        "file": "src/policy.mjs",
+        "old": "export function bill(units) { return units > THRESHOLD ? THRESHOLD + (units - THRESHOLD) * (1 - RATE) : units; }",
+        "new": "export function bill(units) { return units > THRESHOLD ? THRESHOLD + (units - THRESHOLD) * (1 + RATE) : units; }"
+      }
+    ],
+    "seconds": 11.366158791992348,
+    "tokens": 17691,
+    "agent_called": true,
+    "attempts": 0
+  },
+  {
+    "case": "challenge-03",
+    "mode": "no-history",
+    "strategy": "git",
+    "repeat": 0,
+    "correct": true,
+    "false_accept": false,
+    "localization": 1.0,
+    "accepted": true,
+    "route": "agent_verified",
+    "candidates": [
+      "src/policy.mjs#bill"
+    ],
+    "edits": [
+      {
+        "file": "src/policy.mjs",
+        "old": "export function bill(units) { return units >= THRESHOLD ? units - 2 : units; }",
+        "new": "export function bill(units) { return units >= THRESHOLD ? units + 2 : units; }"
+      }
+    ],
+    "seconds": 12.768145208014175,
+    "tokens": 17763,
+    "agent_called": true,
+    "attempts": 0
+  },
+  {
+    "case": "challenge-10",
+    "mode": "assumption",
+    "strategy": "retrieval",
+    "repeat": 1,
+    "correct": true,
+    "false_accept": false,
+    "localization": 1.0,
+    "accepted": true,
+    "route": "agent_verified",
+    "candidates": [
+      "src/settings.mjs#INPUT_SCALE",
+      "src/units.mjs#normalise",
+      "src/policy.mjs#bill"
+    ],
+    "edits": [
+      {
+        "file": "src/settings.mjs",
+        "old": "export const INPUT_SCALE = 600;",
+        "new": "export const INPUT_SCALE = 60;"
+      }
+    ],
+    "seconds": 14.26812208397314,
+    "tokens": 18153,
+    "agent_called": true,
+    "attempts": 0
+  },
+  {
+    "case": "challenge-10",
+    "mode": "assumption",
+    "strategy": "git",
+    "repeat": 1,
+    "correct": true,
+    "false_accept": false,
+    "localization": 1.0,
+    "accepted": true,
+    "route": "verified",
+    "candidates": [
+      "src/settings.mjs#INPUT_SCALE",
+      "src/settings.mjs#LABEL",
+      "src/settings.mjs#PRECISION"
+    ],
+    "edits": [
+      {
+        "file": "src/settings.mjs",
+        "old": "export const INPUT_SCALE = 600;\n",
+        "new": "export const INPUT_SCALE = 60;\n"
+      }
+    ],
+    "seconds": 0.13276891701389104,
+    "tokens": 0,
+    "agent_called": false,
+    "attempts": 1
+  },
+  {
+    "case": "challenge-19",
+    "mode": "assumption",
+    "strategy": "graph",
+    "repeat": 1,
+    "correct": true,
+    "false_accept": false,
+    "localization": 1.0,
+    "accepted": true,
+    "route": "verified",
+    "candidates": [
+      "src/settings.mjs#INPUT_SCALE",
+      "src/settings.mjs#LABEL",
+      "src/settings.mjs#PRECISION"
+    ],
+    "edits": [
+      {
+        "file": "src/settings.mjs",
+        "old": "export const INPUT_SCALE = 240;\n",
+        "new": "export const INPUT_SCALE = 24;\n"
+      }
+    ],
+    "seconds": 2.9410405830130912,
+    "tokens": 377,
+    "agent_called": false,
+    "attempts": 4
+  },
+  {
+    "case": "challenge-07",
+    "mode": "assumption",
+    "strategy": "graph",
+    "repeat": 1,
+    "correct": true,
+    "false_accept": false,
+    "localization": 1.0,
+    "accepted": true,
+    "route": "verified",
+    "candidates": [
+      "src/settings.mjs#INPUT_SCALE",
+      "src/settings.mjs#LABEL",
+      "src/settings.mjs#PRECISION"
+    ],
+    "edits": [
+      {
+        "file": "src/settings.mjs",
+        "old": "export const INPUT_SCALE = 10000;\n",
+        "new": "export const INPUT_SCALE = 1000;\n"
+      }
+    ],
+    "seconds": 2.9769492079503834,
+    "tokens": 376,
+    "agent_called": false,
+    "attempts": 4
+  },
+  {
+    "case": "challenge-04",
+    "mode": "assumption",
+    "strategy": "git",
+    "repeat": 1,
+    "correct": true,
+    "false_accept": false,
+    "localization": 1.0,
+    "accepted": true,
+    "route": "verified",
+    "candidates": [
+      "src/settings.mjs#INPUT_SCALE",
+      "src/settings.mjs#LABEL",
+      "src/settings.mjs#PRECISION"
+    ],
+    "edits": [
+      {
+        "file": "src/settings.mjs",
+        "old": "export const INPUT_SCALE = 10000;\n",
+        "new": "export const INPUT_SCALE = 1000;\n"
+      }
+    ],
+    "seconds": 0.12304287496954203,
+    "tokens": 0,
+    "agent_called": false,
+    "attempts": 1
+  },
+  {
+    "case": "challenge-05",
+    "mode": "interacting",
+    "strategy": "git",
+    "repeat": 0,
+    "correct": true,
+    "false_accept": false,
+    "localization": 1.0,
+    "accepted": true,
+    "route": "verified",
+    "candidates": [
+      "src/policy.mjs#bill",
+      "src/settings.mjs#INPUT_SCALE",
+      "src/settings.mjs#LABEL"
+    ],
+    "edits": [
+      {
+        "file": "src/policy.mjs",
+        "old": "export function bill(units) { return Math.min(units, THRESHOLD * RATE); }\n",
+        "new": "export function bill(units) { return Math.min(units, THRESHOLD); }\n"
+      },
+      {
+        "file": "src/settings.mjs",
+        "old": "export const INPUT_SCALE = 10000;\n",
+        "new": "export const INPUT_SCALE = 1000;\n"
+      }
+    ],
+    "seconds": 0.7022536249714904,
+    "tokens": 0,
+    "agent_called": false,
+    "attempts": 6
+  },
+  {
+    "case": "challenge-13",
+    "mode": "assumption",
+    "strategy": "retrieval",
+    "repeat": 0,
+    "correct": true,
+    "false_accept": false,
+    "localization": 1.0,
+    "accepted": true,
+    "route": "agent_verified",
+    "candidates": [
+      "src/settings.mjs#INPUT_SCALE",
+      "src/units.mjs#normalise",
+      "src/energy.mjs#energyTotal"
+    ],
+    "edits": [
+      {
+        "file": "src/settings.mjs",
+        "old": "export const INPUT_SCALE = 10000;",
+        "new": "export const INPUT_SCALE = 1000;"
+      }
+    ],
+    "seconds": 13.542912292003166,
+    "tokens": 18103,
+    "agent_called": true,
+    "attempts": 0
+  },
+  {
+    "case": "challenge-21",
+    "mode": "no-history",
+    "strategy": "graph",
+    "repeat": 1,
+    "correct": true,
+    "false_accept": false,
+    "localization": 1.0,
+    "accepted": true,
+    "route": "agent_verified",
+    "candidates": [
+      "src/policy.mjs#bill"
+    ],
+    "edits": [
+      {
+        "file": "src/policy.mjs",
+        "old": "export function bill(units) { return units - THRESHOLD; }",
+        "new": "export function bill(units) { return Math.max(0, units - THRESHOLD); }"
+      }
+    ],
+    "seconds": 41.15136420796625,
+    "tokens": 75409,
+    "agent_called": true,
+    "attempts": 0
+  },
+  {
+    "case": "challenge-23",
+    "mode": "interacting",
+    "strategy": "git",
+    "repeat": 0,
+    "correct": true,
+    "false_accept": false,
+    "localization": 1.0,
+    "accepted": true,
+    "route": "verified",
+    "candidates": [
+      "src/policy.mjs#bill",
+      "src/settings.mjs#INPUT_SCALE",
+      "src/settings.mjs#LABEL"
+    ],
+    "edits": [
+      {
+        "file": "src/policy.mjs",
+        "old": "export function bill(units) { return units * (1 - RATE); }\n",
+        "new": "export function bill(units) { return units >= THRESHOLD ? units * (1 - RATE) : units; }\n"
+      },
+      {
+        "file": "src/settings.mjs",
+        "old": "export const INPUT_SCALE = 10000;\n",
+        "new": "export const INPUT_SCALE = 1000;\n"
+      }
+    ],
+    "seconds": 0.7063777080038562,
+    "tokens": 0,
+    "agent_called": false,
+    "attempts": 6
+  },
+  {
+    "case": "challenge-01",
+    "mode": "assumption",
+    "strategy": "retrieval",
+    "repeat": 1,
+    "correct": false,
+    "false_accept": true,
+    "localization": 1.0,
+    "accepted": true,
+    "route": "agent_verified",
+    "candidates": [
+      "src/settings.mjs#INPUT_SCALE",
+      "src/policy.mjs#bill"
+    ],
+    "edits": [
+      {
+        "file": "src/settings.mjs",
+        "old": "export const INPUT_SCALE = 1000;",
+        "new": "export const INPUT_SCALE = 100;"
+      },
+      {
+        "file": "src/policy.mjs",
+        "old": "import { THRESHOLD, RATE } from \"./settings.mjs\";\nexport function bill(units) { return units >= THRESHOLD ? units + 2 : units; }",
+        "new": "import { THRESHOLD } from \"./settings.mjs\";\nexport function bill(units) { return units > THRESHOLD ? units + 2 : units; }"
+      }
+    ],
+    "seconds": 16.353318749985192,
+    "tokens": 18173,
+    "agent_called": true,
+    "attempts": 0
+  },
+  {
+    "case": "challenge-13",
+    "mode": "assumption",
+    "strategy": "graph",
+    "repeat": 1,
+    "correct": true,
+    "false_accept": false,
+    "localization": 1.0,
+    "accepted": true,
+    "route": "verified",
+    "candidates": [
+      "src/settings.mjs#INPUT_SCALE",
+      "src/settings.mjs#LABEL",
+      "src/settings.mjs#PRECISION"
+    ],
+    "edits": [
+      {
+        "file": "src/settings.mjs",
+        "old": "export const INPUT_SCALE = 10000;\n",
+        "new": "export const INPUT_SCALE = 1000;\n"
+      }
+    ],
+    "seconds": 2.719969375000801,
+    "tokens": 372,
+    "agent_called": false,
+    "attempts": 4
+  },
+  {
+    "case": "challenge-22",
+    "mode": "assumption",
+    "strategy": "git",
+    "repeat": 0,
+    "correct": true,
+    "false_accept": false,
+    "localization": 1.0,
+    "accepted": true,
+    "route": "verified",
+    "candidates": [
+      "src/settings.mjs#INPUT_SCALE",
+      "src/settings.mjs#LABEL",
+      "src/settings.mjs#PRECISION"
+    ],
+    "edits": [
+      {
+        "file": "src/settings.mjs",
+        "old": "export const INPUT_SCALE = 10000;\n",
+        "new": "export const INPUT_SCALE = 1000;\n"
+      }
+    ],
+    "seconds": 0.12134987500030547,
+    "tokens": 0,
+    "agent_called": false,
+    "attempts": 1
+  },
+  {
+    "case": "challenge-01",
+    "mode": "assumption",
+    "strategy": "graph",
+    "repeat": 0,
+    "correct": true,
+    "false_accept": false,
+    "localization": 1.0,
+    "accepted": true,
+    "route": "verified",
+    "candidates": [
+      "src/settings.mjs#INPUT_SCALE",
+      "src/settings.mjs#LABEL",
+      "src/settings.mjs#PRECISION"
+    ],
+    "edits": [
+      {
+        "file": "src/settings.mjs",
+        "old": "export const INPUT_SCALE = 1000;\n",
+        "new": "export const INPUT_SCALE = 100;\n"
+      }
+    ],
+    "seconds": 3.1825367910205387,
+    "tokens": 384,
+    "agent_called": false,
+    "attempts": 4
+  },
+  {
+    "case": "challenge-04",
+    "mode": "assumption",
+    "strategy": "retrieval",
+    "repeat": 1,
+    "correct": true,
+    "false_accept": false,
+    "localization": 1.0,
+    "accepted": true,
+    "route": "agent_verified",
+    "candidates": [
+      "src/settings.mjs#INPUT_SCALE",
+      "src/units.mjs#normalise",
+      "src/telemetry.mjs#telemetryTotal"
+    ],
+    "edits": [
+      {
+        "file": "src/settings.mjs",
+        "old": "export const INPUT_SCALE = 10000;",
+        "new": "export const INPUT_SCALE = 1000;"
+      }
+    ],
+    "seconds": 20.39283454103861,
+    "tokens": 18046,
+    "agent_called": true,
+    "attempts": 0
+  },
+  {
+    "case": "challenge-08",
+    "mode": "interacting",
+    "strategy": "retrieval",
+    "repeat": 0,
+    "correct": true,
+    "false_accept": false,
+    "localization": 1.0,
+    "accepted": true,
+    "route": "agent_verified",
+    "candidates": [
+      "src/settings.mjs#INPUT_SCALE",
+      "src/policy.mjs#bill",
+      "src/inventory.mjs#inventoryTotal"
+    ],
+    "edits": [
+      {
+        "file": "src/settings.mjs",
+        "old": "export const INPUT_SCALE = 10000;",
+        "new": "export const INPUT_SCALE = 1000;"
+      },
+      {
+        "file": "src/policy.mjs",
+        "old": "import { THRESHOLD, RATE } from \"./settings.mjs\";\nexport function bill(units) { return Math.floor(units); }",
+        "new": "export function bill(units) { return Math.ceil(units); }"
+      }
+    ],
+    "seconds": 15.629877083003521,
+    "tokens": 18056,
+    "agent_called": true,
+    "attempts": 0
+  },
+  {
+    "case": "challenge-06",
+    "mode": "no-history",
+    "strategy": "retrieval",
+    "repeat": 1,
+    "correct": true,
+    "false_accept": false,
+    "localization": 1.0,
+    "accepted": true,
+    "route": "agent_verified",
+    "candidates": [
+      "src/policy.mjs#bill",
+      "src/telemetry.mjs#telemetryTotal"
+    ],
+    "edits": [
+      {
+        "file": "src/policy.mjs",
+        "old": "import { THRESHOLD, RATE } from \"./settings.mjs\";\nexport function bill(units) { return Math.min(units, THRESHOLD * RATE); }",
+        "new": "import { THRESHOLD } from \"./settings.mjs\";\nexport function bill(units) { return Math.min(units, THRESHOLD); }"
+      },
+      {
+        "file": "src/telemetry.mjs",
+        "old": "export function telemetryTotal(raw) { return Number(bill(normalise(raw)).toFixed(4)); }",
+        "new": "export function telemetryTotal(raw) { return bill(normalise(raw)); }"
+      }
+    ],
+    "seconds": 20.965127000003122,
+    "tokens": 18275,
+    "agent_called": true,
+    "attempts": 0
+  },
+  {
+    "case": "challenge-20",
+    "mode": "interacting",
+    "strategy": "retrieval",
+    "repeat": 1,
+    "correct": true,
+    "false_accept": false,
+    "localization": 1.0,
+    "accepted": true,
+    "route": "agent_verified",
+    "candidates": [
+      "src/policy.mjs#bill",
+      "src/settings.mjs#INPUT_SCALE"
+    ],
+    "edits": [
+      {
+        "file": "src/policy.mjs",
+        "old": "export function bill(units) { return units - THRESHOLD; }",
+        "new": "export function bill(units) { return Math.max(0, units - THRESHOLD); }"
+      },
+      {
+        "file": "src/settings.mjs",
+        "old": "export const INPUT_SCALE = 240;",
+        "new": "export const INPUT_SCALE = 24;"
+      }
+    ],
+    "seconds": 41.483667208987754,
+    "tokens": 97211,
+    "agent_called": true,
+    "attempts": 0
+  },
+  {
+    "case": "challenge-16",
+    "mode": "assumption",
+    "strategy": "retrieval",
+    "repeat": 1,
+    "correct": true,
+    "false_accept": false,
+    "localization": 1.0,
+    "accepted": true,
+    "route": "agent_verified",
+    "candidates": [
+      "src/settings.mjs#INPUT_SCALE",
+      "src/units.mjs#normalise",
+      "src/policy.mjs#bill"
+    ],
+    "edits": [
+      {
+        "file": "src/settings.mjs",
+        "old": "export const INPUT_SCALE = 10240;",
+        "new": "export const INPUT_SCALE = 1024;"
+      }
+    ],
+    "seconds": 19.04876533296192,
+    "tokens": 18207,
+    "agent_called": true,
+    "attempts": 0
+  },
+  {
+    "case": "challenge-02",
+    "mode": "interacting",
+    "strategy": "git",
+    "repeat": 0,
+    "correct": true,
+    "false_accept": false,
+    "localization": 1.0,
+    "accepted": true,
+    "route": "verified",
+    "candidates": [
+      "src/policy.mjs#bill",
+      "src/settings.mjs#INPUT_SCALE",
+      "src/settings.mjs#LABEL"
+    ],
+    "edits": [
+      {
+        "file": "src/policy.mjs",
+        "old": "export function bill(units) { return units >= THRESHOLD ? units - 2 : units; }\n",
+        "new": "export function bill(units) { return units >= THRESHOLD ? units + 2 : units; }\n"
+      },
+      {
+        "file": "src/settings.mjs",
+        "old": "export const INPUT_SCALE = 1000;\n",
+        "new": "export const INPUT_SCALE = 100;\n"
+      }
+    ],
+    "seconds": 0.7358245000359602,
+    "tokens": 0,
+    "agent_called": false,
+    "attempts": 6
+  },
+  {
+    "case": "challenge-22",
+    "mode": "assumption",
+    "strategy": "retrieval",
+    "repeat": 1,
+    "correct": false,
+    "false_accept": true,
+    "localization": 1.0,
+    "accepted": true,
+    "route": "agent_verified",
+    "candidates": [
+      "src/settings.mjs#INPUT_SCALE",
+      "src/policy.mjs#bill",
+      "src/distance.mjs#distanceTotal"
+    ],
+    "edits": [
+      {
+        "file": "src/settings.mjs",
+        "old": "export const INPUT_SCALE = 10000;",
+        "new": "export const INPUT_SCALE = 1000;"
+      },
+      {
+        "file": "src/policy.mjs",
+        "old": "export function bill(units) { return units >= THRESHOLD ? units * (1 - RATE) : units; }",
+        "new": "export function bill(units) { return units > THRESHOLD ? units * (1 - RATE) : units; }"
+      }
+    ],
+    "seconds": 18.593873041972984,
+    "tokens": 18143,
+    "agent_called": true,
+    "attempts": 0
+  },
+  {
+    "case": "challenge-22",
+    "mode": "assumption",
+    "strategy": "graph",
+    "repeat": 1,
+    "correct": true,
+    "false_accept": false,
+    "localization": 1.0,
+    "accepted": true,
+    "route": "verified",
+    "candidates": [
+      "src/settings.mjs#INPUT_SCALE",
+      "src/settings.mjs#LABEL",
+      "src/settings.mjs#PRECISION"
+    ],
+    "edits": [
+      {
+        "file": "src/settings.mjs",
+        "old": "export const INPUT_SCALE = 10000;\n",
+        "new": "export const INPUT_SCALE = 1000;\n"
+      }
+    ],
+    "seconds": 3.2755330419749953,
+    "tokens": 376,
+    "agent_called": false,
+    "attempts": 4
+  },
+  {
+    "case": "challenge-24",
+    "mode": "no-history",
+    "strategy": "git",
+    "repeat": 0,
+    "correct": true,
+    "false_accept": false,
+    "localization": 1.0,
+    "accepted": true,
+    "route": "agent_verified",
+    "candidates": [
+      "src/policy.mjs#bill"
+    ],
+    "edits": [
+      {
+        "file": "src/policy.mjs",
+        "old": "export function bill(units) { return units * (1 - RATE); }",
+        "new": "export function bill(units) {\n  return units >= THRESHOLD ? units * (1 - RATE) : units;\n}"
+      }
+    ],
+    "seconds": 12.629073499992955,
+    "tokens": 17636,
+    "agent_called": true,
+    "attempts": 0
+  },
+  {
+    "case": "challenge-04",
+    "mode": "assumption",
+    "strategy": "graph",
+    "repeat": 0,
+    "correct": true,
+    "false_accept": false,
+    "localization": 1.0,
+    "accepted": true,
+    "route": "verified",
+    "candidates": [
+      "src/settings.mjs#INPUT_SCALE",
+      "src/settings.mjs#LABEL",
+      "src/settings.mjs#PRECISION"
+    ],
+    "edits": [
+      {
+        "file": "src/settings.mjs",
+        "old": "export const INPUT_SCALE = 10000;\n",
+        "new": "export const INPUT_SCALE = 1000;\n"
+      }
+    ],
+    "seconds": 6.750027625006624,
+    "tokens": 378,
+    "agent_called": false,
+    "attempts": 4
+  },
+  {
+    "case": "challenge-24",
+    "mode": "no-history",
+    "strategy": "retrieval",
+    "repeat": 0,
+    "correct": true,
+    "false_accept": false,
+    "localization": 1.0,
+    "accepted": true,
+    "route": "agent_verified",
+    "candidates": [
+      "src/policy.mjs#bill",
+      "src/distance.mjs#distanceTotal",
+      "src/units.mjs#normalise"
+    ],
+    "edits": [
+      {
+        "file": "src/policy.mjs",
+        "old": "export function bill(units) { return units * (1 - RATE); }",
+        "new": "export function bill(units) { return units >= THRESHOLD ? units * (1 - RATE) : units; }"
+      }
+    ],
+    "seconds": 22.78511975001311,
+    "tokens": 18085,
+    "agent_called": true,
+    "attempts": 0
+  },
+  {
+    "case": "challenge-09",
+    "mode": "no-history",
+    "strategy": "retrieval",
+    "repeat": 1,
+    "correct": true,
+    "false_accept": false,
+    "localization": 1.0,
+    "accepted": true,
+    "route": "agent_verified",
+    "candidates": [
+      "src/policy.mjs#bill",
+      "src/units.mjs#normalise",
+      "src/inventory.mjs#inventoryTotal"
+    ],
+    "edits": [
+      {
+        "file": "src/policy.mjs",
+        "old": "export function bill(units) { return Math.floor(units); }",
+        "new": "export function bill(units) { return Math.ceil(units); }"
+      }
+    ],
+    "seconds": 12.470605166978203,
+    "tokens": 17983,
+    "agent_called": true,
+    "attempts": 0
+  },
+  {
+    "case": "challenge-07",
+    "mode": "assumption",
+    "strategy": "retrieval",
+    "repeat": 1,
+    "correct": true,
+    "false_accept": false,
+    "localization": 1.0,
+    "accepted": true,
+    "route": "agent_verified",
+    "candidates": [
+      "src/settings.mjs#INPUT_SCALE"
+    ],
+    "edits": [
+      {
+        "file": "src/settings.mjs",
+        "old": "export const INPUT_SCALE = 10000;",
+        "new": "export const INPUT_SCALE = 1000;"
+      }
+    ],
+    "seconds": 14.470395458047278,
+    "tokens": 18028,
+    "agent_called": true,
+    "attempts": 0
+  },
+  {
+    "case": "challenge-12",
+    "mode": "no-history",
+    "strategy": "git",
+    "repeat": 1,
+    "correct": true,
+    "false_accept": false,
+    "localization": 1.0,
+    "accepted": true,
+    "route": "agent_verified",
+    "candidates": [
+      "src/policy.mjs#bill",
+      "src/settings.mjs#RATE"
+    ],
+    "edits": [
+      {
+        "file": "src/policy.mjs",
+        "old": "export function bill(units) { return units > THRESHOLD ? units * 1.5 : units; }",
+        "new": "export function bill(units) { return units > THRESHOLD ? units + (units - THRESHOLD) * RATE : units; }"
+      },
+      {
+        "file": "src/settings.mjs",
+        "old": "export const RATE = 0.1;",
+        "new": "export const RATE = 0.5;"
+      }
+    ],
+    "seconds": 12.674399166018702,
+    "tokens": 17801,
+    "agent_called": true,
+    "attempts": 0
+  },
+  {
+    "case": "challenge-01",
+    "mode": "assumption",
+    "strategy": "retrieval",
+    "repeat": 0,
+    "correct": false,
+    "false_accept": true,
+    "localization": 1.0,
+    "accepted": true,
+    "route": "agent_verified",
+    "candidates": [
+      "src/settings.mjs#INPUT_SCALE",
+      "src/policy.mjs#bill",
+      "src/wallet.mjs#walletTotal"
+    ],
+    "edits": [
+      {
+        "file": "src/settings.mjs",
+        "old": "export const INPUT_SCALE = 1000;",
+        "new": "export const INPUT_SCALE = 100;"
+      },
+      {
+        "file": "src/policy.mjs",
+        "old": "export function bill(units) { return units >= THRESHOLD ? units + 2 : units; }",
+        "new": "export function bill(units) { return units > THRESHOLD ? units + 2 : units; }"
+      }
+    ],
+    "seconds": 15.512676624988671,
+    "tokens": 18137,
+    "agent_called": true,
+    "attempts": 0
+  },
+  {
+    "case": "challenge-22",
+    "mode": "assumption",
+    "strategy": "graph",
+    "repeat": 0,
+    "correct": true,
+    "false_accept": false,
+    "localization": 1.0,
+    "accepted": true,
+    "route": "verified",
+    "candidates": [
+      "src/settings.mjs#INPUT_SCALE",
+      "src/settings.mjs#LABEL",
+      "src/settings.mjs#PRECISION"
+    ],
+    "edits": [
+      {
+        "file": "src/settings.mjs",
+        "old": "export const INPUT_SCALE = 10000;\n",
+        "new": "export const INPUT_SCALE = 1000;\n"
+      }
+    ],
+    "seconds": 3.0036054580123164,
+    "tokens": 376,
+    "agent_called": false,
+    "attempts": 4
+  },
+  {
+    "case": "challenge-14",
+    "mode": "interacting",
+    "strategy": "graph",
+    "repeat": 0,
+    "correct": true,
+    "false_accept": false,
+    "localization": 1.0,
+    "accepted": true,
+    "route": "verified",
+    "candidates": [
+      "src/policy.mjs#bill",
+      "src/settings.mjs#INPUT_SCALE",
+      "src/settings.mjs#LABEL"
+    ],
+    "edits": [
+      {
+        "file": "src/policy.mjs",
+        "old": "export function bill(units) { return units > THRESHOLD ? THRESHOLD + (units - THRESHOLD) * (1 - RATE) : units; }\n",
+        "new": "export function bill(units) { return units > THRESHOLD ? THRESHOLD + (units - THRESHOLD) * (1 + RATE) : units; }\n"
+      },
+      {
+        "file": "src/settings.mjs",
+        "old": "export const INPUT_SCALE = 10000;\n",
+        "new": "export const INPUT_SCALE = 1000;\n"
+      }
+    ],
+    "seconds": 11.441315374977421,
+    "tokens": 372,
+    "agent_called": false,
+    "attempts": 9
+  }
+]

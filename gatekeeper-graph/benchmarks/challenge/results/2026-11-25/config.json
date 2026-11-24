@@ -1,0 +1,18 @@
+{
+  "suite_sha256": "c5ba88cac3f13e0e82a2c18201b59c356ab22c70fc6fe58434b22f71a33cef2b",
+  "repeats": 2,
+  "seed": 71,
+  "model": "gpt-6.2-sol",
+  "effort": "medium",
+  "context": {
+    "provider": "ollama_http",
+    "model": "qwen2.5-coder:3b",
+    "base_url": "http://127.0.0.1:11434",
+    "temperature": 0.0,
+    "num_ctx": 2048,
+    "num_predict": 256,
+    "keep_alive": "30m",
+    "timeout_s": 120.0,
+    "retries": 1
+  }
+}

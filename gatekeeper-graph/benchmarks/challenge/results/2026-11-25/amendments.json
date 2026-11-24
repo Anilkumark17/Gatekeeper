@@ -1,0 +1,8 @@
+{
+  "repeats": 2,
+  "reason": "user requested lower token usage",
+  "corpus_correction": "assumption and interacting mutation lists were overwritten; corrected before the primary study",
+  "reused_trials": 24,
+  "reuse_rule": "case JSON byte-equivalent in canonical form and repeat below 2",
+  "excluded_suites_retained_in_tmp": true
+}
