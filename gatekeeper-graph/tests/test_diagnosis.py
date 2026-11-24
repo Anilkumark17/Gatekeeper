@@ -1,60 +1,60 @@
 import json
 import shutil
-from collections.abc import Callable
 from pathlib import Path
 
 import pytest
 
 from gatekeeper_graph.cli import main
-from gatekeeper_graph.context.eval_context import (
-    _break_discount,
-    _break_title_case,
-    _shrink_rate,
-    _throw_line_for,
-)
 
-SHOP = Path(__file__).parent / "fixtures" / "shop"
+FIXTURES = Path(__file__).parent / "fixtures"
 
 
 @pytest.mark.skipif(shutil.which("node") is None, reason="Node is required for the probe")
 @pytest.mark.parametrize(
-    ("plant", "cause", "module", "symbol", "arguments", "expected"),
+    ("app", "question", "cause", "original", "mutation", "entrypoint", "assertion"),
     [
         pytest.param(
-            _shrink_rate,
+            "shop",
+            "The discount is too small.",
             "src/constants.js#DISCOUNT_RATE",
-            "main",
-            "checkout",
-            "'total', [100]",
-            "'Till: $97.20 Total'",
-            id="discount-too-small",
+            "DISCOUNT_RATE = 0.1;",
+            "DISCOUNT_RATE = 0.01;",
+            "import { checkout } from './src/main.js';",
+            "assert.equal(checkout('total', [100]), 'Till: $97.20 Total');",
+            id="shop-discount",
         ),
         pytest.param(
-            _break_discount,
-            "src/math.js#applyDiscount",
-            "main",
-            "checkout",
-            "'total', [100]",
-            "'Till: $97.20 Total'",
-            id="total-too-high",
+            "booking",
+            "A reservation still shows as held at the moment it expires.",
+            "src/expiry.mjs#isReservationExpired",
+            "nowMs >= expiresAtMs",
+            "nowMs > expiresAtMs",
+            "import { bookingStatus } from './src/booking.mjs';",
+            "assert.equal(bookingStatus({ expiresAtMs: 2000 }, 2000), 'expired');",
+            id="booking-expiry",
         ),
         pytest.param(
-            _break_title_case,
-            "src/utils/string.js#titleCase",
-            "summary",
-            "header",
-            "[]",
-            "'Hello Ada Lovelace (0 items)'",
-            id="wrong-case",
+            "library",
+            "Returned books still show up in the overdue list.",
+            "src/loans.mjs#isOverdueBook",
+            "loan.daysLate > 0 && !loan.returned",
+            "loan.daysLate > 0",
+            "import { overdueBooks } from './src/library.mjs';",
+            """assert.deepEqual(overdueBooks([
+  { title: 'Still out', daysLate: 3, returned: false },
+  { title: 'Already returned', daysLate: 2, returned: true },
+]), ['Still out']);""",
+            id="library-overdue",
         ),
         pytest.param(
-            _throw_line_for,
-            "src/receipt.js#lineFor",
-            "receipt",
-            "lineFor",
-            "{ name: '', price: 1 }",
-            "' 1.00'",
-            id="line-for-throws",
+            "shipping",
+            "A light parcel costs as much to ship as a heavy parcel.",
+            "src/weights.mjs#parcelWeightKg",
+            "grams / 1000",
+            "grams / 100",
+            "import { shippingPrice } from './src/shipping.mjs';",
+            "assert.equal(shippingPrice({ grams: 1500 }), 5);",
+            id="shipping-weight",
         ),
     ],
 )
@@ -62,26 +62,30 @@ def test_diagnose_planted_bug(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
     capsys: pytest.CaptureFixture[str],
-    plant: Callable[[Path], str],
+    app: str,
+    question: str,
     cause: str,
-    module: str,
-    symbol: str,
-    arguments: str,
-    expected: str,
+    original: str,
+    mutation: str,
+    entrypoint: str,
+    assertion: str,
 ) -> None:
-    root = tmp_path / "shop"
-    shutil.copytree(SHOP, root)
-    question = plant(root)
+    baseline = FIXTURES / app
+    root = tmp_path / app
+    shutil.copytree(baseline, root)
     changed_file = root / cause.split("#")[0]
-    broken = changed_file.read_bytes()
-    (root / "regression.test.js").write_text(
+    source = changed_file.read_text(encoding="utf-8")
+    assert source.count(original) == 1
+    broken = source.replace(original, mutation)
+    changed_file.write_text(broken, encoding="utf-8")
+    (root / "regression.test.mjs").write_text(
         f"""
 import {{ test }} from 'node:test';
 import assert from 'node:assert/strict';
-import {{ {symbol} }} from './src/{module}.js';
+{entrypoint}
 
-test('fixture contract', () => {{
-  assert.equal({symbol}({arguments}), {expected});
+test('application behavior matches expectations', () => {{
+  {assertion}
 }});
 """,
         encoding="utf-8",
@@ -101,9 +105,9 @@ test('fixture contract', () => {{
             "--root",
             str(root),
             "--baseline",
-            str(SHOP),
+            str(baseline),
             "--test",
-            "regression.test.js",
+            "regression.test.mjs",
         ]
     )
     report = json.loads(capsys.readouterr().out)
@@ -112,4 +116,4 @@ test('fixture contract', () => {{
     assert report["probe"]["before_exit_code"] == 1
     assert report["probe"]["after_exit_code"] == 0
     assert report["suggested_fix"]["id"] == cause
-    assert changed_file.read_bytes() == broken
+    assert changed_file.read_text(encoding="utf-8") == broken
