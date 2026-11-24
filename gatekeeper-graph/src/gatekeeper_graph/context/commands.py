@@ -87,7 +87,7 @@ def analyse_command(graph_path: Path, question: str, active_file: str | None, as
 
     try:
         graph = load_graph(graph_path)
-        result = analyse(question, graph, _client(), active_file)
+        result = analyse(question, graph, context_client(), active_file)
     except (OSError, ValidationError, ValueError) as exc:
         return _fail(str(exc), as_json)
     payload = {
@@ -116,7 +116,7 @@ def context_command(argv: argparse.Namespace) -> int:
             argv.question,
             argv.graph,
             argv.root,
-            _client(),
+            context_client(),
             argv.active_file,
             argv.budget,
             write_index=argv.write_index,
@@ -138,7 +138,7 @@ def context_command(argv: argparse.Namespace) -> int:
 def eval_intent_command(graph_path: Path, labelled: Path | None, as_json: bool) -> int:
     path = labelled or Path("tests/context/labelled_prompts.json")
     try:
-        report = evaluate_intents(load_labelled(path), load_graph(graph_path), _client())
+        report = evaluate_intents(load_labelled(path), load_graph(graph_path), context_client())
     except (OSError, ValidationError, ValueError) as exc:
         return _fail(str(exc), as_json)
     if as_json:
@@ -151,7 +151,7 @@ def eval_intent_command(graph_path: Path, labelled: Path | None, as_json: bool) 
 def eval_context_command(fixture: Path, as_json: bool) -> int:
     work = fixture.parent / ".eval-context"
     try:
-        report = evaluate_context(fixture, _client(), work)
+        report = evaluate_context(fixture, context_client(), work)
     except (OSError, ValidationError, ValueError) as exc:
         return _fail(str(exc), as_json)
     destination = Path("docs/verification/context_eval.md")
@@ -164,7 +164,7 @@ def eval_context_command(fixture: Path, as_json: bool) -> int:
     return 0
 
 
-def _client() -> LLMClient:
+def context_client() -> LLMClient:
     try:
         return make_client()
     except (LLMUnavailable, ImportError, ValidationError) as exc:
