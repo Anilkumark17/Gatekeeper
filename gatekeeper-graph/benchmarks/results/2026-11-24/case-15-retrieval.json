@@ -1,0 +1,80 @@
+{
+  "context": {
+    "schema": "gatekeeper.context.v1",
+    "question": "Small orders receive free shipping below the advertised minimum.",
+    "intent": {
+      "question": "Small orders receive free shipping below the advertised minimum.",
+      "problem_type": "change",
+      "observed": null,
+      "expected": null,
+      "key_phrases": [],
+      "quoted_text": [],
+      "backtick_names": [],
+      "files": [],
+      "frames": [],
+      "confidence": "medium",
+      "source": "llm"
+    },
+    "analysis": {
+      "route": "llm",
+      "fallback_reason": null,
+      "stats": {
+        "backend": "ollama_http",
+        "model": "qwen2.5-coder:3b",
+        "prompt_tokens": 307,
+        "output_tokens": 12,
+        "total_ms": 699.783958,
+        "load_ms": 48.045166,
+        "retries": 0
+      }
+    },
+    "nodes": [],
+    "edges": [],
+    "paths": [],
+    "changes": [],
+    "tests": {
+      "mapped": {},
+      "failing": []
+    },
+    "gaps": [
+      {
+        "kind": "missing_flows_into",
+        "detail": "missing flows_into edges"
+      },
+      {
+        "kind": "missing_summaries",
+        "detail": "symbol nodes have no summaries"
+      },
+      {
+        "kind": "no_changes_file",
+        "detail": "changes.jsonl is absent"
+      },
+      {
+        "kind": "no_tests_file",
+        "detail": "tests.json is absent"
+      }
+    ],
+    "trace": {},
+    "budget": {
+      "limit": 3000,
+      "used": 263
+    },
+    "timings_ms": {
+      "index": 1.145249989349395,
+      "analyse": 778.7826670100912,
+      "search": 0.6537080043926835,
+      "shortlist": 0.02583296736702323,
+      "select": 0.0320419785566628,
+      "expand": 0.5186249618418515,
+      "rank": 1.2509580119512975,
+      "budget": 0.009624985978007317
+    }
+  },
+  "ranked_candidates": [],
+  "probe": {
+    "verified": false,
+    "before_exit_code": 1,
+    "before_output": "TAP version 13\n# Subtest: application behavior\nnot ok 1 - application behavior\n  ---\n  duration_ms: 0.765583\n  type: 'test'\n  location: '/private/var/folders/t4/t4f_62f17vq_jjr6k507nhzw0000gn/T/gatekeeper-probe-3y77uyto/repo/benchmark.test.mjs:4:1'\n  failureType: 'testCodeFailure'\n  error: |-\n    Expected values to be strictly equal:\n    \n    0 !== 5\n    \n  code: 'ERR_ASSERTION'\n  name: 'AssertionError'\n  expected: 5\n  actual: 0\n  operator: 'strictEqual'\n  stack: |-\n    TestContext.<anonymous> (file:///private/var/folders/t4/t4f_62f17vq_jjr6k507nhzw0000gn/T/gatekeeper-probe-3y77uyto/repo/benchmark.test.mjs:5:8)\n    Test.runInAsyncScope (node:async_hooks:226:14)\n    Test.run (node:internal/test_runner/test:1402:25)\n    Test.start (node:internal/test_runner/test:1262:17)\n    startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)\n  ...\n1..1\n# tests 1\n# suites 0\n# pass 0\n# fail 1\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 59.679458\n"
+  },
+  "suggested_fix": null
+}

@@ -1,0 +1,2799 @@
+[
+  {
+    "case": "case-07",
+    "app": "booking",
+    "arm": "agent",
+    "status": "complete",
+    "error": null,
+    "seconds": 30.17584929097211,
+    "top_three": true,
+    "fix_pass": true,
+    "total_tokens": 93880,
+    "agent": {
+      "answer": {
+        "candidates": [
+          "src/clock.mjs#secondsToMs"
+        ],
+        "explanation": "Commit 753fbc6 reversed the seconds-to-milliseconds conversion. Dividing by 1000 turns the 300-second hold into 0.3 milliseconds. Multiplying by 1000 restores the expected expiration timestamp of 301000. The benchmark passed with the replacement loaded in memory, and no files were modified.",
+        "edits": [
+          {
+            "file": "src/clock.mjs",
+            "old": "  return seconds / 1000;",
+            "new": "  return seconds * 1000;"
+          }
+        ]
+      },
+      "usage": {
+        "input_tokens": 93125,
+        "cached_input_tokens": 72960,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 755,
+        "reasoning_output_tokens": 27
+      },
+      "command": [
+        "codex",
+        "exec",
+        "--ignore-user-config",
+        "--ephemeral",
+        "--sandbox",
+        "read-only",
+        "--model",
+        "gpt-6.2-sol",
+        "-c",
+        "model_reasoning_effort=\"medium\"",
+        "--json",
+        "--output-schema",
+        "/private/tmp/gatekeeper-comparison-qwen-20261124/runs/case-07/agent/answer.schema.json",
+        "--output-last-message",
+        "/private/tmp/gatekeeper-comparison-qwen-20261124/runs/case-07/agent/answer.json",
+        "-C",
+        "/var/folders/t4/t4f_62f17vq_jjr6k507nhzw0000gn/T/gatekeeper-case-kxibfwa5/app",
+        "-"
+      ]
+    },
+    "gatekeeper": null
+  },
+  {
+    "case": "case-08",
+    "app": "booking",
+    "arm": "agent",
+    "status": "complete",
+    "error": null,
+    "seconds": 27.585697749978863,
+    "top_three": true,
+    "fix_pass": true,
+    "total_tokens": 75180,
+    "agent": {
+      "answer": {
+        "candidates": [
+          "src/booking.mjs#bookingStatus"
+        ],
+        "explanation": "Commit 1a0b135 swapped the status labels returned by bookingStatus, so an active reservation is shown as expired. The benchmark and expiry boundary checks passed with the one-line replacement loaded in memory.",
+        "edits": [
+          {
+            "file": "src/booking.mjs",
+            "old": "  return isReservationExpired(reservation.expiresAtMs, nowMs) ? \"held\" : \"expired\";",
+            "new": "  return isReservationExpired(reservation.expiresAtMs, nowMs) ? \"expired\" : \"held\";"
+          }
+        ]
+      },
+      "usage": {
+        "input_tokens": 74448,
+        "cached_input_tokens": 54400,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 732,
+        "reasoning_output_tokens": 57
+      },
+      "command": [
+        "codex",
+        "exec",
+        "--ignore-user-config",
+        "--ephemeral",
+        "--sandbox",
+        "read-only",
+        "--model",
+        "gpt-6.2-sol",
+        "-c",
+        "model_reasoning_effort=\"medium\"",
+        "--json",
+        "--output-schema",
+        "/private/tmp/gatekeeper-comparison-qwen-20261124/runs/case-08/agent/answer.schema.json",
+        "--output-last-message",
+        "/private/tmp/gatekeeper-comparison-qwen-20261124/runs/case-08/agent/answer.json",
+        "-C",
+        "/var/folders/t4/t4f_62f17vq_jjr6k507nhzw0000gn/T/gatekeeper-case-bu8yg7v7/app",
+        "-"
+      ]
+    },
+    "gatekeeper": null
+  },
+  {
+    "case": "case-13",
+    "app": "shipping",
+    "arm": "agent",
+    "status": "complete",
+    "error": null,
+    "seconds": 33.24352887499845,
+    "top_three": true,
+    "fix_pass": true,
+    "total_tokens": 93543,
+    "agent": {
+      "answer": {
+        "candidates": [
+          "src/shipping.mjs#shippingPrice"
+        ],
+        "explanation": "The latest commit raised the heavy-parcel cutoff from 2 kg to 20 kg, so the 3 kg parcel was charged 5. Restoring the 2 kg cutoff made the benchmark pass when evaluated in memory.",
+        "edits": [
+          {
+            "file": "src/shipping.mjs",
+            "old": "  return parcelWeightKg(parcel.grams) > 20 ? 12 : 5;",
+            "new": "  return parcelWeightKg(parcel.grams) > 2 ? 12 : 5;"
+          }
+        ]
+      },
+      "usage": {
+        "input_tokens": 92582,
+        "cached_input_tokens": 53632,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 961,
+        "reasoning_output_tokens": 0
+      },
+      "command": [
+        "codex",
+        "exec",
+        "--ignore-user-config",
+        "--ephemeral",
+        "--sandbox",
+        "read-only",
+        "--model",
+        "gpt-6.2-sol",
+        "-c",
+        "model_reasoning_effort=\"medium\"",
+        "--json",
+        "--output-schema",
+        "/private/tmp/gatekeeper-comparison-qwen-20261124/runs/case-13/agent/answer.schema.json",
+        "--output-last-message",
+        "/private/tmp/gatekeeper-comparison-qwen-20261124/runs/case-13/agent/answer.json",
+        "-C",
+        "/var/folders/t4/t4f_62f17vq_jjr6k507nhzw0000gn/T/gatekeeper-case-s1s5cgwd/app",
+        "-"
+      ]
+    },
+    "gatekeeper": null
+  },
+  {
+    "case": "case-04",
+    "app": "shop",
+    "arm": "documented",
+    "status": "complete",
+    "error": null,
+    "seconds": 30.18083700002171,
+    "top_three": true,
+    "fix_pass": true,
+    "total_tokens": 97292,
+    "agent": {
+      "answer": {
+        "candidates": [
+          "src/utils/string.js#titleCase"
+        ],
+        "explanation": "Commit eae1766 changed titleCase to lowercase word initials. The receipt header uses that function to format the customer name. Restoring uppercase initials produces `Hello Ada Lovelace (0 items)`. The benchmark passed with the replacement loaded in memory.",
+        "edits": [
+          {
+            "file": "src/utils/string.js",
+            "old": "  return value.replace(/\\b\\w/g, (char) => char.toLowerCase());",
+            "new": "  return value.replace(/\\b\\w/g, (char) => char.toUpperCase());"
+          }
+        ]
+      },
+      "usage": {
+        "input_tokens": 96434,
+        "cached_input_tokens": 75008,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 858,
+        "reasoning_output_tokens": 34
+      },
+      "command": [
+        "codex",
+        "exec",
+        "--ignore-user-config",
+        "--ephemeral",
+        "--sandbox",
+        "read-only",
+        "--model",
+        "gpt-6.2-sol",
+        "-c",
+        "model_reasoning_effort=\"medium\"",
+        "--json",
+        "--output-schema",
+        "/private/tmp/gatekeeper-comparison-qwen-20261124/runs/case-04/documented/answer.schema.json",
+        "--output-last-message",
+        "/private/tmp/gatekeeper-comparison-qwen-20261124/runs/case-04/documented/answer.json",
+        "-C",
+        "/var/folders/t4/t4f_62f17vq_jjr6k507nhzw0000gn/T/gatekeeper-case-l7v39tpi/app",
+        "-"
+      ]
+    },
+    "gatekeeper": null
+  },
+  {
+    "case": "case-08",
+    "app": "booking",
+    "arm": "gatekeeper",
+    "status": "complete",
+    "error": null,
+    "seconds": 24.317724667023867,
+    "top_three": true,
+    "fix_pass": true,
+    "total_tokens": 60319,
+    "agent": {
+      "answer": {
+        "candidates": [
+          "src/booking.mjs#bookingStatus"
+        ],
+        "explanation": "Commit 1a0b135 reversed the status labels in bookingStatus. The expiry predicate returns false for a fresh reservation, so bookingStatus should return \"held\". The recorded gatekeeper probe confirms that restoring the labels makes the benchmark pass.",
+        "edits": [
+          {
+            "file": "src/booking.mjs",
+            "old": "  return isReservationExpired(reservation.expiresAtMs, nowMs) ? \"held\" : \"expired\";",
+            "new": "  return isReservationExpired(reservation.expiresAtMs, nowMs) ? \"expired\" : \"held\";"
+          }
+        ]
+      },
+      "usage": {
+        "input_tokens": 59610,
+        "cached_input_tokens": 35072,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 351,
+        "reasoning_output_tokens": 0
+      },
+      "command": [
+        "codex",
+        "exec",
+        "--ignore-user-config",
+        "--ephemeral",
+        "--sandbox",
+        "read-only",
+        "--model",
+        "gpt-6.2-sol",
+        "-c",
+        "model_reasoning_effort=\"medium\"",
+        "--json",
+        "--output-schema",
+        "/private/tmp/gatekeeper-comparison-qwen-20261124/runs/case-08/gatekeeper/answer.schema.json",
+        "--output-last-message",
+        "/private/tmp/gatekeeper-comparison-qwen-20261124/runs/case-08/gatekeeper/answer.json",
+        "-C",
+        "/var/folders/t4/t4f_62f17vq_jjr6k507nhzw0000gn/T/gatekeeper-case-i_a2g3y5/app",
+        "-"
+      ]
+    },
+    "gatekeeper": {
+      "added_seconds": 7.1056213330011815,
+      "model_calls": 1,
+      "model_tokens": 358,
+      "context_nodes": [
+        "src/expiry.mjs#isReservationExpired",
+        "src/booking.mjs#bookingStatus",
+        "src/reservation.mjs#reserve",
+        "src/clock.mjs#secondsToMs",
+        "src/policy.mjs#HOLD_SECONDS",
+        "src/booking.mjs",
+        "src/expiry.mjs",
+        "src/reservation.mjs",
+        "benchmark.test.mjs",
+        "external:node:assert",
+        "external:node:test",
+        "src/clock.mjs",
+        "src/policy.mjs"
+      ],
+      "ranked_candidates": [
+        "src/booking.mjs#bookingStatus"
+      ],
+      "probe_verified": true,
+      "fallback_reason": null
+    }
+  },
+  {
+    "case": "case-04",
+    "app": "shop",
+    "arm": "agent",
+    "status": "complete",
+    "error": null,
+    "seconds": 23.60614087502472,
+    "top_three": true,
+    "fix_pass": true,
+    "total_tokens": 77328,
+    "agent": {
+      "answer": {
+        "candidates": [
+          "src/utils/string.js#titleCase"
+        ],
+        "explanation": "Commit eae1766 changed titleCase to lowercase each word\u2019s initial character. Restoring toUpperCase makes the receipt header read \u201cHello Ada Lovelace (0 items)\u201d. The benchmark passed with the replacement applied in memory.",
+        "edits": [
+          {
+            "file": "src/utils/string.js",
+            "old": "  return value.replace(/\\b\\w/g, (char) => char.toLowerCase());",
+            "new": "  return value.replace(/\\b\\w/g, (char) => char.toUpperCase());"
+          }
+        ]
+      },
+      "usage": {
+        "input_tokens": 76753,
+        "cached_input_tokens": 55424,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 575,
+        "reasoning_output_tokens": 13
+      },
+      "command": [
+        "codex",
+        "exec",
+        "--ignore-user-config",
+        "--ephemeral",
+        "--sandbox",
+        "read-only",
+        "--model",
+        "gpt-6.2-sol",
+        "-c",
+        "model_reasoning_effort=\"medium\"",
+        "--json",
+        "--output-schema",
+        "/private/tmp/gatekeeper-comparison-qwen-20261124/runs/case-04/agent/answer.schema.json",
+        "--output-last-message",
+        "/private/tmp/gatekeeper-comparison-qwen-20261124/runs/case-04/agent/answer.json",
+        "-C",
+        "/var/folders/t4/t4f_62f17vq_jjr6k507nhzw0000gn/T/gatekeeper-case-mi9u3x5l/app",
+        "-"
+      ]
+    },
+    "gatekeeper": null
+  },
+  {
+    "case": "case-10",
+    "app": "library",
+    "arm": "documented",
+    "status": "complete",
+    "error": null,
+    "seconds": 30.77827624999918,
+    "top_three": true,
+    "fix_pass": true,
+    "total_tokens": 94319,
+    "agent": {
+      "answer": {
+        "candidates": [
+          "src/dates.mjs#daysBetween"
+        ],
+        "explanation": "The latest commit changed the divisor from 86,400,000 to 86,400. Because the inputs are in milliseconds, one elapsed day was counted as 1,000 days. Restoring the milliseconds-per-day divisor made the benchmark pass in memory.",
+        "edits": [
+          {
+            "file": "src/dates.mjs",
+            "old": "  return Math.floor((endMs - startMs) / 86400);",
+            "new": "  return Math.floor((endMs - startMs) / 86400000);"
+          }
+        ]
+      },
+      "usage": {
+        "input_tokens": 93504,
+        "cached_input_tokens": 73472,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 815,
+        "reasoning_output_tokens": 0
+      },
+      "command": [
+        "codex",
+        "exec",
+        "--ignore-user-config",
+        "--ephemeral",
+        "--sandbox",
+        "read-only",
+        "--model",
+        "gpt-6.2-sol",
+        "-c",
+        "model_reasoning_effort=\"medium\"",
+        "--json",
+        "--output-schema",
+        "/private/tmp/gatekeeper-comparison-qwen-20261124/runs/case-10/documented/answer.schema.json",
+        "--output-last-message",
+        "/private/tmp/gatekeeper-comparison-qwen-20261124/runs/case-10/documented/answer.json",
+        "-C",
+        "/var/folders/t4/t4f_62f17vq_jjr6k507nhzw0000gn/T/gatekeeper-case-evkz13p3/app",
+        "-"
+      ]
+    },
+    "gatekeeper": null
+  },
+  {
+    "case": "case-11",
+    "app": "library",
+    "arm": "gatekeeper",
+    "status": "complete",
+    "error": null,
+    "seconds": 18.441081167024095,
+    "top_three": true,
+    "fix_pass": true,
+    "total_tokens": 58956,
+    "agent": {
+      "answer": {
+        "candidates": [
+          "src/policy.mjs#LOAN_DAYS"
+        ],
+        "explanation": "The latest commit shortened the loan period from 14 days to 7, so the 10-day-old loan was marked 3 days overdue. Restoring the documented 14-day period passed the benchmark in the recorded probe.",
+        "edits": [
+          {
+            "file": "src/policy.mjs",
+            "old": "export const LOAN_DAYS = 7;\n",
+            "new": "export const LOAN_DAYS = 14;\n"
+          }
+        ]
+      },
+      "usage": {
+        "input_tokens": 58293,
+        "cached_input_tokens": 17280,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 315,
+        "reasoning_output_tokens": 0
+      },
+      "command": [
+        "codex",
+        "exec",
+        "--ignore-user-config",
+        "--ephemeral",
+        "--sandbox",
+        "read-only",
+        "--model",
+        "gpt-6.2-sol",
+        "-c",
+        "model_reasoning_effort=\"medium\"",
+        "--json",
+        "--output-schema",
+        "/private/tmp/gatekeeper-comparison-qwen-20261124/runs/case-11/gatekeeper/answer.schema.json",
+        "--output-last-message",
+        "/private/tmp/gatekeeper-comparison-qwen-20261124/runs/case-11/gatekeeper/answer.json",
+        "-C",
+        "/var/folders/t4/t4f_62f17vq_jjr6k507nhzw0000gn/T/gatekeeper-case-480ihfa7/app",
+        "-"
+      ]
+    },
+    "gatekeeper": {
+      "added_seconds": 2.438638874969911,
+      "model_calls": 1,
+      "model_tokens": 348,
+      "context_nodes": [
+        "src/loans.mjs#isOverdueBook",
+        "src/policy.mjs#LOAN_DAYS",
+        "src/library.mjs#overdueBooks",
+        "src/loan.mjs#createLoan",
+        "src/dates.mjs#daysBetween",
+        "src/library.mjs",
+        "src/loan.mjs",
+        "src/loans.mjs",
+        "src/policy.mjs",
+        "benchmark.test.mjs",
+        "external:node:assert",
+        "external:node:test",
+        "src/dates.mjs"
+      ],
+      "ranked_candidates": [
+        "src/policy.mjs#LOAN_DAYS"
+      ],
+      "probe_verified": true,
+      "fallback_reason": null
+    }
+  },
+  {
+    "case": "case-05",
+    "app": "shop",
+    "arm": "agent",
+    "status": "complete",
+    "error": null,
+    "seconds": 32.728048000019044,
+    "top_three": true,
+    "fix_pass": true,
+    "total_tokens": 97936,
+    "agent": {
+      "answer": {
+        "candidates": [
+          "src/receipt.js#lineFor"
+        ],
+        "explanation": "Commit bd47187 introduced a multiplication by 100 in lineFor. Item prices are already in the units displayed on the receipt. Removing the multiplication produces `Tea 5.00`, and the benchmark passed with the replacement loaded in memory.",
+        "edits": [
+          {
+            "file": "src/receipt.js",
+            "old": "  return titleCase(item.name) + \" \" + (item.price * 100).toFixed(2);",
+            "new": "  return titleCase(item.name) + \" \" + item.price.toFixed(2);"
+          }
+        ]
+      },
+      "usage": {
+        "input_tokens": 97049,
+        "cached_input_tokens": 91776,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 887,
+        "reasoning_output_tokens": 17
+      },
+      "command": [
+        "codex",
+        "exec",
+        "--ignore-user-config",
+        "--ephemeral",
+        "--sandbox",
+        "read-only",
+        "--model",
+        "gpt-6.2-sol",
+        "-c",
+        "model_reasoning_effort=\"medium\"",
+        "--json",
+        "--output-schema",
+        "/private/tmp/gatekeeper-comparison-qwen-20261124/runs/case-05/agent/answer.schema.json",
+        "--output-last-message",
+        "/private/tmp/gatekeeper-comparison-qwen-20261124/runs/case-05/agent/answer.json",
+        "-C",
+        "/var/folders/t4/t4f_62f17vq_jjr6k507nhzw0000gn/T/gatekeeper-case-txwb7kgv/app",
+        "-"
+      ]
+    },
+    "gatekeeper": null
+  },
+  {
+    "case": "case-02",
+    "app": "shop",
+    "arm": "agent",
+    "status": "complete",
+    "error": null,
+    "seconds": 24.335965333972126,
+    "top_three": true,
+    "fix_pass": true,
+    "total_tokens": 75362,
+    "agent": {
+      "answer": {
+        "candidates": [
+          "src/constants.js#TAX_RATE"
+        ],
+        "explanation": "Commit 2ab6d4f changed the tax rate from 8% to 80%. Restoring 8% brings the $90 discounted subtotal to $97.20. Both the benchmark and discount test passed with the replacement loaded in memory.",
+        "edits": [
+          {
+            "file": "src/constants.js",
+            "old": "export const TAX_RATE = 0.8;",
+            "new": "export const TAX_RATE = 0.08;"
+          }
+        ]
+      },
+      "usage": {
+        "input_tokens": 74813,
+        "cached_input_tokens": 70400,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 549,
+        "reasoning_output_tokens": 0
+      },
+      "command": [
+        "codex",
+        "exec",
+        "--ignore-user-config",
+        "--ephemeral",
+        "--sandbox",
+        "read-only",
+        "--model",
+        "gpt-6.2-sol",
+        "-c",
+        "model_reasoning_effort=\"medium\"",
+        "--json",
+        "--output-schema",
+        "/private/tmp/gatekeeper-comparison-qwen-20261124/runs/case-02/agent/answer.schema.json",
+        "--output-last-message",
+        "/private/tmp/gatekeeper-comparison-qwen-20261124/runs/case-02/agent/answer.json",
+        "-C",
+        "/var/folders/t4/t4f_62f17vq_jjr6k507nhzw0000gn/T/gatekeeper-case-12v6hl5g/app",
+        "-"
+      ]
+    },
+    "gatekeeper": null
+  },
+  {
+    "case": "case-12",
+    "app": "shipping",
+    "arm": "agent",
+    "status": "complete",
+    "error": null,
+    "seconds": 22.33401558297919,
+    "top_three": true,
+    "fix_pass": true,
+    "total_tokens": 70491,
+    "agent": {
+      "answer": {
+        "candidates": [
+          "src/weights.mjs#parcelWeightKg"
+        ],
+        "explanation": "Commit f85b0a1 changed the grams-to-kilograms divisor from 1000 to 100, so a 1,500 g parcel was treated as 15 kg and charged $12. Restoring the divisor converts it to 1.5 kg and yields the expected $5 charge. The benchmark passed with the replacement loaded in memory.",
+        "edits": [
+          {
+            "file": "src/weights.mjs",
+            "old": "  return grams / 100;",
+            "new": "  return grams / 1000;"
+          }
+        ]
+      },
+      "usage": {
+        "input_tokens": 70024,
+        "cached_input_tokens": 65024,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 467,
+        "reasoning_output_tokens": 24
+      },
+      "command": [
+        "codex",
+        "exec",
+        "--ignore-user-config",
+        "--ephemeral",
+        "--sandbox",
+        "read-only",
+        "--model",
+        "gpt-6.2-sol",
+        "-c",
+        "model_reasoning_effort=\"medium\"",
+        "--json",
+        "--output-schema",
+        "/private/tmp/gatekeeper-comparison-qwen-20261124/runs/case-12/agent/answer.schema.json",
+        "--output-last-message",
+        "/private/tmp/gatekeeper-comparison-qwen-20261124/runs/case-12/agent/answer.json",
+        "-C",
+        "/var/folders/t4/t4f_62f17vq_jjr6k507nhzw0000gn/T/gatekeeper-case-z3__jkzv/app",
+        "-"
+      ]
+    },
+    "gatekeeper": null
+  },
+  {
+    "case": "case-02",
+    "app": "shop",
+    "arm": "documented",
+    "status": "complete",
+    "error": null,
+    "seconds": 33.29811949998839,
+    "top_three": true,
+    "fix_pass": true,
+    "total_tokens": 118349,
+    "agent": {
+      "answer": {
+        "candidates": [
+          "src/constants.js#TAX_RATE"
+        ],
+        "explanation": "Commit 2ab6d4f raised the tax rate from 8% to 80%. After the 10% discount, checkout taxes $90, yielding $162.00 at 80% and $97.20 at 8%. The benchmark and discount tests both passed with the proposed replacement loaded in memory.",
+        "edits": [
+          {
+            "file": "src/constants.js",
+            "old": "export const TAX_RATE = 0.8;",
+            "new": "export const TAX_RATE = 0.08;"
+          }
+        ]
+      },
+      "usage": {
+        "input_tokens": 117523,
+        "cached_input_tokens": 78336,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 826,
+        "reasoning_output_tokens": 0
+      },
+      "command": [
+        "codex",
+        "exec",
+        "--ignore-user-config",
+        "--ephemeral",
+        "--sandbox",
+        "read-only",
+        "--model",
+        "gpt-6.2-sol",
+        "-c",
+        "model_reasoning_effort=\"medium\"",
+        "--json",
+        "--output-schema",
+        "/private/tmp/gatekeeper-comparison-qwen-20261124/runs/case-02/documented/answer.schema.json",
+        "--output-last-message",
+        "/private/tmp/gatekeeper-comparison-qwen-20261124/runs/case-02/documented/answer.json",
+        "-C",
+        "/var/folders/t4/t4f_62f17vq_jjr6k507nhzw0000gn/T/gatekeeper-case-24qhjfce/app",
+        "-"
+      ]
+    },
+    "gatekeeper": null
+  },
+  {
+    "case": "case-15",
+    "app": "shipping",
+    "arm": "gatekeeper",
+    "status": "complete",
+    "error": null,
+    "seconds": 32.946923874958884,
+    "top_three": true,
+    "fix_pass": true,
+    "total_tokens": 99291,
+    "agent": {
+      "answer": {
+        "candidates": [
+          "src/policy.mjs#FREE_OVER"
+        ],
+        "explanation": "Commit db9c124 lowered the free-shipping threshold from 50 to 5, so the test\u2019s order of 20 incorrectly shipped free. Restoring the documented threshold of 50 makes the benchmark pass. I verified the replacement in memory and checked that orders at exactly 50 ship free.",
+        "edits": [
+          {
+            "file": "src/policy.mjs",
+            "old": "export const FREE_OVER = 5;",
+            "new": "export const FREE_OVER = 50;"
+          }
+        ]
+      },
+      "usage": {
+        "input_tokens": 98074,
+        "cached_input_tokens": 58240,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 898,
+        "reasoning_output_tokens": 0
+      },
+      "command": [
+        "codex",
+        "exec",
+        "--ignore-user-config",
+        "--ephemeral",
+        "--sandbox",
+        "read-only",
+        "--model",
+        "gpt-6.2-sol",
+        "-c",
+        "model_reasoning_effort=\"medium\"",
+        "--json",
+        "--output-schema",
+        "/private/tmp/gatekeeper-comparison-qwen-20261124/runs/case-15/gatekeeper/answer.schema.json",
+        "--output-last-message",
+        "/private/tmp/gatekeeper-comparison-qwen-20261124/runs/case-15/gatekeeper/answer.json",
+        "-C",
+        "/var/folders/t4/t4f_62f17vq_jjr6k507nhzw0000gn/T/gatekeeper-case-6vu256jx/app",
+        "-"
+      ]
+    },
+    "gatekeeper": {
+      "added_seconds": 0.9635572499828413,
+      "model_calls": 1,
+      "model_tokens": 319,
+      "context_nodes": [],
+      "ranked_candidates": [],
+      "probe_verified": false,
+      "fallback_reason": null
+    }
+  },
+  {
+    "case": "case-09",
+    "app": "library",
+    "arm": "agent",
+    "status": "complete",
+    "error": null,
+    "seconds": 34.65326262504095,
+    "top_three": true,
+    "fix_pass": true,
+    "total_tokens": 95284,
+    "agent": {
+      "answer": {
+        "candidates": [
+          "src/loans.mjs#isOverdueBook"
+        ],
+        "explanation": "Commit 203787e removed the return-status check, so any loan with positive daysLate appeared in the overdue list. Restoring the check passed the benchmark in memory and preserved the behavior for active loans. No workspace files were modified.",
+        "edits": [
+          {
+            "file": "src/loans.mjs",
+            "old": "  return loan.daysLate > 0;",
+            "new": "  return loan.daysLate > 0 && !loan.returned;"
+          }
+        ]
+      },
+      "usage": {
+        "input_tokens": 94349,
+        "cached_input_tokens": 55936,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 935,
+        "reasoning_output_tokens": 0
+      },
+      "command": [
+        "codex",
+        "exec",
+        "--ignore-user-config",
+        "--ephemeral",
+        "--sandbox",
+        "read-only",
+        "--model",
+        "gpt-6.2-sol",
+        "-c",
+        "model_reasoning_effort=\"medium\"",
+        "--json",
+        "--output-schema",
+        "/private/tmp/gatekeeper-comparison-qwen-20261124/runs/case-09/agent/answer.schema.json",
+        "--output-last-message",
+        "/private/tmp/gatekeeper-comparison-qwen-20261124/runs/case-09/agent/answer.json",
+        "-C",
+        "/var/folders/t4/t4f_62f17vq_jjr6k507nhzw0000gn/T/gatekeeper-case-qxshb7e9/app",
+        "-"
+      ]
+    },
+    "gatekeeper": null
+  },
+  {
+    "case": "case-04",
+    "app": "shop",
+    "arm": "gatekeeper",
+    "status": "complete",
+    "error": null,
+    "seconds": 26.360246249998454,
+    "top_three": true,
+    "fix_pass": true,
+    "total_tokens": 64847,
+    "agent": {
+      "answer": {
+        "candidates": [
+          "src/utils/string.js#titleCase"
+        ],
+        "explanation": "The receipt header calls `titleCase` to format the customer name. Commit `eae1766` changed the helper to lowercase word initials, so `ada lovelace` stayed lowercase. The recorded probe confirms that restoring `toUpperCase()` makes the benchmark pass.",
+        "edits": [
+          {
+            "file": "src/utils/string.js",
+            "old": "  return value.replace(/\\b\\w/g, (char) => char.toLowerCase());",
+            "new": "  return value.replace(/\\b\\w/g, (char) => char.toUpperCase());"
+          }
+        ]
+      },
+      "usage": {
+        "input_tokens": 63768,
+        "cached_input_tokens": 17792,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 368,
+        "reasoning_output_tokens": 8
+      },
+      "command": [
+        "codex",
+        "exec",
+        "--ignore-user-config",
+        "--ephemeral",
+        "--sandbox",
+        "read-only",
+        "--model",
+        "gpt-6.2-sol",
+        "-c",
+        "model_reasoning_effort=\"medium\"",
+        "--json",
+        "--output-schema",
+        "/private/tmp/gatekeeper-comparison-qwen-20261124/runs/case-04/gatekeeper/answer.schema.json",
+        "--output-last-message",
+        "/private/tmp/gatekeeper-comparison-qwen-20261124/runs/case-04/gatekeeper/answer.json",
+        "-C",
+        "/var/folders/t4/t4f_62f17vq_jjr6k507nhzw0000gn/T/gatekeeper-case-op39g7ua/app",
+        "-"
+      ]
+    },
+    "gatekeeper": {
+      "added_seconds": 8.784660832956433,
+      "model_calls": 2,
+      "model_tokens": 711,
+      "context_nodes": [
+        "src/customer.js#CUSTOMER",
+        "src/utils/string.js#titleCase",
+        "src/receipt.js#lineFor",
+        "src/summary.js#header",
+        "src/customer.js#greet",
+        "src/receipt.js#receiptLines",
+        "src/main.js#ITEMS",
+        "src/customer.js",
+        "src/receipt.js",
+        "src/utils/string.js",
+        "src/main.js",
+        "src/main.js#checkout",
+        "external:node:assert",
+        "external:node:test",
+        "src/constants.js",
+        "src/format.js",
+        "src/math.js",
+        "src/utils/index.js",
+        "src/summary.js",
+        "tests/discount.test.mjs",
+        "contract:checkout-discount"
+      ],
+      "ranked_candidates": [
+        "src/utils/string.js#titleCase"
+      ],
+      "probe_verified": true,
+      "fallback_reason": null
+    }
+  },
+  {
+    "case": "case-11",
+    "app": "library",
+    "arm": "documented",
+    "status": "complete",
+    "error": null,
+    "seconds": 20.20098812499782,
+    "top_three": true,
+    "fix_pass": true,
+    "total_tokens": 74924,
+    "agent": {
+      "answer": {
+        "candidates": [
+          "src/policy.mjs#LOAN_DAYS"
+        ],
+        "explanation": "Commit c2129f5 reduced the loan period from 14 days to 7, so the test\u2019s 10-day-old loan appeared overdue. Restoring 14 days matches DECISIONS.md. The benchmark passed with the replacement loaded in memory, and no files were modified.",
+        "edits": [
+          {
+            "file": "src/policy.mjs",
+            "old": "export const LOAN_DAYS = 7;",
+            "new": "export const LOAN_DAYS = 14;"
+          }
+        ]
+      },
+      "usage": {
+        "input_tokens": 74428,
+        "cached_input_tokens": 54144,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 496,
+        "reasoning_output_tokens": 0
+      },
+      "command": [
+        "codex",
+        "exec",
+        "--ignore-user-config",
+        "--ephemeral",
+        "--sandbox",
+        "read-only",
+        "--model",
+        "gpt-6.2-sol",
+        "-c",
+        "model_reasoning_effort=\"medium\"",
+        "--json",
+        "--output-schema",
+        "/private/tmp/gatekeeper-comparison-qwen-20261124/runs/case-11/documented/answer.schema.json",
+        "--output-last-message",
+        "/private/tmp/gatekeeper-comparison-qwen-20261124/runs/case-11/documented/answer.json",
+        "-C",
+        "/var/folders/t4/t4f_62f17vq_jjr6k507nhzw0000gn/T/gatekeeper-case-jp60xurc/app",
+        "-"
+      ]
+    },
+    "gatekeeper": null
+  },
+  {
+    "case": "case-09",
+    "app": "library",
+    "arm": "gatekeeper",
+    "status": "complete",
+    "error": null,
+    "seconds": 23.389014708984178,
+    "top_three": true,
+    "fix_pass": true,
+    "total_tokens": 80884,
+    "agent": {
+      "answer": {
+        "candidates": [
+          "src/loans.mjs#isOverdueBook"
+        ],
+        "explanation": "Commit 203787e removed the return-status check, so any loan with positive daysLate appeared in the overdue list. Restoring the check excludes returned loans. The benchmark passed with the replacement applied in memory.",
+        "edits": [
+          {
+            "file": "src/loans.mjs",
+            "old": "  return loan.daysLate > 0;",
+            "new": "  return loan.daysLate > 0 && !loan.returned;"
+          }
+        ]
+      },
+      "usage": {
+        "input_tokens": 80042,
+        "cached_input_tokens": 73472,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 502,
+        "reasoning_output_tokens": 0
+      },
+      "command": [
+        "codex",
+        "exec",
+        "--ignore-user-config",
+        "--ephemeral",
+        "--sandbox",
+        "read-only",
+        "--model",
+        "gpt-6.2-sol",
+        "-c",
+        "model_reasoning_effort=\"medium\"",
+        "--json",
+        "--output-schema",
+        "/private/tmp/gatekeeper-comparison-qwen-20261124/runs/case-09/gatekeeper/answer.schema.json",
+        "--output-last-message",
+        "/private/tmp/gatekeeper-comparison-qwen-20261124/runs/case-09/gatekeeper/answer.json",
+        "-C",
+        "/var/folders/t4/t4f_62f17vq_jjr6k507nhzw0000gn/T/gatekeeper-case-gxmhppmr/app",
+        "-"
+      ]
+    },
+    "gatekeeper": {
+      "added_seconds": 1.7792072920128703,
+      "model_calls": 1,
+      "model_tokens": 340,
+      "context_nodes": [
+        "src/library.mjs#overdueBooks",
+        "src/loans.mjs#isOverdueBook",
+        "src/library.mjs",
+        "src/loans.mjs",
+        "benchmark.test.mjs",
+        "external:node:assert",
+        "external:node:test",
+        "src/loan.mjs"
+      ],
+      "ranked_candidates": [
+        "src/loans.mjs#isOverdueBook"
+      ],
+      "probe_verified": true,
+      "fallback_reason": null
+    }
+  },
+  {
+    "case": "case-13",
+    "app": "shipping",
+    "arm": "gatekeeper",
+    "status": "complete",
+    "error": null,
+    "seconds": 33.612995041999966,
+    "top_three": true,
+    "fix_pass": true,
+    "total_tokens": 116319,
+    "agent": {
+      "answer": {
+        "candidates": [
+          "src/shipping.mjs#shippingPrice"
+        ],
+        "explanation": "Commit 3c847bc raised the heavy-parcel cutoff from 2 kg to 20 kg, so a 3 kg parcel costs 5 instead of 12. Restoring the documented 2 kg cutoff passed the benchmark with the edit loaded in memory. Checks at 2,000 and 2,001 grams and at the free-shipping threshold also passed.",
+        "edits": [
+          {
+            "file": "src/shipping.mjs",
+            "old": "  return parcelWeightKg(parcel.grams) > 20 ? 12 : 5;",
+            "new": "  return parcelWeightKg(parcel.grams) > 2 ? 12 : 5;"
+          }
+        ]
+      },
+      "usage": {
+        "input_tokens": 115082,
+        "cached_input_tokens": 87552,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 888,
+        "reasoning_output_tokens": 0
+      },
+      "command": [
+        "codex",
+        "exec",
+        "--ignore-user-config",
+        "--ephemeral",
+        "--sandbox",
+        "read-only",
+        "--model",
+        "gpt-6.2-sol",
+        "-c",
+        "model_reasoning_effort=\"medium\"",
+        "--json",
+        "--output-schema",
+        "/private/tmp/gatekeeper-comparison-qwen-20261124/runs/case-13/gatekeeper/answer.schema.json",
+        "--output-last-message",
+        "/private/tmp/gatekeeper-comparison-qwen-20261124/runs/case-13/gatekeeper/answer.json",
+        "-C",
+        "/var/folders/t4/t4f_62f17vq_jjr6k507nhzw0000gn/T/gatekeeper-case-9etd97pk/app",
+        "-"
+      ]
+    },
+    "gatekeeper": {
+      "added_seconds": 1.962860332976561,
+      "model_calls": 1,
+      "model_tokens": 349,
+      "context_nodes": [
+        "src/order.mjs#orderShipping",
+        "src/shipping.mjs#shippingPrice",
+        "src/weights.mjs#parcelWeightKg",
+        "src/order.mjs",
+        "src/shipping.mjs",
+        "src/weights.mjs",
+        "benchmark.test.mjs",
+        "src/policy.mjs#FREE_OVER",
+        "external:node:assert",
+        "external:node:test",
+        "src/policy.mjs"
+      ],
+      "ranked_candidates": [
+        "src/shipping.mjs#shippingPrice"
+      ],
+      "probe_verified": true,
+      "fallback_reason": null
+    }
+  },
+  {
+    "case": "case-14",
+    "app": "shipping",
+    "arm": "agent",
+    "status": "complete",
+    "error": null,
+    "seconds": 27.27470337500563,
+    "top_three": true,
+    "fix_pass": true,
+    "total_tokens": 94312,
+    "agent": {
+      "answer": {
+        "candidates": [
+          "src/shipping.mjs#shippingPrice"
+        ],
+        "explanation": "Commit 13d0ba7 raised the shipping fee for parcels over 2 kg from 12 to 120. Restoring 12 passed the benchmark with the replacement applied in memory.",
+        "edits": [
+          {
+            "file": "src/shipping.mjs",
+            "old": "  return parcelWeightKg(parcel.grams) > 2 ? 120 : 5;",
+            "new": "  return parcelWeightKg(parcel.grams) > 2 ? 12 : 5;"
+          }
+        ]
+      },
+      "usage": {
+        "input_tokens": 93582,
+        "cached_input_tokens": 73728,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 730,
+        "reasoning_output_tokens": 23
+      },
+      "command": [
+        "codex",
+        "exec",
+        "--ignore-user-config",
+        "--ephemeral",
+        "--sandbox",
+        "read-only",
+        "--model",
+        "gpt-6.2-sol",
+        "-c",
+        "model_reasoning_effort=\"medium\"",
+        "--json",
+        "--output-schema",
+        "/private/tmp/gatekeeper-comparison-qwen-20261124/runs/case-14/agent/answer.schema.json",
+        "--output-last-message",
+        "/private/tmp/gatekeeper-comparison-qwen-20261124/runs/case-14/agent/answer.json",
+        "-C",
+        "/var/folders/t4/t4f_62f17vq_jjr6k507nhzw0000gn/T/gatekeeper-case-pu75w8o1/app",
+        "-"
+      ]
+    },
+    "gatekeeper": null
+  },
+  {
+    "case": "case-10",
+    "app": "library",
+    "arm": "gatekeeper",
+    "status": "complete",
+    "error": null,
+    "seconds": 38.17249545798404,
+    "top_three": true,
+    "fix_pass": true,
+    "total_tokens": 105696,
+    "agent": {
+      "answer": {
+        "candidates": [
+          "src/dates.mjs#daysBetween"
+        ],
+        "explanation": "Commit 73eadb9 changed the divisor to seconds per day even though the timestamps are in milliseconds. That made a one-day-old loan appear 1,000 days old. Restoring the milliseconds-per-day divisor passed the benchmark in memory, along with checks for loans due today, overdue loans, and loans returned late.",
+        "edits": [
+          {
+            "file": "src/dates.mjs",
+            "old": "  return Math.floor((endMs - startMs) / 86400);",
+            "new": "  return Math.floor((endMs - startMs) / 86400000);"
+          }
+        ]
+      },
+      "usage": {
+        "input_tokens": 104207,
+        "cached_input_tokens": 89984,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 1140,
+        "reasoning_output_tokens": 0
+      },
+      "command": [
+        "codex",
+        "exec",
+        "--ignore-user-config",
+        "--ephemeral",
+        "--sandbox",
+        "read-only",
+        "--model",
+        "gpt-6.2-sol",
+        "-c",
+        "model_reasoning_effort=\"medium\"",
+        "--json",
+        "--output-schema",
+        "/private/tmp/gatekeeper-comparison-qwen-20261124/runs/case-10/gatekeeper/answer.schema.json",
+        "--output-last-message",
+        "/private/tmp/gatekeeper-comparison-qwen-20261124/runs/case-10/gatekeeper/answer.json",
+        "-C",
+        "/var/folders/t4/t4f_62f17vq_jjr6k507nhzw0000gn/T/gatekeeper-case-2u5a7_1h/app",
+        "-"
+      ]
+    },
+    "gatekeeper": {
+      "added_seconds": 1.9419594169594347,
+      "model_calls": 1,
+      "model_tokens": 349,
+      "context_nodes": [
+        "src/loans.mjs#isOverdueBook",
+        "src/library.mjs#overdueBooks",
+        "src/library.mjs",
+        "src/loans.mjs",
+        "benchmark.test.mjs",
+        "external:node:assert",
+        "external:node:test",
+        "src/loan.mjs"
+      ],
+      "ranked_candidates": [],
+      "probe_verified": false,
+      "fallback_reason": null
+    }
+  },
+  {
+    "case": "case-05",
+    "app": "shop",
+    "arm": "documented",
+    "status": "complete",
+    "error": null,
+    "seconds": 29.159500791982282,
+    "top_three": true,
+    "fix_pass": true,
+    "total_tokens": 97564,
+    "agent": {
+      "answer": {
+        "candidates": [
+          "src/receipt.js#lineFor"
+        ],
+        "explanation": "Commit bd47187 introduced a multiplication by 100 even though item prices are already in major currency units. Formatting the original price to two decimal places restores `Tea 5.00`. The benchmark passed with the replacement loaded in memory.",
+        "edits": [
+          {
+            "file": "src/receipt.js",
+            "old": "  return titleCase(item.name) + \" \" + (item.price * 100).toFixed(2);",
+            "new": "  return titleCase(item.name) + \" \" + item.price.toFixed(2);"
+          }
+        ]
+      },
+      "usage": {
+        "input_tokens": 96761,
+        "cached_input_tokens": 75520,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 803,
+        "reasoning_output_tokens": 54
+      },
+      "command": [
+        "codex",
+        "exec",
+        "--ignore-user-config",
+        "--ephemeral",
+        "--sandbox",
+        "read-only",
+        "--model",
+        "gpt-6.2-sol",
+        "-c",
+        "model_reasoning_effort=\"medium\"",
+        "--json",
+        "--output-schema",
+        "/private/tmp/gatekeeper-comparison-qwen-20261124/runs/case-05/documented/answer.schema.json",
+        "--output-last-message",
+        "/private/tmp/gatekeeper-comparison-qwen-20261124/runs/case-05/documented/answer.json",
+        "-C",
+        "/var/folders/t4/t4f_62f17vq_jjr6k507nhzw0000gn/T/gatekeeper-case-i4u1w756/app",
+        "-"
+      ]
+    },
+    "gatekeeper": null
+  },
+  {
+    "case": "case-09",
+    "app": "library",
+    "arm": "documented",
+    "status": "complete",
+    "error": null,
+    "seconds": 35.81626354099717,
+    "top_three": true,
+    "fix_pass": true,
+    "total_tokens": 94102,
+    "agent": {
+      "answer": {
+        "candidates": [
+          "src/loans.mjs#isOverdueBook"
+        ],
+        "explanation": "Commit 203787e removed the returned-status check, so any loan with positive daysLate appeared overdue. Restoring the check passed the benchmark with the replacement loaded in memory.",
+        "edits": [
+          {
+            "file": "src/loans.mjs",
+            "old": "  return loan.daysLate > 0;",
+            "new": "  return loan.daysLate > 0 && !loan.returned;"
+          }
+        ]
+      },
+      "usage": {
+        "input_tokens": 93144,
+        "cached_input_tokens": 87680,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 958,
+        "reasoning_output_tokens": 47
+      },
+      "command": [
+        "codex",
+        "exec",
+        "--ignore-user-config",
+        "--ephemeral",
+        "--sandbox",
+        "read-only",
+        "--model",
+        "gpt-6.2-sol",
+        "-c",
+        "model_reasoning_effort=\"medium\"",
+        "--json",
+        "--output-schema",
+        "/private/tmp/gatekeeper-comparison-qwen-20261124/runs/case-09/documented/answer.schema.json",
+        "--output-last-message",
+        "/private/tmp/gatekeeper-comparison-qwen-20261124/runs/case-09/documented/answer.json",
+        "-C",
+        "/var/folders/t4/t4f_62f17vq_jjr6k507nhzw0000gn/T/gatekeeper-case-6uou_l0b/app",
+        "-"
+      ]
+    },
+    "gatekeeper": null
+  },
+  {
+    "case": "case-07",
+    "app": "booking",
+    "arm": "gatekeeper",
+    "status": "complete",
+    "error": null,
+    "seconds": 31.908924042014405,
+    "top_three": true,
+    "fix_pass": true,
+    "total_tokens": 112384,
+    "agent": {
+      "answer": {
+        "candidates": [
+          "src/clock.mjs#secondsToMs"
+        ],
+        "explanation": "Commit 753fbc6 changed the seconds-to-milliseconds conversion from multiplication to division. That shortened the 300-second hold to 0.3 milliseconds, producing an expiry of 1000.3 instead of 301000. The benchmark passed with the replacement applied in memory.",
+        "edits": [
+          {
+            "file": "src/clock.mjs",
+            "old": "export function secondsToMs(seconds) {\n  return seconds / 1000;\n}\n",
+            "new": "export function secondsToMs(seconds) {\n  return seconds * 1000;\n}\n"
+          }
+        ]
+      },
+      "usage": {
+        "input_tokens": 111181,
+        "cached_input_tokens": 68224,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 840,
+        "reasoning_output_tokens": 0
+      },
+      "command": [
+        "codex",
+        "exec",
+        "--ignore-user-config",
+        "--ephemeral",
+        "--sandbox",
+        "read-only",
+        "--model",
+        "gpt-6.2-sol",
+        "-c",
+        "model_reasoning_effort=\"medium\"",
+        "--json",
+        "--output-schema",
+        "/private/tmp/gatekeeper-comparison-qwen-20261124/runs/case-07/gatekeeper/answer.schema.json",
+        "--output-last-message",
+        "/private/tmp/gatekeeper-comparison-qwen-20261124/runs/case-07/gatekeeper/answer.json",
+        "-C",
+        "/var/folders/t4/t4f_62f17vq_jjr6k507nhzw0000gn/T/gatekeeper-case-g6_g3b3l/app",
+        "-"
+      ]
+    },
+    "gatekeeper": {
+      "added_seconds": 2.5015623749932274,
+      "model_calls": 1,
+      "model_tokens": 363,
+      "context_nodes": [
+        "src/expiry.mjs#isReservationExpired",
+        "src/reservation.mjs#reserve",
+        "src/clock.mjs#secondsToMs",
+        "src/policy.mjs#HOLD_SECONDS",
+        "src/expiry.mjs",
+        "src/reservation.mjs",
+        "benchmark.test.mjs",
+        "src/booking.mjs#bookingStatus",
+        "external:node:assert",
+        "external:node:test",
+        "src/booking.mjs",
+        "src/clock.mjs",
+        "src/policy.mjs"
+      ],
+      "ranked_candidates": [
+        "src/clock.mjs#secondsToMs"
+      ],
+      "probe_verified": true,
+      "fallback_reason": null
+    }
+  },
+  {
+    "case": "case-08",
+    "app": "booking",
+    "arm": "documented",
+    "status": "complete",
+    "error": null,
+    "seconds": 34.00273891596589,
+    "top_three": true,
+    "fix_pass": true,
+    "total_tokens": 98197,
+    "agent": {
+      "answer": {
+        "candidates": [
+          "src/booking.mjs#bookingStatus"
+        ],
+        "explanation": "Commit 1a0b135 reversed the status labels returned by bookingStatus. At 2,000 ms, the reservation is still within its hold period, so the expiry check returns false. The current code maps false to `expired`. The replacement passed the benchmark assertion and expiry boundary checks in memory.",
+        "edits": [
+          {
+            "file": "src/booking.mjs",
+            "old": "  return isReservationExpired(reservation.expiresAtMs, nowMs) ? \"held\" : \"expired\";",
+            "new": "  return isReservationExpired(reservation.expiresAtMs, nowMs) ? \"expired\" : \"held\";"
+          }
+        ]
+      },
+      "usage": {
+        "input_tokens": 97202,
+        "cached_input_tokens": 92032,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 995,
+        "reasoning_output_tokens": 0
+      },
+      "command": [
+        "codex",
+        "exec",
+        "--ignore-user-config",
+        "--ephemeral",
+        "--sandbox",
+        "read-only",
+        "--model",
+        "gpt-6.2-sol",
+        "-c",
+        "model_reasoning_effort=\"medium\"",
+        "--json",
+        "--output-schema",
+        "/private/tmp/gatekeeper-comparison-qwen-20261124/runs/case-08/documented/answer.schema.json",
+        "--output-last-message",
+        "/private/tmp/gatekeeper-comparison-qwen-20261124/runs/case-08/documented/answer.json",
+        "-C",
+        "/var/folders/t4/t4f_62f17vq_jjr6k507nhzw0000gn/T/gatekeeper-case-qfg23h1x/app",
+        "-"
+      ]
+    },
+    "gatekeeper": null
+  },
+  {
+    "case": "case-11",
+    "app": "library",
+    "arm": "agent",
+    "status": "complete",
+    "error": null,
+    "seconds": 23.21587074996205,
+    "top_three": true,
+    "fix_pass": true,
+    "total_tokens": 74170,
+    "agent": {
+      "answer": {
+        "candidates": [
+          "src/policy.mjs#LOAN_DAYS"
+        ],
+        "explanation": "Commit c2129f5 reduced the loan period from 14 days to 7, causing a 10-day-old loan to be counted as 3 days overdue. Restoring 14 days passed the benchmark with the replacement applied in memory.",
+        "edits": [
+          {
+            "file": "src/policy.mjs",
+            "old": "export const LOAN_DAYS = 7;",
+            "new": "export const LOAN_DAYS = 14;"
+          }
+        ]
+      },
+      "usage": {
+        "input_tokens": 73654,
+        "cached_input_tokens": 53888,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 516,
+        "reasoning_output_tokens": 21
+      },
+      "command": [
+        "codex",
+        "exec",
+        "--ignore-user-config",
+        "--ephemeral",
+        "--sandbox",
+        "read-only",
+        "--model",
+        "gpt-6.2-sol",
+        "-c",
+        "model_reasoning_effort=\"medium\"",
+        "--json",
+        "--output-schema",
+        "/private/tmp/gatekeeper-comparison-qwen-20261124/runs/case-11/agent/answer.schema.json",
+        "--output-last-message",
+        "/private/tmp/gatekeeper-comparison-qwen-20261124/runs/case-11/agent/answer.json",
+        "-C",
+        "/var/folders/t4/t4f_62f17vq_jjr6k507nhzw0000gn/T/gatekeeper-case-9jrdrpbc/app",
+        "-"
+      ]
+    },
+    "gatekeeper": null
+  },
+  {
+    "case": "case-14",
+    "app": "shipping",
+    "arm": "gatekeeper",
+    "status": "complete",
+    "error": null,
+    "seconds": 21.246384208032396,
+    "top_three": true,
+    "fix_pass": true,
+    "total_tokens": 63474,
+    "agent": {
+      "answer": {
+        "candidates": [
+          "src/shipping.mjs#shippingPrice"
+        ],
+        "explanation": "Commit 13d0ba7 changed the fee for parcels over 2 kg from 12 to 120. The recorded probe confirms that restoring 12 passes the benchmark.",
+        "edits": [
+          {
+            "file": "src/shipping.mjs",
+            "old": "  return parcelWeightKg(parcel.grams) > 2 ? 120 : 5;",
+            "new": "  return parcelWeightKg(parcel.grams) > 2 ? 12 : 5;"
+          }
+        ]
+      },
+      "usage": {
+        "input_tokens": 62768,
+        "cached_input_tokens": 39424,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 354,
+        "reasoning_output_tokens": 0
+      },
+      "command": [
+        "codex",
+        "exec",
+        "--ignore-user-config",
+        "--ephemeral",
+        "--sandbox",
+        "read-only",
+        "--model",
+        "gpt-6.2-sol",
+        "-c",
+        "model_reasoning_effort=\"medium\"",
+        "--json",
+        "--output-schema",
+        "/private/tmp/gatekeeper-comparison-qwen-20261124/runs/case-14/gatekeeper/answer.schema.json",
+        "--output-last-message",
+        "/private/tmp/gatekeeper-comparison-qwen-20261124/runs/case-14/gatekeeper/answer.json",
+        "-C",
+        "/var/folders/t4/t4f_62f17vq_jjr6k507nhzw0000gn/T/gatekeeper-case-l95i1onz/app",
+        "-"
+      ]
+    },
+    "gatekeeper": {
+      "added_seconds": 2.0903921669814736,
+      "model_calls": 1,
+      "model_tokens": 352,
+      "context_nodes": [
+        "src/order.mjs#orderShipping",
+        "src/shipping.mjs#shippingPrice",
+        "src/weights.mjs#parcelWeightKg",
+        "src/order.mjs",
+        "src/shipping.mjs",
+        "src/weights.mjs",
+        "benchmark.test.mjs",
+        "src/policy.mjs#FREE_OVER",
+        "external:node:assert",
+        "external:node:test",
+        "src/policy.mjs"
+      ],
+      "ranked_candidates": [
+        "src/shipping.mjs#shippingPrice"
+      ],
+      "probe_verified": true,
+      "fallback_reason": null
+    }
+  },
+  {
+    "case": "case-01",
+    "app": "shop",
+    "arm": "agent",
+    "status": "complete",
+    "error": null,
+    "seconds": 26.170271416951437,
+    "top_three": true,
+    "fix_pass": true,
+    "total_tokens": 77540,
+    "agent": {
+      "answer": {
+        "candidates": [
+          "src/constants.js#DISCOUNT_RATE"
+        ],
+        "explanation": "Commit 4097ba6 reduced the checkout discount from 10% to 1%. Restoring 10% yields the expected $97.20 after 8% tax. The benchmark and discount tests both passed with the replacement loaded in memory.",
+        "edits": [
+          {
+            "file": "src/constants.js",
+            "old": "export const DISCOUNT_RATE = 0.01;",
+            "new": "export const DISCOUNT_RATE = 0.1;"
+          }
+        ]
+      },
+      "usage": {
+        "input_tokens": 76903,
+        "cached_input_tokens": 71424,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 637,
+        "reasoning_output_tokens": 0
+      },
+      "command": [
+        "codex",
+        "exec",
+        "--ignore-user-config",
+        "--ephemeral",
+        "--sandbox",
+        "read-only",
+        "--model",
+        "gpt-6.2-sol",
+        "-c",
+        "model_reasoning_effort=\"medium\"",
+        "--json",
+        "--output-schema",
+        "/private/tmp/gatekeeper-comparison-qwen-20261124/runs/case-01/agent/answer.schema.json",
+        "--output-last-message",
+        "/private/tmp/gatekeeper-comparison-qwen-20261124/runs/case-01/agent/answer.json",
+        "-C",
+        "/var/folders/t4/t4f_62f17vq_jjr6k507nhzw0000gn/T/gatekeeper-case-3h1uxsqr/app",
+        "-"
+      ]
+    },
+    "gatekeeper": null
+  },
+  {
+    "case": "case-07",
+    "app": "booking",
+    "arm": "documented",
+    "status": "complete",
+    "error": null,
+    "seconds": 29.189417791960295,
+    "top_three": true,
+    "fix_pass": true,
+    "total_tokens": 94060,
+    "agent": {
+      "answer": {
+        "candidates": [
+          "src/clock.mjs#secondsToMs"
+        ],
+        "explanation": "Commit 753fbc6 changed the conversion from multiplication to division, turning a 300-second hold into 0.3 milliseconds. Restoring multiplication produces the expected expiry of 301000. The supplied test passed with the replacement applied in memory.",
+        "edits": [
+          {
+            "file": "src/clock.mjs",
+            "old": "  return seconds / 1000;",
+            "new": "  return seconds * 1000;"
+          }
+        ]
+      },
+      "usage": {
+        "input_tokens": 93239,
+        "cached_input_tokens": 54144,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 821,
+        "reasoning_output_tokens": 28
+      },
+      "command": [
+        "codex",
+        "exec",
+        "--ignore-user-config",
+        "--ephemeral",
+        "--sandbox",
+        "read-only",
+        "--model",
+        "gpt-6.2-sol",
+        "-c",
+        "model_reasoning_effort=\"medium\"",
+        "--json",
+        "--output-schema",
+        "/private/tmp/gatekeeper-comparison-qwen-20261124/runs/case-07/documented/answer.schema.json",
+        "--output-last-message",
+        "/private/tmp/gatekeeper-comparison-qwen-20261124/runs/case-07/documented/answer.json",
+        "-C",
+        "/var/folders/t4/t4f_62f17vq_jjr6k507nhzw0000gn/T/gatekeeper-case-6h_9pjhm/app",
+        "-"
+      ]
+    },
+    "gatekeeper": null
+  },
+  {
+    "case": "case-06",
+    "app": "booking",
+    "arm": "documented",
+    "status": "complete",
+    "error": null,
+    "seconds": 31.662241750047542,
+    "top_three": true,
+    "fix_pass": true,
+    "total_tokens": 95405,
+    "agent": {
+      "answer": {
+        "candidates": [
+          "src/policy.mjs#HOLD_SECONDS"
+        ],
+        "explanation": "Commit a16a727 reduced the reservation hold from the documented 300 seconds to 30 seconds. Restoring 300 makes reserve(1000) expire at 301000 ms. The benchmark passed with the replacement loaded in memory.",
+        "edits": [
+          {
+            "file": "src/policy.mjs",
+            "old": "export const HOLD_SECONDS = 30;",
+            "new": "export const HOLD_SECONDS = 300;"
+          }
+        ]
+      },
+      "usage": {
+        "input_tokens": 94649,
+        "cached_input_tokens": 74240,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 756,
+        "reasoning_output_tokens": 16
+      },
+      "command": [
+        "codex",
+        "exec",
+        "--ignore-user-config",
+        "--ephemeral",
+        "--sandbox",
+        "read-only",
+        "--model",
+        "gpt-6.2-sol",
+        "-c",
+        "model_reasoning_effort=\"medium\"",
+        "--json",
+        "--output-schema",
+        "/private/tmp/gatekeeper-comparison-qwen-20261124/runs/case-06/documented/answer.schema.json",
+        "--output-last-message",
+        "/private/tmp/gatekeeper-comparison-qwen-20261124/runs/case-06/documented/answer.json",
+        "-C",
+        "/var/folders/t4/t4f_62f17vq_jjr6k507nhzw0000gn/T/gatekeeper-case-a9jj0lvd/app",
+        "-"
+      ]
+    },
+    "gatekeeper": null
+  },
+  {
+    "case": "case-15",
+    "app": "shipping",
+    "arm": "documented",
+    "status": "complete",
+    "error": null,
+    "seconds": 32.358408458996564,
+    "top_three": true,
+    "fix_pass": true,
+    "total_tokens": 95106,
+    "agent": {
+      "answer": {
+        "candidates": [
+          "src/policy.mjs#FREE_OVER"
+        ],
+        "explanation": "Commit db9c124 lowered the free-shipping minimum from 50 to 5, so the order totaling 20 qualified for free shipping. Restoring 50 matches DECISIONS.md. The benchmark passed with the replacement loaded in memory.",
+        "edits": [
+          {
+            "file": "src/policy.mjs",
+            "old": "export const FREE_OVER = 5;",
+            "new": "export const FREE_OVER = 50;"
+          }
+        ]
+      },
+      "usage": {
+        "input_tokens": 94200,
+        "cached_input_tokens": 55680,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 906,
+        "reasoning_output_tokens": 16
+      },
+      "command": [
+        "codex",
+        "exec",
+        "--ignore-user-config",
+        "--ephemeral",
+        "--sandbox",
+        "read-only",
+        "--model",
+        "gpt-6.2-sol",
+        "-c",
+        "model_reasoning_effort=\"medium\"",
+        "--json",
+        "--output-schema",
+        "/private/tmp/gatekeeper-comparison-qwen-20261124/runs/case-15/documented/answer.schema.json",
+        "--output-last-message",
+        "/private/tmp/gatekeeper-comparison-qwen-20261124/runs/case-15/documented/answer.json",
+        "-C",
+        "/var/folders/t4/t4f_62f17vq_jjr6k507nhzw0000gn/T/gatekeeper-case-lljq0kdl/app",
+        "-"
+      ]
+    },
+    "gatekeeper": null
+  },
+  {
+    "case": "case-13",
+    "app": "shipping",
+    "arm": "documented",
+    "status": "complete",
+    "error": null,
+    "seconds": 36.56283758400241,
+    "top_three": true,
+    "fix_pass": true,
+    "total_tokens": 95408,
+    "agent": {
+      "answer": {
+        "candidates": [
+          "src/shipping.mjs#shippingPrice"
+        ],
+        "explanation": "Commit 3c847bc raised the heavy-parcel cutoff from 2 kg to 20 kg, so the 3 kg parcel was charged 5. Restoring the 2 kg cutoff makes the failing test pass in memory. Checks at 2,000 g and 2,001 g and at the free-shipping threshold also passed.",
+        "edits": [
+          {
+            "file": "src/shipping.mjs",
+            "old": "  return parcelWeightKg(parcel.grams) > 20 ? 12 : 5;",
+            "new": "  return parcelWeightKg(parcel.grams) > 2 ? 12 : 5;"
+          }
+        ]
+      },
+      "usage": {
+        "input_tokens": 94324,
+        "cached_input_tokens": 73984,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 1084,
+        "reasoning_output_tokens": 28
+      },
+      "command": [
+        "codex",
+        "exec",
+        "--ignore-user-config",
+        "--ephemeral",
+        "--sandbox",
+        "read-only",
+        "--model",
+        "gpt-6.2-sol",
+        "-c",
+        "model_reasoning_effort=\"medium\"",
+        "--json",
+        "--output-schema",
+        "/private/tmp/gatekeeper-comparison-qwen-20261124/runs/case-13/documented/answer.schema.json",
+        "--output-last-message",
+        "/private/tmp/gatekeeper-comparison-qwen-20261124/runs/case-13/documented/answer.json",
+        "-C",
+        "/var/folders/t4/t4f_62f17vq_jjr6k507nhzw0000gn/T/gatekeeper-case-qlgofz47/app",
+        "-"
+      ]
+    },
+    "gatekeeper": null
+  },
+  {
+    "case": "case-12",
+    "app": "shipping",
+    "arm": "gatekeeper",
+    "status": "complete",
+    "error": null,
+    "seconds": 34.31632504198933,
+    "top_three": true,
+    "fix_pass": true,
+    "total_tokens": 104309,
+    "agent": {
+      "answer": {
+        "candidates": [
+          "src/weights.mjs#parcelWeightKg"
+        ],
+        "explanation": "Commit f85b0a1 changed the grams-to-kilograms divisor from 1000 to 100. That made the 1500 g parcel appear to weigh 15 kg, triggering the 12 charge. Restoring the divisor gives 1.5 kg and a charge of 5. The recorded probe passed, and an in-memory check confirmed the benchmark assertion, both sides of the 2 kg cutoff, and free shipping at an order total of 50.",
+        "edits": [
+          {
+            "file": "src/weights.mjs",
+            "old": "  return grams / 100;",
+            "new": "  return grams / 1000;"
+          }
+        ]
+      },
+      "usage": {
+        "input_tokens": 102985,
+        "cached_input_tokens": 79616,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 985,
+        "reasoning_output_tokens": 40
+      },
+      "command": [
+        "codex",
+        "exec",
+        "--ignore-user-config",
+        "--ephemeral",
+        "--sandbox",
+        "read-only",
+        "--model",
+        "gpt-6.2-sol",
+        "-c",
+        "model_reasoning_effort=\"medium\"",
+        "--json",
+        "--output-schema",
+        "/private/tmp/gatekeeper-comparison-qwen-20261124/runs/case-12/gatekeeper/answer.schema.json",
+        "--output-last-message",
+        "/private/tmp/gatekeeper-comparison-qwen-20261124/runs/case-12/gatekeeper/answer.json",
+        "-C",
+        "/var/folders/t4/t4f_62f17vq_jjr6k507nhzw0000gn/T/gatekeeper-case-0o7jvdcp/app",
+        "-"
+      ]
+    },
+    "gatekeeper": {
+      "added_seconds": 1.6537603749893606,
+      "model_calls": 1,
+      "model_tokens": 339,
+      "context_nodes": [
+        "src/order.mjs#orderShipping",
+        "src/shipping.mjs#shippingPrice",
+        "src/weights.mjs#parcelWeightKg",
+        "src/order.mjs",
+        "src/shipping.mjs",
+        "src/weights.mjs",
+        "benchmark.test.mjs",
+        "src/policy.mjs#FREE_OVER",
+        "external:node:assert",
+        "external:node:test",
+        "src/policy.mjs"
+      ],
+      "ranked_candidates": [
+        "src/weights.mjs#parcelWeightKg"
+      ],
+      "probe_verified": true,
+      "fallback_reason": null
+    }
+  },
+  {
+    "case": "case-15",
+    "app": "shipping",
+    "arm": "agent",
+    "status": "complete",
+    "error": null,
+    "seconds": 22.785229291999713,
+    "top_three": true,
+    "fix_pass": true,
+    "total_tokens": 73692,
+    "agent": {
+      "answer": {
+        "candidates": [
+          "src/policy.mjs#FREE_OVER"
+        ],
+        "explanation": "Commit db9c124 lowered the free-shipping minimum from 50 to 5, so the order totaling 20 qualified for free shipping. Restoring 50 makes the benchmark pass. Verified the replacement in memory without modifying the source or tests.",
+        "edits": [
+          {
+            "file": "src/policy.mjs",
+            "old": "export const FREE_OVER = 5;",
+            "new": "export const FREE_OVER = 50;"
+          }
+        ]
+      },
+      "usage": {
+        "input_tokens": 73148,
+        "cached_input_tokens": 69888,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 544,
+        "reasoning_output_tokens": 0
+      },
+      "command": [
+        "codex",
+        "exec",
+        "--ignore-user-config",
+        "--ephemeral",
+        "--sandbox",
+        "read-only",
+        "--model",
+        "gpt-6.2-sol",
+        "-c",
+        "model_reasoning_effort=\"medium\"",
+        "--json",
+        "--output-schema",
+        "/private/tmp/gatekeeper-comparison-qwen-20261124/runs/case-15/agent/answer.schema.json",
+        "--output-last-message",
+        "/private/tmp/gatekeeper-comparison-qwen-20261124/runs/case-15/agent/answer.json",
+        "-C",
+        "/var/folders/t4/t4f_62f17vq_jjr6k507nhzw0000gn/T/gatekeeper-case-hee91izy/app",
+        "-"
+      ]
+    },
+    "gatekeeper": null
+  },
+  {
+    "case": "case-01",
+    "app": "shop",
+    "arm": "gatekeeper",
+    "status": "complete",
+    "error": null,
+    "seconds": 19.565985709021334,
+    "top_three": true,
+    "fix_pass": true,
+    "total_tokens": 62473,
+    "agent": {
+      "answer": {
+        "candidates": [
+          "src/constants.js#DISCOUNT_RATE"
+        ],
+        "explanation": "Commit 4097ba6 reduced the checkout discount from 10% to 1%. Restoring 10% before the 8% tax brings the $100 checkout total from $106.92 to $97.20. The recorded probe confirms the benchmark passes with this replacement.",
+        "edits": [
+          {
+            "file": "src/constants.js",
+            "old": "export const DISCOUNT_RATE = 0.01;\n",
+            "new": "export const DISCOUNT_RATE = 0.1;\n"
+          }
+        ]
+      },
+      "usage": {
+        "input_tokens": 61764,
+        "cached_input_tokens": 51328,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 372,
+        "reasoning_output_tokens": 22
+      },
+      "command": [
+        "codex",
+        "exec",
+        "--ignore-user-config",
+        "--ephemeral",
+        "--sandbox",
+        "read-only",
+        "--model",
+        "gpt-6.2-sol",
+        "-c",
+        "model_reasoning_effort=\"medium\"",
+        "--json",
+        "--output-schema",
+        "/private/tmp/gatekeeper-comparison-qwen-20261124/runs/case-01/gatekeeper/answer.schema.json",
+        "--output-last-message",
+        "/private/tmp/gatekeeper-comparison-qwen-20261124/runs/case-01/gatekeeper/answer.json",
+        "-C",
+        "/var/folders/t4/t4f_62f17vq_jjr6k507nhzw0000gn/T/gatekeeper-case-phhtkgve/app",
+        "-"
+      ]
+    },
+    "gatekeeper": {
+      "added_seconds": 1.6842515419702977,
+      "model_calls": 1,
+      "model_tokens": 337,
+      "context_nodes": [
+        "src/constants.js#DISCOUNT_RATE",
+        "src/main.js#checkout",
+        "src/math.js#applyDiscount",
+        "src/constants.js",
+        "src/math.js",
+        "benchmark.test.mjs",
+        "src/format.js#formatMoney",
+        "src/main.js",
+        "src/math.js#add",
+        "src/math.js#applyTax",
+        "src/utils/string.js#titleCase",
+        "src/constants.js#TAX_RATE",
+        "tests/discount.test.mjs",
+        "external:node:assert",
+        "external:node:test",
+        "src/receipt.js",
+        "src/summary.js",
+        "src/utils/index.js",
+        "src/format.js",
+        "src/utils/string.js",
+        "contract:checkout-discount"
+      ],
+      "ranked_candidates": [
+        "src/constants.js#DISCOUNT_RATE"
+      ],
+      "probe_verified": true,
+      "fallback_reason": null
+    }
+  },
+  {
+    "case": "case-10",
+    "app": "library",
+    "arm": "agent",
+    "status": "complete",
+    "error": null,
+    "seconds": 33.165703832986765,
+    "top_three": true,
+    "fix_pass": true,
+    "total_tokens": 94700,
+    "agent": {
+      "answer": {
+        "candidates": [
+          "src/dates.mjs#daysBetween"
+        ],
+        "explanation": "Commit 73eadb9 changed the divisor from 86,400,000 milliseconds per day to 86,400 seconds per day. With millisecond inputs, the function counted one elapsed day as 1,000 days. The benchmark passed with the replacement applied in memory.",
+        "edits": [
+          {
+            "file": "src/dates.mjs",
+            "old": "  return Math.floor((endMs - startMs) / 86400);",
+            "new": "  return Math.floor((endMs - startMs) / 86400000);"
+          }
+        ]
+      },
+      "usage": {
+        "input_tokens": 93706,
+        "cached_input_tokens": 73216,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 994,
+        "reasoning_output_tokens": 47
+      },
+      "command": [
+        "codex",
+        "exec",
+        "--ignore-user-config",
+        "--ephemeral",
+        "--sandbox",
+        "read-only",
+        "--model",
+        "gpt-6.2-sol",
+        "-c",
+        "model_reasoning_effort=\"medium\"",
+        "--json",
+        "--output-schema",
+        "/private/tmp/gatekeeper-comparison-qwen-20261124/runs/case-10/agent/answer.schema.json",
+        "--output-last-message",
+        "/private/tmp/gatekeeper-comparison-qwen-20261124/runs/case-10/agent/answer.json",
+        "-C",
+        "/var/folders/t4/t4f_62f17vq_jjr6k507nhzw0000gn/T/gatekeeper-case-zximwoz1/app",
+        "-"
+      ]
+    },
+    "gatekeeper": null
+  },
+  {
+    "case": "case-02",
+    "app": "shop",
+    "arm": "gatekeeper",
+    "status": "complete",
+    "error": null,
+    "seconds": 33.454933499975596,
+    "top_three": true,
+    "fix_pass": true,
+    "total_tokens": 151947,
+    "agent": {
+      "answer": {
+        "candidates": [
+          "src/constants.js#TAX_RATE"
+        ],
+        "explanation": "Commit 2ab6d4f raised the tax rate from 8% to 80%. Restoring 8% brings the $90 discounted subtotal to $97.20. Both the benchmark and the discount test passed with the replacement loaded in memory.",
+        "edits": [
+          {
+            "file": "src/constants.js",
+            "old": "export const TAX_RATE = 0.8;\n",
+            "new": "export const TAX_RATE = 0.08;\n"
+          }
+        ]
+      },
+      "usage": {
+        "input_tokens": 150704,
+        "cached_input_tokens": 136960,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 896,
+        "reasoning_output_tokens": 54
+      },
+      "command": [
+        "codex",
+        "exec",
+        "--ignore-user-config",
+        "--ephemeral",
+        "--sandbox",
+        "read-only",
+        "--model",
+        "gpt-6.2-sol",
+        "-c",
+        "model_reasoning_effort=\"medium\"",
+        "--json",
+        "--output-schema",
+        "/private/tmp/gatekeeper-comparison-qwen-20261124/runs/case-02/gatekeeper/answer.schema.json",
+        "--output-last-message",
+        "/private/tmp/gatekeeper-comparison-qwen-20261124/runs/case-02/gatekeeper/answer.json",
+        "-C",
+        "/var/folders/t4/t4f_62f17vq_jjr6k507nhzw0000gn/T/gatekeeper-case-w3xkjgr2/app",
+        "-"
+      ]
+    },
+    "gatekeeper": {
+      "added_seconds": 2.057676625030581,
+      "model_calls": 1,
+      "model_tokens": 347,
+      "context_nodes": [
+        "src/constants.js#TAX_RATE",
+        "src/math.js#applyTax",
+        "src/main.js#checkout",
+        "src/format.js#formatMoney",
+        "src/math.js#add",
+        "src/math.js#applyDiscount",
+        "src/utils/string.js#titleCase",
+        "src/constants.js#DISCOUNT_RATE",
+        "src/customer.js#CUSTOMER",
+        "src/constants.js",
+        "src/math.js",
+        "benchmark.test.mjs",
+        "src/main.js",
+        "src/constants.js#APP_NAME",
+        "tests/discount.test.mjs",
+        "external:node:assert",
+        "external:node:test",
+        "src/receipt.js",
+        "src/summary.js",
+        "src/utils/index.js",
+        "src/format.js",
+        "src/utils/string.js",
+        "src/customer.js",
+        "contract:checkout-discount"
+      ],
+      "ranked_candidates": [
+        "src/constants.js#TAX_RATE"
+      ],
+      "probe_verified": true,
+      "fallback_reason": null
+    }
+  },
+  {
+    "case": "case-12",
+    "app": "shipping",
+    "arm": "documented",
+    "status": "complete",
+    "error": null,
+    "seconds": 34.275311874982435,
+    "top_three": true,
+    "fix_pass": true,
+    "total_tokens": 94438,
+    "agent": {
+      "answer": {
+        "candidates": [
+          "src/weights.mjs#parcelWeightKg"
+        ],
+        "explanation": "Commit f85b0a1 changed the grams-to-kilograms divisor from 1000 to 100, so a 1500 g parcel was treated as 15 kg and charged 12. The replacement passed the benchmark in memory, along with checks at 2000 g, 2001 g, and the free-shipping threshold.",
+        "edits": [
+          {
+            "file": "src/weights.mjs",
+            "old": "  return grams / 100;",
+            "new": "  return grams / 1000;"
+          }
+        ]
+      },
+      "usage": {
+        "input_tokens": 93530,
+        "cached_input_tokens": 73216,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 908,
+        "reasoning_output_tokens": 0
+      },
+      "command": [
+        "codex",
+        "exec",
+        "--ignore-user-config",
+        "--ephemeral",
+        "--sandbox",
+        "read-only",
+        "--model",
+        "gpt-6.2-sol",
+        "-c",
+        "model_reasoning_effort=\"medium\"",
+        "--json",
+        "--output-schema",
+        "/private/tmp/gatekeeper-comparison-qwen-20261124/runs/case-12/documented/answer.schema.json",
+        "--output-last-message",
+        "/private/tmp/gatekeeper-comparison-qwen-20261124/runs/case-12/documented/answer.json",
+        "-C",
+        "/var/folders/t4/t4f_62f17vq_jjr6k507nhzw0000gn/T/gatekeeper-case-iwnmgkzr/app",
+        "-"
+      ]
+    },
+    "gatekeeper": null
+  },
+  {
+    "case": "case-03",
+    "app": "shop",
+    "arm": "agent",
+    "status": "complete",
+    "error": null,
+    "seconds": 24.702936332963873,
+    "top_three": true,
+    "fix_pass": true,
+    "total_tokens": 77133,
+    "agent": {
+      "answer": {
+        "candidates": [
+          "src/math.js#applyDiscount"
+        ],
+        "explanation": "Commit b24abf9 changed applyDiscount to add the 10% discount. That raises a $100 subtotal to $110, which becomes $118.80 after tax. Restoring subtraction yields $97.20. Both checkout tests passed with the replacement loaded in memory.",
+        "edits": [
+          {
+            "file": "src/math.js",
+            "old": "export function applyDiscount(amount, rate) {\n  return amount + amount * rate;\n}",
+            "new": "export function applyDiscount(amount, rate) {\n  return amount - amount * rate;\n}"
+          }
+        ]
+      },
+      "usage": {
+        "input_tokens": 76483,
+        "cached_input_tokens": 37376,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 650,
+        "reasoning_output_tokens": 57
+      },
+      "command": [
+        "codex",
+        "exec",
+        "--ignore-user-config",
+        "--ephemeral",
+        "--sandbox",
+        "read-only",
+        "--model",
+        "gpt-6.2-sol",
+        "-c",
+        "model_reasoning_effort=\"medium\"",
+        "--json",
+        "--output-schema",
+        "/private/tmp/gatekeeper-comparison-qwen-20261124/runs/case-03/agent/answer.schema.json",
+        "--output-last-message",
+        "/private/tmp/gatekeeper-comparison-qwen-20261124/runs/case-03/agent/answer.json",
+        "-C",
+        "/var/folders/t4/t4f_62f17vq_jjr6k507nhzw0000gn/T/gatekeeper-case-cy0e7y87/app",
+        "-"
+      ]
+    },
+    "gatekeeper": null
+  },
+  {
+    "case": "case-03",
+    "app": "shop",
+    "arm": "gatekeeper",
+    "status": "complete",
+    "error": null,
+    "seconds": 34.23059854202438,
+    "top_three": true,
+    "fix_pass": true,
+    "total_tokens": 123186,
+    "agent": {
+      "answer": {
+        "candidates": [
+          "src/math.js#applyDiscount"
+        ],
+        "explanation": "Commit b24abf9 changed subtraction to addition, so the 10% discount increased a $100 subtotal to $110 before tax. Restoring subtraction produces the expected $97.20 total. The benchmark and discount tests both passed with the replacement loaded in memory.",
+        "edits": [
+          {
+            "file": "src/math.js",
+            "old": "export function applyDiscount(amount, rate) {\n  return amount + amount * rate;\n}\n",
+            "new": "export function applyDiscount(amount, rate) {\n  return amount - amount * rate;\n}\n"
+          }
+        ]
+      },
+      "usage": {
+        "input_tokens": 121918,
+        "cached_input_tokens": 74112,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 930,
+        "reasoning_output_tokens": 43
+      },
+      "command": [
+        "codex",
+        "exec",
+        "--ignore-user-config",
+        "--ephemeral",
+        "--sandbox",
+        "read-only",
+        "--model",
+        "gpt-6.2-sol",
+        "-c",
+        "model_reasoning_effort=\"medium\"",
+        "--json",
+        "--output-schema",
+        "/private/tmp/gatekeeper-comparison-qwen-20261124/runs/case-03/gatekeeper/answer.schema.json",
+        "--output-last-message",
+        "/private/tmp/gatekeeper-comparison-qwen-20261124/runs/case-03/gatekeeper/answer.json",
+        "-C",
+        "/var/folders/t4/t4f_62f17vq_jjr6k507nhzw0000gn/T/gatekeeper-case-_d4n43b1/app",
+        "-"
+      ]
+    },
+    "gatekeeper": {
+      "added_seconds": 1.6562835830263793,
+      "model_calls": 1,
+      "model_tokens": 338,
+      "context_nodes": [
+        "src/constants.js#DISCOUNT_RATE",
+        "src/main.js#checkout",
+        "src/math.js#applyDiscount",
+        "src/constants.js",
+        "src/math.js",
+        "benchmark.test.mjs",
+        "src/format.js#formatMoney",
+        "src/main.js",
+        "src/math.js#add",
+        "src/math.js#applyTax",
+        "src/utils/string.js#titleCase",
+        "src/constants.js#TAX_RATE",
+        "tests/discount.test.mjs",
+        "external:node:assert",
+        "external:node:test",
+        "src/receipt.js",
+        "src/summary.js",
+        "src/utils/index.js",
+        "src/format.js",
+        "src/utils/string.js",
+        "contract:checkout-discount"
+      ],
+      "ranked_candidates": [
+        "src/math.js#applyDiscount"
+      ],
+      "probe_verified": true,
+      "fallback_reason": null
+    }
+  },
+  {
+    "case": "case-05",
+    "app": "shop",
+    "arm": "gatekeeper",
+    "status": "complete",
+    "error": null,
+    "seconds": 33.036857291997876,
+    "top_three": true,
+    "fix_pass": true,
+    "total_tokens": 116561,
+    "agent": {
+      "answer": {
+        "candidates": [
+          "src/receipt.js#lineFor"
+        ],
+        "explanation": "Commit bd47187 added a multiplication by 100 before formatting prices that are already in major currency units. Removing the multiplier restores the expected output of `Tea 5.00`. The benchmark passed with the replacement loaded in memory.",
+        "edits": [
+          {
+            "file": "src/receipt.js",
+            "old": "  return titleCase(item.name) + \" \" + (item.price * 100).toFixed(2);",
+            "new": "  return titleCase(item.name) + \" \" + item.price.toFixed(2);"
+          }
+        ]
+      },
+      "usage": {
+        "input_tokens": 115383,
+        "cached_input_tokens": 104064,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 827,
+        "reasoning_output_tokens": 62
+      },
+      "command": [
+        "codex",
+        "exec",
+        "--ignore-user-config",
+        "--ephemeral",
+        "--sandbox",
+        "read-only",
+        "--model",
+        "gpt-6.2-sol",
+        "-c",
+        "model_reasoning_effort=\"medium\"",
+        "--json",
+        "--output-schema",
+        "/private/tmp/gatekeeper-comparison-qwen-20261124/runs/case-05/gatekeeper/answer.schema.json",
+        "--output-last-message",
+        "/private/tmp/gatekeeper-comparison-qwen-20261124/runs/case-05/gatekeeper/answer.json",
+        "-C",
+        "/var/folders/t4/t4f_62f17vq_jjr6k507nhzw0000gn/T/gatekeeper-case-bz7l3m_n/app",
+        "-"
+      ]
+    },
+    "gatekeeper": {
+      "added_seconds": 2.1417537499801256,
+      "model_calls": 1,
+      "model_tokens": 351,
+      "context_nodes": [
+        "src/receipt.js#lineFor",
+        "src/receipt.js#receiptLines",
+        "src/utils/join.js#joinLines",
+        "src/utils/string.js#titleCase",
+        "src/customer.js#CUSTOMER",
+        "src/main.js#ITEMS",
+        "src/receipt.js",
+        "src/utils/join.js",
+        "benchmark.test.mjs",
+        "src/main.js",
+        "external:node:assert",
+        "external:node:test",
+        "src/constants.js",
+        "src/format.js",
+        "src/math.js",
+        "src/summary.js",
+        "src/utils/index.js",
+        "src/utils/string.js",
+        "src/customer.js"
+      ],
+      "ranked_candidates": [
+        "src/receipt.js#lineFor"
+      ],
+      "probe_verified": true,
+      "fallback_reason": null
+    }
+  },
+  {
+    "case": "case-06",
+    "app": "booking",
+    "arm": "agent",
+    "status": "complete",
+    "error": null,
+    "seconds": 28.385973750031553,
+    "top_three": true,
+    "fix_pass": true,
+    "total_tokens": 93215,
+    "agent": {
+      "answer": {
+        "candidates": [
+          "src/policy.mjs#HOLD_SECONDS"
+        ],
+        "explanation": "Commit a16a727 reduced the reservation hold from 300 seconds to 30 seconds, producing an expiry of 31000 ms instead of 301000 ms. Restoring the 300-second hold passed the benchmark with the replacement applied in memory.",
+        "edits": [
+          {
+            "file": "src/policy.mjs",
+            "old": "export const HOLD_SECONDS = 30;",
+            "new": "export const HOLD_SECONDS = 300;"
+          }
+        ]
+      },
+      "usage": {
+        "input_tokens": 92455,
+        "cached_input_tokens": 88704,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 760,
+        "reasoning_output_tokens": 37
+      },
+      "command": [
+        "codex",
+        "exec",
+        "--ignore-user-config",
+        "--ephemeral",
+        "--sandbox",
+        "read-only",
+        "--model",
+        "gpt-6.2-sol",
+        "-c",
+        "model_reasoning_effort=\"medium\"",
+        "--json",
+        "--output-schema",
+        "/private/tmp/gatekeeper-comparison-qwen-20261124/runs/case-06/agent/answer.schema.json",
+        "--output-last-message",
+        "/private/tmp/gatekeeper-comparison-qwen-20261124/runs/case-06/agent/answer.json",
+        "-C",
+        "/var/folders/t4/t4f_62f17vq_jjr6k507nhzw0000gn/T/gatekeeper-case-kvgrg3fp/app",
+        "-"
+      ]
+    },
+    "gatekeeper": null
+  },
+  {
+    "case": "case-06",
+    "app": "booking",
+    "arm": "gatekeeper",
+    "status": "complete",
+    "error": null,
+    "seconds": 33.652933250006754,
+    "top_three": true,
+    "fix_pass": true,
+    "total_tokens": 107806,
+    "agent": {
+      "answer": {
+        "candidates": [
+          "src/policy.mjs#HOLD_SECONDS"
+        ],
+        "explanation": "Commit a16a727 reduced the documented 300-second hold to 30 seconds. Restoring 300 makes a reservation created at 1,000 ms expire at 301,000 ms. The benchmark passed with the replacement loaded in memory.",
+        "edits": [
+          {
+            "file": "src/policy.mjs",
+            "old": "export const HOLD_SECONDS = 30;\n",
+            "new": "export const HOLD_SECONDS = 300;\n"
+          }
+        ]
+      },
+      "usage": {
+        "input_tokens": 106670,
+        "cached_input_tokens": 82176,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 782,
+        "reasoning_output_tokens": 43
+      },
+      "command": [
+        "codex",
+        "exec",
+        "--ignore-user-config",
+        "--ephemeral",
+        "--sandbox",
+        "read-only",
+        "--model",
+        "gpt-6.2-sol",
+        "-c",
+        "model_reasoning_effort=\"medium\"",
+        "--json",
+        "--output-schema",
+        "/private/tmp/gatekeeper-comparison-qwen-20261124/runs/case-06/gatekeeper/answer.schema.json",
+        "--output-last-message",
+        "/private/tmp/gatekeeper-comparison-qwen-20261124/runs/case-06/gatekeeper/answer.json",
+        "-C",
+        "/var/folders/t4/t4f_62f17vq_jjr6k507nhzw0000gn/T/gatekeeper-case-cbnozjb9/app",
+        "-"
+      ]
+    },
+    "gatekeeper": {
+      "added_seconds": 2.936563000024762,
+      "model_calls": 1,
+      "model_tokens": 354,
+      "context_nodes": [
+        "src/policy.mjs#HOLD_SECONDS",
+        "src/expiry.mjs#isReservationExpired",
+        "src/reservation.mjs#reserve",
+        "src/clock.mjs#secondsToMs",
+        "src/expiry.mjs",
+        "src/policy.mjs",
+        "src/reservation.mjs",
+        "benchmark.test.mjs",
+        "src/booking.mjs#bookingStatus",
+        "external:node:assert",
+        "external:node:test",
+        "src/booking.mjs",
+        "src/clock.mjs"
+      ],
+      "ranked_candidates": [
+        "src/policy.mjs#HOLD_SECONDS"
+      ],
+      "probe_verified": true,
+      "fallback_reason": null
+    }
+  },
+  {
+    "case": "case-01",
+    "app": "shop",
+    "arm": "documented",
+    "status": "complete",
+    "error": null,
+    "seconds": 34.959520082979,
+    "top_three": true,
+    "fix_pass": true,
+    "total_tokens": 115254,
+    "agent": {
+      "answer": {
+        "candidates": [
+          "src/constants.js#DISCOUNT_RATE"
+        ],
+        "explanation": "Commit 4097ba6 lowered the checkout discount from 10% to 1%. Restoring 10% gives a $97.20 total on a $100 cart after 8% tax. The benchmark and discount contract tests both passed with the replacement loaded in memory.",
+        "edits": [
+          {
+            "file": "src/constants.js",
+            "old": "export const DISCOUNT_RATE = 0.01;",
+            "new": "export const DISCOUNT_RATE = 0.1;"
+          }
+        ]
+      },
+      "usage": {
+        "input_tokens": 114214,
+        "cached_input_tokens": 92800,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 1040,
+        "reasoning_output_tokens": 87
+      },
+      "command": [
+        "codex",
+        "exec",
+        "--ignore-user-config",
+        "--ephemeral",
+        "--sandbox",
+        "read-only",
+        "--model",
+        "gpt-6.2-sol",
+        "-c",
+        "model_reasoning_effort=\"medium\"",
+        "--json",
+        "--output-schema",
+        "/private/tmp/gatekeeper-comparison-qwen-20261124/runs/case-01/documented/answer.schema.json",
+        "--output-last-message",
+        "/private/tmp/gatekeeper-comparison-qwen-20261124/runs/case-01/documented/answer.json",
+        "-C",
+        "/var/folders/t4/t4f_62f17vq_jjr6k507nhzw0000gn/T/gatekeeper-case-wp0bfphm/app",
+        "-"
+      ]
+    },
+    "gatekeeper": null
+  },
+  {
+    "case": "case-03",
+    "app": "shop",
+    "arm": "documented",
+    "status": "complete",
+    "error": null,
+    "seconds": 32.501575834001414,
+    "top_three": true,
+    "fix_pass": true,
+    "total_tokens": 99284,
+    "agent": {
+      "answer": {
+        "candidates": [
+          "src/math.js#applyDiscount"
+        ],
+        "explanation": "Commit b24abf9 changed subtraction to addition in applyDiscount. The 10% discount therefore raised a $100 subtotal to $110 before tax. Restoring subtraction yields $97.20 after tax. Both the benchmark and the checkout discount test passed with the replacement loaded in memory.",
+        "edits": [
+          {
+            "file": "src/math.js",
+            "old": "export function applyDiscount(amount, rate) {\n  return amount + amount * rate;\n}",
+            "new": "export function applyDiscount(amount, rate) {\n  return amount - amount * rate;\n}"
+          }
+        ]
+      },
+      "usage": {
+        "input_tokens": 98440,
+        "cached_input_tokens": 92544,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 844,
+        "reasoning_output_tokens": 19
+      },
+      "command": [
+        "codex",
+        "exec",
+        "--ignore-user-config",
+        "--ephemeral",
+        "--sandbox",
+        "read-only",
+        "--model",
+        "gpt-6.2-sol",
+        "-c",
+        "model_reasoning_effort=\"medium\"",
+        "--json",
+        "--output-schema",
+        "/private/tmp/gatekeeper-comparison-qwen-20261124/runs/case-03/documented/answer.schema.json",
+        "--output-last-message",
+        "/private/tmp/gatekeeper-comparison-qwen-20261124/runs/case-03/documented/answer.json",
+        "-C",
+        "/var/folders/t4/t4f_62f17vq_jjr6k507nhzw0000gn/T/gatekeeper-case-9ogcytqw/app",
+        "-"
+      ]
+    },
+    "gatekeeper": null
+  },
+  {
+    "case": "case-14",
+    "app": "shipping",
+    "arm": "documented",
+    "status": "complete",
+    "error": null,
+    "seconds": 33.62570750003215,
+    "top_three": true,
+    "fix_pass": true,
+    "total_tokens": 97306,
+    "agent": {
+      "answer": {
+        "candidates": [
+          "src/shipping.mjs#shippingPrice"
+        ],
+        "explanation": "Commit 13d0ba7 changed the fee for parcels over 2 kg from 12 to 120. Restoring 12 matches DECISIONS.md. The benchmark passed with the replacement loaded in memory, and no files were modified.",
+        "edits": [
+          {
+            "file": "src/shipping.mjs",
+            "old": "  return parcelWeightKg(parcel.grams) > 2 ? 120 : 5;",
+            "new": "  return parcelWeightKg(parcel.grams) > 2 ? 12 : 5;"
+          }
+        ]
+      },
+      "usage": {
+        "input_tokens": 96337,
+        "cached_input_tokens": 91264,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 969,
+        "reasoning_output_tokens": 0
+      },
+      "command": [
+        "codex",
+        "exec",
+        "--ignore-user-config",
+        "--ephemeral",
+        "--sandbox",
+        "read-only",
+        "--model",
+        "gpt-6.2-sol",
+        "-c",
+        "model_reasoning_effort=\"medium\"",
+        "--json",
+        "--output-schema",
+        "/private/tmp/gatekeeper-comparison-qwen-20261124/runs/case-14/documented/answer.schema.json",
+        "--output-last-message",
+        "/private/tmp/gatekeeper-comparison-qwen-20261124/runs/case-14/documented/answer.json",
+        "-C",
+        "/var/folders/t4/t4f_62f17vq_jjr6k507nhzw0000gn/T/gatekeeper-case-fyrloazq/app",
+        "-"
+      ]
+    },
+    "gatekeeper": null
+  }
+]

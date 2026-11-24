@@ -1,0 +1,42 @@
+{
+  "cases": 15,
+  "arms": {
+    "agent": {
+      "runs": 15,
+      "errors": 0,
+      "top_three_accuracy": 1.0,
+      "fix_pass_rate": 1.0,
+      "median_seconds": 27.27470337500563,
+      "median_tokens": 77540.0
+    },
+    "documented": {
+      "runs": 15,
+      "errors": 0,
+      "top_three_accuracy": 1.0,
+      "fix_pass_rate": 1.0,
+      "median_seconds": 32.501575834001414,
+      "median_tokens": 95408.0
+    },
+    "gatekeeper": {
+      "runs": 15,
+      "errors": 0,
+      "top_three_accuracy": 1.0,
+      "fix_pass_rate": 1.0,
+      "median_seconds": 32.946923874958884,
+      "median_tokens": 104309.0
+    }
+  },
+  "paired_times": {
+    "agent": {
+      "correct_in_both": 15,
+      "median_gatekeeper_seconds": 32.946923874958884,
+      "median_baseline_seconds": 27.27470337500563
+    },
+    "documented": {
+      "correct_in_both": 15,
+      "median_gatekeeper_seconds": 32.946923874958884,
+      "median_baseline_seconds": 32.501575834001414
+    }
+  },
+  "proposal_stop_rule": "stop"
+}

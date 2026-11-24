@@ -1,0 +1,38 @@
+{
+  "suite_sha256": "9e8168fb27456adb25761596b70ae8046b1cf5f445e1f50a00bd3bfc37faa4d5",
+  "agent_model": "gpt-6.2-sol",
+  "effort": "medium",
+  "timeout": 240,
+  "seed": 42,
+  "cases": [
+    "case-01",
+    "case-02",
+    "case-03",
+    "case-04",
+    "case-05",
+    "case-06",
+    "case-07",
+    "case-08",
+    "case-09",
+    "case-10",
+    "case-11",
+    "case-12",
+    "case-13",
+    "case-14",
+    "case-15"
+  ],
+  "dry_run": false,
+  "inputs_sha256": "b96999799d220c2968cc4bc061a2e7b9404e9ef438409a12b2fe3beaefaebd51",
+  "context_llm": {
+    "provider": "ollama_http",
+    "model": "qwen2.5-coder:3b",
+    "base_url": "http://127.0.0.1:11434",
+    "temperature": 0.0,
+    "num_ctx": 2048,
+    "num_predict": 256,
+    "keep_alive": "30m",
+    "timeout_s": 120.0,
+    "retries": 1
+  },
+  "codex_version": "codex-cli 0.166.0"
+}

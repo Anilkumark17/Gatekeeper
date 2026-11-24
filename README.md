@@ -4,7 +4,7 @@ This folder has three pieces. `sample-js` is a small till app. `gatekeeper-graph
 
 Run every `uv` command from `gatekeeper-graph`. That directory is the Python project. Running them from `gatekeeper-data` makes `uv` miss the environment and makes relative paths point at the wrong place.
 
-On November 24, 2026, the offline suite passed 124 tests, skipped one, and deselected three live-provider tests.
+On November 24, 2026, the offline suite passed 144 tests, skipped one, and deselected three live-provider tests.
 
 ## Layout
 
@@ -349,6 +349,21 @@ GATEKEEPER_TEST_VITEST_MODULES="$demo_dir/shop/node_modules" uv run pytest tests
 The integration test skips when that environment variable is absent. Report parsing and probe
 safeguard tests run without a Vitest installation. The runner and JSON options follow the
 [Vitest reporters documentation](https://vitest.dev/guide/reporters).
+
+## Seeded comparison benchmark
+
+The 15-case pilot completed 45 coding-agent runs. Every approach found the correct cause in
+its top three and produced a patch passing the failing test. Median complete-response times
+were 27.3 seconds for the coding agent, 32.5 seconds with documentation, and 32.9 seconds
+with documentation plus GateKeeper. The combined workflow met the accuracy threshold and
+triggered the protocol's stop rule through its lack of median speed gain.
+
+GateKeeper's earlier retrieval-and-probe stage verified 13/15 repairs with a median successful
+stage time of 2.09 seconds. The two retrieval misses were recovered by the coding agent.
+The pilot uses small seeded cases with one changed location and a healthy Git revision.
+
+See the [results and limitations](gatekeeper-graph/benchmarks/results/2026-11-24/README.md)
+and [benchmark protocol](gatekeeper-graph/benchmarks/README.md).
 
 ## sample-js
 

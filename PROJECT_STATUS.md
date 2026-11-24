@@ -14,9 +14,10 @@ GateKeeper can take a bug report, find relevant JS/TS code, rank changed symbols
 | Demo | The shop discount, booking expiry, library overdue list, and shipping weight cases each ranked the planted cause first and passed the rollback probe in the offline tests. The Node cases run without dependencies. The additional Vitest integration uses installed dependencies in an isolated checkout. |
 | Contract trace | The shop discount rule is stored as a typed graph node linked to checkout, the discount rate and function, and a dedicated test. Diagnosis reports declared, failing, or verified evidence, with a separate status for the temporary repair. |
 | Vitest integration | The CLI reads a failure report, retrieves context from failed assertion names and errors, reruns the selected test file with local Vitest, and writes an atomic `suggestions.json` report. The discount assertion was reproduced failing and then passing after the repair. |
+| Comparative pilot | Fifteen seeded bugs across four apps completed 45 agent runs. All three approaches achieved 15/15 top-three diagnoses and test-passing patches. The combined GateKeeper-assisted response had a median 32.9 seconds, versus 32.5 for the documented agent and 27.3 for the agent alone. The predeclared combined-workflow stop rule returns stop. GateKeeper's own probe verified 13/15 repairs at a median successful-stage time of 2.09 seconds. |
 | Local model | The recorded local Qwen 3B run retrieved all four planted causes in the separate shop-only retrieval suite. The three model-assisted retrievals took 1.55–6.75 seconds and reported 331–674 model tokens each. The explicit stack-frame case used rules. These figures cover context retrieval. |
 
-**Verification on November 24.** The offline pytest suite passed 124 tests, skipped one, and deselected three live-provider tests. The run included real Vitest 5.0.5 integration using the installed dependency directory. Ruff and strict mypy passed. Checks ran in a temporary copy to preserve the existing README edit, generated graph, and untracked verification outputs. Local model figures come from the earlier [recorded demo results](README.md#diagnosis-demo).
+**Verification on November 24.** The offline pytest suite passed 144 tests, skipped one, and deselected three live-provider tests. The run included real Vitest 5.0.5 integration using the installed dependency directory. Ruff and strict mypy passed. Checks ran in a temporary copy to preserve the existing README edit, generated graph, and untracked verification outputs. Local model figures come from the earlier [recorded demo results](README.md#diagnosis-demo).
 
 ## Phase 2 milestone status
 
@@ -27,7 +28,7 @@ GateKeeper can take a bug report, find relevant JS/TS code, rank changed symbols
 | **M3 · Contracts and assumptions** | Partial | Typed contract declarations, explicit code and test links, and test-backed trace states now work for the discount example. Requirements, assumptions, decision capture, developer confirmation, and a visual status interface remain open. The trace reports an unmapped contract area explicitly. |
 | **M4 · Diagnosis and resolution** | Partial | Vitest JSON input, a local Vitest repair probe, and atomic `suggestions.json` output are implemented. Handle cases the current same-symbol rollback cannot represent, including added or renamed symbols and fixes requiring multiple changes. One test file and the top candidate are probed per invocation. |
 | **M5 · Daemon and VS Code** | Open | Build the JSON-RPC daemon and sidebar, then demonstrate the full report-to-diagnosis workflow inside VS Code. The existing CLI is already a usable integration point for an external harness. Claude Code hooks and MCP were deferred in Phase 2. |
-| **M6 · Comparative evaluation** | Preliminary | Assemble 15–20 real and seeded system failures. Run the coding agent alone, the agent with `CLAUDE.md`, decision files and Git history, and the GateKeeper-assisted workflow. Measure top-three accuracy, median time to root cause, fix pass rate, added tokens and runtime, map coverage, and the share of warnings that prove real. The proposal's stop rule is top-three accuracy below 50% or no gain over the documented-agent baseline. |
+| **M6 · Comparative evaluation** | Seeded pilot complete | A reproducible 15-case, three-approach comparison and its results are saved. The combined workflow showed equal accuracy and no median time gain over the documented baseline. Two direct retrieval misses are recorded. Real-world bugs, larger repositories, several plausible changed symbols, repeated timing trials, and warning precision remain open. |
 
 ### Phase 2 issue details
 
@@ -56,7 +57,9 @@ The value-flow and false-call corrections are complete. Regression checks isolat
 
 The Vitest milestone is complete for the discount case. A real JSON report led to the correct candidate and a passing rerun, with assertion and contract evidence saved in `suggestions.json`. This adds an integration case alongside the four-app Node diagnosis suite.
 
-1. **Start building the benchmark now.** Use it to test retrieval, ranking, and probing on realistic cases with several changed symbols. Keep the four planted cases as smoke tests.
+The comparative pilot is complete. Its [results report](gatekeeper-graph/benchmarks/results/2026-11-24/README.md) records both the fast 13-case probe stage and the combined workflow's lack of improvement over the documented baseline.
+
+1. **Investigate the two recorded retrieval misses.** The library case lacks a path through a value-producing call inside an array argument. The shipping case loses the bug symptom during intent analysis. Further evaluation needs real bugs and repeated trials to assess whether a revised workflow improves on the baseline.
 2. **Wire the proven workflow into VS Code and decide how much of the Phase 1 build-time workflow goes into the final submission.** If it remains in scope, demonstrate one feature request through decomposition, a recorded decision, a pre-build warning, and a smoke test.
 
 ## Sources
