@@ -33,6 +33,9 @@ def resolve_all(
     tables = _export_tables(extractions, files, config)
     edges: list[Edge] = []
     externals: dict[str, GraphNode] = {}
+    kinds = {
+        node.id: node.kind for extraction in extractions.values() for node in extraction.nodes
+    }
     dropped = 0
     for extraction in extractions.values():
         bindings = _bindings(extraction, tables, files, config)
@@ -57,13 +60,14 @@ def resolve_all(
                 continue
             if target.startswith("external:"):
                 externals.setdefault(target, GraphNode(id=target, kind=NodeKind.EXTERNAL))
+            member_on_constant = "." in call.callee and kinds.get(target) is NodeKind.CONSTANT
             edges.append(
                 Edge(
                     source=call.owner,
                     target=target,
-                    type=EdgeType.CALLS,
+                    type=EdgeType.REFERENCES if member_on_constant else EdgeType.CALLS,
                     evidence=Evidence(file=extraction.path, line=call.line),
-                    args=call.args,
+                    args=() if member_on_constant else call.args,
                 )
             )
         for reference in extraction.references:

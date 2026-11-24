@@ -226,6 +226,12 @@ class Edge(BaseModel):
     def key(self) -> tuple[str, str, EdgeType, str, int]:
         return (self.source, self.target, self.type, self.evidence.file, self.evidence.line)
 
+    def as_dependency(self) -> Edge:
+        """Return consumer-to-dependency orientation while preserving source evidence."""
+        if self.type is EdgeType.FLOWS_INTO:
+            return self.model_copy(update={"source": self.target, "target": self.source})
+        return self
+
 
 class Graph(BaseModel):
     model_config = ConfigDict(extra="forbid")

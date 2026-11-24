@@ -8,7 +8,7 @@ from collections.abc import Iterable
 from pathlib import Path
 
 from gatekeeper_graph.models import Edge, EdgeType, Graph, Node, NodeKind, parse_node_id
-from gatekeeper_graph.reverse_index import DEPENDENCY_TYPES, dependency_ends
+from gatekeeper_graph.reverse_index import DEPENDENCY_TYPES
 from gatekeeper_graph.store import load_graph
 
 _SYMBOL_KINDS = frozenset(NodeKind) - {
@@ -33,6 +33,8 @@ class GraphIndex:
         self._by_kind: dict[NodeKind, list[str]] = defaultdict(list)
         self._out: dict[str, list[Edge]] = defaultdict(list)
         self._in: dict[str, list[Edge]] = defaultdict(list)
+        self._dependency_out: dict[str, list[Edge]] = defaultdict(list)
+        self._dependency_in: dict[str, list[Edge]] = defaultdict(list)
         self._exact: dict[str, list[str]] = defaultdict(list)
         self._lower: dict[str, list[str]] = defaultdict(list)
         self._tokens: dict[str, tuple[str, ...]] = {}
@@ -60,6 +62,9 @@ class GraphIndex:
         for edge in graph.edges:
             self._out[edge.source].append(edge)
             self._in[edge.target].append(edge)
+            dependency = edge.as_dependency()
+            self._dependency_out[dependency.source].append(dependency)
+            self._dependency_in[dependency.target].append(dependency)
         for edges in self._out.values():
             edges.sort(key=_edge_order)
         for edges in self._in.values():
@@ -123,36 +128,11 @@ class GraphIndex:
         allowed = set(types)
         return [edge for edge in self._in.get(node_id, []) if edge.type in allowed]
 
-    def dependencies(self, node_id: str, types: Iterable[EdgeType]) -> list[tuple[Edge, str]]:
-        """Nodes this node depends on, as (edge, neighbour). Direction-safe for flows_into."""
-        allowed = set(types)
-        edges = [*self._out.get(node_id, []), *self._in.get(node_id, [])]
-        found: list[tuple[Edge, str]] = []
-        for edge in edges:
-            if edge.type not in allowed:
-                continue
-            dependent, dependency = dependency_ends(edge)
-            if dependent == node_id and dependency != node_id:
-                found.append((edge, dependency))
-        found.sort(key=lambda item: (item[1], *_edge_order(item[0])))
-        return found
-
-    def users(self, node_id: str, types: Iterable[EdgeType]) -> list[tuple[Edge, str]]:
-        """Nodes that depend on this node, as (edge, neighbour). Direction-safe for flows_into."""
-        allowed = set(types)
-        edges = [*self._out.get(node_id, []), *self._in.get(node_id, [])]
-        found: list[tuple[Edge, str]] = []
-        for edge in edges:
-            if edge.type not in allowed:
-                continue
-            dependent, dependency = dependency_ends(edge)
-            if dependency == node_id and dependent != node_id:
-                found.append((edge, dependent))
-        found.sort(key=lambda item: (item[1], *_edge_order(item[0])))
-        return found
-
     def dependents(self, node_id: str, transitive: bool = False) -> list[str]:
-        direct = sorted({user for _edge, user in self.users(node_id, DEPENDENCY_TYPES)})
+        direct = sorted({
+            edge.source
+            for edge in self.dependencies(node_id, DEPENDENCY_TYPES, upstream=False)
+        })
         if not transitive:
             return direct
         seen = {node_id}
@@ -166,6 +146,17 @@ class GraphIndex:
             ordered.append(current)
             stack.extend(self.dependents(current, transitive=False))
         return sorted(ordered)
+
+    def dependencies(
+        self, node_id: str, types: Iterable[EdgeType], *, upstream: bool = True
+    ) -> list[Edge]:
+        """Return oriented edges for walking toward dependencies or their consumers."""
+        allowed = set(types)
+        edges = self._dependency_out if upstream else self._dependency_in
+        return sorted(
+            (edge for edge in edges.get(node_id, []) if edge.type in allowed),
+            key=_edge_order,
+        )
 
     def node_at(self, file: str, line: int) -> Node | None:
         """Innermost symbol whose range contains the line, or the file node."""

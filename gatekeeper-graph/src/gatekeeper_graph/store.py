@@ -7,6 +7,7 @@ import time
 from pathlib import Path
 
 from gatekeeper_graph.models import Graph, graph_from_json, graph_to_json
+from gatekeeper_graph.reverse_index import compute_reverse
 
 
 def save_graph(graph: Graph, path: Path) -> None:
@@ -33,4 +34,6 @@ def load_graph(path: Path) -> Graph:
         text = path.read_text(encoding="utf-8")
     except FileNotFoundError as exc:
         raise FileNotFoundError(f"graph file is missing path={path}") from exc
-    return graph_from_json(text)
+    graph = graph_from_json(text)
+    graph.reverse = compute_reverse(graph.edges)
+    return graph

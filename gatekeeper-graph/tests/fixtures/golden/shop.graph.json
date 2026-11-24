@@ -1692,20 +1692,6 @@
     },
     {
       "from": "src/main.js",
-      "to": "src/main.js#ITEMS",
-      "type": "calls",
-      "evidence": {
-        "file": "src/main.js",
-        "line": 26
-      },
-      "props": [],
-      "raw": null,
-      "args": [
-        "(item) => item.price"
-      ]
-    },
-    {
-      "from": "src/main.js",
       "to": "src/main.js#checkout",
       "type": "calls",
       "evidence": {
