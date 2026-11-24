@@ -14,6 +14,7 @@ CASES = json.loads(SUITE.read_text())["cases"]
 
 @pytest.mark.parametrize("case", CASES, ids=lambda c: c["id"])
 def test_challenge_truth_and_regression_guards(tmp_path: Path, case) -> None:
+    assert len(case["mutations"]) == (2 if case["mode"] == "interacting" else 1)
     root = tmp_path / "app"
     baseline = prepare(case, root)
     assert (baseline is None) == (case["mode"] == "no-history")
@@ -24,6 +25,9 @@ def test_challenge_truth_and_regression_guards(tmp_path: Path, case) -> None:
     repairs = tuple(Edit(file=m["file"], old=m["new"], new=m["old"]) for m in case["mutations"])
     assert check_patch(root, repairs)
     assert check_patch(root, repairs, case["oracle"])
+    if case["mode"] == "interacting":
+        for repair in repairs:
+            assert not check_patch(root, (repair,), case["oracle"])
     assert not check_patch(root, (Edit(file="public.test.mjs", old="x", new="y"),))
 
 

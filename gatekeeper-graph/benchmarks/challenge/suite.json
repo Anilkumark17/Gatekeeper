@@ -14,10 +14,10 @@
       },
       "mutations": [
         {
-          "file": "src/policy.mjs",
-          "old": "units >= THRESHOLD ? units + 2 : units",
-          "new": "units >= THRESHOLD ? units - 2 : units",
-          "cause": "src/policy.mjs#bill"
+          "file": "src/settings.mjs",
+          "old": "INPUT_SCALE = 100;",
+          "new": "INPUT_SCALE = 1000;",
+          "cause": "src/settings.mjs#INPUT_SCALE"
         }
       ],
       "question": "wallet totals violate the conversion from cents and the contract for fixed fee above the threshold.",
@@ -38,6 +38,12 @@
         "src/wallet.mjs": "import { normalise } from \"./units.mjs\";\nimport { bill } from \"./policy.mjs\";\nimport { LABEL, PREFIX, PRECISION } from \"./settings.mjs\";\nexport function walletTotal(raw) { return Number(bill(normalise(raw)).toFixed(4)); }\nexport function displayVersion() { return [LABEL, PREFIX, PRECISION].join(\"-\"); }\n"
       },
       "mutations": [
+        {
+          "file": "src/settings.mjs",
+          "old": "INPUT_SCALE = 100;",
+          "new": "INPUT_SCALE = 1000;",
+          "cause": "src/settings.mjs#INPUT_SCALE"
+        },
         {
           "file": "src/policy.mjs",
           "old": "units >= THRESHOLD ? units + 2 : units",
@@ -89,10 +95,10 @@
       },
       "mutations": [
         {
-          "file": "src/policy.mjs",
-          "old": "Math.min(units, THRESHOLD)",
-          "new": "Math.min(units, THRESHOLD * RATE)",
-          "cause": "src/policy.mjs#bill"
+          "file": "src/settings.mjs",
+          "old": "INPUT_SCALE = 1000;",
+          "new": "INPUT_SCALE = 10000;",
+          "cause": "src/settings.mjs#INPUT_SCALE"
         }
       ],
       "question": "telemetry totals violate the conversion from milliseconds and the contract for capped normalized reading.",
@@ -113,6 +119,12 @@
         "src/telemetry.mjs": "import { normalise } from \"./units.mjs\";\nimport { bill } from \"./policy.mjs\";\nimport { LABEL, PREFIX, PRECISION } from \"./settings.mjs\";\nexport function telemetryTotal(raw) { return Number(bill(normalise(raw)).toFixed(4)); }\nexport function displayVersion() { return [LABEL, PREFIX, PRECISION].join(\"-\"); }\n"
       },
       "mutations": [
+        {
+          "file": "src/settings.mjs",
+          "old": "INPUT_SCALE = 1000;",
+          "new": "INPUT_SCALE = 10000;",
+          "cause": "src/settings.mjs#INPUT_SCALE"
+        },
         {
           "file": "src/policy.mjs",
           "old": "Math.min(units, THRESHOLD)",
@@ -164,10 +176,10 @@
       },
       "mutations": [
         {
-          "file": "src/policy.mjs",
-          "old": "Math.ceil(units)",
-          "new": "Math.floor(units)",
-          "cause": "src/policy.mjs#bill"
+          "file": "src/settings.mjs",
+          "old": "INPUT_SCALE = 1000;",
+          "new": "INPUT_SCALE = 10000;",
+          "cause": "src/settings.mjs#INPUT_SCALE"
         }
       ],
       "question": "inventory totals violate the conversion from grams and the contract for rounding partial packs upward.",
@@ -188,6 +200,12 @@
         "src/inventory.mjs": "import { normalise } from \"./units.mjs\";\nimport { bill } from \"./policy.mjs\";\nimport { LABEL, PREFIX, PRECISION } from \"./settings.mjs\";\nexport function inventoryTotal(raw) { return Number(bill(normalise(raw)).toFixed(4)); }\nexport function displayVersion() { return [LABEL, PREFIX, PRECISION].join(\"-\"); }\n"
       },
       "mutations": [
+        {
+          "file": "src/settings.mjs",
+          "old": "INPUT_SCALE = 1000;",
+          "new": "INPUT_SCALE = 10000;",
+          "cause": "src/settings.mjs#INPUT_SCALE"
+        },
         {
           "file": "src/policy.mjs",
           "old": "Math.ceil(units)",
@@ -239,10 +257,10 @@
       },
       "mutations": [
         {
-          "file": "src/policy.mjs",
-          "old": "units > THRESHOLD ? THRESHOLD + (units - THRESHOLD) * 1.5 : units",
-          "new": "units > THRESHOLD ? units * 1.5 : units",
-          "cause": "src/policy.mjs#bill"
+          "file": "src/settings.mjs",
+          "old": "INPUT_SCALE = 60;",
+          "new": "INPUT_SCALE = 600;",
+          "cause": "src/settings.mjs#INPUT_SCALE"
         }
       ],
       "question": "payroll totals violate the conversion from minutes and the contract for overtime applied only above the allowance.",
@@ -263,6 +281,12 @@
         "src/payroll.mjs": "import { normalise } from \"./units.mjs\";\nimport { bill } from \"./policy.mjs\";\nimport { LABEL, PREFIX, PRECISION } from \"./settings.mjs\";\nexport function payrollTotal(raw) { return Number(bill(normalise(raw)).toFixed(4)); }\nexport function displayVersion() { return [LABEL, PREFIX, PRECISION].join(\"-\"); }\n"
       },
       "mutations": [
+        {
+          "file": "src/settings.mjs",
+          "old": "INPUT_SCALE = 60;",
+          "new": "INPUT_SCALE = 600;",
+          "cause": "src/settings.mjs#INPUT_SCALE"
+        },
         {
           "file": "src/policy.mjs",
           "old": "units > THRESHOLD ? THRESHOLD + (units - THRESHOLD) * 1.5 : units",
@@ -314,10 +338,10 @@
       },
       "mutations": [
         {
-          "file": "src/policy.mjs",
-          "old": "units > THRESHOLD ? THRESHOLD + (units - THRESHOLD) * (1 + RATE) : units",
-          "new": "units > THRESHOLD ? THRESHOLD + (units - THRESHOLD) * (1 - RATE) : units",
-          "cause": "src/policy.mjs#bill"
+          "file": "src/settings.mjs",
+          "old": "INPUT_SCALE = 1000;",
+          "new": "INPUT_SCALE = 10000;",
+          "cause": "src/settings.mjs#INPUT_SCALE"
         }
       ],
       "question": "energy totals violate the conversion from watt-hours and the contract for surcharge only above the included energy.",
@@ -338,6 +362,12 @@
         "src/energy.mjs": "import { normalise } from \"./units.mjs\";\nimport { bill } from \"./policy.mjs\";\nimport { LABEL, PREFIX, PRECISION } from \"./settings.mjs\";\nexport function energyTotal(raw) { return Number(bill(normalise(raw)).toFixed(4)); }\nexport function displayVersion() { return [LABEL, PREFIX, PRECISION].join(\"-\"); }\n"
       },
       "mutations": [
+        {
+          "file": "src/settings.mjs",
+          "old": "INPUT_SCALE = 1000;",
+          "new": "INPUT_SCALE = 10000;",
+          "cause": "src/settings.mjs#INPUT_SCALE"
+        },
         {
           "file": "src/policy.mjs",
           "old": "units > THRESHOLD ? THRESHOLD + (units - THRESHOLD) * (1 + RATE) : units",
@@ -389,10 +419,10 @@
       },
       "mutations": [
         {
-          "file": "src/policy.mjs",
-          "old": "Math.ceil(units / THRESHOLD)",
-          "new": "Math.floor(units / THRESHOLD)",
-          "cause": "src/policy.mjs#bill"
+          "file": "src/settings.mjs",
+          "old": "INPUT_SCALE = 1024;",
+          "new": "INPUT_SCALE = 10240;",
+          "cause": "src/settings.mjs#INPUT_SCALE"
         }
       ],
       "question": "network totals violate the conversion from bytes and the contract for charging for each started data block.",
@@ -413,6 +443,12 @@
         "src/network.mjs": "import { normalise } from \"./units.mjs\";\nimport { bill } from \"./policy.mjs\";\nimport { LABEL, PREFIX, PRECISION } from \"./settings.mjs\";\nexport function networkTotal(raw) { return Number(bill(normalise(raw)).toFixed(4)); }\nexport function displayVersion() { return [LABEL, PREFIX, PRECISION].join(\"-\"); }\n"
       },
       "mutations": [
+        {
+          "file": "src/settings.mjs",
+          "old": "INPUT_SCALE = 1024;",
+          "new": "INPUT_SCALE = 10240;",
+          "cause": "src/settings.mjs#INPUT_SCALE"
+        },
         {
           "file": "src/policy.mjs",
           "old": "Math.ceil(units / THRESHOLD)",
@@ -464,17 +500,17 @@
       },
       "mutations": [
         {
-          "file": "src/policy.mjs",
-          "old": "Math.max(0, units - THRESHOLD)",
-          "new": "units - THRESHOLD",
-          "cause": "src/policy.mjs#bill"
+          "file": "src/settings.mjs",
+          "old": "INPUT_SCALE = 24;",
+          "new": "INPUT_SCALE = 240;",
+          "cause": "src/settings.mjs#INPUT_SCALE"
         }
       ],
       "question": "subscription totals violate the conversion from hours and the contract for subtracting the included allowance without negative bills.",
-      "public": "import { test } from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { subscriptionTotal, displayVersion } from \"./src/subscription.mjs\";\ntest(\"contract sample 0\",()=> assert.equal(subscriptionTotal(618.0),0));\ntest(\"display contract\",()=> assert.equal(displayVersion(),\"v2-current-3\"));\n",
+      "public": "import { test } from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { subscriptionTotal, displayVersion } from \"./src/subscription.mjs\";\ntest(\"contract sample 0\",()=> assert.equal(subscriptionTotal(774.0),3.25));\ntest(\"display contract\",()=> assert.equal(displayVersion(),\"v2-current-3\"));\n",
       "regression": "import { test } from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { subscriptionTotal, displayVersion } from \"./src/subscription.mjs\";\ntest(\"contract sample 0\",()=> assert.equal(subscriptionTotal(0),0));\ntest(\"contract sample 1\",()=> assert.equal(subscriptionTotal(660.0),0));\ntest(\"display contract\",()=> assert.equal(displayVersion(),\"v2-current-3\"));\n",
       "oracle": "import { test } from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { subscriptionTotal, displayVersion } from \"./src/subscription.mjs\";\ntest(\"contract sample 0\",()=> assert.equal(subscriptionTotal(26.400000000000002),0));\ntest(\"contract sample 1\",()=> assert.equal(subscriptionTotal(696),0));\ntest(\"contract sample 2\",()=> assert.equal(subscriptionTotal(708.0),0.5));\ntest(\"contract sample 3\",()=> assert.equal(subscriptionTotal(1392),29));\ntest(\"display contract\",()=> assert.equal(displayVersion(),\"v2-current-3\"));\n",
-      "initial_public": "import { test } from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { subscriptionTotal, displayVersion } from \"./src/subscription.mjs\";\ntest(\"contract sample 0\",()=> assert.equal(subscriptionTotal(618.0),0));\ntest(\"display contract\",()=> assert.equal(displayVersion(),\"v1-old-2\"));\n"
+      "initial_public": "import { test } from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { subscriptionTotal, displayVersion } from \"./src/subscription.mjs\";\ntest(\"contract sample 0\",()=> assert.equal(subscriptionTotal(774.0),3.25));\ntest(\"display contract\",()=> assert.equal(displayVersion(),\"v1-old-2\"));\n"
     },
     {
       "id": "challenge-20",
@@ -488,6 +524,12 @@
         "src/subscription.mjs": "import { normalise } from \"./units.mjs\";\nimport { bill } from \"./policy.mjs\";\nimport { LABEL, PREFIX, PRECISION } from \"./settings.mjs\";\nexport function subscriptionTotal(raw) { return Number(bill(normalise(raw)).toFixed(4)); }\nexport function displayVersion() { return [LABEL, PREFIX, PRECISION].join(\"-\"); }\n"
       },
       "mutations": [
+        {
+          "file": "src/settings.mjs",
+          "old": "INPUT_SCALE = 24;",
+          "new": "INPUT_SCALE = 240;",
+          "cause": "src/settings.mjs#INPUT_SCALE"
+        },
         {
           "file": "src/policy.mjs",
           "old": "Math.max(0, units - THRESHOLD)",
@@ -539,10 +581,10 @@
       },
       "mutations": [
         {
-          "file": "src/policy.mjs",
-          "old": "units >= THRESHOLD ? units * (1 - RATE) : units",
-          "new": "units * (1 - RATE)",
-          "cause": "src/policy.mjs#bill"
+          "file": "src/settings.mjs",
+          "old": "INPUT_SCALE = 1000;",
+          "new": "INPUT_SCALE = 10000;",
+          "cause": "src/settings.mjs#INPUT_SCALE"
         }
       ],
       "question": "distance totals violate the conversion from metres and the contract for discount eligibility after distance conversion.",
@@ -563,6 +605,12 @@
         "src/distance.mjs": "import { normalise } from \"./units.mjs\";\nimport { bill } from \"./policy.mjs\";\nimport { LABEL, PREFIX, PRECISION } from \"./settings.mjs\";\nexport function distanceTotal(raw) { return Number(bill(normalise(raw)).toFixed(4)); }\nexport function displayVersion() { return [LABEL, PREFIX, PRECISION].join(\"-\"); }\n"
       },
       "mutations": [
+        {
+          "file": "src/settings.mjs",
+          "old": "INPUT_SCALE = 1000;",
+          "new": "INPUT_SCALE = 10000;",
+          "cause": "src/settings.mjs#INPUT_SCALE"
+        },
         {
           "file": "src/policy.mjs",
           "old": "units >= THRESHOLD ? units * (1 - RATE) : units",
