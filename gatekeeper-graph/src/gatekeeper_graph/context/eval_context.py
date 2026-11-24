@@ -13,6 +13,7 @@ from gatekeeper_graph.builder import build_graph
 from gatekeeper_graph.context.agent import build_context
 from gatekeeper_graph.context.pack import ContextPack
 from gatekeeper_graph.llm.base import LLMClient
+from gatekeeper_graph.llm.errors import LLMOutputInvalid, LLMUnavailable
 from gatekeeper_graph.llm.stats import CallStats
 from gatekeeper_graph.store import save_graph
 
@@ -74,7 +75,7 @@ def _run(
     question = plant(root)
     graph_path = work / f"{name}.graph.json"
     save_graph(build_graph(root).graph, graph_path)
-    measured = _MeasuredClient(client)
+    measured = MeasuredClient(client)
     started = time.perf_counter()
     pack = build_context(question, graph_path, root, measured)
     recall, detail = expect(pack)
@@ -160,7 +161,7 @@ def _expect_line_for(pack: ContextPack) -> tuple[bool, str]:
     return ok, f"lineFor={line_role} titleCase={title_role}"
 
 
-class _MeasuredClient:
+class MeasuredClient:
     """Count requests at the provider interface and total reported token usage."""
 
     def __init__(self, client: LLMClient) -> None:
@@ -172,13 +173,21 @@ class _MeasuredClient:
         self, system: str, user: str, schema: type[T]
     ) -> tuple[T, CallStats]:
         self.calls += 1
-        result, stats = self.client.generate_structured(system, user, schema)
+        try:
+            result, stats = self.client.generate_structured(system, user, schema)
+        except (LLMUnavailable, LLMOutputInvalid):
+            self.tokens = None
+            raise
         self._record(stats)
         return result, stats
 
     def generate_text(self, system: str, user: str) -> tuple[str, CallStats]:
         self.calls += 1
-        result, stats = self.client.generate_text(system, user)
+        try:
+            result, stats = self.client.generate_text(system, user)
+        except (LLMUnavailable, LLMOutputInvalid):
+            self.tokens = None
+            raise
         self._record(stats)
         return result, stats
 
