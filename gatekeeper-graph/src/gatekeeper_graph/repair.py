@@ -23,6 +23,7 @@ from gatekeeper_graph.context.search import SearchIndex
 from gatekeeper_graph.context.shortlist import build_shortlist
 from gatekeeper_graph.diagnosis import _write_report
 from gatekeeper_graph.models import NodeKind
+from gatekeeper_graph.vitest import VitestReport
 
 
 class Outcome(BaseModel):
@@ -36,14 +37,15 @@ class Outcome(BaseModel):
     attempts: int = 0
 
 
-def check_patch(root: Path, edits: tuple[Edit, ...], oracle: str | None = None) -> bool:
+def check_patch(
+    root: Path, edits: tuple[Edit, ...], oracle: str | None = None, runner: str = "node"
+) -> bool:
     if not edits:
         return False
     with TemporaryDirectory(prefix="gatekeeper-check-") as temporary:
         copy = Path(temporary) / "app"
-        shutil.copytree(
-            root, copy, symlinks=True, ignore=shutil.ignore_patterns(".git", "node_modules")
-        )
+        ignored = (".git",)
+        shutil.copytree(root, copy, symlinks=True, ignore=shutil.ignore_patterns(*ignored))
         try:
             for edit in edits:
                 path = (copy / edit.file).resolve()
@@ -55,11 +57,33 @@ def check_patch(root: Path, edits: tuple[Edit, ...], oracle: str | None = None) 
                     return False
                 path.write_text(source.replace(edit.old, edit.new))
             command = ["node", "--test"]
+            report_path = Path(temporary) / "vitest.json"
+            if runner == "vitest":
+                command = [
+                    "node",
+                    str(copy / "node_modules/vitest/vitest.mjs"),
+                    "run",
+                    "--reporter=json",
+                    f"--outputFile={report_path}",
+                ]
             if oracle is not None:
                 (copy / "oracle.mjs").write_text(oracle)
                 command.append("oracle.mjs")
             result = subprocess.run(command, cwd=copy, capture_output=True, timeout=30, check=False)
-            return result.returncode == 0
+            if result.returncode != 0:
+                return False
+            if runner == "vitest":
+                report = VitestReport.model_validate_json(report_path.read_bytes())
+                return (
+                    report.success
+                    and not report.numUnhandledErrors
+                    and any(
+                        test.status == "passed"
+                        for suite in report.testResults
+                        for test in suite.assertionResults
+                    )
+                )
+            return True
         except (OSError, ValueError, subprocess.TimeoutExpired):
             return False
 
@@ -71,6 +95,7 @@ def conditional_repair(
     strategy: str,
     work: Path,
     agent_args: Namespace | None = None,
+    runner: str = "node",
 ) -> Outcome:
     started = time.perf_counter()
     work.mkdir(parents=True, exist_ok=True)
@@ -120,7 +145,7 @@ def conditional_repair(
     for proposal in itertools.islice(proposals, 12):
         result.attempts += 1
         edits = tuple(changes[key] for key in proposal)
-        if check_patch(root, edits):
+        if check_patch(root, edits, runner=runner):
             result.accepted = True
             result.route = "verified"
             result.edits = edits
@@ -143,13 +168,18 @@ def conditional_repair(
             "Do not change tests. All source, public tests and Git history are available. "
             "The source snapshot below should suffice without extra tool calls.\n"
             f"Symptom: {question}\nRetrieved ids: {context}\n{sources}\n"
-            "Public tests:\n" + "\n".join(p.read_text() for p in sorted(root.glob("*.test.mjs")))
+            "Public tests:\n"
+            + "\n".join(
+                p.read_text()
+                for p in sorted(root.rglob("*.test.*"))
+                if "node_modules" not in p.parts
+            )
         )
         response = _agent(root, prompt, work, agent_args)
         answer: Answer = response.answer
         result.candidates = answer.candidates
         result.edits = answer.edits
-        result.accepted = check_patch(root, answer.edits)
+        result.accepted = check_patch(root, answer.edits, runner=runner)
         result.route = "agent_verified" if result.accepted else "rejected"
         used = response.usage
         if result.tokens is not None:
@@ -159,14 +189,18 @@ def conditional_repair(
 
 
 def command(args: Namespace) -> int:
-    result = conditional_repair(
-        args.root.resolve(),
-        args.question,
-        args.baseline,
-        args.strategy,
-        args.out.resolve().parent / "repair-work",
-        args if args.agent_model else None,
-    )
+    if args.runner == "vitest" and not (args.root / "node_modules/vitest/vitest.mjs").is_file():
+        raise ValueError("install the repository's Vitest dependencies first")
+    with TemporaryDirectory(prefix="gatekeeper-repair-") as temporary:
+        result = conditional_repair(
+            args.root.resolve(),
+            args.question,
+            args.baseline,
+            args.strategy,
+            Path(temporary),
+            args if args.agent_model else None,
+            runner=args.runner,
+        )
     _write_report(args.out, result.model_dump_json(indent=2) + "\n")
     print(result.model_dump_json(indent=2))
     return 0 if result.accepted else 1
