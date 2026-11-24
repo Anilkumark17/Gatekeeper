@@ -10,6 +10,8 @@ from pathlib import Path
 
 from pydantic import BaseModel, ValidationError
 
+from gatekeeper_graph.benchmark import add_command as add_benchmark_command
+from gatekeeper_graph.benchmark import run as run_benchmark
 from gatekeeper_graph.builder import build_graph
 from gatekeeper_graph.context.commands import add_commands, dispatch
 from gatekeeper_graph.daemon import Daemon, write_update
@@ -59,8 +61,15 @@ def main(argv: list[str] | None = None) -> int:
     show.add_argument("--node")
     add_commands(commands)
     add_diagnosis_command(commands)
+    add_benchmark_command(commands)
 
     args = parser.parse_args(argv)
+    if args.command == "benchmark":
+        try:
+            return run_benchmark(args)
+        except (OSError, ValueError) as exc:
+            print(str(exc), file=sys.stderr)
+            return 2
     if args.command == "diagnose":
         return diagnose(args)
     handled = dispatch(args)

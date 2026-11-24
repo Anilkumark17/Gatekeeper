@@ -1,0 +1,161 @@
+{
+  "version": 1,
+  "documents": {
+    "shop": "Checkout applies a 10% discount before 8% tax. Money is in major currency units. Receipt names use title case. Receipt lines retain the item price.",
+    "booking": "A reservation holds for 300 seconds. All stored timestamps and clock inputs use milliseconds. Status is held before expiry and expired afterward.",
+    "library": "Loans last 14 days. Date inputs use milliseconds. Returned books must be excluded from overdue lists, even when returned late.",
+    "shipping": "Parcel input weight is in grams. Up to 2 kg costs 5 and above 2 kg costs 12, in major currency units. Orders of at least 50 ship free."
+  },
+  "cases": [
+    {
+      "id": "case-01",
+      "app": "shop",
+      "cause": "src/constants.js#DISCOUNT_RATE",
+      "old": "DISCOUNT_RATE = 0.1",
+      "new": "DISCOUNT_RATE = 0.01",
+      "question": "The checkout discount is too small.",
+      "imports": "import { checkout } from './src/main.js';",
+      "assertion": "assert.equal(checkout('total', [100]), 'Till: $97.20 Total');"
+    },
+    {
+      "id": "case-02",
+      "app": "shop",
+      "cause": "src/constants.js#TAX_RATE",
+      "old": "TAX_RATE = 0.08",
+      "new": "TAX_RATE = 0.8",
+      "question": "Checkout charges far too much tax.",
+      "imports": "import { checkout } from './src/main.js';",
+      "assertion": "assert.equal(checkout('total', [100]), 'Till: $97.20 Total');"
+    },
+    {
+      "id": "case-03",
+      "app": "shop",
+      "cause": "src/math.js#applyDiscount",
+      "old": "return amount - amount * rate;",
+      "new": "return amount + amount * rate;",
+      "question": "Applying the discount increases the checkout total.",
+      "imports": "import { checkout } from './src/main.js';",
+      "assertion": "assert.equal(checkout('total', [100]), 'Till: $97.20 Total');"
+    },
+    {
+      "id": "case-04",
+      "app": "shop",
+      "cause": "src/utils/string.js#titleCase",
+      "old": "toUpperCase()",
+      "new": "toLowerCase()",
+      "question": "Customer names appear in the wrong case in the receipt header.",
+      "imports": "import { header } from './src/summary.js';",
+      "assertion": "assert.equal(header([]), 'Hello Ada Lovelace (0 items)');"
+    },
+    {
+      "id": "case-05",
+      "app": "shop",
+      "cause": "src/receipt.js#lineFor",
+      "old": "item.price.toFixed(2)",
+      "new": "(item.price * 100).toFixed(2)",
+      "question": "Receipt line prices are one hundred times too large.",
+      "imports": "import { receiptLines } from './src/receipt.js';",
+      "assertion": "assert.deepEqual(receiptLines([{name:'tea',price:5}]), ['Tea 5.00']);"
+    },
+    {
+      "id": "case-06",
+      "app": "booking",
+      "cause": "src/policy.mjs#HOLD_SECONDS",
+      "old": "HOLD_SECONDS = 300",
+      "new": "HOLD_SECONDS = 30",
+      "question": "A new reservation expires well before the advertised hold period.",
+      "imports": "import { reserve } from './src/reservation.mjs';",
+      "assertion": "assert.equal(reserve(1000).expiresAtMs, 301000);"
+    },
+    {
+      "id": "case-07",
+      "app": "booking",
+      "cause": "src/clock.mjs#secondsToMs",
+      "old": "seconds * 1000",
+      "new": "seconds / 1000",
+      "question": "Reservations expire almost immediately although timestamps use milliseconds.",
+      "imports": "import { reserve } from './src/reservation.mjs';",
+      "assertion": "assert.equal(reserve(1000).expiresAtMs, 301000);"
+    },
+    {
+      "id": "case-08",
+      "app": "booking",
+      "cause": "src/booking.mjs#bookingStatus",
+      "old": "? \"expired\" : \"held\"",
+      "new": "? \"held\" : \"expired\"",
+      "question": "A newly created reservation is presented as expired.",
+      "imports": "import { reserve } from './src/reservation.mjs';\nimport { bookingStatus } from './src/booking.mjs';",
+      "assertion": "assert.equal(bookingStatus(reserve(1000), 2000), 'held');"
+    },
+    {
+      "id": "case-09",
+      "app": "library",
+      "cause": "src/loans.mjs#isOverdueBook",
+      "old": "loan.daysLate > 0 && !loan.returned",
+      "new": "loan.daysLate > 0",
+      "question": "Returned books still appear in the overdue list.",
+      "imports": "import { overdueBooks } from './src/library.mjs';\nimport { createLoan } from './src/loan.mjs';",
+      "assertion": "assert.deepEqual(overdueBooks([createLoan('Returned',0,20*86400000,true)]), []);"
+    },
+    {
+      "id": "case-10",
+      "app": "library",
+      "cause": "src/dates.mjs#daysBetween",
+      "old": "/ 86400000",
+      "new": "/ 86400",
+      "question": "Books borrowed yesterday are already shown as overdue.",
+      "imports": "import { overdueBooks } from './src/library.mjs';\nimport { createLoan } from './src/loan.mjs';",
+      "assertion": "assert.deepEqual(overdueBooks([createLoan('Recent',0,86400000)]), []);"
+    },
+    {
+      "id": "case-11",
+      "app": "library",
+      "cause": "src/policy.mjs#LOAN_DAYS",
+      "old": "LOAN_DAYS = 14",
+      "new": "LOAN_DAYS = 7",
+      "question": "Books appear overdue before the promised two-week loan period.",
+      "imports": "import { overdueBooks } from './src/library.mjs';\nimport { createLoan } from './src/loan.mjs';",
+      "assertion": "assert.deepEqual(overdueBooks([createLoan('Recent',0,10*86400000)]), []);"
+    },
+    {
+      "id": "case-12",
+      "app": "shipping",
+      "cause": "src/weights.mjs#parcelWeightKg",
+      "old": "grams / 1000",
+      "new": "grams / 100",
+      "question": "Light parcels are charged the heavy-parcel shipping price.",
+      "imports": "import { orderShipping } from './src/order.mjs';",
+      "assertion": "assert.equal(orderShipping(20,{grams:1500}),5);"
+    },
+    {
+      "id": "case-13",
+      "app": "shipping",
+      "cause": "src/shipping.mjs#shippingPrice",
+      "old": "> 2",
+      "new": "> 20",
+      "question": "Heavy parcels are charged the light-parcel shipping price.",
+      "imports": "import { orderShipping } from './src/order.mjs';",
+      "assertion": "assert.equal(orderShipping(20,{grams:3000}),12);"
+    },
+    {
+      "id": "case-14",
+      "app": "shipping",
+      "cause": "src/shipping.mjs#shippingPrice",
+      "old": "? 12 : 5",
+      "new": "? 120 : 5",
+      "question": "The heavy-parcel shipping fee is ten times the quoted amount.",
+      "imports": "import { orderShipping } from './src/order.mjs';",
+      "assertion": "assert.equal(orderShipping(20,{grams:3000}),12);"
+    },
+    {
+      "id": "case-15",
+      "app": "shipping",
+      "cause": "src/policy.mjs#FREE_OVER",
+      "old": "FREE_OVER = 50",
+      "new": "FREE_OVER = 5",
+      "question": "Small orders receive free shipping below the advertised minimum.",
+      "imports": "import { orderShipping } from './src/order.mjs';",
+      "assertion": "assert.equal(orderShipping(20,{grams:1500}),5);"
+    }
+  ]
+}
