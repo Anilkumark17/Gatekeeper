@@ -10,9 +10,11 @@ from argparse import ArgumentParser, Namespace, _SubParsersAction
 from dataclasses import dataclass
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from typing import NotRequired, TypedDict
 
 from gatekeeper_graph.builder import build_graph
 from gatekeeper_graph.context.pack import ContextPack
+from gatekeeper_graph.contracts import contract_traces
 
 
 @dataclass(frozen=True)
@@ -41,11 +43,19 @@ def diagnose(args: Namespace) -> int:
             if not root.is_dir():
                 raise ValueError(f"source directory does not exist: {root}")
         candidates = rank_changes(pack, args.root, args.baseline)
-        result = probe(args.root, args.test, candidates[0]) if candidates else None
+        graph = build_graph(args.root).graph
+        result = probe(args.root, args.test, candidates[0] if candidates else None)
+        traces = contract_traces(
+            graph,
+            {node.id for node in pack.nodes},
+            (args.root / args.test).resolve().relative_to(args.root.resolve()).as_posix(),
+            result["before_exit_code"],
+            result.get("after_exit_code"),
+        )
     except (OSError, ValueError, subprocess.TimeoutExpired) as exc:
         print(str(exc), file=sys.stderr)
         return 2
-    verified = result is not None and result["verified"] is True
+    verified = result["verified"] is True
     report = {
         "schema": "gatekeeper.diagnosis.v1",
         "candidates": [
@@ -54,6 +64,8 @@ def diagnose(args: Namespace) -> int:
         ],
         "gaps": [gap.model_dump(mode="json") for gap in pack.gaps],
         "probe": result,
+        "contract_mapping": "mapped" if traces else "not_mapped",
+        "contracts": [trace.model_dump(mode="json") for trace in traces],
         "suggested_fix": (
             {
                 "id": candidates[0].id,
@@ -90,7 +102,15 @@ def rank_changes(pack: ContextPack, root: Path, baseline: Path) -> list[Candidat
     return sorted(candidates, key=lambda candidate: (-candidate.score, candidate.id))
 
 
-def probe(root: Path, test: Path, candidate: Candidate) -> dict[str, object]:
+class ProbeResult(TypedDict):
+    verified: bool
+    before_exit_code: int
+    before_output: str
+    after_exit_code: NotRequired[int]
+    after_output: NotRequired[str]
+
+
+def probe(root: Path, test: Path, candidate: Candidate | None) -> ProbeResult:
     """Confirm the test goes from failure to success after restoring one symbol."""
     test_path = (root / test).resolve().relative_to(root.resolve())
     if not (root / test_path).is_file():
@@ -101,12 +121,12 @@ def probe(root: Path, test: Path, candidate: Candidate) -> dict[str, object]:
             root, copy, symlinks=True, ignore=shutil.ignore_patterns(".git", "node_modules")
         )
         before = _run_test(copy, test_path)
-        result: dict[str, object] = {
+        result: ProbeResult = {
             "verified": False,
             "before_exit_code": before.returncode,
             "before_output": before.stdout,
         }
-        if before.returncode != 1:
+        if before.returncode != 1 or candidate is None:
             return result
         lines = _lines(copy, candidate.file)
         span = slice(candidate.start - 1, candidate.end)
@@ -115,11 +135,9 @@ def probe(root: Path, test: Path, candidate: Candidate) -> dict[str, object]:
         lines[span] = [candidate.replacement]
         (copy / candidate.file).write_bytes("".join(lines).encode("utf-8"))
         after = _run_test(copy, test_path)
-        result.update(
-            verified=after.returncode == 0,
-            after_exit_code=after.returncode,
-            after_output=after.stdout,
-        )
+        result["verified"] = after.returncode == 0
+        result["after_exit_code"] = after.returncode
+        result["after_output"] = after.stdout
         return result
 
 

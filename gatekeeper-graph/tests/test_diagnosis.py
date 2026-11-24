@@ -116,4 +116,10 @@ test('application behavior matches expectations', () => {{
     assert report["probe"]["before_exit_code"] == 1
     assert report["probe"]["after_exit_code"] == 0
     assert report["suggested_fix"]["id"] == cause
+    if app == "shop":
+        assert report["contract_mapping"] == "mapped"
+        assert report["contracts"][0]["status"] == "declared"
+    else:
+        assert report["contract_mapping"] == "not_mapped"
+        assert report["contracts"] == []
     assert changed_file.read_text(encoding="utf-8") == broken

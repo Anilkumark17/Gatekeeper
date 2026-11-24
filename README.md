@@ -4,7 +4,7 @@ This folder has three pieces. `sample-js` is a small till app. `gatekeeper-graph
 
 Run every `uv` command from `gatekeeper-graph`. That directory is the Python project. Running them from `gatekeeper-data` makes `uv` miss the environment and makes relative paths point at the wrong place.
 
-On November 18, 2026, the offline suite passed 98 tests, skipped one, and deselected three live-provider tests.
+On November 24, 2026, the offline suite passed 108 tests, skipped one, and deselected three live-provider tests.
 
 ## Layout
 
@@ -64,7 +64,7 @@ Missing summaries, literals, `references` edges, `flows_into` edges, `search_ind
 
 ## How to run
 
-Prerequisites: Python 3.12 or newer and [uv](https://docs.astral.sh/uv/). Node.js is needed only to run the sample app. The watcher uses `watchdog` and supports Windows, macOS, and Linux.
+Prerequisites: Python 3.12 or newer and [uv](https://docs.astral.sh/uv/). Node.js is needed to run the sample app and diagnosis probes. The watcher uses `watchdog` and supports Windows, macOS, and Linux.
 
 From the repository root, enter the Python project. The relative paths in the examples below work from this directory on Windows, macOS, and Linux:
 
@@ -182,6 +182,7 @@ flowchart TB
     summaries["Summaries on watch"]
     context["Intent and ContextPack"]
     diagnosis["Baseline-backed CLI diagnosis"]
+    contracts["Declared contracts with code and test links"]
   end
   subgraph later [Not implemented]
     jsx["JSX render, prop, hook, context, and test edges"]
@@ -203,7 +204,7 @@ Not implemented:
 
 - JSX render, prop, hook, context, and test edges. `react_mini` is only a fixture. The edge type names exist, and the resolver does not emit those edges.
 - Incremental rebuilds. `incremental.py` is empty. `watch` rebuilds the whole repo.
-- Typed requirement, contract, and assumption nodes, the JSON-RPC daemon, and the VS Code sidebar.
+- Typed requirement, assumption, and decision capture, the JSON-RPC daemon, and the VS Code sidebar.
 
 ## Diagnosis demo
 
@@ -222,16 +223,72 @@ when the test changes from failing to passing. Exit codes are `0` for verified, 
 unverified, and `2` for a command error. The probe expects tests that run with `node --test`
 without installed dependencies.
 
-The four fixtures cover discount rate, discount formula, receipt capitalization, and a receipt
-line throwing on an empty name. They demonstrate diagnosis from existing code and executable
-contracts expressed as tests. The Phase 1 build-time workflow, including prompt decomposition,
+The diagnosis suite covers one bug in each of four fixture apps.
+
+| App | Bug |
+| --- | --- |
+| Shop | The discount is too small. |
+| Booking | A reservation stays held when it expires. |
+| Library | Returned books appear in the overdue list. |
+| Shipping | A light parcel gets the heavy-parcel price. |
+
+The cases demonstrate diagnosis from existing code and executable contracts expressed as tests. The Phase 1 build-time workflow, including prompt decomposition,
 decision capture, per-step smoke tests, and warnings, remains open.
 
-A local `qwen2.5-coder:3b` context evaluation retrieved the planted cause in all four cases.
+A separate local `qwen2.5-coder:3b` context evaluation retrieved the planted cause in all four shop-only retrieval cases.
 The three model-assisted cases took 1.55–6.75 seconds for context retrieval and reported
 331–674 model tokens per case. The explicit stack-frame case used the rule-based route.
 The token count sums the usage reported by successful provider responses. The diagnosis test
 suite separately verifies ranking and probes with the offline fallback.
+
+## Discount contract trace
+
+The shop fixture includes a hand-written `gatekeeper.contracts.json` declaration and
+`tests/discount.test.mjs`. The contract states that checkout applies 10% discount before 8% tax,
+so a cart worth 100 totals 97.20. Its `symbols` list links the rule to checkout, the discount
+function, and the discount rate. Its `tests` list names the test file that checks that behavior.
+
+```mermaid
+flowchart LR
+  rule["10% discount before tax"] -->|governs| checkout["checkout"]
+  rule -->|governs| rate["DISCOUNT_RATE"]
+  rule -->|tested_by| test["discount.test.mjs"]
+  checkout -->|references| rate
+```
+
+`build` stores a typed contract node and the declared edges in the graph.
+`context` includes that contract and its linked tests when retrieval reaches a governed symbol.
+`diagnose` runs the selected test and adds a `contracts` trace to its JSON report.
+A trace is `declared` until its mapped tests have results, `failing` when a mapped test fails,
+and `verified` when all mapped tests pass. Results apply to the whole declared test file.
+`probe_status` records the result after the isolated source replacement.
+An unrelated test leaves the contract declared. Rebuilding and checking again refreshes the
+evidence. The declaration in the stored graph remains independent of the test result.
+
+Run the passing and failing contract scenarios from `gatekeeper-graph`.
+
+```sh
+uv run pytest tests/test_contracts.py -v
+```
+
+For an inspectable CLI example, create a broken copy using the following POSIX-shell commands.
+They store all demo output in the new temporary directory.
+
+```sh
+demo_dir=$(mktemp -d)
+cp -R tests/fixtures/shop "$demo_dir/shop"
+sed -i.bak 's/DISCOUNT_RATE = 0.1;/DISCOUNT_RATE = 0.01;/' "$demo_dir/shop/src/constants.js"
+uv run gatekeeper build "$demo_dir/shop" --out "$demo_dir/graph.json"
+uv run gatekeeper context "$demo_dir/graph.json" "the discount is too small" --root "$demo_dir/shop" --out "$demo_dir/context.json" --json
+uv run gatekeeper diagnose "$demo_dir/context.json" --root "$demo_dir/shop" --baseline tests/fixtures/shop --test tests/discount.test.mjs > "$demo_dir/diagnosis.json"
+cat "$demo_dir/diagnosis.json"
+```
+
+The discount contract's `status` is `failing`, its `probe_status` is `verified`, and the
+suggested fix restores `DISCOUNT_RATE` to 0.1.
+With a passing checkout, the contract is verified and diagnosis exits 1 because it has no
+verified replacement to suggest. `contract_mapping` is `not_mapped` when no relevant
+declaration exists.
 
 For the next evaluation, expand to 15–20 labeled system failures. On each case, run the same
 symptom and failing test against GateKeeper, the coding agent alone, and the agent with

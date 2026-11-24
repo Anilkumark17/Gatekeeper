@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "contracts": [
+    {
+      "id": "checkout-discount",
+      "statement": "Checkout applies the advertised 10% discount before 8% tax. A cart worth 100 must total 97.20.",
+      "symbols": [
+        "src/main.js#checkout",
+        "src/math.js#applyDiscount",
+        "src/constants.js#DISCOUNT_RATE"
+      ],
+      "tests": ["tests/discount.test.mjs"]
+    }
+  ]
+}

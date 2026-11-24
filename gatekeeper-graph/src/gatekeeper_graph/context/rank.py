@@ -15,7 +15,7 @@ from gatekeeper_graph.context.select import Anchor
 from gatekeeper_graph.context.shortlist import Candidate
 from gatekeeper_graph.models import EdgeType, NodeKind
 
-Role = Literal["symptom", "anchor", "upstream", "downstream", "test", "file"]
+Role = Literal["symptom", "anchor", "upstream", "downstream", "test", "file", "contract"]
 
 _EDGE_WEIGHT = {
     EdgeType.CALLS.value: 1.0,
@@ -158,6 +158,8 @@ def _role(
     index: GraphIndex,
 ) -> Role:
     node = index.get(node_id)
+    if node is not None and node.kind is NodeKind.CONTRACT:
+        return "contract"
     if reach.direction == "test" or (node is not None and node.kind is NodeKind.TEST):
         return "test"
     if reach.direction == "file" or (node is not None and node.kind is NodeKind.FILE):

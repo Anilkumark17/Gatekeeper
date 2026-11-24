@@ -96,7 +96,11 @@ def _build(root: Path, out: Path | None) -> int:
     if isinstance(prepared, int):
         return prepared
     source, destination = prepared
-    result = build_graph(source)
+    try:
+        result = build_graph(source)
+    except (OSError, ValueError) as exc:
+        print(str(exc), file=sys.stderr)
+        return 2
     save_graph(result.graph, destination)
     stats = result.stats
     print(
@@ -195,6 +199,8 @@ def _show(path: Path, kind: str | None, node_id: str | None) -> int:
             print(f"node is missing id={node_id}", file=sys.stderr)
             return 2
         print(f"id={node.id} kind={node.kind.value} file={node.file}")
+        if node.kind.value == "contract":
+            print(f"declared contract: {node.summary}")
         if node.range is not None:
             print(f"range={node.range.start}-{node.range.end}")
         print("outgoing")

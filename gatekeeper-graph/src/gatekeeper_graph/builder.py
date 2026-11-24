@@ -7,6 +7,7 @@ import os
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from gatekeeper_graph.contracts import attach_contracts
 from gatekeeper_graph.extractor import FileExtraction, extract_file
 from gatekeeper_graph.ignore import DEFAULT_IGNORED_DIRS, is_ignored
 from gatekeeper_graph.models import Graph
@@ -69,9 +70,12 @@ def build_graph(root: Path) -> BuildResult:
     nodes.extend(externals)
     contains = [edge for extraction in extractions.values() for edge in extraction.contains]
     combined = sorted([*contains, *edges], key=lambda edge: edge.key())
+    by_id = {node.id: node for node in sorted(nodes, key=lambda node: node.id)}
+    attach_contracts(root, by_id, combined)
+    combined.sort(key=lambda edge: edge.key())
     graph = Graph(
         root=root.resolve().as_posix(),
-        nodes={node.id: node for node in sorted(nodes, key=lambda node: node.id)},
+        nodes=by_id,
         edges=combined,
         reverse=compute_reverse(combined),
     )

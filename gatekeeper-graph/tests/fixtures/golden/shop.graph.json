@@ -2,6 +2,57 @@
   "version": 2,
   "root": "<fixture>",
   "nodes": {
+    "contract:checkout-discount": {
+      "id": "contract:checkout-discount",
+      "kind": "contract",
+      "file": "gatekeeper.contracts.json",
+      "range": null,
+      "hash": "2b6ec0e2617911c8387e33e723b588d5660f9b86504ea2a094fd6d9e05ab8ae8",
+      "signature": {
+        "props": [],
+        "params": [],
+        "returns": null
+      },
+      "summary": "Checkout applies the advertised 10% discount before 8% tax. A cart worth 100 must total 97.20.",
+      "summary_hash": null,
+      "stale": false,
+      "tokens": [],
+      "literals": []
+    },
+    "external:node:assert": {
+      "id": "external:node:assert",
+      "kind": "external",
+      "file": null,
+      "range": null,
+      "hash": null,
+      "signature": {
+        "props": [],
+        "params": [],
+        "returns": null
+      },
+      "summary": null,
+      "summary_hash": null,
+      "stale": true,
+      "tokens": [],
+      "literals": []
+    },
+    "external:node:test": {
+      "id": "external:node:test",
+      "kind": "external",
+      "file": null,
+      "range": null,
+      "hash": null,
+      "signature": {
+        "props": [],
+        "params": [],
+        "returns": null
+      },
+      "summary": null,
+      "summary_hash": null,
+      "stale": true,
+      "tokens": [],
+      "literals": []
+    },
     "module:src/constants.js": {
       "id": "module:src/constants.js",
       "kind": "module",
@@ -353,6 +404,39 @@
         "value"
       ],
       "literals": []
+    },
+    "module:tests/discount.test.mjs": {
+      "id": "module:tests/discount.test.mjs",
+      "kind": "module",
+      "file": "tests/discount.test.mjs",
+      "range": {
+        "start": 1,
+        "end": 7
+      },
+      "hash": "543bef3f00687a8d0241379258950635c2d64040",
+      "signature": {
+        "props": [],
+        "params": [],
+        "returns": null
+      },
+      "summary": null,
+      "summary_hash": null,
+      "stale": true,
+      "tokens": [
+        "assert",
+        "checkout",
+        "equal",
+        "test"
+      ],
+      "literals": [
+        "../src/main.js",
+        "100",
+        "Till: $97.20 Total",
+        "checkout applies the advertised discount before tax",
+        "node:assert/strict",
+        "node:test",
+        "total"
+      ]
     },
     "src/constants.js": {
       "id": "src/constants.js",
@@ -1237,9 +1321,87 @@
         "value"
       ],
       "literals": []
+    },
+    "tests/discount.test.mjs": {
+      "id": "tests/discount.test.mjs",
+      "kind": "file",
+      "file": "tests/discount.test.mjs",
+      "range": null,
+      "hash": "543bef3f00687a8d0241379258950635c2d64040",
+      "signature": {
+        "props": [],
+        "params": [],
+        "returns": null
+      },
+      "summary": null,
+      "summary_hash": null,
+      "stale": true,
+      "tokens": [
+        "assert",
+        "checkout",
+        "equal",
+        "test"
+      ],
+      "literals": [
+        "../src/main.js",
+        "100",
+        "Till: $97.20 Total",
+        "checkout applies the advertised discount before tax",
+        "node:assert/strict",
+        "node:test",
+        "total"
+      ]
     }
   },
   "edges": [
+    {
+      "from": "contract:checkout-discount",
+      "to": "src/constants.js#DISCOUNT_RATE",
+      "type": "governs",
+      "evidence": {
+        "file": "gatekeeper.contracts.json",
+        "line": 1
+      },
+      "props": [],
+      "raw": null,
+      "args": []
+    },
+    {
+      "from": "contract:checkout-discount",
+      "to": "src/main.js#checkout",
+      "type": "governs",
+      "evidence": {
+        "file": "gatekeeper.contracts.json",
+        "line": 1
+      },
+      "props": [],
+      "raw": null,
+      "args": []
+    },
+    {
+      "from": "contract:checkout-discount",
+      "to": "src/math.js#applyDiscount",
+      "type": "governs",
+      "evidence": {
+        "file": "gatekeeper.contracts.json",
+        "line": 1
+      },
+      "props": [],
+      "raw": null,
+      "args": []
+    },
+    {
+      "from": "contract:checkout-discount",
+      "to": "tests/discount.test.mjs",
+      "type": "tested_by",
+      "evidence": {
+        "file": "gatekeeper.contracts.json",
+        "line": 1
+      },
+      "props": [],
+      "raw": null,
+      "args": []
+    },
     {
       "from": "module:src/constants.js",
       "to": "src/constants.js",
@@ -1366,6 +1528,18 @@
       "type": "contains",
       "evidence": {
         "file": "src/utils/string.js",
+        "line": 1
+      },
+      "props": [],
+      "raw": null,
+      "args": []
+    },
+    {
+      "from": "module:tests/discount.test.mjs",
+      "to": "tests/discount.test.mjs",
+      "type": "contains",
+      "evidence": {
+        "file": "tests/discount.test.mjs",
         "line": 1
       },
       "props": [],
@@ -2135,9 +2309,111 @@
       "props": [],
       "raw": null,
       "args": []
+    },
+    {
+      "from": "tests/discount.test.mjs",
+      "to": "external:node:assert",
+      "type": "calls",
+      "evidence": {
+        "file": "tests/discount.test.mjs",
+        "line": 6
+      },
+      "props": [],
+      "raw": null,
+      "args": [
+        "checkout(\"total\", [100])",
+        "\"Till: $97.20 Total\""
+      ]
+    },
+    {
+      "from": "tests/discount.test.mjs",
+      "to": "external:node:test",
+      "type": "calls",
+      "evidence": {
+        "file": "tests/discount.test.mjs",
+        "line": 5
+      },
+      "props": [],
+      "raw": null,
+      "args": [
+        "\"checkout applies the advertised discount before tax\"",
+        "() => {\n  assert.equal(checkout(\"total\", [100]), \"Till: $97.20 Total\");\n}"
+      ]
+    },
+    {
+      "from": "tests/discount.test.mjs",
+      "to": "src/main.js#checkout",
+      "type": "calls",
+      "evidence": {
+        "file": "tests/discount.test.mjs",
+        "line": 6
+      },
+      "props": [],
+      "raw": null,
+      "args": [
+        "\"total\"",
+        "[100]"
+      ]
+    },
+    {
+      "from": "tests/discount.test.mjs",
+      "to": "external:node:assert",
+      "type": "imports",
+      "evidence": {
+        "file": "tests/discount.test.mjs",
+        "line": 2
+      },
+      "props": [],
+      "raw": null,
+      "args": []
+    },
+    {
+      "from": "tests/discount.test.mjs",
+      "to": "external:node:test",
+      "type": "imports",
+      "evidence": {
+        "file": "tests/discount.test.mjs",
+        "line": 1
+      },
+      "props": [],
+      "raw": null,
+      "args": []
+    },
+    {
+      "from": "tests/discount.test.mjs",
+      "to": "src/main.js",
+      "type": "imports",
+      "evidence": {
+        "file": "tests/discount.test.mjs",
+        "line": 3
+      },
+      "props": [],
+      "raw": null,
+      "args": []
+    },
+    {
+      "from": "tests/discount.test.mjs",
+      "to": "external:node:assert",
+      "type": "references",
+      "evidence": {
+        "file": "tests/discount.test.mjs",
+        "line": 6
+      },
+      "props": [],
+      "raw": null,
+      "args": []
     }
   ],
   "reverse": {
+    "contract:checkout-discount": [
+      "tests/discount.test.mjs"
+    ],
+    "external:node:assert": [
+      "tests/discount.test.mjs"
+    ],
+    "external:node:test": [
+      "tests/discount.test.mjs"
+    ],
     "src/constants.js": [
       "src/format.js",
       "src/main.js"
@@ -2169,13 +2445,17 @@
     "src/format.js#formatMoney": [
       "src/main.js#checkout"
     ],
+    "src/main.js": [
+      "tests/discount.test.mjs"
+    ],
     "src/main.js#ITEMS": [
       "src/main.js",
       "src/receipt.js#receiptLines",
       "src/summary.js#header"
     ],
     "src/main.js#checkout": [
-      "src/main.js"
+      "src/main.js",
+      "tests/discount.test.mjs"
     ],
     "src/main.js#loadExtra": [
       "src/main.js"
@@ -2236,15 +2516,26 @@
       "src/format.js",
       "src/format.js#formatMoney"
     ],
+    " $97": [
+      "module:tests/discount.test.mjs",
+      "tests/discount.test.mjs"
+    ],
     " (": [
       "module:src/summary.js",
       "src/summary.js",
       "src/summary.js#header"
     ],
+    " a cart worth 100 must total 97": [
+      "contract:checkout-discount"
+    ],
     " items)": [
       "module:src/summary.js",
       "src/summary.js",
       "src/summary.js#header"
+    ],
+    "../src/main.js": [
+      "module:tests/discount.test.mjs",
+      "tests/discount.test.mjs"
     ],
     "./constants.js": [
       "module:src/format.js",
@@ -2305,14 +2596,34 @@
       "src/constants.js#TAX_RATE"
     ],
     "10": [
+      "contract:checkout-discount",
       "module:src/main.js",
       "src/main.js",
       "src/main.js#ITEMS"
+    ],
+    "100": [
+      "contract:checkout-discount",
+      "module:tests/discount.test.mjs",
+      "tests/discount.test.mjs"
     ],
     "2.5": [
       "module:src/main.js",
       "src/main.js",
       "src/main.js#ITEMS"
+    ],
+    "20": [
+      "contract:checkout-discount"
+    ],
+    "20 total": [
+      "module:tests/discount.test.mjs",
+      "tests/discount.test.mjs"
+    ],
+    "97.20": [
+      "module:tests/discount.test.mjs",
+      "tests/discount.test.mjs"
+    ],
+    "97.20.": [
+      "contract:checkout-discount"
     ],
     "ada": [
       "module:src/customer.js",
@@ -2332,6 +2643,11 @@
       "src/math.js",
       "src/math.js#add"
     ],
+    "advertised": [
+      "contract:checkout-discount",
+      "module:tests/discount.test.mjs",
+      "tests/discount.test.mjs"
+    ],
     "amount": [
       "module:src/format.js",
       "module:src/math.js",
@@ -2349,6 +2665,11 @@
       "src/format.js",
       "src/format.js#formatMoney"
     ],
+    "applies": [
+      "contract:checkout-discount",
+      "module:tests/discount.test.mjs",
+      "tests/discount.test.mjs"
+    ],
     "applydiscount": [
       "module:src/main.js",
       "module:src/math.js",
@@ -2365,15 +2686,45 @@
       "src/math.js",
       "src/math.js#applyTax"
     ],
+    "assert": [
+      "external:node:assert",
+      "module:tests/discount.test.mjs",
+      "tests/discount.test.mjs"
+    ],
+    "assert/strict": [
+      "module:tests/discount.test.mjs",
+      "tests/discount.test.mjs"
+    ],
+    "before": [
+      "contract:checkout-discount",
+      "module:tests/discount.test.mjs",
+      "tests/discount.test.mjs"
+    ],
+    "cart": [
+      "contract:checkout-discount"
+    ],
     "char": [
       "module:src/utils/string.js",
       "src/utils/string.js",
       "src/utils/string.js#titleCase"
     ],
     "checkout": [
+      "contract:checkout-discount",
       "module:src/main.js",
+      "module:tests/discount.test.mjs",
       "src/main.js",
-      "src/main.js#checkout"
+      "src/main.js#checkout",
+      "tests/discount.test.mjs"
+    ],
+    "checkout applies the advertised 10% discount before 8% tax": [
+      "contract:checkout-discount"
+    ],
+    "checkout applies the advertised discount before tax": [
+      "module:tests/discount.test.mjs",
+      "tests/discount.test.mjs"
+    ],
+    "checkout-discount": [
+      "contract:checkout-discount"
     ],
     "coffee": [
       "module:src/main.js",
@@ -2395,6 +2746,12 @@
       "src/format.js",
       "src/main.js"
     ],
+    "contract": [
+      "contract:checkout-discount"
+    ],
+    "contracts": [
+      "contract:checkout-discount"
+    ],
     "customer": [
       "module:src/customer.js",
       "module:src/summary.js",
@@ -2412,6 +2769,11 @@
       "module:src/main.js",
       "src/main.js"
     ],
+    "discount": [
+      "contract:checkout-discount",
+      "module:tests/discount.test.mjs",
+      "tests/discount.test.mjs"
+    ],
     "discount_rate": [
       "module:src/constants.js",
       "module:src/main.js",
@@ -2424,6 +2786,14 @@
       "module:src/main.js",
       "src/main.js",
       "src/main.js#checkout"
+    ],
+    "equal": [
+      "module:tests/discount.test.mjs",
+      "tests/discount.test.mjs"
+    ],
+    "external": [
+      "external:node:assert",
+      "external:node:test"
     ],
     "format": [
       "module:src/format.js",
@@ -2439,6 +2809,12 @@
       "src/format.js#formatMoney",
       "src/main.js",
       "src/main.js#checkout"
+    ],
+    "gatekeeper": [
+      "contract:checkout-discount"
+    ],
+    "gatekeeper.contracts.json": [
+      "contract:checkout-discount"
     ],
     "getprefix": [
       "module:src/kmp.js",
@@ -2533,6 +2909,7 @@
       "module:src/utils/index.js",
       "module:src/utils/join.js",
       "module:src/utils/string.js",
+      "module:tests/discount.test.mjs",
       "src/constants.js",
       "src/constants.js#APP_NAME",
       "src/constants.js#DISCOUNT_RATE",
@@ -2563,7 +2940,8 @@
       "src/utils/join.js",
       "src/utils/join.js#joinLines",
       "src/utils/string.js",
-      "src/utils/string.js#titleCase"
+      "src/utils/string.js#titleCase",
+      "tests/discount.test.mjs"
     ],
     "js#add": [
       "src/math.js#add"
@@ -2625,6 +3003,9 @@
     "js#titlecase": [
       "src/utils/string.js#titleCase"
     ],
+    "json": [
+      "contract:checkout-discount"
+    ],
     "kmp": [
       "module:src/kmp.js",
       "src/kmp.js",
@@ -2670,10 +3051,12 @@
     ],
     "main": [
       "module:src/main.js",
+      "module:tests/discount.test.mjs",
       "src/main.js",
       "src/main.js#ITEMS",
       "src/main.js#checkout",
-      "src/main.js#loadExtra"
+      "src/main.js#loadExtra",
+      "tests/discount.test.mjs"
     ],
     "map": [
       "module:src/main.js",
@@ -2693,6 +3076,10 @@
       "src/math.js#applyTax",
       "src/math.js#multiply"
     ],
+    "mjs": [
+      "module:tests/discount.test.mjs",
+      "tests/discount.test.mjs"
+    ],
     "module": [
       "module:src/constants.js",
       "module:src/customer.js",
@@ -2704,7 +3091,8 @@
       "module:src/summary.js",
       "module:src/utils/index.js",
       "module:src/utils/join.js",
-      "module:src/utils/string.js"
+      "module:src/utils/string.js",
+      "module:tests/discount.test.mjs"
     ],
     "muffin": [
       "module:src/main.js",
@@ -2716,6 +3104,9 @@
       "src/math.js",
       "src/math.js#multiply"
     ],
+    "must": [
+      "contract:checkout-discount"
+    ],
     "name": [
       "module:src/customer.js",
       "module:src/main.js",
@@ -2726,6 +3117,12 @@
       "src/main.js#ITEMS",
       "src/receipt.js",
       "src/receipt.js#lineFor"
+    ],
+    "node": [
+      "external:node:assert",
+      "external:node:test",
+      "module:tests/discount.test.mjs",
+      "tests/discount.test.mjs"
     ],
     "pattern": [
       "module:src/kmp.js",
@@ -2798,6 +3195,7 @@
       "module:src/utils/index.js",
       "module:src/utils/join.js",
       "module:src/utils/string.js",
+      "module:tests/discount.test.mjs",
       "src/constants.js",
       "src/constants.js#APP_NAME",
       "src/constants.js#DISCOUNT_RATE",
@@ -2828,7 +3226,8 @@
       "src/utils/join.js",
       "src/utils/join.js#joinLines",
       "src/utils/string.js",
-      "src/utils/string.js#titleCase"
+      "src/utils/string.js#titleCase",
+      "tests/discount.test.mjs"
     ],
     "src/constants.js": [
       "module:src/constants.js",
@@ -2894,6 +3293,10 @@
       "src/utils/string.js",
       "src/utils/string.js#titleCase"
     ],
+    "strict": [
+      "module:tests/discount.test.mjs",
+      "tests/discount.test.mjs"
+    ],
     "string": [
       "module:src/utils/index.js",
       "module:src/utils/string.js",
@@ -2919,6 +3322,13 @@
       "src/summary.js#header",
       "src/summary.js#itemCount"
     ],
+    "tax": [
+      "module:tests/discount.test.mjs",
+      "tests/discount.test.mjs"
+    ],
+    "tax.": [
+      "contract:checkout-discount"
+    ],
     "tax_rate": [
       "module:src/constants.js",
       "module:src/main.js",
@@ -2932,15 +3342,35 @@
       "src/main.js",
       "src/main.js#ITEMS"
     ],
+    "test": [
+      "external:node:test",
+      "module:tests/discount.test.mjs",
+      "tests/discount.test.mjs"
+    ],
+    "tests": [
+      "module:tests/discount.test.mjs",
+      "tests/discount.test.mjs"
+    ],
+    "tests/discount.test.mjs": [
+      "module:tests/discount.test.mjs",
+      "tests/discount.test.mjs"
+    ],
     "text": [
       "module:src/kmp.js",
       "src/kmp.js",
       "src/kmp.js#kmp"
     ],
+    "the": [
+      "contract:checkout-discount",
+      "module:tests/discount.test.mjs",
+      "tests/discount.test.mjs"
+    ],
     "till": [
       "module:src/constants.js",
+      "module:tests/discount.test.mjs",
       "src/constants.js",
-      "src/constants.js#APP_NAME"
+      "src/constants.js#APP_NAME",
+      "tests/discount.test.mjs"
     ],
     "titlecase": [
       "module:src/main.js",
@@ -2967,9 +3397,12 @@
       "src/receipt.js#lineFor"
     ],
     "total": [
+      "contract:checkout-discount",
       "module:src/main.js",
+      "module:tests/discount.test.mjs",
       "src/main.js",
-      "src/main.js#checkout"
+      "src/main.js#checkout",
+      "tests/discount.test.mjs"
     ],
     "touppercase": [
       "module:src/utils/string.js",
@@ -2996,6 +3429,9 @@
       "module:src/utils/string.js",
       "src/utils/string.js",
       "src/utils/string.js#titleCase"
+    ],
+    "worth": [
+      "contract:checkout-discount"
     ]
   }
 }

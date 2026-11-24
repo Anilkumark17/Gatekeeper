@@ -11,7 +11,12 @@ from gatekeeper_graph.models import Edge, EdgeType, Graph, Node, NodeKind, parse
 from gatekeeper_graph.reverse_index import DEPENDENCY_TYPES, dependency_ends
 from gatekeeper_graph.store import load_graph
 
-_SYMBOL_KINDS = frozenset(NodeKind) - {NodeKind.FILE, NodeKind.EXTERNAL, NodeKind.MODULE}
+_SYMBOL_KINDS = frozenset(NodeKind) - {
+    NodeKind.FILE,
+    NodeKind.EXTERNAL,
+    NodeKind.MODULE,
+    NodeKind.CONTRACT,
+}
 
 
 def _edge_order(edge: Edge) -> tuple[str, str, int]:
