@@ -7,6 +7,7 @@ import hashlib
 import json
 import random
 import shutil
+import statistics
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from typing import Any
@@ -53,6 +54,46 @@ def prepare(case: dict[str, Any], root: Path) -> Path | None:
     if case["mode"] == "no-history":
         shutil.rmtree(baseline)
     return None if case["mode"] == "no-history" else baseline
+
+
+def summarize(rows: list[dict[str, Any]]) -> dict[str, Any]:
+    result: dict[str, Any] = {}
+    for strategy in STRATEGIES:
+        group = [row for row in rows if row["strategy"] == strategy]
+        if not group:
+            continue
+        accepted = sum(row["accepted"] for row in group)
+        false = sum(row["false_accept"] for row in group)
+        tokens = [row["tokens"] for row in group if row["tokens"] is not None]
+        latency = [row["seconds"] for row in group]
+        modes = {}
+        for mode in sorted({row["mode"] for row in group}):
+            selected = [row for row in group if row["mode"] == mode]
+            modes[mode] = {
+                "trials": len(selected),
+                "correct": sum(row["correct"] for row in selected),
+                "false_accepts": sum(row["false_accept"] for row in selected),
+                "agent_calls": sum(row["agent_called"] for row in selected),
+            }
+        result[strategy] = {
+            "trials": len(group),
+            "correct": sum(row["correct"] for row in group),
+            "accepted": accepted,
+            "false_accepts": false,
+            "false_acceptance_rate": false / accepted if accepted else None,
+            "median_seconds": statistics.median(latency),
+            "latency_quartiles": statistics.quantiles(latency, n=4, method="inclusive")
+            if len(latency) > 1
+            else latency * 3,
+            "median_reported_tokens": statistics.median(tokens) if tokens else None,
+            "total_known_tokens": sum(tokens),
+            "unknown_token_trials": len(group) - len(tokens),
+            "agent_calls": sum(row["agent_called"] for row in group),
+            "fully_localized": sum(row["localization"] == 1 for row in group),
+            "localization_recall": statistics.mean(row["localization"] for row in group),
+            "modes": modes,
+        }
+    return result
 
 
 def run(args: argparse.Namespace) -> int:
@@ -111,4 +152,5 @@ def run(args: argparse.Namespace) -> int:
                 f"accepted={outcome.accepted} agent={outcome.agent_called}",
                 flush=True,
             )
+    _write_report(args.out / "summary.json", json.dumps(summarize(rows), indent=2))
     return 0

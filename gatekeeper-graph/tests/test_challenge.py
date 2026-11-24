@@ -57,3 +57,20 @@ def test_verified_repair_returns_without_agent(
     result = conditional_repair(root, "incorrect total", baseline, "git", tmp_path / "work")
     assert result.accepted
     assert not result.agent_called
+
+
+def test_node_gate_preserves_installed_dependencies(tmp_path: Path) -> None:
+    (tmp_path / "src").mkdir()
+    package = tmp_path / "node_modules/example"
+    package.mkdir(parents=True)
+    (package / "package.json").write_text('{"exports":"./index.mjs","type":"module"}')
+    (package / "index.mjs").write_text("export const value = 7;")
+    (tmp_path / "src/calc.mjs").write_text(
+        'import {value} from "example"; export function calculate(){return value+1;}'
+    )
+    (tmp_path / "public.test.mjs").write_text(
+        'import {test} from "node:test"; import assert from "node:assert/strict";'
+        'import {calculate} from "./src/calc.mjs";'
+        'test("dependency",()=>assert.equal(calculate(),7));'
+    )
+    assert check_patch(tmp_path, (Edit(file="src/calc.mjs", old="value+1", new="value"),))

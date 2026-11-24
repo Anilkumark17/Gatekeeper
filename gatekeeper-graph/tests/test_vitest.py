@@ -196,3 +196,39 @@ def test_vitest_discount_diagnosis(
     assert result["probe"]["verified"] is True
     assert f"at {TEST}:5:36" in result["vitest"]["question"]
     assert constants.read_bytes() == original
+
+
+def test_conditional_vitest_regression_gate(tmp_path: Path) -> None:
+    from gatekeeper_graph.benchmark import Edit
+    from gatekeeper_graph.repair import check_patch, conditional_repair
+
+    modules = os.environ.get("GATEKEEPER_TEST_VITEST_MODULES")
+    if not modules:
+        pytest.skip("installed Vitest dependencies required")
+    baseline = tmp_path / "baseline"
+    shutil.copytree(FIXTURES / "shop", baseline)
+    shutil.copytree(FIXTURES / "shop_vitest", baseline, dirs_exist_ok=True)
+    root = tmp_path / "app"
+    shutil.copytree(baseline, root)
+    shutil.copytree(modules, root / "node_modules", symlinks=True)
+    constants = root / "src/constants.js"
+    constants.write_text(
+        constants.read_text().replace("DISCOUNT_RATE = 0.1;", "DISCOUNT_RATE = 0.01;")
+    )
+    result = conditional_repair(
+        root, "discount is wrong", baseline, "git", tmp_path / "work", runner="vitest"
+    )
+    assert result.accepted and not result.agent_called
+    (root / "tests/additional.vitest.test.mjs").write_text(
+        'import {test,expect} from "vitest";\n'
+        'import {checkout} from "../src/main.js";\n'
+        'test("larger cart",()=>expect(checkout("total",[200])).toBe("Till: $194.40 Total"));\n'
+    )
+    source = (root / "src/main.js").read_text()
+    start = source.index("  const subtotal")
+    end = source.index("\n}", start)
+    assert not check_patch(
+        root,
+        (Edit(file="src/main.js", old=source[start:end], new='  return "Till: $97.20 Total";'),),
+        runner="vitest",
+    )
