@@ -1,0 +1,119 @@
+{
+  "git": {
+    "trials": 48,
+    "correct": 45,
+    "accepted": 48,
+    "false_accepts": 3,
+    "false_acceptance_rate": 0.0625,
+    "median_seconds": 0.7011171249614563,
+    "latency_quartiles": [
+      0.14870427100686356,
+      0.7011171249614563,
+      11.407249718991807
+    ],
+    "median_reported_tokens": 0.0,
+    "total_known_tokens": 339766,
+    "unknown_token_trials": 0,
+    "agent_calls": 16,
+    "fully_localized": 48,
+    "localization_recall": 1.0,
+    "modes": {
+      "assumption": {
+        "trials": 16,
+        "correct": 16,
+        "false_accepts": 0,
+        "agent_calls": 0
+      },
+      "interacting": {
+        "trials": 16,
+        "correct": 14,
+        "false_accepts": 2,
+        "agent_calls": 0
+      },
+      "no-history": {
+        "trials": 16,
+        "correct": 15,
+        "false_accepts": 1,
+        "agent_calls": 16
+      }
+    }
+  },
+  "retrieval": {
+    "trials": 48,
+    "correct": 44,
+    "accepted": 48,
+    "false_accepts": 4,
+    "false_acceptance_rate": 0.08333333333333333,
+    "median_seconds": 16.32383516652044,
+    "latency_quartiles": [
+      15.17626245849533,
+      16.32383516652044,
+      19.08762192672293
+    ],
+    "median_reported_tokens": 18153.5,
+    "total_known_tokens": 1124739,
+    "unknown_token_trials": 0,
+    "agent_calls": 48,
+    "fully_localized": 48,
+    "localization_recall": 1.0,
+    "modes": {
+      "assumption": {
+        "trials": 16,
+        "correct": 13,
+        "false_accepts": 3,
+        "agent_calls": 16
+      },
+      "interacting": {
+        "trials": 16,
+        "correct": 15,
+        "false_accepts": 1,
+        "agent_calls": 16
+      },
+      "no-history": {
+        "trials": 16,
+        "correct": 16,
+        "false_accepts": 0,
+        "agent_calls": 16
+      }
+    }
+  },
+  "graph": {
+    "trials": 48,
+    "correct": 45,
+    "accepted": 48,
+    "false_accepts": 3,
+    "false_acceptance_rate": 0.0625,
+    "median_seconds": 3.9588435209880117,
+    "latency_quartiles": [
+      3.2591262399801053,
+      3.9588435209880117,
+      15.861798771002213
+    ],
+    "median_reported_tokens": 379.0,
+    "total_known_tokens": 436076,
+    "unknown_token_trials": 0,
+    "agent_calls": 16,
+    "fully_localized": 46,
+    "localization_recall": 0.9791666666666666,
+    "modes": {
+      "assumption": {
+        "trials": 16,
+        "correct": 16,
+        "false_accepts": 0,
+        "agent_calls": 0
+      },
+      "interacting": {
+        "trials": 16,
+        "correct": 14,
+        "false_accepts": 2,
+        "agent_calls": 0
+      },
+      "no-history": {
+        "trials": 16,
+        "correct": 15,
+        "false_accepts": 1,
+        "agent_calls": 16
+      }
+    }
+  }
+}

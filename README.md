@@ -4,7 +4,7 @@ This folder has three pieces. `sample-js` is a small till app. `gatekeeper-graph
 
 Run every `uv` command from `gatekeeper-graph`. That directory is the Python project. Running them from `gatekeeper-data` makes `uv` miss the environment and makes relative paths point at the wrong place.
 
-On November 24, 2026, the offline suite passed 144 tests, skipped one, and deselected three live-provider tests.
+On November 25, 2026, the offline suite passed 174 tests, skipped one, and deselected three live-provider tests.
 
 ## Layout
 
@@ -364,6 +364,28 @@ The pilot uses small seeded cases with one changed location and a healthy Git re
 
 See the [results and limitations](gatekeeper-graph/benchmarks/results/2026-11-24/README.md)
 and [benchmark protocol](gatekeeper-graph/benchmarks/README.md).
+
+## Conditional repair and challenge study
+
+`repair` returns a candidate as soon as the public and regression suites pass. Only unresolved
+cases invoke the coding agent when `--agent-model` is configured. Tests run in copies with
+installed dependencies. Node and Vitest are supported.
+
+```sh
+uv run gatekeeper repair --root /path/to/app --baseline /path/to/reference --question "describe the failure" --strategy graph --runner node --agent-model gpt-6.2-sol --out repair.json
+```
+
+Omit `--baseline` when no healthy revision exists. Select `--runner vitest` for Vitest projects.
+The `git`, `retrieval`, and `graph` strategies share proposal limits, regression gating, and
+the fallback agent. A public-test acceptance still needs developer review.
+
+The new 24-case study ran two repeats per strategy, producing 144 trials. Graph expansion
+used 61.2% fewer reported tokens than flat retrieval, with 45/48 oracle-correct repairs versus
+44/48. Git rollback also reached 45/48 and was faster than graph expansion. Ten accepted
+repairs failed the hidden oracle across the three configurations.
+
+See the [challenge protocol](gatekeeper-graph/benchmarks/challenge/README.md) and
+[complete results](gatekeeper-graph/benchmarks/challenge/results/2026-11-25/README.md).
 
 ## sample-js
 

@@ -27,17 +27,19 @@ acceptance. A false acceptance means a proposed repair passed the public accepta
 failed this oracle. Test-file edits are rejected. In no-history cases, the healthy source copy
 is deleted and the repository contains only the broken initial revision.
 
-Each case/configuration pair runs three times. Jobs are shuffled with a fixed seed.
+Each case/configuration pair runs twice after the user requested a lower token budget. Jobs are shuffled with a fixed seed.
 Timing includes intent analysis, proposal search, any coding-agent fallback, and regression
 gating. Fixture preparation and private scoring are excluded. Token totals use reported input
 plus output, including cached input, with local intent-model usage added. Unknown local usage
-remains null.
+remains null. Successful local-response statistics can omit failed retries.
 
 Run from the Python project directory with Codex authenticated and local Ollama running.
 
 ```sh
-GATEKEEPER_LLM_PROVIDER=ollama_http GATEKEEPER_LLM_MODEL=qwen2.5-coder:3b GATEKEEPER_LLM_BASE_URL=http://127.0.0.1:11434 uv run gatekeeper challenge --agent-model gpt-6.2-sol --repeats 3 --out /tmp/gatekeeper-challenge
+GATEKEEPER_LLM_PROVIDER=ollama_http GATEKEEPER_LLM_MODEL=qwen2.5-coder:3b GATEKEEPER_LLM_BASE_URL=http://127.0.0.1:11434 uv run gatekeeper challenge --agent-model gpt-6.2-sol --repeats 2 --out /tmp/gatekeeper-challenge
 ```
 
 Completed trials are checkpointed atomically. Restarting the same command resumes the run.
 The output directory rejects different suite or model configurations.
+
+The corrected corpus is frozen in commit `d37abb2`. Only byte-equivalent prior case records were reused. See [results](results/2026-11-25/README.md).
