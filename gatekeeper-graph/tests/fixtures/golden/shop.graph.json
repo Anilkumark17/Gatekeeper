@@ -1692,20 +1692,6 @@
     },
     {
       "from": "src/main.js",
-      "to": "src/main.js#ITEMS",
-      "type": "calls",
-      "evidence": {
-        "file": "src/main.js",
-        "line": 26
-      },
-      "props": [],
-      "raw": null,
-      "args": [
-        "(item) => item.price"
-      ]
-    },
-    {
-      "from": "src/main.js",
       "to": "src/main.js#checkout",
       "type": "calls",
       "evidence": {
@@ -2422,16 +2408,19 @@
       "src/format.js#formatMoney"
     ],
     "src/constants.js#DISCOUNT_RATE": [
-      "src/main.js#checkout"
+      "src/main.js#checkout",
+      "src/math.js#applyDiscount"
     ],
     "src/constants.js#TAX_RATE": [
-      "src/main.js#checkout"
+      "src/main.js#checkout",
+      "src/math.js#applyTax"
     ],
     "src/customer.js": [
       "src/summary.js"
     ],
     "src/customer.js#CUSTOMER": [
-      "src/summary.js#header"
+      "src/summary.js#header",
+      "src/utils/string.js#titleCase"
     ],
     "src/customer.js#greet": [
       "src/summary.js#header"
@@ -2446,7 +2435,9 @@
       "tests/discount.test.mjs"
     ],
     "src/main.js#ITEMS": [
-      "src/main.js"
+      "src/main.js",
+      "src/receipt.js#receiptLines",
+      "src/summary.js#header"
     ],
     "src/main.js#checkout": [
       "src/main.js",
@@ -2462,11 +2453,9 @@
       "src/main.js#checkout"
     ],
     "src/math.js#applyDiscount": [
-      "src/constants.js#DISCOUNT_RATE",
       "src/main.js#checkout"
     ],
     "src/math.js#applyTax": [
-      "src/constants.js#TAX_RATE",
       "src/main.js#checkout"
     ],
     "src/receipt.js": [
@@ -2476,15 +2465,13 @@
       "src/receipt.js#receiptLines"
     ],
     "src/receipt.js#receiptLines": [
-      "src/main.js",
-      "src/main.js#ITEMS"
+      "src/main.js"
     ],
     "src/summary.js": [
       "src/main.js"
     ],
     "src/summary.js#header": [
-      "src/main.js",
-      "src/main.js#ITEMS"
+      "src/main.js"
     ],
     "src/summary.js#itemCount": [
       "src/summary.js#header"
@@ -2504,7 +2491,6 @@
       "src/utils/index.js"
     ],
     "src/utils/string.js#titleCase": [
-      "src/customer.js#CUSTOMER",
       "src/main.js#checkout",
       "src/receipt.js#lineFor",
       "src/summary.js#header"

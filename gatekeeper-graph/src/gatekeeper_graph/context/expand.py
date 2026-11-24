@@ -112,10 +112,7 @@ def _walk(
         current, hops = queue.popleft()
         if hops >= depth:
             continue
-        if direction == "upstream":
-            edges = index.outgoing(current, types)
-        else:
-            edges = index.incoming(current, types)
+        edges = index.dependencies(current, types, upstream=direction == "upstream")
         for edge in edges:
             nxt = edge.target if direction == "upstream" else edge.source
             if nxt in seen or nxt in reach:

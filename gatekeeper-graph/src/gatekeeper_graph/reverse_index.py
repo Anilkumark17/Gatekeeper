@@ -22,11 +22,12 @@ DEPENDENCY_TYPES = frozenset(
 
 
 def compute_reverse(edges: list[Edge]) -> dict[str, list[str]]:
-    """Map each target to the sorted unique sources that depend on it."""
+    """Map each dependency to the sorted unique nodes that consume it."""
     reverse: dict[str, set[str]] = defaultdict(set)
     for edge in edges:
         if edge.type in DEPENDENCY_TYPES:
-            reverse[edge.target].add(edge.source)
+            dependency = edge.as_dependency()
+            reverse[dependency.target].add(dependency.source)
         elif edge.type is EdgeType.TESTED_BY:
             reverse[edge.source].add(edge.target)
     return {key: sorted(reverse[key]) for key in sorted(reverse)}

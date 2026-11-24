@@ -15,13 +15,13 @@ GateKeeper can take a bug report, find relevant JS/TS code, rank changed symbols
 | Contract trace | The shop discount rule is stored as a typed graph node linked to checkout, the discount rate and function, and a dedicated test. Diagnosis reports declared, failing, or verified evidence, with a separate status for the temporary repair. |
 | Local model | The recorded local Qwen 3B run retrieved all four planted causes in the separate shop-only retrieval suite. The three model-assisted retrievals took 1.55–6.75 seconds and reported 331–674 model tokens each. The explicit stack-frame case used rules. These figures cover context retrieval. |
 
-**Verification on November 24.** The offline pytest suite passed 108 tests, skipped one, and deselected three live-provider tests. Ruff and strict mypy passed. Checks ran in a temporary copy to preserve the existing README edit, generated graph, and untracked verification outputs. Local model figures come from the earlier [recorded demo results](README.md#diagnosis-demo).
+**Verification on November 24.** The offline pytest suite passed 112 tests, skipped one, and deselected three live-provider tests. Ruff and strict mypy passed. Checks ran in a temporary copy to preserve the existing README edit, generated graph, and untracked verification outputs. Local model figures come from the earlier [recorded demo results](README.md#diagnosis-demo).
 
 ## Phase 2 milestone status
 
 | Milestone | Status | Work remaining |
 | --- | --- | --- |
-| **M1 · Graph correctness and updates** | Partial | Correct reverse-index direction for `flows_into` and remove false call edges such as `ITEMS.map` pointing to the array constant. Folder-level module grouping is open. Add JSX render, prop, hook, and context edges. Implement per-file updates and verify the result matches a full rebuild. |
+| **M1 · Graph correctness and updates** | Partial | Value-flow direction is corrected in reverse indexes, graph expansion, and ranked paths. Method calls on known array or object constants produce references. Folder-level module grouping is open. Add JSX render, prop, hook, and context edges. Implement per-file updates and verify the result matches a full rebuild. |
 | **M2 · Context retrieval** | Implemented for the demo | Weighted BM25, identifier splitting, shortlist selection, graph expansion, and the versioned `ContextPack` are in place. The true cause was retrieved for all four cases in the shop-only retrieval suite. Broader recall and behavior when the cause is outside the graph remain to be evaluated. |
 | **M3 · Contracts and assumptions** | Partial | Typed contract declarations, explicit code and test links, and test-backed trace states now work for the discount example. Requirements, assumptions, decision capture, developer confirmation, and a visual status interface remain open. The trace reports an unmapped contract area explicitly. |
 | **M4 · Diagnosis and resolution** | Partial | Extend the baseline-backed CLI probe to accept Vitest JSON and write the planned `suggestions.json` artifact. Handle cases that the current same-symbol rollback cannot represent, such as added or renamed symbols and fixes that require multiple changes. The current workflow verifies one candidate and emits JSON on stdout. |
@@ -51,7 +51,9 @@ The objective numbers above follow the original proposal. Phase 2 reorganizes th
 
 The discount contract milestone is complete. The rule is explicitly declared in `gatekeeper.contracts.json`; code structure comes from the parser. A failing checkout test marks the contract as failing, and a passing test after the isolated rollback verifies the probe. The graph carries the declaration and relationships; the diagnosis carries fresh test evidence.
 
-1. **Close the graph issues that can mislead that trace**, starting with value-flow direction and false call edges. Verify each with a targeted regression check. Then extend the diagnosis input and output to the Phase 2 Vitest and suggestions contracts.
+The value-flow and false-call corrections are complete. Regression checks isolate the flow path, exercise CLI impact queries, and cover imported arrays through a barrel export alongside callable arrow functions. Loading an existing graph refreshes its reverse index. Building a graph applies the call classification correction.
+
+1. **Integrate Vitest results** and write the planned `suggestions.json` output through the diagnosis workflow.
 2. **Start building the benchmark now.** Use it to test retrieval, ranking, and probing on realistic cases with several changed symbols. Keep the four planted cases as smoke tests.
 3. **Wire the proven workflow into VS Code and decide how much of the Phase 1 build-time workflow goes into the final submission.** If it remains in scope, demonstrate one feature request through decomposition, a recorded decision, a pre-build warning, and a smoke test.
 

@@ -141,7 +141,7 @@ def _upstream(index: GraphIndex, anchor: str) -> set[str]:
     stack = [anchor]
     while stack:
         current = stack.pop()
-        for edge in index.outgoing(current, types):
+        for edge in index.dependencies(current, types):
             if edge.target in seen:
                 continue
             seen.add(edge.target)
@@ -208,6 +208,7 @@ def _path_graph(index: GraphIndex, problem: ProblemType) -> nx.DiGraph:
     for edge in index.graph.edges:
         if edge.type not in _WALK or edge.type not in present:
             continue
+        edge = edge.as_dependency()
         if reverse:
             graph.add_edge(edge.target, edge.source, kind=edge.type.value)
         else:

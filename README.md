@@ -4,7 +4,7 @@ This folder has three pieces. `sample-js` is a small till app. `gatekeeper-graph
 
 Run every `uv` command from `gatekeeper-graph`. That directory is the Python project. Running them from `gatekeeper-data` makes `uv` miss the environment and makes relative paths point at the wrong place.
 
-On November 24, 2026, the offline suite passed 108 tests, skipped one, and deselected three live-provider tests.
+On November 24, 2026, the offline suite passed 112 tests, skipped one, and deselected three live-provider tests.
 
 ## Layout
 
@@ -240,6 +240,11 @@ The three model-assisted cases took 1.55–6.75 seconds for context retrieval an
 331–674 model tokens per case. The explicit stack-frame case used the rule-based route.
 The token count sums the usage reported by successful provider responses. The diagnosis test
 suite separately verifies ranking and probes with the offline fallback.
+
+Value-flow edges are stored from the value to its consumer. Impact queries follow that direction,
+and diagnosis walks back toward the value. Loading a saved graph refreshes its reverse index.
+Graph builds classify method calls on known array or object constants as references.
+Direct calls to arrow functions retain their call edges.
 
 ## Discount contract trace
 

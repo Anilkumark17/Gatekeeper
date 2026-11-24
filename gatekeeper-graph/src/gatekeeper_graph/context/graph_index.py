@@ -33,6 +33,8 @@ class GraphIndex:
         self._by_kind: dict[NodeKind, list[str]] = defaultdict(list)
         self._out: dict[str, list[Edge]] = defaultdict(list)
         self._in: dict[str, list[Edge]] = defaultdict(list)
+        self._dependency_out: dict[str, list[Edge]] = defaultdict(list)
+        self._dependency_in: dict[str, list[Edge]] = defaultdict(list)
         self._exact: dict[str, list[str]] = defaultdict(list)
         self._lower: dict[str, list[str]] = defaultdict(list)
         self._tokens: dict[str, tuple[str, ...]] = {}
@@ -60,6 +62,9 @@ class GraphIndex:
         for edge in graph.edges:
             self._out[edge.source].append(edge)
             self._in[edge.target].append(edge)
+            dependency = edge.as_dependency()
+            self._dependency_out[dependency.source].append(dependency)
+            self._dependency_in[dependency.target].append(dependency)
         for edges in self._out.values():
             edges.sort(key=_edge_order)
         for edges in self._in.values():
@@ -124,7 +129,10 @@ class GraphIndex:
         return [edge for edge in self._in.get(node_id, []) if edge.type in allowed]
 
     def dependents(self, node_id: str, transitive: bool = False) -> list[str]:
-        direct = sorted({edge.source for edge in self.incoming(node_id, DEPENDENCY_TYPES)})
+        direct = sorted({
+            edge.source
+            for edge in self.dependencies(node_id, DEPENDENCY_TYPES, upstream=False)
+        })
         if not transitive:
             return direct
         seen = {node_id}
@@ -138,6 +146,17 @@ class GraphIndex:
             ordered.append(current)
             stack.extend(self.dependents(current, transitive=False))
         return sorted(ordered)
+
+    def dependencies(
+        self, node_id: str, types: Iterable[EdgeType], *, upstream: bool = True
+    ) -> list[Edge]:
+        """Return oriented edges for walking toward dependencies or their consumers."""
+        allowed = set(types)
+        edges = self._dependency_out if upstream else self._dependency_in
+        return sorted(
+            (edge for edge in edges.get(node_id, []) if edge.type in allowed),
+            key=_edge_order,
+        )
 
     def node_at(self, file: str, line: int) -> Node | None:
         """Innermost symbol whose range contains the line, or the file node."""
