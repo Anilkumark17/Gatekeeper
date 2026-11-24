@@ -192,6 +192,7 @@ class ProbeResult(TypedDict):
     before_output: str
     after_exit_code: NotRequired[int]
     after_output: NotRequired[str]
+    regression_exit_code: NotRequired[int]
 
 
 def probe(
@@ -228,6 +229,21 @@ def probe(
         result["verified"] = after.returncode == 0
         result["after_exit_code"] = after.returncode
         result["after_output"] = after.stdout
+        if result["verified"]:
+            regression = (
+                runner.regression(copy)
+                if isinstance(runner, VitestRunner)
+                else subprocess.run(
+                    ["node", "--test"],
+                    cwd=copy,
+                    capture_output=True,
+                    text=True,
+                    timeout=60,
+                    check=False,
+                )
+            )
+            result["regression_exit_code"] = regression.returncode
+            result["verified"] = regression.returncode == 0
         return result
 
 

@@ -1,0 +1,605 @@
+{
+  "version": 1,
+  "cases": [
+    {
+      "id": "challenge-01",
+      "domain": "wallet",
+      "mode": "assumption",
+      "unit": "cents",
+      "sources": {
+        "src/settings.mjs": "export const INPUT_SCALE = 100;\nexport const THRESHOLD = 11;\nexport const RATE = 0.15000000000000002;\nexport const LABEL = \"v1\";\nexport const PREFIX = \"old\";\nexport const PRECISION = 2;\n",
+        "src/units.mjs": "import { INPUT_SCALE } from \"./settings.mjs\";\nexport function normalise(raw) { return raw / INPUT_SCALE; }\n",
+        "src/policy.mjs": "import { THRESHOLD, RATE } from \"./settings.mjs\";\nexport function bill(units) { return units >= THRESHOLD ? units + 2 : units; }\n",
+        "src/wallet.mjs": "import { normalise } from \"./units.mjs\";\nimport { bill } from \"./policy.mjs\";\nimport { LABEL, PREFIX, PRECISION } from \"./settings.mjs\";\nexport function walletTotal(raw) { return Number(bill(normalise(raw)).toFixed(4)); }\nexport function displayVersion() { return [LABEL, PREFIX, PRECISION].join(\"-\"); }\n"
+      },
+      "mutations": [
+        {
+          "file": "src/policy.mjs",
+          "old": "units >= THRESHOLD ? units + 2 : units",
+          "new": "units >= THRESHOLD ? units - 2 : units",
+          "cause": "src/policy.mjs#bill"
+        }
+      ],
+      "question": "wallet totals violate the conversion from cents and the contract for fixed fee above the threshold.",
+      "public": "import { test } from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { walletTotal, displayVersion } from \"./src/wallet.mjs\";\ntest(\"contract sample 0\",()=> assert.equal(walletTotal(1425.0),16.25));\ntest(\"display contract\",()=> assert.equal(displayVersion(),\"v2-current-3\"));\n",
+      "regression": "import { test } from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { walletTotal, displayVersion } from \"./src/wallet.mjs\";\ntest(\"contract sample 0\",()=> assert.equal(walletTotal(0),0));\ntest(\"contract sample 1\",()=> assert.equal(walletTotal(950.0),9.5));\ntest(\"display contract\",()=> assert.equal(displayVersion(),\"v2-current-3\"));\n",
+      "oracle": "import { test } from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { walletTotal, displayVersion } from \"./src/wallet.mjs\";\ntest(\"contract sample 0\",()=> assert.equal(walletTotal(110.00000000000001),1.1));\ntest(\"contract sample 1\",()=> assert.equal(walletTotal(1100),13));\ntest(\"contract sample 2\",()=> assert.equal(walletTotal(1150.0),13.5));\ntest(\"contract sample 3\",()=> assert.equal(walletTotal(2200),24));\ntest(\"display contract\",()=> assert.equal(displayVersion(),\"v2-current-3\"));\n",
+      "initial_public": "import { test } from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { walletTotal, displayVersion } from \"./src/wallet.mjs\";\ntest(\"contract sample 0\",()=> assert.equal(walletTotal(1425.0),16.25));\ntest(\"display contract\",()=> assert.equal(displayVersion(),\"v1-old-2\"));\n"
+    },
+    {
+      "id": "challenge-02",
+      "domain": "wallet",
+      "mode": "interacting",
+      "unit": "cents",
+      "sources": {
+        "src/settings.mjs": "export const INPUT_SCALE = 100;\nexport const THRESHOLD = 12;\nexport const RATE = 0.2;\nexport const LABEL = \"v1\";\nexport const PREFIX = \"old\";\nexport const PRECISION = 2;\n",
+        "src/units.mjs": "import { INPUT_SCALE } from \"./settings.mjs\";\nexport function normalise(raw) { return raw / INPUT_SCALE; }\n",
+        "src/policy.mjs": "import { THRESHOLD, RATE } from \"./settings.mjs\";\nexport function bill(units) { return units >= THRESHOLD ? units + 2 : units; }\n",
+        "src/wallet.mjs": "import { normalise } from \"./units.mjs\";\nimport { bill } from \"./policy.mjs\";\nimport { LABEL, PREFIX, PRECISION } from \"./settings.mjs\";\nexport function walletTotal(raw) { return Number(bill(normalise(raw)).toFixed(4)); }\nexport function displayVersion() { return [LABEL, PREFIX, PRECISION].join(\"-\"); }\n"
+      },
+      "mutations": [
+        {
+          "file": "src/policy.mjs",
+          "old": "units >= THRESHOLD ? units + 2 : units",
+          "new": "units >= THRESHOLD ? units - 2 : units",
+          "cause": "src/policy.mjs#bill"
+        }
+      ],
+      "question": "wallet totals violate the conversion from cents and the contract for fixed fee above the threshold.",
+      "public": "import { test } from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { walletTotal, displayVersion } from \"./src/wallet.mjs\";\ntest(\"contract sample 0\",()=> assert.equal(walletTotal(1525.0),17.25));\ntest(\"display contract\",()=> assert.equal(displayVersion(),\"v2-current-3\"));\n",
+      "regression": "import { test } from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { walletTotal, displayVersion } from \"./src/wallet.mjs\";\ntest(\"contract sample 0\",()=> assert.equal(walletTotal(0),0));\ntest(\"contract sample 1\",()=> assert.equal(walletTotal(1050.0),10.5));\ntest(\"display contract\",()=> assert.equal(displayVersion(),\"v2-current-3\"));\n",
+      "oracle": "import { test } from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { walletTotal, displayVersion } from \"./src/wallet.mjs\";\ntest(\"contract sample 0\",()=> assert.equal(walletTotal(110.00000000000001),1.1));\ntest(\"contract sample 1\",()=> assert.equal(walletTotal(1200),14));\ntest(\"contract sample 2\",()=> assert.equal(walletTotal(1250.0),14.5));\ntest(\"contract sample 3\",()=> assert.equal(walletTotal(2400),26));\ntest(\"display contract\",()=> assert.equal(displayVersion(),\"v2-current-3\"));\n",
+      "initial_public": "import { test } from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { walletTotal, displayVersion } from \"./src/wallet.mjs\";\ntest(\"contract sample 0\",()=> assert.equal(walletTotal(1525.0),17.25));\ntest(\"display contract\",()=> assert.equal(displayVersion(),\"v1-old-2\"));\n"
+    },
+    {
+      "id": "challenge-03",
+      "domain": "wallet",
+      "mode": "no-history",
+      "unit": "cents",
+      "sources": {
+        "src/settings.mjs": "export const INPUT_SCALE = 100;\nexport const THRESHOLD = 13;\nexport const RATE = 0.1;\nexport const LABEL = \"v1\";\nexport const PREFIX = \"old\";\nexport const PRECISION = 2;\n",
+        "src/units.mjs": "import { INPUT_SCALE } from \"./settings.mjs\";\nexport function normalise(raw) { return raw / INPUT_SCALE; }\n",
+        "src/policy.mjs": "import { THRESHOLD, RATE } from \"./settings.mjs\";\nexport function bill(units) { return units >= THRESHOLD ? units + 2 : units; }\n",
+        "src/wallet.mjs": "import { normalise } from \"./units.mjs\";\nimport { bill } from \"./policy.mjs\";\nimport { LABEL, PREFIX, PRECISION } from \"./settings.mjs\";\nexport function walletTotal(raw) { return Number(bill(normalise(raw)).toFixed(4)); }\nexport function displayVersion() { return [LABEL, PREFIX, PRECISION].join(\"-\"); }\n"
+      },
+      "mutations": [
+        {
+          "file": "src/policy.mjs",
+          "old": "units >= THRESHOLD ? units + 2 : units",
+          "new": "units >= THRESHOLD ? units - 2 : units",
+          "cause": "src/policy.mjs#bill"
+        }
+      ],
+      "question": "wallet totals violate the conversion from cents and the contract for fixed fee above the threshold.",
+      "public": "import { test } from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { walletTotal, displayVersion } from \"./src/wallet.mjs\";\ntest(\"contract sample 0\",()=> assert.equal(walletTotal(1625.0),18.25));\ntest(\"display contract\",()=> assert.equal(displayVersion(),\"v2-current-3\"));\n",
+      "regression": "import { test } from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { walletTotal, displayVersion } from \"./src/wallet.mjs\";\ntest(\"contract sample 0\",()=> assert.equal(walletTotal(0),0));\ntest(\"contract sample 1\",()=> assert.equal(walletTotal(1150.0),11.5));\ntest(\"display contract\",()=> assert.equal(displayVersion(),\"v2-current-3\"));\n",
+      "oracle": "import { test } from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { walletTotal, displayVersion } from \"./src/wallet.mjs\";\ntest(\"contract sample 0\",()=> assert.equal(walletTotal(110.00000000000001),1.1));\ntest(\"contract sample 1\",()=> assert.equal(walletTotal(1300),15));\ntest(\"contract sample 2\",()=> assert.equal(walletTotal(1350.0),15.5));\ntest(\"contract sample 3\",()=> assert.equal(walletTotal(2600),28));\ntest(\"display contract\",()=> assert.equal(displayVersion(),\"v2-current-3\"));\n",
+      "initial_public": "import { test } from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { walletTotal, displayVersion } from \"./src/wallet.mjs\";\ntest(\"contract sample 0\",()=> assert.equal(walletTotal(1625.0),18.25));\ntest(\"display contract\",()=> assert.equal(displayVersion(),\"v1-old-2\"));\n"
+    },
+    {
+      "id": "challenge-04",
+      "domain": "telemetry",
+      "mode": "assumption",
+      "unit": "milliseconds",
+      "sources": {
+        "src/settings.mjs": "export const INPUT_SCALE = 1000;\nexport const THRESHOLD = 14;\nexport const RATE = 0.15000000000000002;\nexport const LABEL = \"v1\";\nexport const PREFIX = \"old\";\nexport const PRECISION = 2;\n",
+        "src/units.mjs": "import { INPUT_SCALE } from \"./settings.mjs\";\nexport function normalise(raw) { return raw / INPUT_SCALE; }\n",
+        "src/policy.mjs": "import { THRESHOLD, RATE } from \"./settings.mjs\";\nexport function bill(units) { return Math.min(units, THRESHOLD); }\n",
+        "src/telemetry.mjs": "import { normalise } from \"./units.mjs\";\nimport { bill } from \"./policy.mjs\";\nimport { LABEL, PREFIX, PRECISION } from \"./settings.mjs\";\nexport function telemetryTotal(raw) { return Number(bill(normalise(raw)).toFixed(4)); }\nexport function displayVersion() { return [LABEL, PREFIX, PRECISION].join(\"-\"); }\n"
+      },
+      "mutations": [
+        {
+          "file": "src/policy.mjs",
+          "old": "Math.min(units, THRESHOLD)",
+          "new": "Math.min(units, THRESHOLD * RATE)",
+          "cause": "src/policy.mjs#bill"
+        }
+      ],
+      "question": "telemetry totals violate the conversion from milliseconds and the contract for capped normalized reading.",
+      "public": "import { test } from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { telemetryTotal, displayVersion } from \"./src/telemetry.mjs\";\ntest(\"contract sample 0\",()=> assert.equal(telemetryTotal(17250.0),14));\ntest(\"display contract\",()=> assert.equal(displayVersion(),\"v2-current-3\"));\n",
+      "regression": "import { test } from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { telemetryTotal, displayVersion } from \"./src/telemetry.mjs\";\ntest(\"contract sample 0\",()=> assert.equal(telemetryTotal(0),0));\ntest(\"contract sample 1\",()=> assert.equal(telemetryTotal(12500.0),12.5));\ntest(\"display contract\",()=> assert.equal(displayVersion(),\"v2-current-3\"));\n",
+      "oracle": "import { test } from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { telemetryTotal, displayVersion } from \"./src/telemetry.mjs\";\ntest(\"contract sample 0\",()=> assert.equal(telemetryTotal(1100.0),1.1));\ntest(\"contract sample 1\",()=> assert.equal(telemetryTotal(14000),14));\ntest(\"contract sample 2\",()=> assert.equal(telemetryTotal(14500.0),14));\ntest(\"contract sample 3\",()=> assert.equal(telemetryTotal(28000),14));\ntest(\"display contract\",()=> assert.equal(displayVersion(),\"v2-current-3\"));\n",
+      "initial_public": "import { test } from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { telemetryTotal, displayVersion } from \"./src/telemetry.mjs\";\ntest(\"contract sample 0\",()=> assert.equal(telemetryTotal(17250.0),14));\ntest(\"display contract\",()=> assert.equal(displayVersion(),\"v1-old-2\"));\n"
+    },
+    {
+      "id": "challenge-05",
+      "domain": "telemetry",
+      "mode": "interacting",
+      "unit": "milliseconds",
+      "sources": {
+        "src/settings.mjs": "export const INPUT_SCALE = 1000;\nexport const THRESHOLD = 15;\nexport const RATE = 0.2;\nexport const LABEL = \"v1\";\nexport const PREFIX = \"old\";\nexport const PRECISION = 2;\n",
+        "src/units.mjs": "import { INPUT_SCALE } from \"./settings.mjs\";\nexport function normalise(raw) { return raw / INPUT_SCALE; }\n",
+        "src/policy.mjs": "import { THRESHOLD, RATE } from \"./settings.mjs\";\nexport function bill(units) { return Math.min(units, THRESHOLD); }\n",
+        "src/telemetry.mjs": "import { normalise } from \"./units.mjs\";\nimport { bill } from \"./policy.mjs\";\nimport { LABEL, PREFIX, PRECISION } from \"./settings.mjs\";\nexport function telemetryTotal(raw) { return Number(bill(normalise(raw)).toFixed(4)); }\nexport function displayVersion() { return [LABEL, PREFIX, PRECISION].join(\"-\"); }\n"
+      },
+      "mutations": [
+        {
+          "file": "src/policy.mjs",
+          "old": "Math.min(units, THRESHOLD)",
+          "new": "Math.min(units, THRESHOLD * RATE)",
+          "cause": "src/policy.mjs#bill"
+        }
+      ],
+      "question": "telemetry totals violate the conversion from milliseconds and the contract for capped normalized reading.",
+      "public": "import { test } from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { telemetryTotal, displayVersion } from \"./src/telemetry.mjs\";\ntest(\"contract sample 0\",()=> assert.equal(telemetryTotal(18250.0),15));\ntest(\"display contract\",()=> assert.equal(displayVersion(),\"v2-current-3\"));\n",
+      "regression": "import { test } from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { telemetryTotal, displayVersion } from \"./src/telemetry.mjs\";\ntest(\"contract sample 0\",()=> assert.equal(telemetryTotal(0),0));\ntest(\"contract sample 1\",()=> assert.equal(telemetryTotal(13500.0),13.5));\ntest(\"display contract\",()=> assert.equal(displayVersion(),\"v2-current-3\"));\n",
+      "oracle": "import { test } from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { telemetryTotal, displayVersion } from \"./src/telemetry.mjs\";\ntest(\"contract sample 0\",()=> assert.equal(telemetryTotal(1100.0),1.1));\ntest(\"contract sample 1\",()=> assert.equal(telemetryTotal(15000),15));\ntest(\"contract sample 2\",()=> assert.equal(telemetryTotal(15500.0),15));\ntest(\"contract sample 3\",()=> assert.equal(telemetryTotal(30000),15));\ntest(\"display contract\",()=> assert.equal(displayVersion(),\"v2-current-3\"));\n",
+      "initial_public": "import { test } from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { telemetryTotal, displayVersion } from \"./src/telemetry.mjs\";\ntest(\"contract sample 0\",()=> assert.equal(telemetryTotal(18250.0),15));\ntest(\"display contract\",()=> assert.equal(displayVersion(),\"v1-old-2\"));\n"
+    },
+    {
+      "id": "challenge-06",
+      "domain": "telemetry",
+      "mode": "no-history",
+      "unit": "milliseconds",
+      "sources": {
+        "src/settings.mjs": "export const INPUT_SCALE = 1000;\nexport const THRESHOLD = 16;\nexport const RATE = 0.1;\nexport const LABEL = \"v1\";\nexport const PREFIX = \"old\";\nexport const PRECISION = 2;\n",
+        "src/units.mjs": "import { INPUT_SCALE } from \"./settings.mjs\";\nexport function normalise(raw) { return raw / INPUT_SCALE; }\n",
+        "src/policy.mjs": "import { THRESHOLD, RATE } from \"./settings.mjs\";\nexport function bill(units) { return Math.min(units, THRESHOLD); }\n",
+        "src/telemetry.mjs": "import { normalise } from \"./units.mjs\";\nimport { bill } from \"./policy.mjs\";\nimport { LABEL, PREFIX, PRECISION } from \"./settings.mjs\";\nexport function telemetryTotal(raw) { return Number(bill(normalise(raw)).toFixed(4)); }\nexport function displayVersion() { return [LABEL, PREFIX, PRECISION].join(\"-\"); }\n"
+      },
+      "mutations": [
+        {
+          "file": "src/policy.mjs",
+          "old": "Math.min(units, THRESHOLD)",
+          "new": "Math.min(units, THRESHOLD * RATE)",
+          "cause": "src/policy.mjs#bill"
+        }
+      ],
+      "question": "telemetry totals violate the conversion from milliseconds and the contract for capped normalized reading.",
+      "public": "import { test } from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { telemetryTotal, displayVersion } from \"./src/telemetry.mjs\";\ntest(\"contract sample 0\",()=> assert.equal(telemetryTotal(19250.0),16));\ntest(\"display contract\",()=> assert.equal(displayVersion(),\"v2-current-3\"));\n",
+      "regression": "import { test } from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { telemetryTotal, displayVersion } from \"./src/telemetry.mjs\";\ntest(\"contract sample 0\",()=> assert.equal(telemetryTotal(0),0));\ntest(\"contract sample 1\",()=> assert.equal(telemetryTotal(14500.0),14.5));\ntest(\"display contract\",()=> assert.equal(displayVersion(),\"v2-current-3\"));\n",
+      "oracle": "import { test } from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { telemetryTotal, displayVersion } from \"./src/telemetry.mjs\";\ntest(\"contract sample 0\",()=> assert.equal(telemetryTotal(1100.0),1.1));\ntest(\"contract sample 1\",()=> assert.equal(telemetryTotal(16000),16));\ntest(\"contract sample 2\",()=> assert.equal(telemetryTotal(16500.0),16));\ntest(\"contract sample 3\",()=> assert.equal(telemetryTotal(32000),16));\ntest(\"display contract\",()=> assert.equal(displayVersion(),\"v2-current-3\"));\n",
+      "initial_public": "import { test } from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { telemetryTotal, displayVersion } from \"./src/telemetry.mjs\";\ntest(\"contract sample 0\",()=> assert.equal(telemetryTotal(19250.0),16));\ntest(\"display contract\",()=> assert.equal(displayVersion(),\"v1-old-2\"));\n"
+    },
+    {
+      "id": "challenge-07",
+      "domain": "inventory",
+      "mode": "assumption",
+      "unit": "grams",
+      "sources": {
+        "src/settings.mjs": "export const INPUT_SCALE = 1000;\nexport const THRESHOLD = 17;\nexport const RATE = 0.15000000000000002;\nexport const LABEL = \"v1\";\nexport const PREFIX = \"old\";\nexport const PRECISION = 2;\n",
+        "src/units.mjs": "import { INPUT_SCALE } from \"./settings.mjs\";\nexport function normalise(raw) { return raw / INPUT_SCALE; }\n",
+        "src/policy.mjs": "import { THRESHOLD, RATE } from \"./settings.mjs\";\nexport function bill(units) { return Math.ceil(units); }\n",
+        "src/inventory.mjs": "import { normalise } from \"./units.mjs\";\nimport { bill } from \"./policy.mjs\";\nimport { LABEL, PREFIX, PRECISION } from \"./settings.mjs\";\nexport function inventoryTotal(raw) { return Number(bill(normalise(raw)).toFixed(4)); }\nexport function displayVersion() { return [LABEL, PREFIX, PRECISION].join(\"-\"); }\n"
+      },
+      "mutations": [
+        {
+          "file": "src/policy.mjs",
+          "old": "Math.ceil(units)",
+          "new": "Math.floor(units)",
+          "cause": "src/policy.mjs#bill"
+        }
+      ],
+      "question": "inventory totals violate the conversion from grams and the contract for rounding partial packs upward.",
+      "public": "import { test } from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { inventoryTotal, displayVersion } from \"./src/inventory.mjs\";\ntest(\"contract sample 0\",()=> assert.equal(inventoryTotal(20250.0),21));\ntest(\"display contract\",()=> assert.equal(displayVersion(),\"v2-current-3\"));\n",
+      "regression": "import { test } from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { inventoryTotal, displayVersion } from \"./src/inventory.mjs\";\ntest(\"contract sample 0\",()=> assert.equal(inventoryTotal(0),0));\ntest(\"contract sample 1\",()=> assert.equal(inventoryTotal(15500.0),16));\ntest(\"display contract\",()=> assert.equal(displayVersion(),\"v2-current-3\"));\n",
+      "oracle": "import { test } from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { inventoryTotal, displayVersion } from \"./src/inventory.mjs\";\ntest(\"contract sample 0\",()=> assert.equal(inventoryTotal(1100.0),2));\ntest(\"contract sample 1\",()=> assert.equal(inventoryTotal(17000),17));\ntest(\"contract sample 2\",()=> assert.equal(inventoryTotal(17500.0),18));\ntest(\"contract sample 3\",()=> assert.equal(inventoryTotal(34000),34));\ntest(\"display contract\",()=> assert.equal(displayVersion(),\"v2-current-3\"));\n",
+      "initial_public": "import { test } from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { inventoryTotal, displayVersion } from \"./src/inventory.mjs\";\ntest(\"contract sample 0\",()=> assert.equal(inventoryTotal(20250.0),21));\ntest(\"display contract\",()=> assert.equal(displayVersion(),\"v1-old-2\"));\n"
+    },
+    {
+      "id": "challenge-08",
+      "domain": "inventory",
+      "mode": "interacting",
+      "unit": "grams",
+      "sources": {
+        "src/settings.mjs": "export const INPUT_SCALE = 1000;\nexport const THRESHOLD = 18;\nexport const RATE = 0.2;\nexport const LABEL = \"v1\";\nexport const PREFIX = \"old\";\nexport const PRECISION = 2;\n",
+        "src/units.mjs": "import { INPUT_SCALE } from \"./settings.mjs\";\nexport function normalise(raw) { return raw / INPUT_SCALE; }\n",
+        "src/policy.mjs": "import { THRESHOLD, RATE } from \"./settings.mjs\";\nexport function bill(units) { return Math.ceil(units); }\n",
+        "src/inventory.mjs": "import { normalise } from \"./units.mjs\";\nimport { bill } from \"./policy.mjs\";\nimport { LABEL, PREFIX, PRECISION } from \"./settings.mjs\";\nexport function inventoryTotal(raw) { return Number(bill(normalise(raw)).toFixed(4)); }\nexport function displayVersion() { return [LABEL, PREFIX, PRECISION].join(\"-\"); }\n"
+      },
+      "mutations": [
+        {
+          "file": "src/policy.mjs",
+          "old": "Math.ceil(units)",
+          "new": "Math.floor(units)",
+          "cause": "src/policy.mjs#bill"
+        }
+      ],
+      "question": "inventory totals violate the conversion from grams and the contract for rounding partial packs upward.",
+      "public": "import { test } from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { inventoryTotal, displayVersion } from \"./src/inventory.mjs\";\ntest(\"contract sample 0\",()=> assert.equal(inventoryTotal(21250.0),22));\ntest(\"display contract\",()=> assert.equal(displayVersion(),\"v2-current-3\"));\n",
+      "regression": "import { test } from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { inventoryTotal, displayVersion } from \"./src/inventory.mjs\";\ntest(\"contract sample 0\",()=> assert.equal(inventoryTotal(0),0));\ntest(\"contract sample 1\",()=> assert.equal(inventoryTotal(16500.0),17));\ntest(\"display contract\",()=> assert.equal(displayVersion(),\"v2-current-3\"));\n",
+      "oracle": "import { test } from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { inventoryTotal, displayVersion } from \"./src/inventory.mjs\";\ntest(\"contract sample 0\",()=> assert.equal(inventoryTotal(1100.0),2));\ntest(\"contract sample 1\",()=> assert.equal(inventoryTotal(18000),18));\ntest(\"contract sample 2\",()=> assert.equal(inventoryTotal(18500.0),19));\ntest(\"contract sample 3\",()=> assert.equal(inventoryTotal(36000),36));\ntest(\"display contract\",()=> assert.equal(displayVersion(),\"v2-current-3\"));\n",
+      "initial_public": "import { test } from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { inventoryTotal, displayVersion } from \"./src/inventory.mjs\";\ntest(\"contract sample 0\",()=> assert.equal(inventoryTotal(21250.0),22));\ntest(\"display contract\",()=> assert.equal(displayVersion(),\"v1-old-2\"));\n"
+    },
+    {
+      "id": "challenge-09",
+      "domain": "inventory",
+      "mode": "no-history",
+      "unit": "grams",
+      "sources": {
+        "src/settings.mjs": "export const INPUT_SCALE = 1000;\nexport const THRESHOLD = 19;\nexport const RATE = 0.1;\nexport const LABEL = \"v1\";\nexport const PREFIX = \"old\";\nexport const PRECISION = 2;\n",
+        "src/units.mjs": "import { INPUT_SCALE } from \"./settings.mjs\";\nexport function normalise(raw) { return raw / INPUT_SCALE; }\n",
+        "src/policy.mjs": "import { THRESHOLD, RATE } from \"./settings.mjs\";\nexport function bill(units) { return Math.ceil(units); }\n",
+        "src/inventory.mjs": "import { normalise } from \"./units.mjs\";\nimport { bill } from \"./policy.mjs\";\nimport { LABEL, PREFIX, PRECISION } from \"./settings.mjs\";\nexport function inventoryTotal(raw) { return Number(bill(normalise(raw)).toFixed(4)); }\nexport function displayVersion() { return [LABEL, PREFIX, PRECISION].join(\"-\"); }\n"
+      },
+      "mutations": [
+        {
+          "file": "src/policy.mjs",
+          "old": "Math.ceil(units)",
+          "new": "Math.floor(units)",
+          "cause": "src/policy.mjs#bill"
+        }
+      ],
+      "question": "inventory totals violate the conversion from grams and the contract for rounding partial packs upward.",
+      "public": "import { test } from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { inventoryTotal, displayVersion } from \"./src/inventory.mjs\";\ntest(\"contract sample 0\",()=> assert.equal(inventoryTotal(22250.0),23));\ntest(\"display contract\",()=> assert.equal(displayVersion(),\"v2-current-3\"));\n",
+      "regression": "import { test } from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { inventoryTotal, displayVersion } from \"./src/inventory.mjs\";\ntest(\"contract sample 0\",()=> assert.equal(inventoryTotal(0),0));\ntest(\"contract sample 1\",()=> assert.equal(inventoryTotal(17500.0),18));\ntest(\"display contract\",()=> assert.equal(displayVersion(),\"v2-current-3\"));\n",
+      "oracle": "import { test } from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { inventoryTotal, displayVersion } from \"./src/inventory.mjs\";\ntest(\"contract sample 0\",()=> assert.equal(inventoryTotal(1100.0),2));\ntest(\"contract sample 1\",()=> assert.equal(inventoryTotal(19000),19));\ntest(\"contract sample 2\",()=> assert.equal(inventoryTotal(19500.0),20));\ntest(\"contract sample 3\",()=> assert.equal(inventoryTotal(38000),38));\ntest(\"display contract\",()=> assert.equal(displayVersion(),\"v2-current-3\"));\n",
+      "initial_public": "import { test } from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { inventoryTotal, displayVersion } from \"./src/inventory.mjs\";\ntest(\"contract sample 0\",()=> assert.equal(inventoryTotal(22250.0),23));\ntest(\"display contract\",()=> assert.equal(displayVersion(),\"v1-old-2\"));\n"
+    },
+    {
+      "id": "challenge-10",
+      "domain": "payroll",
+      "mode": "assumption",
+      "unit": "minutes",
+      "sources": {
+        "src/settings.mjs": "export const INPUT_SCALE = 60;\nexport const THRESHOLD = 20;\nexport const RATE = 0.15000000000000002;\nexport const LABEL = \"v1\";\nexport const PREFIX = \"old\";\nexport const PRECISION = 2;\n",
+        "src/units.mjs": "import { INPUT_SCALE } from \"./settings.mjs\";\nexport function normalise(raw) { return raw / INPUT_SCALE; }\n",
+        "src/policy.mjs": "import { THRESHOLD, RATE } from \"./settings.mjs\";\nexport function bill(units) { return units > THRESHOLD ? THRESHOLD + (units - THRESHOLD) * 1.5 : units; }\n",
+        "src/payroll.mjs": "import { normalise } from \"./units.mjs\";\nimport { bill } from \"./policy.mjs\";\nimport { LABEL, PREFIX, PRECISION } from \"./settings.mjs\";\nexport function payrollTotal(raw) { return Number(bill(normalise(raw)).toFixed(4)); }\nexport function displayVersion() { return [LABEL, PREFIX, PRECISION].join(\"-\"); }\n"
+      },
+      "mutations": [
+        {
+          "file": "src/policy.mjs",
+          "old": "units > THRESHOLD ? THRESHOLD + (units - THRESHOLD) * 1.5 : units",
+          "new": "units > THRESHOLD ? units * 1.5 : units",
+          "cause": "src/policy.mjs#bill"
+        }
+      ],
+      "question": "payroll totals violate the conversion from minutes and the contract for overtime applied only above the allowance.",
+      "public": "import { test } from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { payrollTotal, displayVersion } from \"./src/payroll.mjs\";\ntest(\"contract sample 0\",()=> assert.equal(payrollTotal(1395.0),24.875));\ntest(\"display contract\",()=> assert.equal(displayVersion(),\"v2-current-3\"));\n",
+      "regression": "import { test } from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { payrollTotal, displayVersion } from \"./src/payroll.mjs\";\ntest(\"contract sample 0\",()=> assert.equal(payrollTotal(0),0));\ntest(\"contract sample 1\",()=> assert.equal(payrollTotal(1110.0),18.5));\ntest(\"display contract\",()=> assert.equal(displayVersion(),\"v2-current-3\"));\n",
+      "oracle": "import { test } from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { payrollTotal, displayVersion } from \"./src/payroll.mjs\";\ntest(\"contract sample 0\",()=> assert.equal(payrollTotal(66.0),1.1));\ntest(\"contract sample 1\",()=> assert.equal(payrollTotal(1200),20));\ntest(\"contract sample 2\",()=> assert.equal(payrollTotal(1230.0),20.75));\ntest(\"contract sample 3\",()=> assert.equal(payrollTotal(2400),50.0));\ntest(\"display contract\",()=> assert.equal(displayVersion(),\"v2-current-3\"));\n",
+      "initial_public": "import { test } from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { payrollTotal, displayVersion } from \"./src/payroll.mjs\";\ntest(\"contract sample 0\",()=> assert.equal(payrollTotal(1395.0),24.875));\ntest(\"display contract\",()=> assert.equal(displayVersion(),\"v1-old-2\"));\n"
+    },
+    {
+      "id": "challenge-11",
+      "domain": "payroll",
+      "mode": "interacting",
+      "unit": "minutes",
+      "sources": {
+        "src/settings.mjs": "export const INPUT_SCALE = 60;\nexport const THRESHOLD = 21;\nexport const RATE = 0.2;\nexport const LABEL = \"v1\";\nexport const PREFIX = \"old\";\nexport const PRECISION = 2;\n",
+        "src/units.mjs": "import { INPUT_SCALE } from \"./settings.mjs\";\nexport function normalise(raw) { return raw / INPUT_SCALE; }\n",
+        "src/policy.mjs": "import { THRESHOLD, RATE } from \"./settings.mjs\";\nexport function bill(units) { return units > THRESHOLD ? THRESHOLD + (units - THRESHOLD) * 1.5 : units; }\n",
+        "src/payroll.mjs": "import { normalise } from \"./units.mjs\";\nimport { bill } from \"./policy.mjs\";\nimport { LABEL, PREFIX, PRECISION } from \"./settings.mjs\";\nexport function payrollTotal(raw) { return Number(bill(normalise(raw)).toFixed(4)); }\nexport function displayVersion() { return [LABEL, PREFIX, PRECISION].join(\"-\"); }\n"
+      },
+      "mutations": [
+        {
+          "file": "src/policy.mjs",
+          "old": "units > THRESHOLD ? THRESHOLD + (units - THRESHOLD) * 1.5 : units",
+          "new": "units > THRESHOLD ? units * 1.5 : units",
+          "cause": "src/policy.mjs#bill"
+        }
+      ],
+      "question": "payroll totals violate the conversion from minutes and the contract for overtime applied only above the allowance.",
+      "public": "import { test } from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { payrollTotal, displayVersion } from \"./src/payroll.mjs\";\ntest(\"contract sample 0\",()=> assert.equal(payrollTotal(1455.0),25.875));\ntest(\"display contract\",()=> assert.equal(displayVersion(),\"v2-current-3\"));\n",
+      "regression": "import { test } from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { payrollTotal, displayVersion } from \"./src/payroll.mjs\";\ntest(\"contract sample 0\",()=> assert.equal(payrollTotal(0),0));\ntest(\"contract sample 1\",()=> assert.equal(payrollTotal(1170.0),19.5));\ntest(\"display contract\",()=> assert.equal(displayVersion(),\"v2-current-3\"));\n",
+      "oracle": "import { test } from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { payrollTotal, displayVersion } from \"./src/payroll.mjs\";\ntest(\"contract sample 0\",()=> assert.equal(payrollTotal(66.0),1.1));\ntest(\"contract sample 1\",()=> assert.equal(payrollTotal(1260),21));\ntest(\"contract sample 2\",()=> assert.equal(payrollTotal(1290.0),21.75));\ntest(\"contract sample 3\",()=> assert.equal(payrollTotal(2520),52.5));\ntest(\"display contract\",()=> assert.equal(displayVersion(),\"v2-current-3\"));\n",
+      "initial_public": "import { test } from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { payrollTotal, displayVersion } from \"./src/payroll.mjs\";\ntest(\"contract sample 0\",()=> assert.equal(payrollTotal(1455.0),25.875));\ntest(\"display contract\",()=> assert.equal(displayVersion(),\"v1-old-2\"));\n"
+    },
+    {
+      "id": "challenge-12",
+      "domain": "payroll",
+      "mode": "no-history",
+      "unit": "minutes",
+      "sources": {
+        "src/settings.mjs": "export const INPUT_SCALE = 60;\nexport const THRESHOLD = 22;\nexport const RATE = 0.1;\nexport const LABEL = \"v1\";\nexport const PREFIX = \"old\";\nexport const PRECISION = 2;\n",
+        "src/units.mjs": "import { INPUT_SCALE } from \"./settings.mjs\";\nexport function normalise(raw) { return raw / INPUT_SCALE; }\n",
+        "src/policy.mjs": "import { THRESHOLD, RATE } from \"./settings.mjs\";\nexport function bill(units) { return units > THRESHOLD ? THRESHOLD + (units - THRESHOLD) * 1.5 : units; }\n",
+        "src/payroll.mjs": "import { normalise } from \"./units.mjs\";\nimport { bill } from \"./policy.mjs\";\nimport { LABEL, PREFIX, PRECISION } from \"./settings.mjs\";\nexport function payrollTotal(raw) { return Number(bill(normalise(raw)).toFixed(4)); }\nexport function displayVersion() { return [LABEL, PREFIX, PRECISION].join(\"-\"); }\n"
+      },
+      "mutations": [
+        {
+          "file": "src/policy.mjs",
+          "old": "units > THRESHOLD ? THRESHOLD + (units - THRESHOLD) * 1.5 : units",
+          "new": "units > THRESHOLD ? units * 1.5 : units",
+          "cause": "src/policy.mjs#bill"
+        }
+      ],
+      "question": "payroll totals violate the conversion from minutes and the contract for overtime applied only above the allowance.",
+      "public": "import { test } from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { payrollTotal, displayVersion } from \"./src/payroll.mjs\";\ntest(\"contract sample 0\",()=> assert.equal(payrollTotal(1515.0),26.875));\ntest(\"display contract\",()=> assert.equal(displayVersion(),\"v2-current-3\"));\n",
+      "regression": "import { test } from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { payrollTotal, displayVersion } from \"./src/payroll.mjs\";\ntest(\"contract sample 0\",()=> assert.equal(payrollTotal(0),0));\ntest(\"contract sample 1\",()=> assert.equal(payrollTotal(1230.0),20.5));\ntest(\"display contract\",()=> assert.equal(displayVersion(),\"v2-current-3\"));\n",
+      "oracle": "import { test } from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { payrollTotal, displayVersion } from \"./src/payroll.mjs\";\ntest(\"contract sample 0\",()=> assert.equal(payrollTotal(66.0),1.1));\ntest(\"contract sample 1\",()=> assert.equal(payrollTotal(1320),22));\ntest(\"contract sample 2\",()=> assert.equal(payrollTotal(1350.0),22.75));\ntest(\"contract sample 3\",()=> assert.equal(payrollTotal(2640),55.0));\ntest(\"display contract\",()=> assert.equal(displayVersion(),\"v2-current-3\"));\n",
+      "initial_public": "import { test } from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { payrollTotal, displayVersion } from \"./src/payroll.mjs\";\ntest(\"contract sample 0\",()=> assert.equal(payrollTotal(1515.0),26.875));\ntest(\"display contract\",()=> assert.equal(displayVersion(),\"v1-old-2\"));\n"
+    },
+    {
+      "id": "challenge-13",
+      "domain": "energy",
+      "mode": "assumption",
+      "unit": "watt-hours",
+      "sources": {
+        "src/settings.mjs": "export const INPUT_SCALE = 1000;\nexport const THRESHOLD = 23;\nexport const RATE = 0.15000000000000002;\nexport const LABEL = \"v1\";\nexport const PREFIX = \"old\";\nexport const PRECISION = 2;\n",
+        "src/units.mjs": "import { INPUT_SCALE } from \"./settings.mjs\";\nexport function normalise(raw) { return raw / INPUT_SCALE; }\n",
+        "src/policy.mjs": "import { THRESHOLD, RATE } from \"./settings.mjs\";\nexport function bill(units) { return units > THRESHOLD ? THRESHOLD + (units - THRESHOLD) * (1 + RATE) : units; }\n",
+        "src/energy.mjs": "import { normalise } from \"./units.mjs\";\nimport { bill } from \"./policy.mjs\";\nimport { LABEL, PREFIX, PRECISION } from \"./settings.mjs\";\nexport function energyTotal(raw) { return Number(bill(normalise(raw)).toFixed(4)); }\nexport function displayVersion() { return [LABEL, PREFIX, PRECISION].join(\"-\"); }\n"
+      },
+      "mutations": [
+        {
+          "file": "src/policy.mjs",
+          "old": "units > THRESHOLD ? THRESHOLD + (units - THRESHOLD) * (1 + RATE) : units",
+          "new": "units > THRESHOLD ? THRESHOLD + (units - THRESHOLD) * (1 - RATE) : units",
+          "cause": "src/policy.mjs#bill"
+        }
+      ],
+      "question": "energy totals violate the conversion from watt-hours and the contract for surcharge only above the included energy.",
+      "public": "import { test } from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { energyTotal, displayVersion } from \"./src/energy.mjs\";\ntest(\"contract sample 0\",()=> assert.equal(energyTotal(26250.0),26.7375));\ntest(\"display contract\",()=> assert.equal(displayVersion(),\"v2-current-3\"));\n",
+      "regression": "import { test } from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { energyTotal, displayVersion } from \"./src/energy.mjs\";\ntest(\"contract sample 0\",()=> assert.equal(energyTotal(0),0));\ntest(\"contract sample 1\",()=> assert.equal(energyTotal(21500.0),21.5));\ntest(\"display contract\",()=> assert.equal(displayVersion(),\"v2-current-3\"));\n",
+      "oracle": "import { test } from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { energyTotal, displayVersion } from \"./src/energy.mjs\";\ntest(\"contract sample 0\",()=> assert.equal(energyTotal(1100.0),1.1));\ntest(\"contract sample 1\",()=> assert.equal(energyTotal(23000),23));\ntest(\"contract sample 2\",()=> assert.equal(energyTotal(23500.0),23.575));\ntest(\"contract sample 3\",()=> assert.equal(energyTotal(46000),49.45));\ntest(\"display contract\",()=> assert.equal(displayVersion(),\"v2-current-3\"));\n",
+      "initial_public": "import { test } from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { energyTotal, displayVersion } from \"./src/energy.mjs\";\ntest(\"contract sample 0\",()=> assert.equal(energyTotal(26250.0),26.7375));\ntest(\"display contract\",()=> assert.equal(displayVersion(),\"v1-old-2\"));\n"
+    },
+    {
+      "id": "challenge-14",
+      "domain": "energy",
+      "mode": "interacting",
+      "unit": "watt-hours",
+      "sources": {
+        "src/settings.mjs": "export const INPUT_SCALE = 1000;\nexport const THRESHOLD = 24;\nexport const RATE = 0.2;\nexport const LABEL = \"v1\";\nexport const PREFIX = \"old\";\nexport const PRECISION = 2;\n",
+        "src/units.mjs": "import { INPUT_SCALE } from \"./settings.mjs\";\nexport function normalise(raw) { return raw / INPUT_SCALE; }\n",
+        "src/policy.mjs": "import { THRESHOLD, RATE } from \"./settings.mjs\";\nexport function bill(units) { return units > THRESHOLD ? THRESHOLD + (units - THRESHOLD) * (1 + RATE) : units; }\n",
+        "src/energy.mjs": "import { normalise } from \"./units.mjs\";\nimport { bill } from \"./policy.mjs\";\nimport { LABEL, PREFIX, PRECISION } from \"./settings.mjs\";\nexport function energyTotal(raw) { return Number(bill(normalise(raw)).toFixed(4)); }\nexport function displayVersion() { return [LABEL, PREFIX, PRECISION].join(\"-\"); }\n"
+      },
+      "mutations": [
+        {
+          "file": "src/policy.mjs",
+          "old": "units > THRESHOLD ? THRESHOLD + (units - THRESHOLD) * (1 + RATE) : units",
+          "new": "units > THRESHOLD ? THRESHOLD + (units - THRESHOLD) * (1 - RATE) : units",
+          "cause": "src/policy.mjs#bill"
+        }
+      ],
+      "question": "energy totals violate the conversion from watt-hours and the contract for surcharge only above the included energy.",
+      "public": "import { test } from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { energyTotal, displayVersion } from \"./src/energy.mjs\";\ntest(\"contract sample 0\",()=> assert.equal(energyTotal(27250.0),27.9));\ntest(\"display contract\",()=> assert.equal(displayVersion(),\"v2-current-3\"));\n",
+      "regression": "import { test } from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { energyTotal, displayVersion } from \"./src/energy.mjs\";\ntest(\"contract sample 0\",()=> assert.equal(energyTotal(0),0));\ntest(\"contract sample 1\",()=> assert.equal(energyTotal(22500.0),22.5));\ntest(\"display contract\",()=> assert.equal(displayVersion(),\"v2-current-3\"));\n",
+      "oracle": "import { test } from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { energyTotal, displayVersion } from \"./src/energy.mjs\";\ntest(\"contract sample 0\",()=> assert.equal(energyTotal(1100.0),1.1));\ntest(\"contract sample 1\",()=> assert.equal(energyTotal(24000),24));\ntest(\"contract sample 2\",()=> assert.equal(energyTotal(24500.0),24.6));\ntest(\"contract sample 3\",()=> assert.equal(energyTotal(48000),52.8));\ntest(\"display contract\",()=> assert.equal(displayVersion(),\"v2-current-3\"));\n",
+      "initial_public": "import { test } from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { energyTotal, displayVersion } from \"./src/energy.mjs\";\ntest(\"contract sample 0\",()=> assert.equal(energyTotal(27250.0),27.9));\ntest(\"display contract\",()=> assert.equal(displayVersion(),\"v1-old-2\"));\n"
+    },
+    {
+      "id": "challenge-15",
+      "domain": "energy",
+      "mode": "no-history",
+      "unit": "watt-hours",
+      "sources": {
+        "src/settings.mjs": "export const INPUT_SCALE = 1000;\nexport const THRESHOLD = 25;\nexport const RATE = 0.1;\nexport const LABEL = \"v1\";\nexport const PREFIX = \"old\";\nexport const PRECISION = 2;\n",
+        "src/units.mjs": "import { INPUT_SCALE } from \"./settings.mjs\";\nexport function normalise(raw) { return raw / INPUT_SCALE; }\n",
+        "src/policy.mjs": "import { THRESHOLD, RATE } from \"./settings.mjs\";\nexport function bill(units) { return units > THRESHOLD ? THRESHOLD + (units - THRESHOLD) * (1 + RATE) : units; }\n",
+        "src/energy.mjs": "import { normalise } from \"./units.mjs\";\nimport { bill } from \"./policy.mjs\";\nimport { LABEL, PREFIX, PRECISION } from \"./settings.mjs\";\nexport function energyTotal(raw) { return Number(bill(normalise(raw)).toFixed(4)); }\nexport function displayVersion() { return [LABEL, PREFIX, PRECISION].join(\"-\"); }\n"
+      },
+      "mutations": [
+        {
+          "file": "src/policy.mjs",
+          "old": "units > THRESHOLD ? THRESHOLD + (units - THRESHOLD) * (1 + RATE) : units",
+          "new": "units > THRESHOLD ? THRESHOLD + (units - THRESHOLD) * (1 - RATE) : units",
+          "cause": "src/policy.mjs#bill"
+        }
+      ],
+      "question": "energy totals violate the conversion from watt-hours and the contract for surcharge only above the included energy.",
+      "public": "import { test } from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { energyTotal, displayVersion } from \"./src/energy.mjs\";\ntest(\"contract sample 0\",()=> assert.equal(energyTotal(28250.0),28.575));\ntest(\"display contract\",()=> assert.equal(displayVersion(),\"v2-current-3\"));\n",
+      "regression": "import { test } from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { energyTotal, displayVersion } from \"./src/energy.mjs\";\ntest(\"contract sample 0\",()=> assert.equal(energyTotal(0),0));\ntest(\"contract sample 1\",()=> assert.equal(energyTotal(23500.0),23.5));\ntest(\"display contract\",()=> assert.equal(displayVersion(),\"v2-current-3\"));\n",
+      "oracle": "import { test } from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { energyTotal, displayVersion } from \"./src/energy.mjs\";\ntest(\"contract sample 0\",()=> assert.equal(energyTotal(1100.0),1.1));\ntest(\"contract sample 1\",()=> assert.equal(energyTotal(25000),25));\ntest(\"contract sample 2\",()=> assert.equal(energyTotal(25500.0),25.55));\ntest(\"contract sample 3\",()=> assert.equal(energyTotal(50000),52.5));\ntest(\"display contract\",()=> assert.equal(displayVersion(),\"v2-current-3\"));\n",
+      "initial_public": "import { test } from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { energyTotal, displayVersion } from \"./src/energy.mjs\";\ntest(\"contract sample 0\",()=> assert.equal(energyTotal(28250.0),28.575));\ntest(\"display contract\",()=> assert.equal(displayVersion(),\"v1-old-2\"));\n"
+    },
+    {
+      "id": "challenge-16",
+      "domain": "network",
+      "mode": "assumption",
+      "unit": "bytes",
+      "sources": {
+        "src/settings.mjs": "export const INPUT_SCALE = 1024;\nexport const THRESHOLD = 26;\nexport const RATE = 0.15000000000000002;\nexport const LABEL = \"v1\";\nexport const PREFIX = \"old\";\nexport const PRECISION = 2;\n",
+        "src/units.mjs": "import { INPUT_SCALE } from \"./settings.mjs\";\nexport function normalise(raw) { return raw / INPUT_SCALE; }\n",
+        "src/policy.mjs": "import { THRESHOLD, RATE } from \"./settings.mjs\";\nexport function bill(units) { return Math.ceil(units / THRESHOLD); }\n",
+        "src/network.mjs": "import { normalise } from \"./units.mjs\";\nimport { bill } from \"./policy.mjs\";\nimport { LABEL, PREFIX, PRECISION } from \"./settings.mjs\";\nexport function networkTotal(raw) { return Number(bill(normalise(raw)).toFixed(4)); }\nexport function displayVersion() { return [LABEL, PREFIX, PRECISION].join(\"-\"); }\n"
+      },
+      "mutations": [
+        {
+          "file": "src/policy.mjs",
+          "old": "Math.ceil(units / THRESHOLD)",
+          "new": "Math.floor(units / THRESHOLD)",
+          "cause": "src/policy.mjs#bill"
+        }
+      ],
+      "question": "network totals violate the conversion from bytes and the contract for charging for each started data block.",
+      "public": "import { test } from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { networkTotal, displayVersion } from \"./src/network.mjs\";\ntest(\"contract sample 0\",()=> assert.equal(networkTotal(29952.0),2));\ntest(\"display contract\",()=> assert.equal(displayVersion(),\"v2-current-3\"));\n",
+      "regression": "import { test } from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { networkTotal, displayVersion } from \"./src/network.mjs\";\ntest(\"contract sample 0\",()=> assert.equal(networkTotal(0),0));\ntest(\"contract sample 1\",()=> assert.equal(networkTotal(25088.0),1));\ntest(\"display contract\",()=> assert.equal(displayVersion(),\"v2-current-3\"));\n",
+      "oracle": "import { test } from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { networkTotal, displayVersion } from \"./src/network.mjs\";\ntest(\"contract sample 0\",()=> assert.equal(networkTotal(1126.4),1));\ntest(\"contract sample 1\",()=> assert.equal(networkTotal(26624),1));\ntest(\"contract sample 2\",()=> assert.equal(networkTotal(27136.0),2));\ntest(\"contract sample 3\",()=> assert.equal(networkTotal(53248),2));\ntest(\"display contract\",()=> assert.equal(displayVersion(),\"v2-current-3\"));\n",
+      "initial_public": "import { test } from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { networkTotal, displayVersion } from \"./src/network.mjs\";\ntest(\"contract sample 0\",()=> assert.equal(networkTotal(29952.0),2));\ntest(\"display contract\",()=> assert.equal(displayVersion(),\"v1-old-2\"));\n"
+    },
+    {
+      "id": "challenge-17",
+      "domain": "network",
+      "mode": "interacting",
+      "unit": "bytes",
+      "sources": {
+        "src/settings.mjs": "export const INPUT_SCALE = 1024;\nexport const THRESHOLD = 27;\nexport const RATE = 0.2;\nexport const LABEL = \"v1\";\nexport const PREFIX = \"old\";\nexport const PRECISION = 2;\n",
+        "src/units.mjs": "import { INPUT_SCALE } from \"./settings.mjs\";\nexport function normalise(raw) { return raw / INPUT_SCALE; }\n",
+        "src/policy.mjs": "import { THRESHOLD, RATE } from \"./settings.mjs\";\nexport function bill(units) { return Math.ceil(units / THRESHOLD); }\n",
+        "src/network.mjs": "import { normalise } from \"./units.mjs\";\nimport { bill } from \"./policy.mjs\";\nimport { LABEL, PREFIX, PRECISION } from \"./settings.mjs\";\nexport function networkTotal(raw) { return Number(bill(normalise(raw)).toFixed(4)); }\nexport function displayVersion() { return [LABEL, PREFIX, PRECISION].join(\"-\"); }\n"
+      },
+      "mutations": [
+        {
+          "file": "src/policy.mjs",
+          "old": "Math.ceil(units / THRESHOLD)",
+          "new": "Math.floor(units / THRESHOLD)",
+          "cause": "src/policy.mjs#bill"
+        }
+      ],
+      "question": "network totals violate the conversion from bytes and the contract for charging for each started data block.",
+      "public": "import { test } from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { networkTotal, displayVersion } from \"./src/network.mjs\";\ntest(\"contract sample 0\",()=> assert.equal(networkTotal(30976.0),2));\ntest(\"display contract\",()=> assert.equal(displayVersion(),\"v2-current-3\"));\n",
+      "regression": "import { test } from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { networkTotal, displayVersion } from \"./src/network.mjs\";\ntest(\"contract sample 0\",()=> assert.equal(networkTotal(0),0));\ntest(\"contract sample 1\",()=> assert.equal(networkTotal(26112.0),1));\ntest(\"display contract\",()=> assert.equal(displayVersion(),\"v2-current-3\"));\n",
+      "oracle": "import { test } from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { networkTotal, displayVersion } from \"./src/network.mjs\";\ntest(\"contract sample 0\",()=> assert.equal(networkTotal(1126.4),1));\ntest(\"contract sample 1\",()=> assert.equal(networkTotal(27648),1));\ntest(\"contract sample 2\",()=> assert.equal(networkTotal(28160.0),2));\ntest(\"contract sample 3\",()=> assert.equal(networkTotal(55296),2));\ntest(\"display contract\",()=> assert.equal(displayVersion(),\"v2-current-3\"));\n",
+      "initial_public": "import { test } from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { networkTotal, displayVersion } from \"./src/network.mjs\";\ntest(\"contract sample 0\",()=> assert.equal(networkTotal(30976.0),2));\ntest(\"display contract\",()=> assert.equal(displayVersion(),\"v1-old-2\"));\n"
+    },
+    {
+      "id": "challenge-18",
+      "domain": "network",
+      "mode": "no-history",
+      "unit": "bytes",
+      "sources": {
+        "src/settings.mjs": "export const INPUT_SCALE = 1024;\nexport const THRESHOLD = 28;\nexport const RATE = 0.1;\nexport const LABEL = \"v1\";\nexport const PREFIX = \"old\";\nexport const PRECISION = 2;\n",
+        "src/units.mjs": "import { INPUT_SCALE } from \"./settings.mjs\";\nexport function normalise(raw) { return raw / INPUT_SCALE; }\n",
+        "src/policy.mjs": "import { THRESHOLD, RATE } from \"./settings.mjs\";\nexport function bill(units) { return Math.ceil(units / THRESHOLD); }\n",
+        "src/network.mjs": "import { normalise } from \"./units.mjs\";\nimport { bill } from \"./policy.mjs\";\nimport { LABEL, PREFIX, PRECISION } from \"./settings.mjs\";\nexport function networkTotal(raw) { return Number(bill(normalise(raw)).toFixed(4)); }\nexport function displayVersion() { return [LABEL, PREFIX, PRECISION].join(\"-\"); }\n"
+      },
+      "mutations": [
+        {
+          "file": "src/policy.mjs",
+          "old": "Math.ceil(units / THRESHOLD)",
+          "new": "Math.floor(units / THRESHOLD)",
+          "cause": "src/policy.mjs#bill"
+        }
+      ],
+      "question": "network totals violate the conversion from bytes and the contract for charging for each started data block.",
+      "public": "import { test } from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { networkTotal, displayVersion } from \"./src/network.mjs\";\ntest(\"contract sample 0\",()=> assert.equal(networkTotal(32000.0),2));\ntest(\"display contract\",()=> assert.equal(displayVersion(),\"v2-current-3\"));\n",
+      "regression": "import { test } from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { networkTotal, displayVersion } from \"./src/network.mjs\";\ntest(\"contract sample 0\",()=> assert.equal(networkTotal(0),0));\ntest(\"contract sample 1\",()=> assert.equal(networkTotal(27136.0),1));\ntest(\"display contract\",()=> assert.equal(displayVersion(),\"v2-current-3\"));\n",
+      "oracle": "import { test } from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { networkTotal, displayVersion } from \"./src/network.mjs\";\ntest(\"contract sample 0\",()=> assert.equal(networkTotal(1126.4),1));\ntest(\"contract sample 1\",()=> assert.equal(networkTotal(28672),1));\ntest(\"contract sample 2\",()=> assert.equal(networkTotal(29184.0),2));\ntest(\"contract sample 3\",()=> assert.equal(networkTotal(57344),2));\ntest(\"display contract\",()=> assert.equal(displayVersion(),\"v2-current-3\"));\n",
+      "initial_public": "import { test } from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { networkTotal, displayVersion } from \"./src/network.mjs\";\ntest(\"contract sample 0\",()=> assert.equal(networkTotal(32000.0),2));\ntest(\"display contract\",()=> assert.equal(displayVersion(),\"v1-old-2\"));\n"
+    },
+    {
+      "id": "challenge-19",
+      "domain": "subscription",
+      "mode": "assumption",
+      "unit": "hours",
+      "sources": {
+        "src/settings.mjs": "export const INPUT_SCALE = 24;\nexport const THRESHOLD = 29;\nexport const RATE = 0.15000000000000002;\nexport const LABEL = \"v1\";\nexport const PREFIX = \"old\";\nexport const PRECISION = 2;\n",
+        "src/units.mjs": "import { INPUT_SCALE } from \"./settings.mjs\";\nexport function normalise(raw) { return raw / INPUT_SCALE; }\n",
+        "src/policy.mjs": "import { THRESHOLD, RATE } from \"./settings.mjs\";\nexport function bill(units) { return Math.max(0, units - THRESHOLD); }\n",
+        "src/subscription.mjs": "import { normalise } from \"./units.mjs\";\nimport { bill } from \"./policy.mjs\";\nimport { LABEL, PREFIX, PRECISION } from \"./settings.mjs\";\nexport function subscriptionTotal(raw) { return Number(bill(normalise(raw)).toFixed(4)); }\nexport function displayVersion() { return [LABEL, PREFIX, PRECISION].join(\"-\"); }\n"
+      },
+      "mutations": [
+        {
+          "file": "src/policy.mjs",
+          "old": "Math.max(0, units - THRESHOLD)",
+          "new": "units - THRESHOLD",
+          "cause": "src/policy.mjs#bill"
+        }
+      ],
+      "question": "subscription totals violate the conversion from hours and the contract for subtracting the included allowance without negative bills.",
+      "public": "import { test } from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { subscriptionTotal, displayVersion } from \"./src/subscription.mjs\";\ntest(\"contract sample 0\",()=> assert.equal(subscriptionTotal(618.0),0));\ntest(\"display contract\",()=> assert.equal(displayVersion(),\"v2-current-3\"));\n",
+      "regression": "import { test } from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { subscriptionTotal, displayVersion } from \"./src/subscription.mjs\";\ntest(\"contract sample 0\",()=> assert.equal(subscriptionTotal(0),0));\ntest(\"contract sample 1\",()=> assert.equal(subscriptionTotal(660.0),0));\ntest(\"display contract\",()=> assert.equal(displayVersion(),\"v2-current-3\"));\n",
+      "oracle": "import { test } from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { subscriptionTotal, displayVersion } from \"./src/subscription.mjs\";\ntest(\"contract sample 0\",()=> assert.equal(subscriptionTotal(26.400000000000002),0));\ntest(\"contract sample 1\",()=> assert.equal(subscriptionTotal(696),0));\ntest(\"contract sample 2\",()=> assert.equal(subscriptionTotal(708.0),0.5));\ntest(\"contract sample 3\",()=> assert.equal(subscriptionTotal(1392),29));\ntest(\"display contract\",()=> assert.equal(displayVersion(),\"v2-current-3\"));\n",
+      "initial_public": "import { test } from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { subscriptionTotal, displayVersion } from \"./src/subscription.mjs\";\ntest(\"contract sample 0\",()=> assert.equal(subscriptionTotal(618.0),0));\ntest(\"display contract\",()=> assert.equal(displayVersion(),\"v1-old-2\"));\n"
+    },
+    {
+      "id": "challenge-20",
+      "domain": "subscription",
+      "mode": "interacting",
+      "unit": "hours",
+      "sources": {
+        "src/settings.mjs": "export const INPUT_SCALE = 24;\nexport const THRESHOLD = 30;\nexport const RATE = 0.2;\nexport const LABEL = \"v1\";\nexport const PREFIX = \"old\";\nexport const PRECISION = 2;\n",
+        "src/units.mjs": "import { INPUT_SCALE } from \"./settings.mjs\";\nexport function normalise(raw) { return raw / INPUT_SCALE; }\n",
+        "src/policy.mjs": "import { THRESHOLD, RATE } from \"./settings.mjs\";\nexport function bill(units) { return Math.max(0, units - THRESHOLD); }\n",
+        "src/subscription.mjs": "import { normalise } from \"./units.mjs\";\nimport { bill } from \"./policy.mjs\";\nimport { LABEL, PREFIX, PRECISION } from \"./settings.mjs\";\nexport function subscriptionTotal(raw) { return Number(bill(normalise(raw)).toFixed(4)); }\nexport function displayVersion() { return [LABEL, PREFIX, PRECISION].join(\"-\"); }\n"
+      },
+      "mutations": [
+        {
+          "file": "src/policy.mjs",
+          "old": "Math.max(0, units - THRESHOLD)",
+          "new": "units - THRESHOLD",
+          "cause": "src/policy.mjs#bill"
+        }
+      ],
+      "question": "subscription totals violate the conversion from hours and the contract for subtracting the included allowance without negative bills.",
+      "public": "import { test } from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { subscriptionTotal, displayVersion } from \"./src/subscription.mjs\";\ntest(\"contract sample 0\",()=> assert.equal(subscriptionTotal(642.0),0));\ntest(\"display contract\",()=> assert.equal(displayVersion(),\"v2-current-3\"));\n",
+      "regression": "import { test } from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { subscriptionTotal, displayVersion } from \"./src/subscription.mjs\";\ntest(\"contract sample 0\",()=> assert.equal(subscriptionTotal(0),0));\ntest(\"contract sample 1\",()=> assert.equal(subscriptionTotal(684.0),0));\ntest(\"display contract\",()=> assert.equal(displayVersion(),\"v2-current-3\"));\n",
+      "oracle": "import { test } from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { subscriptionTotal, displayVersion } from \"./src/subscription.mjs\";\ntest(\"contract sample 0\",()=> assert.equal(subscriptionTotal(26.400000000000002),0));\ntest(\"contract sample 1\",()=> assert.equal(subscriptionTotal(720),0));\ntest(\"contract sample 2\",()=> assert.equal(subscriptionTotal(732.0),0.5));\ntest(\"contract sample 3\",()=> assert.equal(subscriptionTotal(1440),30));\ntest(\"display contract\",()=> assert.equal(displayVersion(),\"v2-current-3\"));\n",
+      "initial_public": "import { test } from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { subscriptionTotal, displayVersion } from \"./src/subscription.mjs\";\ntest(\"contract sample 0\",()=> assert.equal(subscriptionTotal(642.0),0));\ntest(\"display contract\",()=> assert.equal(displayVersion(),\"v1-old-2\"));\n"
+    },
+    {
+      "id": "challenge-21",
+      "domain": "subscription",
+      "mode": "no-history",
+      "unit": "hours",
+      "sources": {
+        "src/settings.mjs": "export const INPUT_SCALE = 24;\nexport const THRESHOLD = 31;\nexport const RATE = 0.1;\nexport const LABEL = \"v1\";\nexport const PREFIX = \"old\";\nexport const PRECISION = 2;\n",
+        "src/units.mjs": "import { INPUT_SCALE } from \"./settings.mjs\";\nexport function normalise(raw) { return raw / INPUT_SCALE; }\n",
+        "src/policy.mjs": "import { THRESHOLD, RATE } from \"./settings.mjs\";\nexport function bill(units) { return Math.max(0, units - THRESHOLD); }\n",
+        "src/subscription.mjs": "import { normalise } from \"./units.mjs\";\nimport { bill } from \"./policy.mjs\";\nimport { LABEL, PREFIX, PRECISION } from \"./settings.mjs\";\nexport function subscriptionTotal(raw) { return Number(bill(normalise(raw)).toFixed(4)); }\nexport function displayVersion() { return [LABEL, PREFIX, PRECISION].join(\"-\"); }\n"
+      },
+      "mutations": [
+        {
+          "file": "src/policy.mjs",
+          "old": "Math.max(0, units - THRESHOLD)",
+          "new": "units - THRESHOLD",
+          "cause": "src/policy.mjs#bill"
+        }
+      ],
+      "question": "subscription totals violate the conversion from hours and the contract for subtracting the included allowance without negative bills.",
+      "public": "import { test } from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { subscriptionTotal, displayVersion } from \"./src/subscription.mjs\";\ntest(\"contract sample 0\",()=> assert.equal(subscriptionTotal(666.0),0));\ntest(\"display contract\",()=> assert.equal(displayVersion(),\"v2-current-3\"));\n",
+      "regression": "import { test } from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { subscriptionTotal, displayVersion } from \"./src/subscription.mjs\";\ntest(\"contract sample 0\",()=> assert.equal(subscriptionTotal(0),0));\ntest(\"contract sample 1\",()=> assert.equal(subscriptionTotal(708.0),0));\ntest(\"display contract\",()=> assert.equal(displayVersion(),\"v2-current-3\"));\n",
+      "oracle": "import { test } from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { subscriptionTotal, displayVersion } from \"./src/subscription.mjs\";\ntest(\"contract sample 0\",()=> assert.equal(subscriptionTotal(26.400000000000002),0));\ntest(\"contract sample 1\",()=> assert.equal(subscriptionTotal(744),0));\ntest(\"contract sample 2\",()=> assert.equal(subscriptionTotal(756.0),0.5));\ntest(\"contract sample 3\",()=> assert.equal(subscriptionTotal(1488),31));\ntest(\"display contract\",()=> assert.equal(displayVersion(),\"v2-current-3\"));\n",
+      "initial_public": "import { test } from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { subscriptionTotal, displayVersion } from \"./src/subscription.mjs\";\ntest(\"contract sample 0\",()=> assert.equal(subscriptionTotal(666.0),0));\ntest(\"display contract\",()=> assert.equal(displayVersion(),\"v1-old-2\"));\n"
+    },
+    {
+      "id": "challenge-22",
+      "domain": "distance",
+      "mode": "assumption",
+      "unit": "metres",
+      "sources": {
+        "src/settings.mjs": "export const INPUT_SCALE = 1000;\nexport const THRESHOLD = 32;\nexport const RATE = 0.15000000000000002;\nexport const LABEL = \"v1\";\nexport const PREFIX = \"old\";\nexport const PRECISION = 2;\n",
+        "src/units.mjs": "import { INPUT_SCALE } from \"./settings.mjs\";\nexport function normalise(raw) { return raw / INPUT_SCALE; }\n",
+        "src/policy.mjs": "import { THRESHOLD, RATE } from \"./settings.mjs\";\nexport function bill(units) { return units >= THRESHOLD ? units * (1 - RATE) : units; }\n",
+        "src/distance.mjs": "import { normalise } from \"./units.mjs\";\nimport { bill } from \"./policy.mjs\";\nimport { LABEL, PREFIX, PRECISION } from \"./settings.mjs\";\nexport function distanceTotal(raw) { return Number(bill(normalise(raw)).toFixed(4)); }\nexport function displayVersion() { return [LABEL, PREFIX, PRECISION].join(\"-\"); }\n"
+      },
+      "mutations": [
+        {
+          "file": "src/policy.mjs",
+          "old": "units >= THRESHOLD ? units * (1 - RATE) : units",
+          "new": "units * (1 - RATE)",
+          "cause": "src/policy.mjs#bill"
+        }
+      ],
+      "question": "distance totals violate the conversion from metres and the contract for discount eligibility after distance conversion.",
+      "public": "import { test } from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { distanceTotal, displayVersion } from \"./src/distance.mjs\";\ntest(\"contract sample 0\",()=> assert.equal(distanceTotal(28750.0),28.75));\ntest(\"display contract\",()=> assert.equal(displayVersion(),\"v2-current-3\"));\n",
+      "regression": "import { test } from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { distanceTotal, displayVersion } from \"./src/distance.mjs\";\ntest(\"contract sample 0\",()=> assert.equal(distanceTotal(0),0));\ntest(\"contract sample 1\",()=> assert.equal(distanceTotal(30500.0),30.5));\ntest(\"display contract\",()=> assert.equal(displayVersion(),\"v2-current-3\"));\n",
+      "oracle": "import { test } from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { distanceTotal, displayVersion } from \"./src/distance.mjs\";\ntest(\"contract sample 0\",()=> assert.equal(distanceTotal(1100.0),1.1));\ntest(\"contract sample 1\",()=> assert.equal(distanceTotal(32000),27.2));\ntest(\"contract sample 2\",()=> assert.equal(distanceTotal(32500.0),27.625));\ntest(\"contract sample 3\",()=> assert.equal(distanceTotal(64000),54.4));\ntest(\"display contract\",()=> assert.equal(displayVersion(),\"v2-current-3\"));\n",
+      "initial_public": "import { test } from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { distanceTotal, displayVersion } from \"./src/distance.mjs\";\ntest(\"contract sample 0\",()=> assert.equal(distanceTotal(28750.0),28.75));\ntest(\"display contract\",()=> assert.equal(displayVersion(),\"v1-old-2\"));\n"
+    },
+    {
+      "id": "challenge-23",
+      "domain": "distance",
+      "mode": "interacting",
+      "unit": "metres",
+      "sources": {
+        "src/settings.mjs": "export const INPUT_SCALE = 1000;\nexport const THRESHOLD = 33;\nexport const RATE = 0.2;\nexport const LABEL = \"v1\";\nexport const PREFIX = \"old\";\nexport const PRECISION = 2;\n",
+        "src/units.mjs": "import { INPUT_SCALE } from \"./settings.mjs\";\nexport function normalise(raw) { return raw / INPUT_SCALE; }\n",
+        "src/policy.mjs": "import { THRESHOLD, RATE } from \"./settings.mjs\";\nexport function bill(units) { return units >= THRESHOLD ? units * (1 - RATE) : units; }\n",
+        "src/distance.mjs": "import { normalise } from \"./units.mjs\";\nimport { bill } from \"./policy.mjs\";\nimport { LABEL, PREFIX, PRECISION } from \"./settings.mjs\";\nexport function distanceTotal(raw) { return Number(bill(normalise(raw)).toFixed(4)); }\nexport function displayVersion() { return [LABEL, PREFIX, PRECISION].join(\"-\"); }\n"
+      },
+      "mutations": [
+        {
+          "file": "src/policy.mjs",
+          "old": "units >= THRESHOLD ? units * (1 - RATE) : units",
+          "new": "units * (1 - RATE)",
+          "cause": "src/policy.mjs#bill"
+        }
+      ],
+      "question": "distance totals violate the conversion from metres and the contract for discount eligibility after distance conversion.",
+      "public": "import { test } from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { distanceTotal, displayVersion } from \"./src/distance.mjs\";\ntest(\"contract sample 0\",()=> assert.equal(distanceTotal(29750.0),29.75));\ntest(\"display contract\",()=> assert.equal(displayVersion(),\"v2-current-3\"));\n",
+      "regression": "import { test } from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { distanceTotal, displayVersion } from \"./src/distance.mjs\";\ntest(\"contract sample 0\",()=> assert.equal(distanceTotal(0),0));\ntest(\"contract sample 1\",()=> assert.equal(distanceTotal(31500.0),31.5));\ntest(\"display contract\",()=> assert.equal(displayVersion(),\"v2-current-3\"));\n",
+      "oracle": "import { test } from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { distanceTotal, displayVersion } from \"./src/distance.mjs\";\ntest(\"contract sample 0\",()=> assert.equal(distanceTotal(1100.0),1.1));\ntest(\"contract sample 1\",()=> assert.equal(distanceTotal(33000),26.4));\ntest(\"contract sample 2\",()=> assert.equal(distanceTotal(33500.0),26.8));\ntest(\"contract sample 3\",()=> assert.equal(distanceTotal(66000),52.8));\ntest(\"display contract\",()=> assert.equal(displayVersion(),\"v2-current-3\"));\n",
+      "initial_public": "import { test } from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { distanceTotal, displayVersion } from \"./src/distance.mjs\";\ntest(\"contract sample 0\",()=> assert.equal(distanceTotal(29750.0),29.75));\ntest(\"display contract\",()=> assert.equal(displayVersion(),\"v1-old-2\"));\n"
+    },
+    {
+      "id": "challenge-24",
+      "domain": "distance",
+      "mode": "no-history",
+      "unit": "metres",
+      "sources": {
+        "src/settings.mjs": "export const INPUT_SCALE = 1000;\nexport const THRESHOLD = 34;\nexport const RATE = 0.1;\nexport const LABEL = \"v1\";\nexport const PREFIX = \"old\";\nexport const PRECISION = 2;\n",
+        "src/units.mjs": "import { INPUT_SCALE } from \"./settings.mjs\";\nexport function normalise(raw) { return raw / INPUT_SCALE; }\n",
+        "src/policy.mjs": "import { THRESHOLD, RATE } from \"./settings.mjs\";\nexport function bill(units) { return units >= THRESHOLD ? units * (1 - RATE) : units; }\n",
+        "src/distance.mjs": "import { normalise } from \"./units.mjs\";\nimport { bill } from \"./policy.mjs\";\nimport { LABEL, PREFIX, PRECISION } from \"./settings.mjs\";\nexport function distanceTotal(raw) { return Number(bill(normalise(raw)).toFixed(4)); }\nexport function displayVersion() { return [LABEL, PREFIX, PRECISION].join(\"-\"); }\n"
+      },
+      "mutations": [
+        {
+          "file": "src/policy.mjs",
+          "old": "units >= THRESHOLD ? units * (1 - RATE) : units",
+          "new": "units * (1 - RATE)",
+          "cause": "src/policy.mjs#bill"
+        }
+      ],
+      "question": "distance totals violate the conversion from metres and the contract for discount eligibility after distance conversion.",
+      "public": "import { test } from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { distanceTotal, displayVersion } from \"./src/distance.mjs\";\ntest(\"contract sample 0\",()=> assert.equal(distanceTotal(30750.0),30.75));\ntest(\"display contract\",()=> assert.equal(displayVersion(),\"v2-current-3\"));\n",
+      "regression": "import { test } from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { distanceTotal, displayVersion } from \"./src/distance.mjs\";\ntest(\"contract sample 0\",()=> assert.equal(distanceTotal(0),0));\ntest(\"contract sample 1\",()=> assert.equal(distanceTotal(32500.0),32.5));\ntest(\"display contract\",()=> assert.equal(displayVersion(),\"v2-current-3\"));\n",
+      "oracle": "import { test } from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { distanceTotal, displayVersion } from \"./src/distance.mjs\";\ntest(\"contract sample 0\",()=> assert.equal(distanceTotal(1100.0),1.1));\ntest(\"contract sample 1\",()=> assert.equal(distanceTotal(34000),30.6));\ntest(\"contract sample 2\",()=> assert.equal(distanceTotal(34500.0),31.05));\ntest(\"contract sample 3\",()=> assert.equal(distanceTotal(68000),61.2));\ntest(\"display contract\",()=> assert.equal(displayVersion(),\"v2-current-3\"));\n",
+      "initial_public": "import { test } from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { distanceTotal, displayVersion } from \"./src/distance.mjs\";\ntest(\"contract sample 0\",()=> assert.equal(distanceTotal(30750.0),30.75));\ntest(\"display contract\",()=> assert.equal(displayVersion(),\"v1-old-2\"));\n"
+    }
+  ]
+}

@@ -289,9 +289,7 @@ def _static_import(
             line=line,
             owner=path,
         )
-    named = [
-        child for child in find_all(clause, "import_specifier") if _encloses(clause, child)
-    ]
+    named = [child for child in find_all(clause, "import_specifier") if _encloses(clause, child)]
     if named:
         return ImportRef(
             specifier=specifier,
@@ -433,15 +431,18 @@ def _flows(parsed: ParsedFile) -> tuple[FlowRef, ...]:
         if arguments is None:
             continue
         for child in arguments.named_children:
-            if child.type != "identifier":
-                continue
-            refs.append(
-                FlowRef(
-                    source_name=text_of(child, parsed.source),
-                    target_name=target,
-                    line=line_of(child),
+            source_name = _flow_source(child, parsed.source)
+            if source_name is not None:
+                refs.append(
+                    FlowRef(source_name=source_name, target_name=target, line=line_of(child))
                 )
-            )
+            if child.type in {"array", "object"}:
+                for producer in find_all(child, "call_expression"):
+                    name = _flow_source(producer, parsed.source)
+                    if name is not None:
+                        refs.append(
+                            FlowRef(source_name=name, target_name=target, line=line_of(producer))
+                        )
     for declarator in find_all(parsed.root, "variable_declarator"):
         name = field_text(declarator, "name", parsed.source)
         value = declarator.child_by_field_name("value")

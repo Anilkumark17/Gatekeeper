@@ -55,7 +55,36 @@ def main(argv: list[str] | None = None) -> int:
     add_diagnosis_command(commands)
     add_benchmark_command(commands)
 
+    repair = commands.add_parser("repair", help="return regression-verified repairs directly")
+    repair.add_argument("--root", type=Path, required=True)
+    repair.add_argument("--question", required=True)
+    repair.add_argument("--baseline", type=Path)
+    repair.add_argument("--strategy", choices=["git", "retrieval", "graph"], default="graph")
+    repair.add_argument("--out", type=Path, default=Path("repair.json"))
+    repair.add_argument("--agent-model")
+    repair.add_argument("--effort", default="medium")
+    repair.add_argument("--timeout", type=int, default=180)
+    challenge = commands.add_parser("challenge", help="repeat frozen repair challenges")
+    challenge.add_argument("--suite", type=Path, default=Path("benchmarks/challenge/suite.json"))
+    challenge.add_argument("--out", type=Path, required=True)
+    challenge.add_argument("--repeats", type=int, default=3)
+    challenge.add_argument("--seed", type=int, default=71)
+    challenge.add_argument("--agent-model", required=True)
+    challenge.add_argument("--effort", default="medium")
+    challenge.add_argument("--timeout", type=int, default=180)
     args = parser.parse_args(argv)
+    if args.command == "challenge":
+        from gatekeeper_graph.challenge import run
+
+        return run(args)
+    if args.command == "repair":
+        from gatekeeper_graph.repair import command
+
+        try:
+            return command(args)
+        except (OSError, ValueError) as exc:
+            print(str(exc), file=sys.stderr)
+            return 2
     if args.command == "benchmark":
         try:
             return run_benchmark(args)
