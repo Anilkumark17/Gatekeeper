@@ -48,7 +48,12 @@ _FIELDS = ("name", "literal", "summary", "path")
 _WEIGHTS = {"name": 3.0, "literal": 2.0, "summary": 1.0, "path": 0.5}
 _K1 = 1.2
 _B = 0.75
-_SYMBOL_KINDS = frozenset(NodeKind) - {NodeKind.FILE, NodeKind.EXTERNAL, NodeKind.MODULE}
+_SYMBOL_KINDS = frozenset(NodeKind) - {
+    NodeKind.FILE,
+    NodeKind.EXTERNAL,
+    NodeKind.MODULE,
+    NodeKind.CONTRACT,
+}
 
 
 class Hit(BaseModel):

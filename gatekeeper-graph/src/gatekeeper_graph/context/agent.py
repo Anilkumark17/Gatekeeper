@@ -31,7 +31,12 @@ from gatekeeper_graph.store import load_graph
 
 logger = logging.getLogger(__name__)
 
-_SYMBOL_KINDS = frozenset(NodeKind) - {NodeKind.FILE, NodeKind.EXTERNAL, NodeKind.MODULE}
+_SYMBOL_KINDS = frozenset(NodeKind) - {
+    NodeKind.FILE,
+    NodeKind.EXTERNAL,
+    NodeKind.MODULE,
+    NodeKind.CONTRACT,
+}
 
 
 def build_context(
@@ -92,6 +97,9 @@ def build_context(
     ranges = _ranges(index, ranked_ids)
     required = {item.node_id for item in selection.anchors}
     required.update(item.node_id for item in ranked if item.role == "symptom")
+    required.update(item.node_id for item in ranked if item.role == "contract")
+    for node_id in list(required):
+        required.update(edge.target for edge in index.outgoing(node_id, [EdgeType.TESTED_BY]))
     overhead = estimate_tokens(analysed.intent.model_dump_json()) + 200
     started = time.perf_counter()
     kept, dropped, used = apply_budget(
@@ -360,4 +368,3 @@ def _unresolved(index: GraphIndex, node_ids: set[str]) -> list[Gap]:
             continue
         gaps.append(Gap(kind="unresolved_edge", detail=f"{edge.source} {edge.raw or ''}"))
     return gaps
-

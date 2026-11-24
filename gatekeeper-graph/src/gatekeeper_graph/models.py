@@ -11,9 +11,10 @@ from pydantic import AliasChoices, BaseModel, ConfigDict, Field, field_validator
 SYMBOL_SEP = "#"
 EXTERNAL_PREFIX = "external:"
 MODULE_PREFIX = "module:"
+CONTRACT_PREFIX = "contract:"
 GRAPH_SCHEMA_VERSION = 2
 
-NodeCategory = Literal["file", "symbol", "external", "module"]
+NodeCategory = Literal["file", "symbol", "external", "module", "contract"]
 
 
 class NodeKind(StrEnum):
@@ -27,6 +28,7 @@ class NodeKind(StrEnum):
     TEST = "test"
     EXTERNAL = "external"
     MODULE = "module"
+    CONTRACT = "contract"
 
 
 class EdgeType(StrEnum):
@@ -42,9 +44,15 @@ class EdgeType(StrEnum):
     UNRESOLVED = "unresolved"
     REFERENCES = "references"
     FLOWS_INTO = "flows_into"
+    GOVERNS = "governs"
 
 
-_SYMBOL_KINDS = frozenset(NodeKind) - {NodeKind.FILE, NodeKind.EXTERNAL, NodeKind.MODULE}
+_SYMBOL_KINDS = frozenset(NodeKind) - {
+    NodeKind.FILE,
+    NodeKind.EXTERNAL,
+    NodeKind.MODULE,
+    NodeKind.CONTRACT,
+}
 
 
 def make_file_id(path: str) -> str:
@@ -85,7 +93,12 @@ def make_module_id(path: str) -> str:
 
 
 def parse_node_id(node_id: str) -> tuple[NodeCategory, str, str | None]:
-    """Split a node id into file, symbol, external, or module parts."""
+    """Split a node id into its category, path or contract name, and symbol name."""
+    if node_id.startswith(CONTRACT_PREFIX):
+        name = node_id[len(CONTRACT_PREFIX) :]
+        if not name or any(char not in "abcdefghijklmnopqrstuvwxyz0123456789-_" for char in name):
+            raise ValueError(f"invalid contract id node_id={node_id!r}")
+        return ("contract", name, None)
     if node_id.startswith(MODULE_PREFIX):
         path = node_id[len(MODULE_PREFIX) :]
         return ("module", make_file_id(path), None)
@@ -155,6 +168,13 @@ class Node(BaseModel):
         category, path, name = parse_node_id(self.id)
         if self.summary_hash is not None and self.summary is None:
             raise ValueError(f"summary_hash requires summary id={self.id}")
+        if self.kind is NodeKind.CONTRACT:
+            if category != "contract" or not self.summary or not self.file or self.hash is None:
+                raise ValueError(f"contract requires statement, file, and hash id={self.id}")
+            make_file_id(self.file)
+            if self.range is not None:
+                raise ValueError(f"contract must not carry a source range id={self.id}")
+            return self
         if self.kind is NodeKind.FILE:
             if category != "file" or self.file != self.id:
                 raise ValueError(f"file node file must equal id id={self.id}")

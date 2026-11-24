@@ -1,0 +1,63 @@
+# GateKeeper project status
+
+**November 24, 2026 · `debug` branch**
+
+GateKeeper can take a bug report, find relevant JS/TS code, rank changed symbols, and check a suggested rollback against a failing test. This works end to end through the CLI on four planted bugs across four fixture apps. The shop now also traces a declared discount contract through the code and a test. The largest remaining commitments are capturing requirements and design decisions, integrating with the planned test runner and editor, and measuring whether GateKeeper improves debugging on a broader benchmark.
+
+## What works today
+
+| Area | Current implementation |
+| --- | --- |
+| Code graph | Local parsers build a deterministic JSON graph of files, symbols, imports, calls, references, and some value flow. Edges carry source locations. The file watcher rebuilds the graph after edits and can reuse summaries based on source hashes. |
+| Context agent | R1 turns a report into structured intent with a rules fallback. R2 uses a weighted search index, a shortlist, optional Qwen selection, graph expansion, and a token budget to build a `ContextPack`. |
+| Diagnosis | The CLI compares symbols in the pack with a supplied known-good source tree and ranks changed symbols by context score. It restores the top candidate's source lines in a temporary copy and reruns a supplied `node --test` file. When the test changes from failing to passing, the JSON report includes the suggested replacement. The source checkout is untouched by the replacement. |
+| Demo | The shop discount, booking expiry, library overdue list, and shipping weight cases each ranked the planted cause first and passed the rollback probe in the offline tests. The probe expects tests that run without installed dependencies. |
+| Contract trace | The shop discount rule is stored as a typed graph node linked to checkout, the discount rate and function, and a dedicated test. Diagnosis reports declared, failing, or verified evidence, with a separate status for the temporary repair. |
+| Local model | The recorded local Qwen 3B run retrieved all four planted causes in the separate shop-only retrieval suite. The three model-assisted retrievals took 1.55–6.75 seconds and reported 331–674 model tokens each. The explicit stack-frame case used rules. These figures cover context retrieval. |
+
+**Verification on November 24.** The offline pytest suite passed 108 tests, skipped one, and deselected three live-provider tests. Ruff and strict mypy passed. Checks ran in a temporary copy to preserve the existing README edit, generated graph, and untracked verification outputs. Local model figures come from the earlier [recorded demo results](README.md#diagnosis-demo).
+
+## Phase 2 milestone status
+
+| Milestone | Status | Work remaining |
+| --- | --- | --- |
+| **M1 · Graph correctness and updates** | Partial | Correct reverse-index direction for `flows_into` and remove false call edges such as `ITEMS.map` pointing to the array constant. Folder-level module grouping is open. Add JSX render, prop, hook, and context edges. Implement per-file updates and verify the result matches a full rebuild. |
+| **M2 · Context retrieval** | Implemented for the demo | Weighted BM25, identifier splitting, shortlist selection, graph expansion, and the versioned `ContextPack` are in place. The true cause was retrieved for all four cases in the shop-only retrieval suite. Broader recall and behavior when the cause is outside the graph remain to be evaluated. |
+| **M3 · Contracts and assumptions** | Partial | Typed contract declarations, explicit code and test links, and test-backed trace states now work for the discount example. Requirements, assumptions, decision capture, developer confirmation, and a visual status interface remain open. The trace reports an unmapped contract area explicitly. |
+| **M4 · Diagnosis and resolution** | Partial | Extend the baseline-backed CLI probe to accept Vitest JSON and write the planned `suggestions.json` artifact. Handle cases that the current same-symbol rollback cannot represent, such as added or renamed symbols and fixes that require multiple changes. The current workflow verifies one candidate and emits JSON on stdout. |
+| **M5 · Daemon and VS Code** | Open | Build the JSON-RPC daemon and sidebar, then demonstrate the full report-to-diagnosis workflow inside VS Code. The existing CLI is already a usable integration point for an external harness. Claude Code hooks and MCP were deferred in Phase 2. |
+| **M6 · Comparative evaluation** | Preliminary | Assemble 15–20 real and seeded system failures. Run the coding agent alone, the agent with `CLAUDE.md`, decision files and Git history, and the GateKeeper-assisted workflow. Measure top-three accuracy, median time to root cause, fix pass rate, added tokens and runtime, map coverage, and the share of warnings that prove real. The proposal's stop rule is top-three accuracy below 50% or no gain over the documented-agent baseline. |
+
+### Phase 2 issue details
+
+- **Summary caching** already compares the source node's hash before reusing a summary. `summary_hash` remains a hash of the summary text. Check cache behavior after a failed regeneration and when a dependency changes before closing the issue.
+- **Search** now splits identifiers and uses weighted BM25 in R2. R2 indexes symbols, so the per-file module duplication is a graph and general search issue.
+- **Confidence and usage** remain partial. The model's intent confidence is still accepted directly. The LangChain adapter reads usage metadata when available, and local Ollama reported tokens in the recorded run. The Groq verification output in the worktree still contains missing token counts on model-assisted cases.
+- **Runtime coverage** remains limited. The report's unresolved dynamic import and runtime-only links such as event buses illustrate why traces need to show coverage gaps.
+
+## Phase 1 commitments still open
+
+The proposal describes two workflows. The diagnosis workflow starts after a failure and now has a CLI demonstration. The build-time workflow starts from a vague feature request and remains open.
+
+| Proposal objective | Remaining work |
+| --- | --- |
+| **O1 · Decompose a feature and record decisions** | Turn a feature request into subtasks and interfaces, capture the decisions and their confidence in the graph, and make the graph visible to the developer. |
+| **O2 · Build in steps and warn before failures** | Guide one subtask at a time, run a smoke test after each, and flag cross-component risks before the build step. Measure how often warnings identify real failures. |
+| **O3 · Explain and verify a failure** | Tie ranked hypotheses to the failed interface or prior decision, show confidence and map coverage on each trace, and update the graph when the developer confirms a fix. The current demo verifies a source rollback against one test. |
+
+The objective numbers above follow the original proposal. Phase 2 reorganizes them around the context layer, failure ranking, and resolution. Brownfield mapping was deferred in the proposal, which also excluded production monitoring and improving code generation.
+
+## Recommended order
+
+The discount contract milestone is complete. The rule is explicitly declared in `gatekeeper.contracts.json`; code structure comes from the parser. A failing checkout test marks the contract as failing, and a passing test after the isolated rollback verifies the probe. The graph carries the declaration and relationships; the diagnosis carries fresh test evidence.
+
+1. **Close the graph issues that can mislead that trace**, starting with value-flow direction and false call edges. Verify each with a targeted regression check. Then extend the diagnosis input and output to the Phase 2 Vitest and suggestions contracts.
+2. **Start building the benchmark now.** Use it to test retrieval, ranking, and probing on realistic cases with several changed symbols. Keep the four planted cases as smoke tests.
+3. **Wire the proven workflow into VS Code and decide how much of the Phase 1 build-time workflow goes into the final submission.** If it remains in scope, demonstrate one feature request through decomposition, a recorded decision, a pre-build warning, and a smoke test.
+
+## Sources
+
+- [Phase 1 project proposal](random/GateKeeper_Proposal_Final.pdf), page 1.
+- [Phase 2 progress report](random/GateKeeper_Phase2_Progress_Report.pdf), pages 1–3.
+- [Continuous Phase 2 report](random/GateKeeper_Phase2_Report_Continuous.pdf), pages 1–4. It includes the agent workflow diagram and repeats the same milestone plan.
+- [Current CLI demo and recorded results](README.md#diagnosis-demo), [diagnosis implementation](gatekeeper-graph/src/gatekeeper_graph/diagnosis.py), and [end-to-end tests](gatekeeper-graph/tests/test_diagnosis.py).

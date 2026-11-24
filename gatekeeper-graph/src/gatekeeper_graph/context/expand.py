@@ -11,7 +11,7 @@ from gatekeeper_graph.context.graph_index import GraphIndex
 from gatekeeper_graph.context.intent import Confidence, ProblemType
 from gatekeeper_graph.models import EdgeType, NodeKind
 
-Direction = Literal["self", "upstream", "downstream", "file", "test"]
+Direction = Literal["self", "upstream", "downstream", "file", "test", "contract"]
 
 _DEPENDENCY = (
     EdgeType.CALLS,
@@ -69,6 +69,15 @@ def expand(
             reach[anchor] = Reach(hops=0, direction="self", via_edge_type=None, parent=None)
     _walk(reach, anchors, index, usable, depth_up, "upstream")
     _walk(reach, anchors, index, usable, depth_down, "downstream")
+    for node_id in list(reach):
+        for edge in index.incoming(node_id, [EdgeType.GOVERNS]):
+            if edge.source not in reach:
+                reach[edge.source] = Reach(
+                    hops=reach[node_id].hops + 1,
+                    direction="contract",
+                    via_edge_type=edge.type.value,
+                    parent=node_id,
+                )
     _files_and_tests(reach, index)
     ordered = sorted(reach, key=lambda node_id: (reach[node_id].hops, node_id))
     if len(ordered) > _CAP:
@@ -124,7 +133,7 @@ def _walk(
 def _files_and_tests(reach: dict[str, Reach], index: GraphIndex) -> None:
     for node_id in list(reach):
         node = index.get(node_id)
-        file_kinds = {NodeKind.FILE, NodeKind.MODULE, NodeKind.EXTERNAL}
+        file_kinds = {NodeKind.FILE, NodeKind.MODULE, NodeKind.EXTERNAL, NodeKind.CONTRACT}
         if node is not None and node.kind not in file_kinds:
             file_id = node.file
             if file_id and file_id not in reach:
