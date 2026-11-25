@@ -313,7 +313,7 @@ def _groq_agent(root: Path, prompt: str, work: Path, args: argparse.Namespace) -
     )
     work.mkdir(parents=True, exist_ok=True)
     (work / "prompt.txt").write_text(user)
-    client = make_client(
+    client = getattr(args, "api_client", None) or make_client(
         LLMConfig(
             provider="langchain_groq",
             model=args.agent_model,

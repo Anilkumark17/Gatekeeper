@@ -10,7 +10,10 @@ from gatekeeper_graph.llm.config import LLMConfig
 from gatekeeper_graph.llm.stats import CallStats
 
 
-def test_groq_proposer_snapshot_and_usage(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+@pytest.mark.parametrize("injected", [False, True])
+def test_groq_proposer_snapshot_and_usage(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, injected: bool
+) -> None:
     root, baseline, work = tmp_path / "app", tmp_path / "healthy", tmp_path / "work"
     (root / "src/nested").mkdir(parents=True)
     (baseline / "src/nested").mkdir(parents=True)
@@ -39,6 +42,7 @@ def test_groq_proposer_snapshot_and_usage(tmp_path: Path, monkeypatch: pytest.Mo
             )
 
     def factory(config: LLMConfig):
+        assert not injected
         assert config.model == "qwen/example"
         assert config.num_predict == 512 and config.timeout_s == 20 and config.retries == 0
         return Client()
@@ -54,6 +58,7 @@ def test_groq_proposer_snapshot_and_usage(tmp_path: Path, monkeypatch: pytest.Mo
             max_output_tokens=512,
             timeout=20,
             baseline=baseline,
+            api_client=Client() if injected else None,
         ),
     )
     assert response.usage == {"input_tokens": 13, "output_tokens": 7}

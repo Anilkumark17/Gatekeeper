@@ -7,6 +7,7 @@ import hashlib
 import json
 import os
 import random
+import re
 import shlex
 import shutil
 import time
@@ -43,6 +44,42 @@ AUDITS = {
     'assert.equal(edgeType("function","api.transform"),"calls");'
     'assert.equal(edgeType("constant","data.filter"),"references");',
 }
+
+
+class Pacer:
+    def __init__(self, interval: float = 20) -> None:
+        self.interval = interval
+        self.last = 0.0
+        self.waited = 0.0
+
+    def pause(self) -> None:
+        delay = max(0.0, self.interval - (time.perf_counter() - self.last))
+        if delay:
+            started = time.perf_counter()
+            time.sleep(delay)
+            self.waited += time.perf_counter() - started
+        self.last = time.perf_counter()
+
+
+class PacedClient:
+    def __init__(self, config: LLMConfig, pacer: Pacer) -> None:
+        self.config, self.pacer = config, pacer
+        self.client = None
+
+    def generate_structured(self, system, user, schema):
+        self.pacer.pause()
+        if self.client is None:
+            self.client = make_client(self.config)
+        return self.client.generate_structured(system, user, schema)
+
+    def generate_text(self, system, user):
+        self.pacer.pause()
+        if self.client is None:
+            self.client = make_client(self.config)
+        return self.client.generate_text(system, user)
+
+    def is_available(self):
+        return True
 
 
 def load_key() -> None:
@@ -126,6 +163,12 @@ def summarize(rows: list[dict]) -> dict:
             "top_three": sum(row["localized"] for row in selected),
             "agent_calls": sum(row["agent_called"] for row in selected),
             "median_seconds": median(row["seconds"] for row in complete) if complete else None,
+            "median_wall_seconds": median(
+                row.get("wall_seconds", row["seconds"]) for row in complete
+            )
+            if complete
+            else None,
+            "throttle_wait_seconds": sum(row.get("throttle_wait_seconds", 0) for row in selected),
             "median_tokens": median(row["tokens"] for row in complete if row["tokens"] is not None)
             if any(row["tokens"] is not None for row in complete)
             else None,
@@ -144,6 +187,7 @@ def main() -> int:
     parser.add_argument("--repeats", type=int, default=2)
     parser.add_argument("--seed", type=int, default=83)
     parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument("--resume-rate-limit", action="store_true")
     args = parser.parse_args()
     if args.repeats not in (1, 2):
         raise ValueError("The small-study budget allows only one or two repeats")
@@ -176,14 +220,48 @@ def main() -> int:
         "limits": "Five development reductions; no shell tools, production, or holdout study.",
     }
     config_path = args.out / "config.json"
-    if config_path.exists() and json.loads(config_path.read_text()) != json.loads(
-        json.dumps(config)
-    ):
-        raise ValueError("Output directory contains a different experiment configuration")
+    if config_path.exists():
+        previous = json.loads(config_path.read_text())
+        changed = {
+            key for key in config if json.loads(json.dumps(config))[key] != previous.get(key)
+        }
+        if changed:
+            if not args.resume_rate_limit or changed != {"implementation_sha256"}:
+                raise ValueError("Output directory contains a different experiment configuration")
+            _write_report(
+                args.out / "pacing-amendment.json",
+                json.dumps(
+                    {
+                        "original_config": previous,
+                        "resumed_config": config,
+                        "reason": "OTPM=1000 caused a 429; generation settings stay fixed.",
+                        "min_request_interval_seconds": 20,
+                        "timing": "seconds excludes throttle waits; wall_seconds includes them.",
+                        "completed_observations_reused": sum(
+                            row["status"] == "complete"
+                            for row in json.loads((args.out / "trials.json").read_text())
+                        ),
+                    },
+                    indent=2,
+                )
+                + "\n",
+            )
     _write_report(config_path, json.dumps(config, indent=2) + "\n")
     result_path = args.out / "trials.json"
     rows = json.loads(result_path.read_text()) if result_path.exists() else []
+    limited = [row for row in rows if row.get("error_type") == "RateLimitError"]
+    if limited and args.resume_rate_limit:
+        path = args.out / "interruptions.json"
+        interruptions = json.loads(path.read_text()) if path.exists() else []
+        for row in limited:
+            row["error"] = re.sub(r"org_[A-Za-z0-9]+", "[organization]", row["error"])
+        _write_report(path, json.dumps([*interruptions, *limited], indent=2) + "\n")
+        rows = [row for row in rows if row.get("error_type") != "RateLimitError"]
     recorded = {(row["case"], row["repeat"], row["arm"]) for row in rows}
+    pacer = Pacer()
+    api_config = LLMConfig(
+        provider="langchain_groq", model=args.model, num_predict=2048, timeout_s=45, retries=0
+    )
     jobs = [(case, repeat, arm) for case in CASES for repeat in range(args.repeats) for arm in ARMS]
     random.Random(args.seed).shuffle(jobs)
     for case, repeat, arm in jobs:
@@ -212,20 +290,14 @@ def main() -> int:
                 timeout=45,
                 max_output_tokens=2048,
                 baseline=baseline,
+                api_client=PacedClient(api_config, pacer),
             )
             question = "This behavior regressed: " + case["statement"]
             started = time.perf_counter()
+            waited_before = pacer.waited
             try:
                 if arm == "groq-gatekeeper":
-                    intent = make_client(
-                        LLMConfig(
-                            provider="langchain_groq",
-                            model=args.model,
-                            num_predict=2048,
-                            timeout_s=45,
-                            retries=0,
-                        )
-                    )
+                    intent = PacedClient(api_config, pacer)
                     outcome = conditional_repair(
                         root, question, baseline, "graph", work, agent_args, intent_client=intent
                     )
@@ -240,12 +312,16 @@ def main() -> int:
                         route="agent_verified",
                         tokens=sum(response.usage.values()) if response.usage else None,
                     )
-                seconds = time.perf_counter() - started
+                wall = time.perf_counter() - started
+                waiting = pacer.waited - waited_before
+                seconds = wall - waiting
                 # Evaluator checks remain outside the measured loop and model snapshots.
                 truth = check_patch(root, outcome.edits, oracle=audit(case))
                 row.update(
                     status="complete",
                     seconds=seconds,
+                    wall_seconds=wall,
+                    throttle_wait_seconds=waiting,
                     accepted=outcome.accepted,
                     correct=outcome.accepted and truth,
                     false_accept=outcome.accepted and not truth,
@@ -260,6 +336,7 @@ def main() -> int:
                 )
             except Exception as error:
                 message = str(error).replace(os.environ["GROQ_API_KEY"], "[redacted]")
+                message = re.sub(r"org_[A-Za-z0-9]+", "[organization]", message)
                 row.update(
                     seconds=time.perf_counter() - started,
                     error_type=type(error).__name__,
