@@ -1,0 +1,5 @@
+files=11 parsed=11 reused=0 removed=0 skipped=0 nodes=42 edges=74 summaries_reused=0 summaries_written=0 summaries_skipped=0 wrote path=<temporary-demo>/graph.json
+watching root=<temporary-demo>/app
+files=11 parsed=1 reused=10 removed=0 skipped=0 nodes=42 edges=74 summaries_reused=0 summaries_written=0 summaries_skipped=0 wrote path=<temporary-demo>/graph.json
+Full/incremental graph equality: True
+Model calls: 0

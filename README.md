@@ -159,7 +159,7 @@ uv run pytest -q
 | Command | What it does |
 | --- | --- |
 | `build <root> --out <graph>` | Parse the repo and write the graph. No model call. |
-| `watch <root> --out <graph>` | Rebuild on file events and fill summaries. |
+| `watch <root> --out <graph> [--no-summaries]` | Reuse unchanged file facts and refresh graph links on file events; optionally generate summaries. |
 | `show <graph> [--kind KIND] [--node ID]` | Print nodes, or one node's edges and dependents. |
 | `search <graph> <query>` | Print node ids from the in-graph term index. |
 | `llm-check` | Call the configured model once and print `CallStats`. |
@@ -179,7 +179,8 @@ flowchart TB
   subgraph done [Implemented]
     parse["JS and TS parser"]
     graph["Schema v2 graph, references, flows, search terms"]
-    watch["Watch and full rebuild"]
+    watch["Watch with cached extraction"]
+    incremental["Reparse changed files; refresh relationships"]
     summaries["Summaries on watch"]
     context["Intent and ContextPack"]
     diagnosis["Baseline-backed CLI diagnosis"]
@@ -187,7 +188,6 @@ flowchart TB
   end
   subgraph later [Not implemented]
     jsx["JSX render, prop, hook, context, and test edges"]
-    incremental["Rebuild only the changed file"]
   end
   done --> graphFile["sample-js.graph.json"]
   later --> graphFile
@@ -199,13 +199,15 @@ Implemented in `gatekeeper-graph`:
 - Extractor and resolver for files, modules, symbols, imports, re-exports, calls, references, and value flow. Relative imports, `jsconfig` aliases, and barrel re-exports resolve. Unresolved dynamic imports stay on an `unresolved` edge.
 - Atomic graph writes, a reverse index, and `gatekeeper search` over names, paths, summaries, tokens, and literals.
 - Summaries on watch: symbols first, then file nodes, then module nodes. A failed model call keeps the previous summary and sets `stale`.
+- Incremental parsing on watch: content hashes reuse unchanged extraction facts; links and indexes refresh from current inputs. `--no-summaries` runs without a model. See the [design and demo](gatekeeper-graph/docs/incremental.md) and [measured results](gatekeeper-graph/benchmarks/incremental/results/2026-11-25/README.md).
+- Typed requirements, assumptions, and decisions with code/test links, persistent evidence, and stale-input detection. See [persistent reasoning](gatekeeper-graph/docs/persistent-reasoning.md).
 - Context agent under `src/gatekeeper_graph/context/`. Tests live in `tests/context/` and use `tests/fixtures/shop`, not the live `sample-js` path.
 
 Not implemented:
 
 - JSX render, prop, hook, context, and test edges. `react_mini` is only a fixture. The edge type names exist, and the resolver does not emit those edges.
-- Incremental rebuilds. `incremental.py` is empty. `watch` rebuilds the whole repo.
-- Typed requirement, assumption, and decision capture, the JSON-RPC daemon, and the VS Code sidebar.
+- Fully incremental relationship resolution and persistent on-disk extraction caching. Watch reuses file facts in memory while still scanning/hashing files and rebuilding links/indexes.
+- The JSON-RPC daemon and VS Code sidebar.
 
 ## Diagnosis demo
 

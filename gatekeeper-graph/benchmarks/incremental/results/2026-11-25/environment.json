@@ -1,0 +1,16 @@
+{
+  "date": "2026-11-25",
+  "python": "3.12.15",
+  "platform": "macOS-27.2.1-arm64-arm-64bit",
+  "machine": "arm64",
+  "packages": {
+    "tree-sitter": "0.26.0",
+    "tree-sitter-javascript": "0.25.0",
+    "tree-sitter-typescript": "0.23.2",
+    "pydantic": "2.14.3"
+  },
+  "real_package": {
+    "name": "vitest",
+    "version": "5.0.5"
+  }
+}

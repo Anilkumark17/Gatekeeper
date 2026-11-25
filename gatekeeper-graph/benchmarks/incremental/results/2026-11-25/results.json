@@ -1,0 +1,1952 @@
+[
+  {
+    "source": "/Users/hrisha/Desktop/github/Gatekeeper/sample-js",
+    "eligible_files": 11,
+    "eligible_source_bytes": 2502,
+    "source_sha256": "6f3a69e97508abef73e51b9c8c00459dfba6f183c99ed0568b852417881d9133",
+    "cold_incremental": {
+      "seconds": 0.023468292027246207,
+      "cpu_seconds": 0.01705200000000001,
+      "stats": {
+        "files_found": 11,
+        "files_parsed": 11,
+        "files_skipped": 0,
+        "nodes": 42,
+        "edges": 74,
+        "dropped_calls": 11,
+        "nodes_by_kind": {
+          "module": 11,
+          "file": 11,
+          "constant": 5,
+          "function": 15
+        },
+        "files_reused": 0,
+        "files_removed": 0
+      }
+    },
+    "no_change": {
+      "order": [
+        "full",
+        "incremental"
+      ],
+      "graph_equal": true,
+      "full_graph_sha256": "4a504982ac2ee0b52472dc38a8c857a3e9e6fbea4e682c284581cf8049a5658b",
+      "incremental_graph_sha256": "4a504982ac2ee0b52472dc38a8c857a3e9e6fbea4e682c284581cf8049a5658b",
+      "full": {
+        "seconds": 0.01008541602641344,
+        "cpu_seconds": 0.01002900000000001,
+        "stats": {
+          "files_found": 11,
+          "files_parsed": 11,
+          "files_skipped": 0,
+          "nodes": 42,
+          "edges": 74,
+          "dropped_calls": 11,
+          "nodes_by_kind": {
+            "module": 11,
+            "file": 11,
+            "constant": 5,
+            "function": 15
+          },
+          "files_reused": 0,
+          "files_removed": 0
+        }
+      },
+      "incremental": {
+        "seconds": 0.0049418340204283595,
+        "cpu_seconds": 0.004942000000000002,
+        "stats": {
+          "files_found": 11,
+          "files_parsed": 0,
+          "files_skipped": 0,
+          "nodes": 42,
+          "edges": 74,
+          "dropped_calls": 11,
+          "nodes_by_kind": {
+            "module": 11,
+            "file": 11,
+            "constant": 5,
+            "function": 15
+          },
+          "files_reused": 11,
+          "files_removed": 0
+        }
+      }
+    },
+    "summary": {
+      "median_file": {
+        "pairs": 5,
+        "full_median_seconds": 0.009433791972696781,
+        "incremental_median_seconds": 0.005484458990395069,
+        "speedup": 1.7200952708768864,
+        "full_files_parsed": 11,
+        "incremental_files_parsed": 1,
+        "all_graphs_equal": true
+      },
+      "largest_file": {
+        "pairs": 5,
+        "full_median_seconds": 0.009912292007356882,
+        "incremental_median_seconds": 0.0073394590290263295,
+        "speedup": 1.3505480401423906,
+        "full_files_parsed": 11,
+        "incremental_files_parsed": 1,
+        "all_graphs_equal": true
+      }
+    },
+    "trials": [
+      {
+        "order": [
+          "incremental",
+          "full"
+        ],
+        "graph_equal": true,
+        "full_graph_sha256": "b280b900d606eecdd3ad84be24a3a8527c2b880eeaafc4c50fe580021037e0a4",
+        "incremental_graph_sha256": "b280b900d606eecdd3ad84be24a3a8527c2b880eeaafc4c50fe580021037e0a4",
+        "incremental": {
+          "seconds": 0.005171750031877309,
+          "cpu_seconds": 0.005173000000000011,
+          "stats": {
+            "files_found": 11,
+            "files_parsed": 1,
+            "files_skipped": 0,
+            "nodes": 42,
+            "edges": 74,
+            "dropped_calls": 11,
+            "nodes_by_kind": {
+              "module": 11,
+              "file": 11,
+              "constant": 5,
+              "function": 15
+            },
+            "files_reused": 10,
+            "files_removed": 0
+          }
+        },
+        "full": {
+          "seconds": 0.009524375025648624,
+          "cpu_seconds": 0.009515999999999997,
+          "stats": {
+            "files_found": 11,
+            "files_parsed": 11,
+            "files_skipped": 0,
+            "nodes": 42,
+            "edges": 74,
+            "dropped_calls": 11,
+            "nodes_by_kind": {
+              "module": 11,
+              "file": 11,
+              "constant": 5,
+              "function": 15
+            },
+            "files_reused": 0,
+            "files_removed": 0
+          }
+        },
+        "workload": "median_file",
+        "repeat": 0,
+        "edited_file": "src/format.js",
+        "original_file_bytes": 131
+      },
+      {
+        "order": [
+          "full",
+          "incremental"
+        ],
+        "graph_equal": true,
+        "full_graph_sha256": "f931c34c564307a2cdf773a2ad69fcf3f7cf17f81081c476085ba0da021abced",
+        "incremental_graph_sha256": "f931c34c564307a2cdf773a2ad69fcf3f7cf17f81081c476085ba0da021abced",
+        "full": {
+          "seconds": 0.009414499974809587,
+          "cpu_seconds": 0.009393000000000012,
+          "stats": {
+            "files_found": 11,
+            "files_parsed": 11,
+            "files_skipped": 0,
+            "nodes": 42,
+            "edges": 74,
+            "dropped_calls": 11,
+            "nodes_by_kind": {
+              "module": 11,
+              "file": 11,
+              "constant": 5,
+              "function": 15
+            },
+            "files_reused": 0,
+            "files_removed": 0
+          }
+        },
+        "incremental": {
+          "seconds": 0.005484458990395069,
+          "cpu_seconds": 0.005481000000000014,
+          "stats": {
+            "files_found": 11,
+            "files_parsed": 1,
+            "files_skipped": 0,
+            "nodes": 42,
+            "edges": 74,
+            "dropped_calls": 11,
+            "nodes_by_kind": {
+              "module": 11,
+              "file": 11,
+              "constant": 5,
+              "function": 15
+            },
+            "files_reused": 10,
+            "files_removed": 0
+          }
+        },
+        "workload": "median_file",
+        "repeat": 1,
+        "edited_file": "src/format.js",
+        "original_file_bytes": 131
+      },
+      {
+        "order": [
+          "incremental",
+          "full"
+        ],
+        "graph_equal": true,
+        "full_graph_sha256": "cfd73ab9002555e528141e8d89cc240c6a1f427efd2563cf98892e166ee7fea8",
+        "incremental_graph_sha256": "cfd73ab9002555e528141e8d89cc240c6a1f427efd2563cf98892e166ee7fea8",
+        "incremental": {
+          "seconds": 0.005698584020137787,
+          "cpu_seconds": 0.005682999999999994,
+          "stats": {
+            "files_found": 11,
+            "files_parsed": 1,
+            "files_skipped": 0,
+            "nodes": 42,
+            "edges": 74,
+            "dropped_calls": 11,
+            "nodes_by_kind": {
+              "module": 11,
+              "file": 11,
+              "constant": 5,
+              "function": 15
+            },
+            "files_reused": 10,
+            "files_removed": 0
+          }
+        },
+        "full": {
+          "seconds": 0.009920584037899971,
+          "cpu_seconds": 0.009898999999999991,
+          "stats": {
+            "files_found": 11,
+            "files_parsed": 11,
+            "files_skipped": 0,
+            "nodes": 42,
+            "edges": 74,
+            "dropped_calls": 11,
+            "nodes_by_kind": {
+              "module": 11,
+              "file": 11,
+              "constant": 5,
+              "function": 15
+            },
+            "files_reused": 0,
+            "files_removed": 0
+          }
+        },
+        "workload": "median_file",
+        "repeat": 2,
+        "edited_file": "src/format.js",
+        "original_file_bytes": 131
+      },
+      {
+        "order": [
+          "incremental",
+          "full"
+        ],
+        "graph_equal": true,
+        "full_graph_sha256": "bf51f1a1600221a264ac19dc77ecd4551e9ce9c5061b7c3d774e88d746cbeb78",
+        "incremental_graph_sha256": "bf51f1a1600221a264ac19dc77ecd4551e9ce9c5061b7c3d774e88d746cbeb78",
+        "incremental": {
+          "seconds": 0.005793082993477583,
+          "cpu_seconds": 0.005767000000000022,
+          "stats": {
+            "files_found": 11,
+            "files_parsed": 1,
+            "files_skipped": 0,
+            "nodes": 42,
+            "edges": 74,
+            "dropped_calls": 11,
+            "nodes_by_kind": {
+              "module": 11,
+              "file": 11,
+              "constant": 5,
+              "function": 15
+            },
+            "files_reused": 10,
+            "files_removed": 0
+          }
+        },
+        "full": {
+          "seconds": 0.009354167035780847,
+          "cpu_seconds": 0.009353,
+          "stats": {
+            "files_found": 11,
+            "files_parsed": 11,
+            "files_skipped": 0,
+            "nodes": 42,
+            "edges": 74,
+            "dropped_calls": 11,
+            "nodes_by_kind": {
+              "module": 11,
+              "file": 11,
+              "constant": 5,
+              "function": 15
+            },
+            "files_reused": 0,
+            "files_removed": 0
+          }
+        },
+        "workload": "median_file",
+        "repeat": 3,
+        "edited_file": "src/format.js",
+        "original_file_bytes": 131
+      },
+      {
+        "order": [
+          "full",
+          "incremental"
+        ],
+        "graph_equal": true,
+        "full_graph_sha256": "42b126606c7c8fa8505a796acabc7cdc3fc8448be3c1b9b8df56ffc32bcc6652",
+        "incremental_graph_sha256": "42b126606c7c8fa8505a796acabc7cdc3fc8448be3c1b9b8df56ffc32bcc6652",
+        "full": {
+          "seconds": 0.009433791972696781,
+          "cpu_seconds": 0.009421999999999986,
+          "stats": {
+            "files_found": 11,
+            "files_parsed": 11,
+            "files_skipped": 0,
+            "nodes": 42,
+            "edges": 74,
+            "dropped_calls": 11,
+            "nodes_by_kind": {
+              "module": 11,
+              "file": 11,
+              "constant": 5,
+              "function": 15
+            },
+            "files_reused": 0,
+            "files_removed": 0
+          }
+        },
+        "incremental": {
+          "seconds": 0.005375874985475093,
+          "cpu_seconds": 0.005375999999999992,
+          "stats": {
+            "files_found": 11,
+            "files_parsed": 1,
+            "files_skipped": 0,
+            "nodes": 42,
+            "edges": 74,
+            "dropped_calls": 11,
+            "nodes_by_kind": {
+              "module": 11,
+              "file": 11,
+              "constant": 5,
+              "function": 15
+            },
+            "files_reused": 10,
+            "files_removed": 0
+          }
+        },
+        "workload": "median_file",
+        "repeat": 4,
+        "edited_file": "src/format.js",
+        "original_file_bytes": 131
+      },
+      {
+        "order": [
+          "incremental",
+          "full"
+        ],
+        "graph_equal": true,
+        "full_graph_sha256": "c546cad40188eac8a16e392c1f28b75e6cfee229c19033df356a07acc185c7a8",
+        "incremental_graph_sha256": "c546cad40188eac8a16e392c1f28b75e6cfee229c19033df356a07acc185c7a8",
+        "incremental": {
+          "seconds": 0.0073394590290263295,
+          "cpu_seconds": 0.0072149999999999714,
+          "stats": {
+            "files_found": 11,
+            "files_parsed": 1,
+            "files_skipped": 0,
+            "nodes": 42,
+            "edges": 74,
+            "dropped_calls": 11,
+            "nodes_by_kind": {
+              "module": 11,
+              "file": 11,
+              "constant": 5,
+              "function": 15
+            },
+            "files_reused": 10,
+            "files_removed": 0
+          }
+        },
+        "full": {
+          "seconds": 0.010232375003397465,
+          "cpu_seconds": 0.009931999999999996,
+          "stats": {
+            "files_found": 11,
+            "files_parsed": 11,
+            "files_skipped": 0,
+            "nodes": 42,
+            "edges": 74,
+            "dropped_calls": 11,
+            "nodes_by_kind": {
+              "module": 11,
+              "file": 11,
+              "constant": 5,
+              "function": 15
+            },
+            "files_reused": 0,
+            "files_removed": 0
+          }
+        },
+        "workload": "largest_file",
+        "repeat": 0,
+        "edited_file": "src/main.js",
+        "original_file_bytes": 903
+      },
+      {
+        "order": [
+          "incremental",
+          "full"
+        ],
+        "graph_equal": true,
+        "full_graph_sha256": "79c0273bd37d9ab1a40d648bf4fc9288e4a1f29ff4dbe5fccce7eae5b355fe40",
+        "incremental_graph_sha256": "79c0273bd37d9ab1a40d648bf4fc9288e4a1f29ff4dbe5fccce7eae5b355fe40",
+        "incremental": {
+          "seconds": 0.0077132919686846435,
+          "cpu_seconds": 0.007552000000000003,
+          "stats": {
+            "files_found": 11,
+            "files_parsed": 1,
+            "files_skipped": 0,
+            "nodes": 42,
+            "edges": 74,
+            "dropped_calls": 11,
+            "nodes_by_kind": {
+              "module": 11,
+              "file": 11,
+              "constant": 5,
+              "function": 15
+            },
+            "files_reused": 10,
+            "files_removed": 0
+          }
+        },
+        "full": {
+          "seconds": 0.010008583019953221,
+          "cpu_seconds": 0.00994299999999998,
+          "stats": {
+            "files_found": 11,
+            "files_parsed": 11,
+            "files_skipped": 0,
+            "nodes": 42,
+            "edges": 74,
+            "dropped_calls": 11,
+            "nodes_by_kind": {
+              "module": 11,
+              "file": 11,
+              "constant": 5,
+              "function": 15
+            },
+            "files_reused": 0,
+            "files_removed": 0
+          }
+        },
+        "workload": "largest_file",
+        "repeat": 1,
+        "edited_file": "src/main.js",
+        "original_file_bytes": 903
+      },
+      {
+        "order": [
+          "incremental",
+          "full"
+        ],
+        "graph_equal": true,
+        "full_graph_sha256": "a64b0ed6f281215528df7714208760713e72a5fa7549bc4e7bf375bef3c3ec3e",
+        "incremental_graph_sha256": "a64b0ed6f281215528df7714208760713e72a5fa7549bc4e7bf375bef3c3ec3e",
+        "incremental": {
+          "seconds": 0.00738762499531731,
+          "cpu_seconds": 0.007291999999999965,
+          "stats": {
+            "files_found": 11,
+            "files_parsed": 1,
+            "files_skipped": 0,
+            "nodes": 42,
+            "edges": 74,
+            "dropped_calls": 11,
+            "nodes_by_kind": {
+              "module": 11,
+              "file": 11,
+              "constant": 5,
+              "function": 15
+            },
+            "files_reused": 10,
+            "files_removed": 0
+          }
+        },
+        "full": {
+          "seconds": 0.00979350000852719,
+          "cpu_seconds": 0.009701999999999988,
+          "stats": {
+            "files_found": 11,
+            "files_parsed": 11,
+            "files_skipped": 0,
+            "nodes": 42,
+            "edges": 74,
+            "dropped_calls": 11,
+            "nodes_by_kind": {
+              "module": 11,
+              "file": 11,
+              "constant": 5,
+              "function": 15
+            },
+            "files_reused": 0,
+            "files_removed": 0
+          }
+        },
+        "workload": "largest_file",
+        "repeat": 2,
+        "edited_file": "src/main.js",
+        "original_file_bytes": 903
+      },
+      {
+        "order": [
+          "incremental",
+          "full"
+        ],
+        "graph_equal": true,
+        "full_graph_sha256": "e92249532513b3da1ec0a588857c02374e9587fdbaa49d407f519b6dfb2d941e",
+        "incremental_graph_sha256": "e92249532513b3da1ec0a588857c02374e9587fdbaa49d407f519b6dfb2d941e",
+        "incremental": {
+          "seconds": 0.006618124956730753,
+          "cpu_seconds": 0.006618000000000013,
+          "stats": {
+            "files_found": 11,
+            "files_parsed": 1,
+            "files_skipped": 0,
+            "nodes": 42,
+            "edges": 74,
+            "dropped_calls": 11,
+            "nodes_by_kind": {
+              "module": 11,
+              "file": 11,
+              "constant": 5,
+              "function": 15
+            },
+            "files_reused": 10,
+            "files_removed": 0
+          }
+        },
+        "full": {
+          "seconds": 0.009912292007356882,
+          "cpu_seconds": 0.009766000000000052,
+          "stats": {
+            "files_found": 11,
+            "files_parsed": 11,
+            "files_skipped": 0,
+            "nodes": 42,
+            "edges": 74,
+            "dropped_calls": 11,
+            "nodes_by_kind": {
+              "module": 11,
+              "file": 11,
+              "constant": 5,
+              "function": 15
+            },
+            "files_reused": 0,
+            "files_removed": 0
+          }
+        },
+        "workload": "largest_file",
+        "repeat": 3,
+        "edited_file": "src/main.js",
+        "original_file_bytes": 903
+      },
+      {
+        "order": [
+          "incremental",
+          "full"
+        ],
+        "graph_equal": true,
+        "full_graph_sha256": "6338417187d258e11143711ba93c5169cf1f61c1978d2d099da636344b860791",
+        "incremental_graph_sha256": "6338417187d258e11143711ba93c5169cf1f61c1978d2d099da636344b860791",
+        "incremental": {
+          "seconds": 0.006402582977898419,
+          "cpu_seconds": 0.006402000000000019,
+          "stats": {
+            "files_found": 11,
+            "files_parsed": 1,
+            "files_skipped": 0,
+            "nodes": 42,
+            "edges": 74,
+            "dropped_calls": 11,
+            "nodes_by_kind": {
+              "module": 11,
+              "file": 11,
+              "constant": 5,
+              "function": 15
+            },
+            "files_reused": 10,
+            "files_removed": 0
+          }
+        },
+        "full": {
+          "seconds": 0.008687584020663053,
+          "cpu_seconds": 0.008687,
+          "stats": {
+            "files_found": 11,
+            "files_parsed": 11,
+            "files_skipped": 0,
+            "nodes": 42,
+            "edges": 74,
+            "dropped_calls": 11,
+            "nodes_by_kind": {
+              "module": 11,
+              "file": 11,
+              "constant": 5,
+              "function": 15
+            },
+            "files_reused": 0,
+            "files_removed": 0
+          }
+        },
+        "workload": "largest_file",
+        "repeat": 4,
+        "edited_file": "src/main.js",
+        "original_file_bytes": 903
+      }
+    ]
+  },
+  {
+    "source": "/Users/hrisha/Desktop/github/Gatekeeper/gatekeeper-graph/tests/fixtures/react_mini",
+    "eligible_files": 6,
+    "eligible_source_bytes": 1250,
+    "source_sha256": "e6e4feaf5fea7e5fed1e090793486afaccad1220b02eab342b323e09831ea893",
+    "cold_incremental": {
+      "seconds": 0.0050630830228328705,
+      "cpu_seconds": 0.004913000000000001,
+      "stats": {
+        "files_found": 6,
+        "files_parsed": 6,
+        "files_skipped": 0,
+        "nodes": 22,
+        "edges": 41,
+        "dropped_calls": 1,
+        "nodes_by_kind": {
+          "external": 2,
+          "module": 6,
+          "file": 6,
+          "component": 5,
+          "constant": 2,
+          "hook": 1
+        },
+        "files_reused": 0,
+        "files_removed": 0
+      }
+    },
+    "no_change": {
+      "order": [
+        "full",
+        "incremental"
+      ],
+      "graph_equal": true,
+      "full_graph_sha256": "1069374ab4ab91cc87c51ed576f458802768dbec9ed897259df578b359a9e5a2",
+      "incremental_graph_sha256": "1069374ab4ab91cc87c51ed576f458802768dbec9ed897259df578b359a9e5a2",
+      "full": {
+        "seconds": 0.004494749999139458,
+        "cpu_seconds": 0.004495000000000027,
+        "stats": {
+          "files_found": 6,
+          "files_parsed": 6,
+          "files_skipped": 0,
+          "nodes": 22,
+          "edges": 41,
+          "dropped_calls": 1,
+          "nodes_by_kind": {
+            "external": 2,
+            "module": 6,
+            "file": 6,
+            "component": 5,
+            "constant": 2,
+            "hook": 1
+          },
+          "files_reused": 0,
+          "files_removed": 0
+        }
+      },
+      "incremental": {
+        "seconds": 0.00256229197839275,
+        "cpu_seconds": 0.0025630000000000375,
+        "stats": {
+          "files_found": 6,
+          "files_parsed": 0,
+          "files_skipped": 0,
+          "nodes": 22,
+          "edges": 41,
+          "dropped_calls": 1,
+          "nodes_by_kind": {
+            "external": 2,
+            "module": 6,
+            "file": 6,
+            "component": 5,
+            "constant": 2,
+            "hook": 1
+          },
+          "files_reused": 6,
+          "files_removed": 0
+        }
+      }
+    },
+    "summary": {
+      "median_file": {
+        "pairs": 5,
+        "full_median_seconds": 0.004820667032618076,
+        "incremental_median_seconds": 0.003141332999803126,
+        "speedup": 1.5345928091419143,
+        "full_files_parsed": 6,
+        "incremental_files_parsed": 1,
+        "all_graphs_equal": true
+      },
+      "largest_file": {
+        "pairs": 5,
+        "full_median_seconds": 0.004877625033259392,
+        "incremental_median_seconds": 0.0035079579683952034,
+        "speedup": 1.3904456886895866,
+        "full_files_parsed": 6,
+        "incremental_files_parsed": 1,
+        "all_graphs_equal": true
+      }
+    },
+    "trials": [
+      {
+        "order": [
+          "full",
+          "incremental"
+        ],
+        "graph_equal": true,
+        "full_graph_sha256": "ae09f2384dc9e31a60fd974744959196e553e1d554ad7dc0d09b7100affb11a0",
+        "incremental_graph_sha256": "ae09f2384dc9e31a60fd974744959196e553e1d554ad7dc0d09b7100affb11a0",
+        "full": {
+          "seconds": 0.004446749982889742,
+          "cpu_seconds": 0.004447000000000034,
+          "stats": {
+            "files_found": 6,
+            "files_parsed": 6,
+            "files_skipped": 0,
+            "nodes": 22,
+            "edges": 41,
+            "dropped_calls": 1,
+            "nodes_by_kind": {
+              "external": 2,
+              "module": 6,
+              "file": 6,
+              "component": 5,
+              "constant": 2,
+              "hook": 1
+            },
+            "files_reused": 0,
+            "files_removed": 0
+          }
+        },
+        "incremental": {
+          "seconds": 0.0031005830387584865,
+          "cpu_seconds": 0.003084999999999949,
+          "stats": {
+            "files_found": 6,
+            "files_parsed": 1,
+            "files_skipped": 0,
+            "nodes": 22,
+            "edges": 41,
+            "dropped_calls": 1,
+            "nodes_by_kind": {
+              "external": 2,
+              "module": 6,
+              "file": 6,
+              "component": 5,
+              "constant": 2,
+              "hook": 1
+            },
+            "files_reused": 5,
+            "files_removed": 0
+          }
+        },
+        "workload": "median_file",
+        "repeat": 0,
+        "edited_file": "src/ThemeContext.jsx",
+        "original_file_bytes": 222
+      },
+      {
+        "order": [
+          "incremental",
+          "full"
+        ],
+        "graph_equal": true,
+        "full_graph_sha256": "5b4fa298f23ea7e17cdd42fbf57425520358a4995675268020ab6ecbb5fbf15d",
+        "incremental_graph_sha256": "5b4fa298f23ea7e17cdd42fbf57425520358a4995675268020ab6ecbb5fbf15d",
+        "incremental": {
+          "seconds": 0.0032577079837210476,
+          "cpu_seconds": 0.0032460000000000266,
+          "stats": {
+            "files_found": 6,
+            "files_parsed": 1,
+            "files_skipped": 0,
+            "nodes": 22,
+            "edges": 41,
+            "dropped_calls": 1,
+            "nodes_by_kind": {
+              "external": 2,
+              "module": 6,
+              "file": 6,
+              "component": 5,
+              "constant": 2,
+              "hook": 1
+            },
+            "files_reused": 5,
+            "files_removed": 0
+          }
+        },
+        "full": {
+          "seconds": 0.004852499987464398,
+          "cpu_seconds": 0.004844000000000015,
+          "stats": {
+            "files_found": 6,
+            "files_parsed": 6,
+            "files_skipped": 0,
+            "nodes": 22,
+            "edges": 41,
+            "dropped_calls": 1,
+            "nodes_by_kind": {
+              "external": 2,
+              "module": 6,
+              "file": 6,
+              "component": 5,
+              "constant": 2,
+              "hook": 1
+            },
+            "files_reused": 0,
+            "files_removed": 0
+          }
+        },
+        "workload": "median_file",
+        "repeat": 1,
+        "edited_file": "src/ThemeContext.jsx",
+        "original_file_bytes": 222
+      },
+      {
+        "order": [
+          "full",
+          "incremental"
+        ],
+        "graph_equal": true,
+        "full_graph_sha256": "a923d799c329da4fa66a16dd2536f21ae9269e88647d6ce1d1622b6349048fa2",
+        "incremental_graph_sha256": "a923d799c329da4fa66a16dd2536f21ae9269e88647d6ce1d1622b6349048fa2",
+        "full": {
+          "seconds": 0.005028749990742654,
+          "cpu_seconds": 0.004988999999999966,
+          "stats": {
+            "files_found": 6,
+            "files_parsed": 6,
+            "files_skipped": 0,
+            "nodes": 22,
+            "edges": 41,
+            "dropped_calls": 1,
+            "nodes_by_kind": {
+              "external": 2,
+              "module": 6,
+              "file": 6,
+              "component": 5,
+              "constant": 2,
+              "hook": 1
+            },
+            "files_reused": 0,
+            "files_removed": 0
+          }
+        },
+        "incremental": {
+          "seconds": 0.003123416972812265,
+          "cpu_seconds": 0.00312399999999996,
+          "stats": {
+            "files_found": 6,
+            "files_parsed": 1,
+            "files_skipped": 0,
+            "nodes": 22,
+            "edges": 41,
+            "dropped_calls": 1,
+            "nodes_by_kind": {
+              "external": 2,
+              "module": 6,
+              "file": 6,
+              "component": 5,
+              "constant": 2,
+              "hook": 1
+            },
+            "files_reused": 5,
+            "files_removed": 0
+          }
+        },
+        "workload": "median_file",
+        "repeat": 2,
+        "edited_file": "src/ThemeContext.jsx",
+        "original_file_bytes": 222
+      },
+      {
+        "order": [
+          "incremental",
+          "full"
+        ],
+        "graph_equal": true,
+        "full_graph_sha256": "06d638f1c01c333555fd467b2699fb607776281232af8167ac4ee94b1813713b",
+        "incremental_graph_sha256": "06d638f1c01c333555fd467b2699fb607776281232af8167ac4ee94b1813713b",
+        "incremental": {
+          "seconds": 0.003323500044643879,
+          "cpu_seconds": 0.0032939999999999636,
+          "stats": {
+            "files_found": 6,
+            "files_parsed": 1,
+            "files_skipped": 0,
+            "nodes": 22,
+            "edges": 41,
+            "dropped_calls": 1,
+            "nodes_by_kind": {
+              "external": 2,
+              "module": 6,
+              "file": 6,
+              "component": 5,
+              "constant": 2,
+              "hook": 1
+            },
+            "files_reused": 5,
+            "files_removed": 0
+          }
+        },
+        "full": {
+          "seconds": 0.004726124985609204,
+          "cpu_seconds": 0.004722000000000004,
+          "stats": {
+            "files_found": 6,
+            "files_parsed": 6,
+            "files_skipped": 0,
+            "nodes": 22,
+            "edges": 41,
+            "dropped_calls": 1,
+            "nodes_by_kind": {
+              "external": 2,
+              "module": 6,
+              "file": 6,
+              "component": 5,
+              "constant": 2,
+              "hook": 1
+            },
+            "files_reused": 0,
+            "files_removed": 0
+          }
+        },
+        "workload": "median_file",
+        "repeat": 3,
+        "edited_file": "src/ThemeContext.jsx",
+        "original_file_bytes": 222
+      },
+      {
+        "order": [
+          "incremental",
+          "full"
+        ],
+        "graph_equal": true,
+        "full_graph_sha256": "fd709b1ae797b56795d4c90b0d65ceb0acb8388b30b7b59f3f8adf9a8477b6f0",
+        "incremental_graph_sha256": "fd709b1ae797b56795d4c90b0d65ceb0acb8388b30b7b59f3f8adf9a8477b6f0",
+        "incremental": {
+          "seconds": 0.003141332999803126,
+          "cpu_seconds": 0.003139999999999976,
+          "stats": {
+            "files_found": 6,
+            "files_parsed": 1,
+            "files_skipped": 0,
+            "nodes": 22,
+            "edges": 41,
+            "dropped_calls": 1,
+            "nodes_by_kind": {
+              "external": 2,
+              "module": 6,
+              "file": 6,
+              "component": 5,
+              "constant": 2,
+              "hook": 1
+            },
+            "files_reused": 5,
+            "files_removed": 0
+          }
+        },
+        "full": {
+          "seconds": 0.004820667032618076,
+          "cpu_seconds": 0.004750000000000032,
+          "stats": {
+            "files_found": 6,
+            "files_parsed": 6,
+            "files_skipped": 0,
+            "nodes": 22,
+            "edges": 41,
+            "dropped_calls": 1,
+            "nodes_by_kind": {
+              "external": 2,
+              "module": 6,
+              "file": 6,
+              "component": 5,
+              "constant": 2,
+              "hook": 1
+            },
+            "files_reused": 0,
+            "files_removed": 0
+          }
+        },
+        "workload": "median_file",
+        "repeat": 4,
+        "edited_file": "src/ThemeContext.jsx",
+        "original_file_bytes": 222
+      },
+      {
+        "order": [
+          "full",
+          "incremental"
+        ],
+        "graph_equal": true,
+        "full_graph_sha256": "d16252d5c10296987d2885e58bd647fea3bd7b750247f43ce247aaa2ea6e3f8f",
+        "incremental_graph_sha256": "d16252d5c10296987d2885e58bd647fea3bd7b750247f43ce247aaa2ea6e3f8f",
+        "full": {
+          "seconds": 0.004877625033259392,
+          "cpu_seconds": 0.004852999999999996,
+          "stats": {
+            "files_found": 6,
+            "files_parsed": 6,
+            "files_skipped": 0,
+            "nodes": 22,
+            "edges": 41,
+            "dropped_calls": 1,
+            "nodes_by_kind": {
+              "external": 2,
+              "module": 6,
+              "file": 6,
+              "component": 5,
+              "constant": 2,
+              "hook": 1
+            },
+            "files_reused": 0,
+            "files_removed": 0
+          }
+        },
+        "incremental": {
+          "seconds": 0.0035079579683952034,
+          "cpu_seconds": 0.0035049999999999804,
+          "stats": {
+            "files_found": 6,
+            "files_parsed": 1,
+            "files_skipped": 0,
+            "nodes": 22,
+            "edges": 41,
+            "dropped_calls": 1,
+            "nodes_by_kind": {
+              "external": 2,
+              "module": 6,
+              "file": 6,
+              "component": 5,
+              "constant": 2,
+              "hook": 1
+            },
+            "files_reused": 5,
+            "files_removed": 0
+          }
+        },
+        "workload": "largest_file",
+        "repeat": 0,
+        "edited_file": "src/App.jsx",
+        "original_file_bytes": 361
+      },
+      {
+        "order": [
+          "incremental",
+          "full"
+        ],
+        "graph_equal": true,
+        "full_graph_sha256": "6f0bfa526b6a4d2173185912907eee73008468a9f32c50335e70183b92a05f36",
+        "incremental_graph_sha256": "6f0bfa526b6a4d2173185912907eee73008468a9f32c50335e70183b92a05f36",
+        "incremental": {
+          "seconds": 0.0034177920315414667,
+          "cpu_seconds": 0.003408000000000022,
+          "stats": {
+            "files_found": 6,
+            "files_parsed": 1,
+            "files_skipped": 0,
+            "nodes": 22,
+            "edges": 41,
+            "dropped_calls": 1,
+            "nodes_by_kind": {
+              "external": 2,
+              "module": 6,
+              "file": 6,
+              "component": 5,
+              "constant": 2,
+              "hook": 1
+            },
+            "files_reused": 5,
+            "files_removed": 0
+          }
+        },
+        "full": {
+          "seconds": 0.004593916004523635,
+          "cpu_seconds": 0.004593999999999987,
+          "stats": {
+            "files_found": 6,
+            "files_parsed": 6,
+            "files_skipped": 0,
+            "nodes": 22,
+            "edges": 41,
+            "dropped_calls": 1,
+            "nodes_by_kind": {
+              "external": 2,
+              "module": 6,
+              "file": 6,
+              "component": 5,
+              "constant": 2,
+              "hook": 1
+            },
+            "files_reused": 0,
+            "files_removed": 0
+          }
+        },
+        "workload": "largest_file",
+        "repeat": 1,
+        "edited_file": "src/App.jsx",
+        "original_file_bytes": 361
+      },
+      {
+        "order": [
+          "full",
+          "incremental"
+        ],
+        "graph_equal": true,
+        "full_graph_sha256": "dc16120a0c94c9041aaaeb730ae5987b3012ea5285625a9711fbb589d50e9923",
+        "incremental_graph_sha256": "dc16120a0c94c9041aaaeb730ae5987b3012ea5285625a9711fbb589d50e9923",
+        "full": {
+          "seconds": 0.004507375007960945,
+          "cpu_seconds": 0.004507000000000039,
+          "stats": {
+            "files_found": 6,
+            "files_parsed": 6,
+            "files_skipped": 0,
+            "nodes": 22,
+            "edges": 41,
+            "dropped_calls": 1,
+            "nodes_by_kind": {
+              "external": 2,
+              "module": 6,
+              "file": 6,
+              "component": 5,
+              "constant": 2,
+              "hook": 1
+            },
+            "files_reused": 0,
+            "files_removed": 0
+          }
+        },
+        "incremental": {
+          "seconds": 0.0033372079487890005,
+          "cpu_seconds": 0.003304000000000029,
+          "stats": {
+            "files_found": 6,
+            "files_parsed": 1,
+            "files_skipped": 0,
+            "nodes": 22,
+            "edges": 41,
+            "dropped_calls": 1,
+            "nodes_by_kind": {
+              "external": 2,
+              "module": 6,
+              "file": 6,
+              "component": 5,
+              "constant": 2,
+              "hook": 1
+            },
+            "files_reused": 5,
+            "files_removed": 0
+          }
+        },
+        "workload": "largest_file",
+        "repeat": 2,
+        "edited_file": "src/App.jsx",
+        "original_file_bytes": 361
+      },
+      {
+        "order": [
+          "incremental",
+          "full"
+        ],
+        "graph_equal": true,
+        "full_graph_sha256": "ec2a24174ff9aadefd0f4f5e41f60d6c9810fba95f16ab42840073de58b32518",
+        "incremental_graph_sha256": "ec2a24174ff9aadefd0f4f5e41f60d6c9810fba95f16ab42840073de58b32518",
+        "incremental": {
+          "seconds": 0.0047079999931156635,
+          "cpu_seconds": 0.004439000000000026,
+          "stats": {
+            "files_found": 6,
+            "files_parsed": 1,
+            "files_skipped": 0,
+            "nodes": 22,
+            "edges": 41,
+            "dropped_calls": 1,
+            "nodes_by_kind": {
+              "external": 2,
+              "module": 6,
+              "file": 6,
+              "component": 5,
+              "constant": 2,
+              "hook": 1
+            },
+            "files_reused": 5,
+            "files_removed": 0
+          }
+        },
+        "full": {
+          "seconds": 0.004996958014089614,
+          "cpu_seconds": 0.004985000000000017,
+          "stats": {
+            "files_found": 6,
+            "files_parsed": 6,
+            "files_skipped": 0,
+            "nodes": 22,
+            "edges": 41,
+            "dropped_calls": 1,
+            "nodes_by_kind": {
+              "external": 2,
+              "module": 6,
+              "file": 6,
+              "component": 5,
+              "constant": 2,
+              "hook": 1
+            },
+            "files_reused": 0,
+            "files_removed": 0
+          }
+        },
+        "workload": "largest_file",
+        "repeat": 3,
+        "edited_file": "src/App.jsx",
+        "original_file_bytes": 361
+      },
+      {
+        "order": [
+          "incremental",
+          "full"
+        ],
+        "graph_equal": true,
+        "full_graph_sha256": "df6274429698525475b922a68ad471c7392a37550ddab7e16eb1903a2add921d",
+        "incremental_graph_sha256": "df6274429698525475b922a68ad471c7392a37550ddab7e16eb1903a2add921d",
+        "incremental": {
+          "seconds": 0.004724250000435859,
+          "cpu_seconds": 0.004487000000000019,
+          "stats": {
+            "files_found": 6,
+            "files_parsed": 1,
+            "files_skipped": 0,
+            "nodes": 22,
+            "edges": 41,
+            "dropped_calls": 1,
+            "nodes_by_kind": {
+              "external": 2,
+              "module": 6,
+              "file": 6,
+              "component": 5,
+              "constant": 2,
+              "hook": 1
+            },
+            "files_reused": 5,
+            "files_removed": 0
+          }
+        },
+        "full": {
+          "seconds": 0.005694791965652257,
+          "cpu_seconds": 0.005525000000000002,
+          "stats": {
+            "files_found": 6,
+            "files_parsed": 6,
+            "files_skipped": 0,
+            "nodes": 22,
+            "edges": 41,
+            "dropped_calls": 1,
+            "nodes_by_kind": {
+              "external": 2,
+              "module": 6,
+              "file": 6,
+              "component": 5,
+              "constant": 2,
+              "hook": 1
+            },
+            "files_reused": 0,
+            "files_removed": 0
+          }
+        },
+        "workload": "largest_file",
+        "repeat": 4,
+        "edited_file": "src/App.jsx",
+        "original_file_bytes": 361
+      }
+    ]
+  },
+  {
+    "source": "/private/tmp/gatekeeper-vitest-tools/node_modules/vitest/dist",
+    "eligible_files": 63,
+    "eligible_source_bytes": 2368593,
+    "source_sha256": "b854a7b5e9d3e5484d0ffc17a96b4df4e59e567512ad15242bb3247937c0894d",
+    "cold_incremental": {
+      "seconds": 5.557537208020221,
+      "cpu_seconds": 5.223575,
+      "stats": {
+        "files_found": 63,
+        "files_parsed": 63,
+        "files_skipped": 0,
+        "nodes": 2655,
+        "edges": 12653,
+        "dropped_calls": 12709,
+        "nodes_by_kind": {
+          "file": 63,
+          "constant": 1130,
+          "function": 1353,
+          "external": 46,
+          "module": 63
+        },
+        "files_reused": 0,
+        "files_removed": 0
+      }
+    },
+    "no_change": {
+      "order": [
+        "full",
+        "incremental"
+      ],
+      "graph_equal": true,
+      "full_graph_sha256": "43526e9c948f8d653f20e3f7e352cae93d1163190f29e1552a79e66974d7e80f",
+      "incremental_graph_sha256": "43526e9c948f8d653f20e3f7e352cae93d1163190f29e1552a79e66974d7e80f",
+      "full": {
+        "seconds": 5.037147458002437,
+        "cpu_seconds": 4.972146,
+        "stats": {
+          "files_found": 63,
+          "files_parsed": 63,
+          "files_skipped": 0,
+          "nodes": 2655,
+          "edges": 12653,
+          "dropped_calls": 12709,
+          "nodes_by_kind": {
+            "file": 63,
+            "constant": 1130,
+            "function": 1353,
+            "external": 46,
+            "module": 63
+          },
+          "files_reused": 0,
+          "files_removed": 0
+        }
+      },
+      "incremental": {
+        "seconds": 0.4382499170023948,
+        "cpu_seconds": 0.43748700000000085,
+        "stats": {
+          "files_found": 63,
+          "files_parsed": 0,
+          "files_skipped": 0,
+          "nodes": 2655,
+          "edges": 12653,
+          "dropped_calls": 12709,
+          "nodes_by_kind": {
+            "file": 63,
+            "constant": 1130,
+            "function": 1353,
+            "external": 46,
+            "module": 63
+          },
+          "files_reused": 63,
+          "files_removed": 0
+        }
+      }
+    },
+    "summary": {
+      "median_file": {
+        "pairs": 5,
+        "full_median_seconds": 5.032058125012554,
+        "incremental_median_seconds": 0.36866487498627976,
+        "speedup": 13.649410254231102,
+        "full_files_parsed": 63,
+        "incremental_files_parsed": 1,
+        "all_graphs_equal": true
+      },
+      "largest_file": {
+        "pairs": 5,
+        "full_median_seconds": 5.009319500008132,
+        "incremental_median_seconds": 1.8517482089810073,
+        "speedup": 2.7051839314399526,
+        "full_files_parsed": 63,
+        "incremental_files_parsed": 1,
+        "all_graphs_equal": true
+      }
+    },
+    "trials": [
+      {
+        "order": [
+          "full",
+          "incremental"
+        ],
+        "graph_equal": true,
+        "full_graph_sha256": "63c4b50bf8c5330ae826a7316565ba9ffb763fcb8e7b65d3341a00d35cdcea8d",
+        "incremental_graph_sha256": "63c4b50bf8c5330ae826a7316565ba9ffb763fcb8e7b65d3341a00d35cdcea8d",
+        "full": {
+          "seconds": 4.895156209007837,
+          "cpu_seconds": 4.891426000000001,
+          "stats": {
+            "files_found": 63,
+            "files_parsed": 63,
+            "files_skipped": 0,
+            "nodes": 2655,
+            "edges": 12653,
+            "dropped_calls": 12709,
+            "nodes_by_kind": {
+              "file": 63,
+              "constant": 1130,
+              "function": 1353,
+              "external": 46,
+              "module": 63
+            },
+            "files_reused": 0,
+            "files_removed": 0
+          }
+        },
+        "incremental": {
+          "seconds": 0.455840915965382,
+          "cpu_seconds": 0.45555200000000085,
+          "stats": {
+            "files_found": 63,
+            "files_parsed": 1,
+            "files_skipped": 0,
+            "nodes": 2655,
+            "edges": 12653,
+            "dropped_calls": 12709,
+            "nodes_by_kind": {
+              "file": 63,
+              "constant": 1130,
+              "function": 1353,
+              "external": 46,
+              "module": 63
+            },
+            "files_reused": 62,
+            "files_removed": 0
+          }
+        },
+        "workload": "median_file",
+        "repeat": 0,
+        "edited_file": "chunks/tinyrainbow.Do8I1XRG.js",
+        "original_file_bytes": 3115
+      },
+      {
+        "order": [
+          "full",
+          "incremental"
+        ],
+        "graph_equal": true,
+        "full_graph_sha256": "fb4d9c4fa64a3654d28b09f0194d223581b146af7435e8aa18561828cc623609",
+        "incremental_graph_sha256": "fb4d9c4fa64a3654d28b09f0194d223581b146af7435e8aa18561828cc623609",
+        "full": {
+          "seconds": 5.0597145420033485,
+          "cpu_seconds": 4.9210080000000005,
+          "stats": {
+            "files_found": 63,
+            "files_parsed": 63,
+            "files_skipped": 0,
+            "nodes": 2655,
+            "edges": 12653,
+            "dropped_calls": 12709,
+            "nodes_by_kind": {
+              "file": 63,
+              "constant": 1130,
+              "function": 1353,
+              "external": 46,
+              "module": 63
+            },
+            "files_reused": 0,
+            "files_removed": 0
+          }
+        },
+        "incremental": {
+          "seconds": 0.46261891699396074,
+          "cpu_seconds": 0.4626129999999975,
+          "stats": {
+            "files_found": 63,
+            "files_parsed": 1,
+            "files_skipped": 0,
+            "nodes": 2655,
+            "edges": 12653,
+            "dropped_calls": 12709,
+            "nodes_by_kind": {
+              "file": 63,
+              "constant": 1130,
+              "function": 1353,
+              "external": 46,
+              "module": 63
+            },
+            "files_reused": 62,
+            "files_removed": 0
+          }
+        },
+        "workload": "median_file",
+        "repeat": 1,
+        "edited_file": "chunks/tinyrainbow.Do8I1XRG.js",
+        "original_file_bytes": 3115
+      },
+      {
+        "order": [
+          "incremental",
+          "full"
+        ],
+        "graph_equal": true,
+        "full_graph_sha256": "fb95f9346153267df4256e3ab0f4beab75fd96c12eb544a101fe2c3a26713d08",
+        "incremental_graph_sha256": "fb95f9346153267df4256e3ab0f4beab75fd96c12eb544a101fe2c3a26713d08",
+        "incremental": {
+          "seconds": 0.257533208001405,
+          "cpu_seconds": 0.2575339999999997,
+          "stats": {
+            "files_found": 63,
+            "files_parsed": 1,
+            "files_skipped": 0,
+            "nodes": 2655,
+            "edges": 12653,
+            "dropped_calls": 12709,
+            "nodes_by_kind": {
+              "file": 63,
+              "constant": 1130,
+              "function": 1353,
+              "external": 46,
+              "module": 63
+            },
+            "files_reused": 62,
+            "files_removed": 0
+          }
+        },
+        "full": {
+          "seconds": 5.039151250035502,
+          "cpu_seconds": 4.913285999999999,
+          "stats": {
+            "files_found": 63,
+            "files_parsed": 63,
+            "files_skipped": 0,
+            "nodes": 2655,
+            "edges": 12653,
+            "dropped_calls": 12709,
+            "nodes_by_kind": {
+              "file": 63,
+              "constant": 1130,
+              "function": 1353,
+              "external": 46,
+              "module": 63
+            },
+            "files_reused": 0,
+            "files_removed": 0
+          }
+        },
+        "workload": "median_file",
+        "repeat": 2,
+        "edited_file": "chunks/tinyrainbow.Do8I1XRG.js",
+        "original_file_bytes": 3115
+      },
+      {
+        "order": [
+          "incremental",
+          "full"
+        ],
+        "graph_equal": true,
+        "full_graph_sha256": "0cae32294b32a9b125afc56eacf166af8ed41d4beabc9a10ced6734dd54d70e3",
+        "incremental_graph_sha256": "0cae32294b32a9b125afc56eacf166af8ed41d4beabc9a10ced6734dd54d70e3",
+        "incremental": {
+          "seconds": 0.3596774999750778,
+          "cpu_seconds": 0.3596520000000005,
+          "stats": {
+            "files_found": 63,
+            "files_parsed": 1,
+            "files_skipped": 0,
+            "nodes": 2655,
+            "edges": 12653,
+            "dropped_calls": 12709,
+            "nodes_by_kind": {
+              "file": 63,
+              "constant": 1130,
+              "function": 1353,
+              "external": 46,
+              "module": 63
+            },
+            "files_reused": 62,
+            "files_removed": 0
+          }
+        },
+        "full": {
+          "seconds": 4.960784458031412,
+          "cpu_seconds": 4.958848999999997,
+          "stats": {
+            "files_found": 63,
+            "files_parsed": 63,
+            "files_skipped": 0,
+            "nodes": 2655,
+            "edges": 12653,
+            "dropped_calls": 12709,
+            "nodes_by_kind": {
+              "file": 63,
+              "constant": 1130,
+              "function": 1353,
+              "external": 46,
+              "module": 63
+            },
+            "files_reused": 0,
+            "files_removed": 0
+          }
+        },
+        "workload": "median_file",
+        "repeat": 3,
+        "edited_file": "chunks/tinyrainbow.Do8I1XRG.js",
+        "original_file_bytes": 3115
+      },
+      {
+        "order": [
+          "incremental",
+          "full"
+        ],
+        "graph_equal": true,
+        "full_graph_sha256": "5ec39d676681eee64abae1e8b69a86318096a7737714d42829bbb324288d8246",
+        "incremental_graph_sha256": "5ec39d676681eee64abae1e8b69a86318096a7737714d42829bbb324288d8246",
+        "incremental": {
+          "seconds": 0.36866487498627976,
+          "cpu_seconds": 0.36863400000000013,
+          "stats": {
+            "files_found": 63,
+            "files_parsed": 1,
+            "files_skipped": 0,
+            "nodes": 2655,
+            "edges": 12653,
+            "dropped_calls": 12709,
+            "nodes_by_kind": {
+              "file": 63,
+              "constant": 1130,
+              "function": 1353,
+              "external": 46,
+              "module": 63
+            },
+            "files_reused": 62,
+            "files_removed": 0
+          }
+        },
+        "full": {
+          "seconds": 5.032058125012554,
+          "cpu_seconds": 5.011043999999998,
+          "stats": {
+            "files_found": 63,
+            "files_parsed": 63,
+            "files_skipped": 0,
+            "nodes": 2655,
+            "edges": 12653,
+            "dropped_calls": 12709,
+            "nodes_by_kind": {
+              "file": 63,
+              "constant": 1130,
+              "function": 1353,
+              "external": 46,
+              "module": 63
+            },
+            "files_reused": 0,
+            "files_removed": 0
+          }
+        },
+        "workload": "median_file",
+        "repeat": 4,
+        "edited_file": "chunks/tinyrainbow.Do8I1XRG.js",
+        "original_file_bytes": 3115
+      },
+      {
+        "order": [
+          "incremental",
+          "full"
+        ],
+        "graph_equal": true,
+        "full_graph_sha256": "7f1d01a6bbb8a4b68761a6dfbc37d99896df24a9ecfe698887b1637a501b597e",
+        "incremental_graph_sha256": "7f1d01a6bbb8a4b68761a6dfbc37d99896df24a9ecfe698887b1637a501b597e",
+        "incremental": {
+          "seconds": 1.826230708975345,
+          "cpu_seconds": 1.8261779999999987,
+          "stats": {
+            "files_found": 63,
+            "files_parsed": 1,
+            "files_skipped": 0,
+            "nodes": 2655,
+            "edges": 12653,
+            "dropped_calls": 12709,
+            "nodes_by_kind": {
+              "file": 63,
+              "constant": 1130,
+              "function": 1353,
+              "external": 46,
+              "module": 63
+            },
+            "files_reused": 62,
+            "files_removed": 0
+          }
+        },
+        "full": {
+          "seconds": 4.944462542014662,
+          "cpu_seconds": 4.943037000000004,
+          "stats": {
+            "files_found": 63,
+            "files_parsed": 63,
+            "files_skipped": 0,
+            "nodes": 2655,
+            "edges": 12653,
+            "dropped_calls": 12709,
+            "nodes_by_kind": {
+              "file": 63,
+              "constant": 1130,
+              "function": 1353,
+              "external": 46,
+              "module": 63
+            },
+            "files_reused": 0,
+            "files_removed": 0
+          }
+        },
+        "workload": "largest_file",
+        "repeat": 0,
+        "edited_file": "chunks/index.1TqnEahn.js",
+        "original_file_bytes": 543823
+      },
+      {
+        "order": [
+          "incremental",
+          "full"
+        ],
+        "graph_equal": true,
+        "full_graph_sha256": "7087c78eb6e78ec3ee632c21a82b276972d648a85764d24219b417f95b4353d9",
+        "incremental_graph_sha256": "7087c78eb6e78ec3ee632c21a82b276972d648a85764d24219b417f95b4353d9",
+        "incremental": {
+          "seconds": 1.8517482089810073,
+          "cpu_seconds": 1.8476690000000033,
+          "stats": {
+            "files_found": 63,
+            "files_parsed": 1,
+            "files_skipped": 0,
+            "nodes": 2655,
+            "edges": 12653,
+            "dropped_calls": 12709,
+            "nodes_by_kind": {
+              "file": 63,
+              "constant": 1130,
+              "function": 1353,
+              "external": 46,
+              "module": 63
+            },
+            "files_reused": 62,
+            "files_removed": 0
+          }
+        },
+        "full": {
+          "seconds": 5.009319500008132,
+          "cpu_seconds": 4.9969719999999995,
+          "stats": {
+            "files_found": 63,
+            "files_parsed": 63,
+            "files_skipped": 0,
+            "nodes": 2655,
+            "edges": 12653,
+            "dropped_calls": 12709,
+            "nodes_by_kind": {
+              "file": 63,
+              "constant": 1130,
+              "function": 1353,
+              "external": 46,
+              "module": 63
+            },
+            "files_reused": 0,
+            "files_removed": 0
+          }
+        },
+        "workload": "largest_file",
+        "repeat": 1,
+        "edited_file": "chunks/index.1TqnEahn.js",
+        "original_file_bytes": 543823
+      },
+      {
+        "order": [
+          "incremental",
+          "full"
+        ],
+        "graph_equal": true,
+        "full_graph_sha256": "61002dad5c0bdfa2c692381a844a27b1098940ea205b4a86b502a9d66ba3923d",
+        "incremental_graph_sha256": "61002dad5c0bdfa2c692381a844a27b1098940ea205b4a86b502a9d66ba3923d",
+        "incremental": {
+          "seconds": 1.8245603750110604,
+          "cpu_seconds": 1.8245609999999957,
+          "stats": {
+            "files_found": 63,
+            "files_parsed": 1,
+            "files_skipped": 0,
+            "nodes": 2655,
+            "edges": 12653,
+            "dropped_calls": 12709,
+            "nodes_by_kind": {
+              "file": 63,
+              "constant": 1130,
+              "function": 1353,
+              "external": 46,
+              "module": 63
+            },
+            "files_reused": 62,
+            "files_removed": 0
+          }
+        },
+        "full": {
+          "seconds": 5.211493791022804,
+          "cpu_seconds": 5.1433819999999955,
+          "stats": {
+            "files_found": 63,
+            "files_parsed": 63,
+            "files_skipped": 0,
+            "nodes": 2655,
+            "edges": 12653,
+            "dropped_calls": 12709,
+            "nodes_by_kind": {
+              "file": 63,
+              "constant": 1130,
+              "function": 1353,
+              "external": 46,
+              "module": 63
+            },
+            "files_reused": 0,
+            "files_removed": 0
+          }
+        },
+        "workload": "largest_file",
+        "repeat": 2,
+        "edited_file": "chunks/index.1TqnEahn.js",
+        "original_file_bytes": 543823
+      },
+      {
+        "order": [
+          "full",
+          "incremental"
+        ],
+        "graph_equal": true,
+        "full_graph_sha256": "7225a34f3a8546db81ae1e59f8c4654f3e4002083e0329c935679d753de15b64",
+        "incremental_graph_sha256": "7225a34f3a8546db81ae1e59f8c4654f3e4002083e0329c935679d753de15b64",
+        "full": {
+          "seconds": 4.7992543340078555,
+          "cpu_seconds": 4.7948710000000005,
+          "stats": {
+            "files_found": 63,
+            "files_parsed": 63,
+            "files_skipped": 0,
+            "nodes": 2655,
+            "edges": 12653,
+            "dropped_calls": 12709,
+            "nodes_by_kind": {
+              "file": 63,
+              "constant": 1130,
+              "function": 1353,
+              "external": 46,
+              "module": 63
+            },
+            "files_reused": 0,
+            "files_removed": 0
+          }
+        },
+        "incremental": {
+          "seconds": 1.8708424170035869,
+          "cpu_seconds": 1.8700350000000014,
+          "stats": {
+            "files_found": 63,
+            "files_parsed": 1,
+            "files_skipped": 0,
+            "nodes": 2655,
+            "edges": 12653,
+            "dropped_calls": 12709,
+            "nodes_by_kind": {
+              "file": 63,
+              "constant": 1130,
+              "function": 1353,
+              "external": 46,
+              "module": 63
+            },
+            "files_reused": 62,
+            "files_removed": 0
+          }
+        },
+        "workload": "largest_file",
+        "repeat": 3,
+        "edited_file": "chunks/index.1TqnEahn.js",
+        "original_file_bytes": 543823
+      },
+      {
+        "order": [
+          "full",
+          "incremental"
+        ],
+        "graph_equal": true,
+        "full_graph_sha256": "e37d2049b43776fa4625ab09e3c125a94de322f8c06d8c75b2f8bc14174f000d",
+        "incremental_graph_sha256": "e37d2049b43776fa4625ab09e3c125a94de322f8c06d8c75b2f8bc14174f000d",
+        "full": {
+          "seconds": 5.179210999980569,
+          "cpu_seconds": 5.109542000000005,
+          "stats": {
+            "files_found": 63,
+            "files_parsed": 63,
+            "files_skipped": 0,
+            "nodes": 2655,
+            "edges": 12653,
+            "dropped_calls": 12709,
+            "nodes_by_kind": {
+              "file": 63,
+              "constant": 1130,
+              "function": 1353,
+              "external": 46,
+              "module": 63
+            },
+            "files_reused": 0,
+            "files_removed": 0
+          }
+        },
+        "incremental": {
+          "seconds": 2.0818514589918777,
+          "cpu_seconds": 1.9699600000000004,
+          "stats": {
+            "files_found": 63,
+            "files_parsed": 1,
+            "files_skipped": 0,
+            "nodes": 2655,
+            "edges": 12653,
+            "dropped_calls": 12709,
+            "nodes_by_kind": {
+              "file": 63,
+              "constant": 1130,
+              "function": 1353,
+              "external": 46,
+              "module": 63
+            },
+            "files_reused": 62,
+            "files_removed": 0
+          }
+        },
+        "workload": "largest_file",
+        "repeat": 4,
+        "edited_file": "chunks/index.1TqnEahn.js",
+        "original_file_bytes": 543823
+      }
+    ]
+  }
+]

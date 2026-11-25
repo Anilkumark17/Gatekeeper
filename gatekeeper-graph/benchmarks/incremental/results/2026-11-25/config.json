@@ -1,0 +1,14 @@
+{
+  "seed": 71,
+  "repeats": 5,
+  "roots": [
+    "/Users/hrisha/Desktop/github/Gatekeeper/sample-js",
+    "/Users/hrisha/Desktop/github/Gatekeeper/gatekeeper-graph/tests/fixtures/react_mini",
+    "/private/tmp/gatekeeper-vitest-tools/node_modules/vitest/dist"
+  ],
+  "implementation_sha256": "a6c8b699ca06e5f9c93cc71c11736365e2320a35c7d63f125eacbaecb86abb55",
+  "model_calls": 0,
+  "cache": "in memory, warm updates; fresh global resolution each build",
+  "timing": "discovery through indexes; excludes copy, edit, serialization, comparison",
+  "order": "randomized full/incremental order per pair in one process"
+}
