@@ -28,7 +28,7 @@ The results support a working verification and traceability prototype. They do n
 This report uses the reachable Git history, the present implementation, saved experimental results, and the PDFs in `random/`.
 
 - **Anil:** Git author `Anilkumark17`; three foundational commits on 6 November 2026.
-- **Your subsequent work:** seventeen implementation, evaluation, and documentation commits recorded under Git author **Khooshi Asmi**, from 18–25 November 2026. This report uses that author as the working identity for “your work.”
+- **Your subsequent work — Khooshi Asmi:** seventeen implementation, evaluation, and documentation commits recorded under that Git author, from 18–25 November 2026, through the implementation snapshot above. You confirmed that Khooshi Asmi is the name to use for your contributions.
 - Work completed through the coding assistant was AI-assisted under your direction. Git authorship identifies the recorded contribution stream; it does not establish who manually typed each line.
 
 Commit counts are an audit aid, not a measure of effort or ownership percentage. The PDFs name Srividya, Khooshi, and Anil jointly; they do not provide an individual allocation of every planning or report-writing task. This report therefore does not assign sole ownership of the proposal or shared conceptual design.
