@@ -7,6 +7,7 @@ import json
 import logging
 import subprocess
 import sys
+import threading
 from collections.abc import Iterable, Iterator
 from pathlib import Path
 
@@ -16,16 +17,18 @@ from gatekeeper_graph.benchmark import add_command as add_benchmark_command
 from gatekeeper_graph.benchmark import run as run_benchmark
 from gatekeeper_graph.builder import build_graph
 from gatekeeper_graph.context.commands import add_commands, dispatch
-from gatekeeper_graph.daemon import Daemon, write_update
+from gatekeeper_graph.daemon import Daemon
 from gatekeeper_graph.diagnosis import add_command as add_diagnosis_command
 from gatekeeper_graph.diagnosis import diagnose
+from gatekeeper_graph.incremental import IncrementalBuilder
 from gatekeeper_graph.llm import LLMClient, load_config, make_client
 from gatekeeper_graph.llm.config import load_dotenv
 from gatekeeper_graph.llm.errors import LLMOutputInvalid, LLMUnavailable
-from gatekeeper_graph.models import Edge, EdgeType
+from gatekeeper_graph.models import Edge, EdgeType, Graph
 from gatekeeper_graph.reverse_index import dependents
 from gatekeeper_graph.search import search
 from gatekeeper_graph.store import load_graph, save_graph
+from gatekeeper_graph.summarizer import apply_summaries
 from gatekeeper_graph.watcher import watch
 
 logger = logging.getLogger(__name__)
@@ -44,6 +47,7 @@ def main(argv: list[str] | None = None) -> int:
     watch_command = commands.add_parser("watch", help="rebuild the graph when files change")
     watch_command.add_argument("root", type=Path)
     watch_command.add_argument("--out", type=Path)
+    watch_command.add_argument("--no-summaries", action="store_true", help="use no summary model")
 
     daemon_command = commands.add_parser("daemon", help="index the repo and answer questions")
     daemon_command.add_argument("root", type=Path)
@@ -136,7 +140,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "build":
         return _build(args.root, args.out)
     if args.command == "watch":
-        return _watch(args.root, args.out)
+        return _watch(args.root, args.out, summarize=not args.no_summaries)
     if args.command == "daemon":
         return _daemon(args.root, args.out, args.json, args.budget)
     if args.command == "llm-check":
@@ -179,16 +183,58 @@ def _build(root: Path, out: Path | None) -> int:
     return 0
 
 
-def _watch(root: Path, out: Path | None) -> int:
+def _watch(root: Path, out: Path | None, *, summarize: bool = True) -> int:
     prepared = _output_path(root, out)
     if isinstance(prepared, int):
         return prepared
     source, destination = prepared
-    client = _summary_client()
-    write_update(source, destination, client)
+    indexer = IncrementalBuilder(source)
+    update_lock = threading.Lock()
+
+    def update() -> None:
+        # Debounced timers may overlap; publish complete generations in order.
+        with update_lock:
+            _write_update(source, destination, indexer=indexer, summarize=summarize)
+
+    update()
     print(f"watching root={source}")
-    watch(source, lambda: write_update(source, destination, client))
+    watch(source, update)
     return 0
+
+
+def _write_update(
+    source: Path,
+    destination: Path,
+    *,
+    indexer: IncrementalBuilder | None = None,
+    summarize: bool = True,
+) -> None:
+    result = indexer.build() if indexer is not None else build_graph(source)
+    counts = (
+        apply_summaries(result.graph, source, _summary_client(), _previous_graph(destination))
+        if summarize
+        else None
+    )
+    save_graph(result.graph, destination)
+    stats = result.stats
+    print(
+        f"files={stats.files_found} parsed={stats.files_parsed} reused={stats.files_reused} "
+        f"removed={stats.files_removed} skipped={stats.files_skipped} "
+        f"nodes={stats.nodes} edges={stats.edges} "
+        f"summaries_reused={counts.reused if counts else 0} "
+        f"summaries_written={counts.written if counts else 0} "
+        f"summaries_skipped={counts.skipped if counts else 0} wrote path={destination}"
+    )
+
+
+def _previous_graph(path: Path) -> Graph | None:
+    if not path.is_file():
+        return None
+    try:
+        return load_graph(path)
+    except (OSError, ValidationError, ValueError):
+        logger.warning("previous graph unreadable path=%s", path)
+        return None
 
 
 def _daemon(root: Path, out: Path | None, as_json: bool, budget: int) -> int:

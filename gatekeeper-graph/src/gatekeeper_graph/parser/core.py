@@ -48,8 +48,8 @@ def parse_source(
     return ParsedFile(path=path, language=chosen, source=source, tree=tree)
 
 
-def parse_file(abs_path: Path, root: Path) -> ParsedFile | None:
-    """Read and parse abs_path relative to root. Never raises for bad input."""
+def read_source(abs_path: Path, root: Path) -> tuple[str, bytes] | None:
+    """Read normalized, eligible source once for parsing or content hashing."""
     try:
         relative = abs_path.resolve().relative_to(root.resolve())
     except ValueError:
@@ -71,4 +71,10 @@ def parse_file(abs_path: Path, root: Path) -> ParsedFile | None:
     if any(len(line) > _MAX_LINE_BYTES for line in raw.splitlines()):
         logger.info("parse skipped path=%s reason=minified", rel)
         return None
-    return parse_source(raw, rel)
+    return rel, raw
+
+
+def parse_file(abs_path: Path, root: Path) -> ParsedFile | None:
+    """Read and parse abs_path relative to root. Never raises for bad input."""
+    source = read_source(abs_path, root)
+    return parse_source(source[1], source[0]) if source is not None else None
