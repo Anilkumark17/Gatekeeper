@@ -4,3 +4,5 @@ random/
 .DS_Store
 .env
 **/.gatekeeper/evidence.json
+**/.gatekeeper/regression.json
+**/.gatekeeper/last-verification.json

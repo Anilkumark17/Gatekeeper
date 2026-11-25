@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import logging
+import posixpath
 import re
 from pathlib import Path
 
@@ -19,7 +20,7 @@ class ResolverConfig(BaseModel):
     paths: dict[str, tuple[str, ...]] = {}
 
 
-def load_config(root: Path) -> ResolverConfig:
+def _project_config(root: Path) -> ResolverConfig:
     """Read jsconfig.json, otherwise tsconfig.json. Missing files use defaults."""
     for name in ("jsconfig.json", "tsconfig.json"):
         path = root / name
@@ -82,3 +83,15 @@ def _strip_json_comments(text: str) -> str:
         output.append(char)
         index += 1
     return re.sub(r",(\s*[}\]])", r"\1", "".join(output))
+
+
+def load_config(root: Path) -> ResolverConfig:
+    from gatekeeper_graph.resolver.vitest_config import read_config
+
+    config = _project_config(root)
+    aliases, _, _ = read_config(root)
+    # Literal bundler aliases are rooted at the project, independently of baseUrl.
+    paths = dict(config.paths)
+    for name, targets in aliases.items():
+        paths[name] = tuple(posixpath.relpath(target, config.base_url or ".") for target in targets)
+    return config.model_copy(update={"paths": paths})
