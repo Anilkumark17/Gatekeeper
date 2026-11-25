@@ -233,6 +233,8 @@ def _gatekeeper(root: Path, good: Path, question: str, work: Path) -> RetrievalM
 
 
 def _agent(root: Path, prompt: str, work: Path, args: argparse.Namespace) -> AgentResponse:
+    if getattr(args, "agent_provider", "codex") == "groq":
+        return _groq_agent(root, prompt, work, args)
     schema = work / "answer.schema.json"
     schema.write_text(json.dumps(Answer.model_json_schema()), encoding="utf-8")
     answer_path = work / "answer.json"
@@ -276,6 +278,63 @@ def _agent(root: Path, prompt: str, work: Path, args: argparse.Namespace) -> Age
         if event.get("type") == "turn.completed":
             usage = event.get("usage", {})
     return AgentResponse(answer=answer, usage=usage, command=tuple(command))
+
+
+def _groq_agent(root: Path, prompt: str, work: Path, args: argparse.Namespace) -> AgentResponse:
+    """One bounded source-edit proposal; source inspection is supplied as text, not tools."""
+    from gatekeeper_graph.builder import discover_files
+    from gatekeeper_graph.llm.config import LLMConfig
+    from gatekeeper_graph.llm.factory import make_client
+
+    files = [*discover_files(root), *root.glob("*.md")]
+    for name in (
+        "package.json",
+        "tsconfig.json",
+        "jsconfig.json",
+        "gatekeeper.contracts.json",
+        ".gatekeeper/reasoning.json",
+    ):
+        if (root / name).is_file():
+            files.append(root / name)
+    snapshot = "\n".join(
+        f"FILE {path.relative_to(root)}\n{path.read_text()}" for path in sorted(set(files))
+    )
+    baseline = getattr(args, "baseline", None)
+    if baseline is not None:
+        snapshot += "\nHealthy reference source:\n" + "\n".join(
+            f"REFERENCE {path.relative_to(baseline)}\n{path.read_text()}"
+            for path in discover_files(baseline)
+            if "src" in path.relative_to(baseline).parts[:1]
+        )
+    else:
+        snapshot += "\nNo healthy reference revision is available.\n"
+    user = (
+        prompt + "\nRepository snapshot (all available code, tests and documentation):\n" + snapshot
+    )
+    work.mkdir(parents=True, exist_ok=True)
+    (work / "prompt.txt").write_text(user)
+    client = make_client(
+        LLMConfig(
+            provider="langchain_groq",
+            model=args.agent_model,
+            num_predict=getattr(args, "max_output_tokens", 2048),
+            timeout_s=args.timeout,
+            retries=0,
+        )
+    )
+    answer, stats = client.generate_structured(
+        "You repair JavaScript/TypeScript from supplied repository text. Return JSON with ranked "
+        "path#symbol candidates, explanation, and exact source edits. Do not edit tests or "
+        "documentation. You have no shell tools. Preserve all stated requirements.",
+        user,
+        Answer,
+    )
+    (work / "answer.json").write_text(answer.model_dump_json(indent=2) + "\n")
+    (work / "usage.json").write_text(stats.model_dump_json(indent=2) + "\n")
+    usage = {}
+    if stats.prompt_tokens is not None and stats.output_tokens is not None:
+        usage = {"input_tokens": stats.prompt_tokens, "output_tokens": stats.output_tokens}
+    return AgentResponse(answer=answer, usage=usage, command=("groq-chat", args.agent_model))
 
 
 def _median(values: list[float]) -> float | None:

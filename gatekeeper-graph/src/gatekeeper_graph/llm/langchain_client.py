@@ -54,7 +54,13 @@ class LangChainClient:
             elif config.provider == "langchain_groq":
                 from langchain_groq import ChatGroq
 
-                self._llm = ChatGroq(model=config.model, temperature=config.temperature)
+                self._llm = ChatGroq(
+                    model=config.model,
+                    temperature=config.temperature,
+                    max_tokens=config.num_predict,
+                    timeout=config.timeout_s,
+                    max_retries=0,
+                )
             else:
                 raise LLMUnavailable(f"unsupported langchain provider={config.provider}")
         except ImportError as exc:
@@ -77,7 +83,9 @@ class LangChainClient:
                 HumanMessage(content=user + reminder),
             ]
             try:
-                structured = self._llm.with_structured_output(schema, method="json_schema")
+                structured = self._llm.with_structured_output(
+                    schema, method="json_schema", include_raw=True
+                )
                 result = structured.invoke(messages)
             except Exception as exc:
                 if _is_authentication_error(exc):

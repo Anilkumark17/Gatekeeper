@@ -28,8 +28,11 @@ class _Chat:
         self.kwargs = kwargs
         self.runner = _Runner([Ok(ok=True)])
 
-    def with_structured_output(self, schema: type[BaseModel], method: str) -> _Runner:
+    def with_structured_output(
+        self, schema: type[BaseModel], method: str, include_raw: bool
+    ) -> _Runner:
         assert method == "json_schema"
+        assert include_raw
         assert schema is Ok
         return self.runner
 
@@ -101,3 +104,24 @@ def test_json_validate_failed_twice_raises(monkeypatch: pytest.MonkeyPatch) -> N
     client = LangChainClient(LLMConfig(provider="langchain_ollama", retries=1))
     with pytest.raises(LLMOutputInvalid):
         client.generate_structured("system", "user", Ok)
+
+
+def test_raw_structured_response_retains_usage(monkeypatch: pytest.MonkeyPatch) -> None:
+    pytest.importorskip("langchain_groq")
+
+    class Chat(_Chat):
+        def __init__(self, **kwargs: object) -> None:
+            super().__init__(**kwargs)
+            assert kwargs["max_tokens"] == 512
+            assert kwargs["timeout"] == 20
+            assert kwargs["max_retries"] == 0
+            raw = type(
+                "Message", (), {"usage_metadata": {"input_tokens": 13, "output_tokens": 7}}
+            )()
+            self.runner = _Runner([{"parsed": Ok(ok=True), "raw": raw}])
+
+    monkeypatch.setenv("GROQ_API_KEY", "unit-test-placeholder")
+    monkeypatch.setattr("langchain_groq.ChatGroq", Chat)
+    client = LangChainClient(LLMConfig(provider="langchain_groq", num_predict=512, timeout_s=20))
+    value, stats = client.generate_structured("system", "user", Ok)
+    assert value.ok and stats.prompt_tokens == 13 and stats.output_tokens == 7

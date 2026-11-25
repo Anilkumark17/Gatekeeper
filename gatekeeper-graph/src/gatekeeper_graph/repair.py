@@ -22,6 +22,7 @@ from gatekeeper_graph.context.graph_index import GraphIndex
 from gatekeeper_graph.context.search import SearchIndex
 from gatekeeper_graph.context.shortlist import build_shortlist
 from gatekeeper_graph.diagnosis import _write_report
+from gatekeeper_graph.llm.base import LLMClient
 from gatekeeper_graph.models import NodeKind
 from gatekeeper_graph.reasoning import assess, load_items
 from gatekeeper_graph.verification import run_suite
@@ -91,6 +92,27 @@ def check_patch(
             return False
 
 
+def repair_prompt(root: Path, question: str, scored: list[str]) -> str:
+    sources = "\n".join(
+        f"FILE {path.relative_to(root)}\n{path.read_text()}"
+        for path in sorted((root / "src").glob("*"))
+        if path.is_file()
+    )
+    context = "\n".join(scored[:12])
+    prompt = (
+        "Repair this repository. Use only this working directory. Return JSON with ranked "
+        "path#symbol candidates and exact source edits. Each old text must match once. "
+        "Do not change tests. All source, public tests and Git history are available. "
+        "The source snapshot below should suffice without extra tool calls.\n"
+        f"Symptom: {question}\nRetrieved ids: {context}\n{sources}\n"
+        "Public tests:\n"
+        + "\n".join(
+            p.read_text() for p in sorted(root.rglob("*.test.*")) if "node_modules" not in p.parts
+        )
+    )
+    return prompt
+
+
 def conditional_repair(
     root: Path,
     question: str,
@@ -99,6 +121,8 @@ def conditional_repair(
     work: Path,
     agent_args: Namespace | None = None,
     runner: str = "node",
+    *,
+    intent_client: LLMClient | None = None,
 ) -> Outcome:
     started = time.perf_counter()
     work.mkdir(parents=True, exist_ok=True)
@@ -106,7 +130,7 @@ def conditional_repair(
     graph = build_graph(root).graph
     scored: list[str] = []
     if strategy in {"graph", "retrieval"}:
-        client = MeasuredClient(context_client())
+        client = MeasuredClient(intent_client or context_client())
         intent = analyse(question, graph, client).intent
         index = GraphIndex(graph)
         shortlist = build_shortlist(intent, index, SearchIndex.build(graph))
@@ -159,25 +183,7 @@ def conditional_repair(
             return result
     if agent_args is not None:
         result.agent_called = True
-        sources = "\n".join(
-            f"FILE {path.relative_to(root)}\n{path.read_text()}"
-            for path in sorted((root / "src").glob("*"))
-            if path.is_file()
-        )
-        context = "\n".join(scored[:12])
-        prompt = (
-            "Repair this repository. Use only this working directory. Return JSON with ranked "
-            "path#symbol candidates and exact source edits. Each old text must match once. "
-            "Do not change tests. All source, public tests and Git history are available. "
-            "The source snapshot below should suffice without extra tool calls.\n"
-            f"Symptom: {question}\nRetrieved ids: {context}\n{sources}\n"
-            "Public tests:\n"
-            + "\n".join(
-                p.read_text()
-                for p in sorted(root.rglob("*.test.*"))
-                if "node_modules" not in p.parts
-            )
-        )
+        prompt = repair_prompt(root, question, scored)
         response = _agent(root, prompt, work, agent_args)
         answer: Answer = response.answer
         result.candidates = answer.candidates
@@ -185,8 +191,10 @@ def conditional_repair(
         result.accepted = check_patch(root, answer.edits, runner=runner)
         result.route = "agent_verified" if result.accepted else "rejected"
         used = response.usage
-        if result.tokens is not None:
+        if result.tokens is not None and used:
             result.tokens += used["input_tokens"] + used["output_tokens"]
+        else:
+            result.tokens = None
     result.seconds = time.perf_counter() - started
     return result
 
