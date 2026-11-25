@@ -19,3 +19,13 @@ It prints the directory containing the graph, context, diagnosis, repair, and fa
 It does not alter the original fixture or run the benchmark. It configures optional model fallback
 to an unavailable local endpoint inside the demo process; Ollama and paid model access are not
 required. This is a seeded demonstration using a supplied healthy source tree.
+
+## Incremental indexing demonstration
+
+```sh
+.venv/bin/python scripts/demo_incremental.py
+```
+
+This separate demo edits a temporary copy, shows one parsed file and ten reused files, and
+asserts byte-identical output against a full rebuild. It makes zero model calls.
+See [incremental indexing](../docs/incremental.md).

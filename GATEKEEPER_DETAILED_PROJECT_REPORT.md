@@ -172,7 +172,7 @@ The new capability records what should remain true, why it matters, which symbol
 ```mermaid
 flowchart TB
     Repo["Target JS/TS repository"] --> Index["Parser, extractor, resolver"]
-    Watch["File watcher<br/>debounced full rebuild"] --> Index
+    Watch["File watcher<br/>debounced cached parsing"] --> Index
     Index --> Graph["Code graph<br/>nodes, edges, reverse index"]
     Graph --> Store["Saved graph JSON"]
     Model["LLMClient<br/>local Ollama or configured provider"] -.-> Summary["Optional summaries"]
@@ -257,7 +257,7 @@ The first five choices below are explicitly reflected in the proposal/Phase 2 de
 | Compare persistent context with equally checked docs | More executed tests can masquerade as better reasoning | Isolates scheduling from reasoning benefits | Current small study demonstrates automation, not a semantic accuracy gain |
 | Defer UI, daemon work, and full reruns | Current priority is evidence of benefit at low cost | Concentrates work on correctness and evaluation | Proposed editor experience remains unfinished |
 
-The watcher currently performs a full graph rebuild. Summary reuse by hash is implemented, but per-file incremental graph updating is not complete. These are separate capabilities.
+The watcher now reuses per-file parsing and extraction by content hash, then refreshes all relationships and indexes. The cache is memory-resident within a watch session; restarting is cold. Summary reuse is a separate capability. See the [incremental design](gatekeeper-graph/docs/incremental.md).
 
 ## 7. User journey A: initialize and ask about a failure
 
@@ -568,11 +568,17 @@ A follow-up on 25 November used Qwen 3.8 27B through Groq for both configuration
 
 Both arms failed the cancellation case's rejection-oriented test; the prose only explicitly requires settlement, exposing a specification/test ambiguity. One rate-limit interruption was preserved, and forced waiting was measured separately. These are text-only API proposals, not a rerun of the earlier Codex tool-agent study or full production repositories. The [Groq report](gatekeeper-graph/benchmarks/focused/groq-results-2026-11-25/README.md) contains the complete setup, failure analysis, timing qualifications, and raw evidence. Implementation and saved-study additions after the original snapshot are tracked separately in Git.
 
+### 13.7 Incremental indexing: a measured engineering improvement
+
+The later incremental implementation caches file extraction facts by path/content hash and reuses them across watch events. All 30 measured edited-file pairs and three unchanged-update pairs produced graph bytes identical to full rebuilding. Each edit parsed one file; unchanged updates parsed none. Tests cover file lifecycle, aliases, re-exports, declarations, parser eligibility, failed updates, and cache isolation from mutable graph nodes.
+
+On Vitest 5.0.5's 63-file distributed JavaScript tree, median-sized-file updates decreased from 5.032 seconds to 0.369 seconds (13.65x), and largest-file updates decreased from 5.009 seconds to 1.852 seconds (2.71x). Two smaller existing fixtures improved by 1.35–1.72x, saving only milliseconds. These are warm indexing measurements over five repeats per workload, not improvements to repair accuracy or API token use. The cache is in memory and global resolution/indexing still execute. A general illegal receiver self-reference was fixed in both compared builders during preflight. No models were needed; 162 offline tests, Ruff, and strict mypy passed. [Results and limitations](gatekeeper-graph/benchmarks/incremental/results/2026-11-25/README.md).
+
 ## 14. Status against the original scope
 
 | Original objective / milestone | Current state | What remains |
 | --- | --- | --- |
-| Code graph and context retrieval | Implemented for the prototype | Broader static/runtime coverage, folder-level grouping, per-file incremental updates |
+| Code graph and context retrieval | Implemented for the prototype | Broader static/runtime coverage, folder-level grouping, incremental relationship resolution; per-file parsing reuse is implemented |
 | Persist requirements, assumptions, and decisions | Implemented through explicit records and executable links | Automatic capture/decomposition, stronger real-repository evidence, possible format consolidation |
 | Rank and probe a failure | Implemented through CLI | Added/renamed symbols, more complex multi-change repairs, stronger confidence/coverage calibration |
 | Return checked repairs and use agent only if unresolved | Implemented with shared acceptance | Missing-specification errors and false acceptance under incomplete checks |
