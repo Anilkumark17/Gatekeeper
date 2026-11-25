@@ -23,7 +23,8 @@ from gatekeeper_graph.context.search import SearchIndex
 from gatekeeper_graph.context.shortlist import build_shortlist
 from gatekeeper_graph.diagnosis import _write_report
 from gatekeeper_graph.models import NodeKind
-from gatekeeper_graph.vitest import VitestReport
+from gatekeeper_graph.reasoning import assess, load_items
+from gatekeeper_graph.verification import run_suite
 
 
 class Outcome(BaseModel):
@@ -47,43 +48,45 @@ def check_patch(
         ignored = (".git",)
         shutil.copytree(root, copy, symlinks=True, ignore=shutil.ignore_patterns(*ignored))
         try:
+            before = (
+                run_suite(copy, runner, Path(temporary) / "before.json") if oracle is None else None
+            )
+            changed_files: set[str] = set()
             for edit in edits:
                 path = (copy / edit.file).resolve()
                 relative = path.relative_to(copy.resolve())
                 if relative.parts[0] != "src" or not edit.old:
                     return False
+                changed_files.add(relative.as_posix())
                 source = path.read_text()
                 if source.count(edit.old) != 1:
                     return False
                 path.write_text(source.replace(edit.old, edit.new))
-            command = ["node", "--test"]
-            report_path = Path(temporary) / "vitest.json"
-            if runner == "vitest":
-                command = [
-                    "node",
-                    str(copy / "node_modules/vitest/vitest.mjs"),
-                    "run",
-                    "--reporter=json",
-                    f"--outputFile={report_path}",
-                ]
             if oracle is not None:
                 (copy / "oracle.mjs").write_text(oracle)
-                command.append("oracle.mjs")
-            result = subprocess.run(command, cwd=copy, capture_output=True, timeout=30, check=False)
-            if result.returncode != 0:
-                return False
-            if runner == "vitest":
-                report = VitestReport.model_validate_json(report_path.read_bytes())
                 return (
-                    report.success
-                    and not report.numUnhandledErrors
-                    and any(
-                        test.status == "passed"
-                        for suite in report.testResults
-                        for test in suite.assertionResults
-                    )
+                    subprocess.run(
+                        ["node", "--test", "oracle.mjs"],
+                        cwd=copy,
+                        capture_output=True,
+                        timeout=30,
+                        check=False,
+                    ).returncode
+                    == 0
                 )
-            return True
+            after = run_suite(copy, runner, Path(temporary) / "after.json")
+            if not after.passed or before is None or not before.names <= after.names:
+                return False
+            if after.skipped > before.skipped:
+                return False
+            return not (
+                load_items(copy)
+                and any(
+                    finding.status != "verified"
+                    for finding in assess(copy, run_checks=True)
+                    if changed_files.intersection(finding.files)
+                )
+            )
         except (OSError, ValueError, subprocess.TimeoutExpired):
             return False
 

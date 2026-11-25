@@ -3,3 +3,4 @@ __pycache__/
 random/
 .DS_Store
 .env
+**/.gatekeeper/evidence.json

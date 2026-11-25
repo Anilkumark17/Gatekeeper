@@ -158,15 +158,22 @@ def _role(
     index: GraphIndex,
 ) -> Role:
     node = index.get(node_id)
-    if node is not None and node.kind is NodeKind.CONTRACT:
+    if node is not None and node.kind in {
+        NodeKind.CONTRACT,
+        NodeKind.REQUIREMENT,
+        NodeKind.ASSUMPTION,
+        NodeKind.DECISION,
+    }:
         return "contract"
     if reach.direction == "test" or (node is not None and node.kind is NodeKind.TEST):
         return "test"
     if reach.direction == "file" or (node is not None and node.kind is NodeKind.FILE):
         return "file"
     candidate = shortlist.get(node_id)
-    pinned_symptom = candidate is not None and candidate.pinned and bool(
-        candidate.sources & {"frame", "quoted", "observed"}
+    pinned_symptom = (
+        candidate is not None
+        and candidate.pinned
+        and bool(candidate.sources & {"frame", "quoted", "observed"})
     )
     if pinned_symptom or (intent.problem_type is ProblemType.BUG and node_id in anchor_ids):
         return "symptom"
@@ -239,9 +246,7 @@ def _paths(
         kinds: list[str] = []
         for left, right in pairwise(nodes):
             kinds.append(str(graph.edges[left, right].get("kind", "")))
-        found.append(
-            RankedPath(start=origin, end=node_id, node_ids=nodes, edge_types=tuple(kinds))
-        )
+        found.append(RankedPath(start=origin, end=node_id, node_ids=nodes, edge_types=tuple(kinds)))
         if len(found) == 3:
             break
     return tuple(found)

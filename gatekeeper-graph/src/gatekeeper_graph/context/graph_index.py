@@ -16,11 +16,16 @@ _SYMBOL_KINDS = frozenset(NodeKind) - {
     NodeKind.EXTERNAL,
     NodeKind.MODULE,
     NodeKind.CONTRACT,
+    NodeKind.REQUIREMENT,
+    NodeKind.ASSUMPTION,
+    NodeKind.DECISION,
 }
 
 
 def _edge_order(edge: Edge) -> tuple[str, str, int]:
     return (edge.target, edge.type.value, edge.evidence.line)
+
+
 _NAME_PART = re.compile(r"[A-Z]+(?=[A-Z][a-z])|[A-Z]?[a-z]+|[A-Z]+|\d+")
 
 
@@ -129,10 +134,9 @@ class GraphIndex:
         return [edge for edge in self._in.get(node_id, []) if edge.type in allowed]
 
     def dependents(self, node_id: str, transitive: bool = False) -> list[str]:
-        direct = sorted({
-            edge.source
-            for edge in self.dependencies(node_id, DEPENDENCY_TYPES, upstream=False)
-        })
+        direct = sorted(
+            {edge.source for edge in self.dependencies(node_id, DEPENDENCY_TYPES, upstream=False)}
+        )
         if not transitive:
             return direct
         seen = {node_id}
