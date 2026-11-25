@@ -1,0 +1,23 @@
+{
+  "date": "2026-11-25",
+  "implementation_commit": "c842378",
+  "system": "macOS-27.2.1-arm64-arm-64bit",
+  "architecture": "arm64",
+  "python": "3.12.15",
+  "node": "v26.8.1",
+  "vitest": "5.0.5",
+  "timing_conditions": "Sequential local processes, randomized trial order; no model calls, sleeps, benchmark reruns, or parallel test suites during formal measurements.",
+  "checks": {
+    "offline_pytest": "176 passed, 1 skipped, 3 live-provider tests deselected; benchmark execution modules excluded",
+    "ruff": "passed",
+    "strict_mypy": "passed",
+    "wheel": "built; node_events.mjs confirmed packaged"
+  },
+  "preflight": {
+    "cases_validated": 5,
+    "healthy": "all passing",
+    "regression": "all failing",
+    "benign": "all passing",
+    "correction": "Initial d3-path package-name alias did not affect its relative imports. Corrected to the actual ../src/index.js import before protocol commit or formal measurements."
+  }
+}

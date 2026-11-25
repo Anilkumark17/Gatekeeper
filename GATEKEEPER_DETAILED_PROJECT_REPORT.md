@@ -574,6 +574,16 @@ The later incremental implementation caches file extraction facts by path/conten
 
 On Vitest 5.0.5's 63-file distributed JavaScript tree, median-sized-file updates decreased from 5.032 seconds to 0.369 seconds (13.65x), and largest-file updates decreased from 5.009 seconds to 1.852 seconds (2.71x). Two smaller existing fixtures improved by 1.35–1.72x, saving only milliseconds. These are warm indexing measurements over five repeats per workload, not improvements to repair accuracy or API token use. The cache is in memory and global resolution/indexing still execute. A general illegal receiver self-reference was fixed in both compared builders during preflight. No models were needed; 162 offline tests, Ruff, and strict mypy passed. [Results and limitations](gatekeeper-graph/benchmarks/incremental/results/2026-11-25/README.md).
 
+### 13.8 Change-aware regression verification: bounded efficiency gain
+
+Khooshi Asmi added an opt-in Node/Vitest verifier that records the last passing suite's test names/counts and input hashes, then selects affected test entry files using function-body changes, graph dependencies, and existing requirement links. Unaffected passing evidence survives sessions. Structural changes use file dependencies; uncertain coverage or configuration changes trigger full discovery. Skips, missing original tests, unstable inputs, and missing declaration links block acceptance. Failures preserve the prior passing checkpoint. The existing repair acceptance gate remains unchanged.
+
+The implementation and five-case protocol were committed as `c842378` before measurement. Sixty observations compared direct full execution, transitive file selection, and graph impact selection: five regressions in two complete pinned upstream D3 repositories, three regression repeats and one benign control per configuration. Upstream tests were unchanged. Four changes were seeded and one partially reintroduced a historical sine-endpoint fix; these are development cases, not blind holdouts. All configurations detected 15/15 regression observations and accepted 5/5 benign controls.
+
+Median warm verification time was 0.532 seconds for full execution, 0.624 seconds for file selection, and 0.429 seconds for impact selection: **19.3% less than full execution and 31.2% less than file selection**. Impact selection executed 18 test files/267 test cases versus 126/1,122. Four function edits selected one file instead of ten. The configuration case used the full suite and was **11.9% slower** with impact planning. Initial priming cost a median 0.747 seconds and was excluded from those timings.
+
+The fixed criterion required a 30% median time reduction against full execution on at least three cases, with no missed regressions or unnecessary benign rejections. **Zero cases met that timing threshold.** The result supports reduced warm verification work under bounded static assumptions, without proving general repair improvement, novelty, arbitrary-JavaScript soundness, or elimination of the old ten false accepts. No models or full repair benchmark reruns were used. Fourteen new regression tests brought the offline suite to 176 passed, one existing skip and three live-provider tests deselected; Ruff, strict mypy and wheel packaging checks passed. See the [report and raw data](gatekeeper-graph/benchmarks/regression-selection/results/2026-11-25/README.md) and [architecture/usage](gatekeeper-graph/docs/regression-selection.md).
+
 ## 14. Status against the original scope
 
 | Original objective / milestone | Current state | What remains |
@@ -582,6 +592,7 @@ On Vitest 5.0.5's 63-file distributed JavaScript tree, median-sized-file updates
 | Persist requirements, assumptions, and decisions | Implemented through explicit records and executable links | Automatic capture/decomposition, stronger real-repository evidence, possible format consolidation |
 | Rank and probe a failure | Implemented through CLI | Added/renamed symbols, more complex multi-change repairs, stronger confidence/coverage calibration |
 | Return checked repairs and use agent only if unresolved | Implemented with shared acceptance | Missing-specification errors and false acceptance under incomplete checks |
+| Reuse unaffected regression evidence | Opt-in verifier; limited warm efficiency gain | Cold CLI latency, independent historical bugs, wider runtime coverage; fixed 30% target unmet |
 | Feature request to guided build plan | Incomplete | Automated decomposition, interfaces, stepwise execution, measured pre-build warnings |
 | Visual reasoning graph and VS Code workflow | Deferred | Daemon, sidebar, user confirmation interaction |
 | Show advantage over documented baseline | Not demonstrated generally | Equally checked real-repository comparisons and a predeclared useful benefit |
@@ -590,7 +601,7 @@ The Phase 1 proposal's three objectives and the Phase 2 report's milestone label
 
 ## 15. Recommended next work
 
-Keep the working set at five cases and replace reduced examples with pinned reproductions in complete real repositories. Preserve equivalent information and test access for the documentation control. Measure whether persistence improves stale-context detection, manual coordination effort, or diagnosis beyond simply scheduling another test.
+The five-case upstream verification pilot now measures complete pinned repositories, with equal information and unchanged public tests. Its warm efficiency gain missed the fixed timing criterion. Keep the full repair benchmark on hold; a next validation should use one independently chosen historical bug in a held-out repository with an existing costly suite. Preserve equivalent information, record cold-start cost, and retain fallback or missed-dependency results. Do not enlarge suites artificially to create savings.
 
 Do not claim that the ten old false accepts have been eliminated: they were investigated, not replayed with the new implementation. Do not run the full benchmark until a useful improvement appears in the small matched study without rejecting valid changes. Keep UI and additional architectural layers deferred while this evidence is developed.
 

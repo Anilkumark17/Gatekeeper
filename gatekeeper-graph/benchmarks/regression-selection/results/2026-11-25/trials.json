@@ -1,0 +1,2204 @@
+[
+  {
+    "case": "sine-endpoint",
+    "repository": "d3-ease",
+    "variant": "regression",
+    "repeat": 2,
+    "mode": "file",
+    "prime_seconds": 1.0690462500206195,
+    "baseline_files": 10,
+    "baseline_tests": 77,
+    "report": {
+      "mode": "file",
+      "route": "selected",
+      "passed": false,
+      "changed": [
+        "src/sin.js"
+      ],
+      "selected": [
+        "test/back-test.js",
+        "test/bounce-test.js",
+        "test/circle-test.js",
+        "test/cubic-test.js",
+        "test/elastic-test.js",
+        "test/exp-test.js",
+        "test/linear-test.js",
+        "test/poly-test.js",
+        "test/quad-test.js",
+        "test/sin-test.js"
+      ],
+      "reused": [],
+      "reasons": [],
+      "requirements": {
+        "sine-endpoint": "violated"
+      },
+      "executed_test_files": 10,
+      "executed_tests": 77,
+      "seconds": 0.6625834580045193,
+      "test_seconds": 0.564523332985118
+    }
+  },
+  {
+    "case": "cubic-boundary",
+    "repository": "d3-ease",
+    "variant": "regression",
+    "repeat": 2,
+    "mode": "file",
+    "prime_seconds": 0.7669922079658136,
+    "baseline_files": 10,
+    "baseline_tests": 77,
+    "report": {
+      "mode": "file",
+      "route": "selected",
+      "passed": false,
+      "changed": [
+        "src/cubic.js"
+      ],
+      "selected": [
+        "test/back-test.js",
+        "test/bounce-test.js",
+        "test/circle-test.js",
+        "test/cubic-test.js",
+        "test/elastic-test.js",
+        "test/exp-test.js",
+        "test/linear-test.js",
+        "test/poly-test.js",
+        "test/quad-test.js",
+        "test/sin-test.js"
+      ],
+      "reused": [],
+      "reasons": [],
+      "requirements": {
+        "cubic-boundary": "violated"
+      },
+      "executed_test_files": 10,
+      "executed_tests": 77,
+      "seconds": 0.6244567920221016,
+      "test_seconds": 0.5285723330453038
+    }
+  },
+  {
+    "case": "quadratic-direction",
+    "repository": "d3-ease",
+    "variant": "regression",
+    "repeat": 2,
+    "mode": "full",
+    "prime_seconds": 0.7588675420265645,
+    "baseline_files": 10,
+    "baseline_tests": 77,
+    "report": {
+      "mode": "full",
+      "route": "full",
+      "passed": false,
+      "changed": [],
+      "selected": [
+        "test/back-test.js",
+        "test/bounce-test.js",
+        "test/circle-test.js",
+        "test/cubic-test.js",
+        "test/elastic-test.js",
+        "test/exp-test.js",
+        "test/linear-test.js",
+        "test/poly-test.js",
+        "test/quad-test.js",
+        "test/sin-test.js"
+      ],
+      "reused": [],
+      "reasons": [],
+      "requirements": {},
+      "executed_test_files": 10,
+      "executed_tests": 77,
+      "seconds": 0.533266292011831,
+      "test_seconds": 0.5331579589983448
+    }
+  },
+  {
+    "case": "cubic-boundary",
+    "repository": "d3-ease",
+    "variant": "regression",
+    "repeat": 2,
+    "mode": "impact",
+    "prime_seconds": 0.7282861659768969,
+    "baseline_files": 10,
+    "baseline_tests": 77,
+    "report": {
+      "mode": "impact",
+      "route": "selected",
+      "passed": false,
+      "changed": [
+        "src/cubic.js"
+      ],
+      "selected": [
+        "test/cubic-test.js"
+      ],
+      "reused": [
+        "test/back-test.js",
+        "test/bounce-test.js",
+        "test/circle-test.js",
+        "test/elastic-test.js",
+        "test/exp-test.js",
+        "test/linear-test.js",
+        "test/poly-test.js",
+        "test/quad-test.js",
+        "test/sin-test.js"
+      ],
+      "reasons": [],
+      "requirements": {
+        "cubic-boundary": "violated"
+      },
+      "executed_test_files": 1,
+      "executed_tests": 7,
+      "seconds": 0.44420558301499113,
+      "test_seconds": 0.3440037079853937
+    }
+  },
+  {
+    "case": "module-resolution",
+    "repository": "d3-path",
+    "variant": "regression",
+    "repeat": 2,
+    "mode": "full",
+    "prime_seconds": 0.4891625000163913,
+    "baseline_files": 2,
+    "baseline_tests": 66,
+    "report": {
+      "mode": "full",
+      "route": "full",
+      "passed": false,
+      "changed": [],
+      "selected": [
+        "test/path-test.js",
+        "test/pathRound-test.js"
+      ],
+      "reused": [],
+      "reasons": [],
+      "requirements": {},
+      "executed_test_files": 2,
+      "executed_tests": 66,
+      "seconds": 0.4135688330279663,
+      "test_seconds": 0.41348491597454995
+    }
+  },
+  {
+    "case": "module-resolution",
+    "repository": "d3-path",
+    "variant": "regression",
+    "repeat": 0,
+    "mode": "file",
+    "prime_seconds": 0.47161983302794397,
+    "baseline_files": 2,
+    "baseline_tests": 66,
+    "report": {
+      "mode": "file",
+      "route": "full",
+      "passed": false,
+      "changed": [
+        "vitest.config.js"
+      ],
+      "selected": [
+        "test/path-test.js",
+        "test/pathRound-test.js"
+      ],
+      "reused": [],
+      "reasons": [
+        "Runner configuration changed",
+        "Incomplete static coverage: vitest.config.js: relative/absolute import alias requires full verification"
+      ],
+      "requirements": {
+        "module-resolution": "violated"
+      },
+      "executed_test_files": 2,
+      "executed_tests": 66,
+      "seconds": 0.45641316700493917,
+      "test_seconds": 0.4059944169712253
+    }
+  },
+  {
+    "case": "quadratic-direction",
+    "repository": "d3-ease",
+    "variant": "benign",
+    "repeat": 0,
+    "mode": "file",
+    "prime_seconds": 0.7893830840475857,
+    "baseline_files": 10,
+    "baseline_tests": 77,
+    "report": {
+      "mode": "file",
+      "route": "selected",
+      "passed": true,
+      "changed": [
+        "src/quad.js"
+      ],
+      "selected": [
+        "test/back-test.js",
+        "test/bounce-test.js",
+        "test/circle-test.js",
+        "test/cubic-test.js",
+        "test/elastic-test.js",
+        "test/exp-test.js",
+        "test/linear-test.js",
+        "test/poly-test.js",
+        "test/quad-test.js",
+        "test/sin-test.js"
+      ],
+      "reused": [],
+      "reasons": [],
+      "requirements": {
+        "quadratic-direction": "verified"
+      },
+      "executed_test_files": 10,
+      "executed_tests": 77,
+      "seconds": 0.6545777500141412,
+      "test_seconds": 0.5580657920218073
+    }
+  },
+  {
+    "case": "module-resolution",
+    "repository": "d3-path",
+    "variant": "regression",
+    "repeat": 2,
+    "mode": "file",
+    "prime_seconds": 0.4716808749944903,
+    "baseline_files": 2,
+    "baseline_tests": 66,
+    "report": {
+      "mode": "file",
+      "route": "full",
+      "passed": false,
+      "changed": [
+        "vitest.config.js"
+      ],
+      "selected": [
+        "test/path-test.js",
+        "test/pathRound-test.js"
+      ],
+      "reused": [],
+      "reasons": [
+        "Runner configuration changed",
+        "Incomplete static coverage: vitest.config.js: relative/absolute import alias requires full verification"
+      ],
+      "requirements": {
+        "module-resolution": "violated"
+      },
+      "executed_test_files": 2,
+      "executed_tests": 66,
+      "seconds": 0.45385912497295067,
+      "test_seconds": 0.40405487501993775
+    }
+  },
+  {
+    "case": "sine-endpoint",
+    "repository": "d3-ease",
+    "variant": "regression",
+    "repeat": 0,
+    "mode": "file",
+    "prime_seconds": 0.7374550829990767,
+    "baseline_files": 10,
+    "baseline_tests": 77,
+    "report": {
+      "mode": "file",
+      "route": "selected",
+      "passed": false,
+      "changed": [
+        "src/sin.js"
+      ],
+      "selected": [
+        "test/back-test.js",
+        "test/bounce-test.js",
+        "test/circle-test.js",
+        "test/cubic-test.js",
+        "test/elastic-test.js",
+        "test/exp-test.js",
+        "test/linear-test.js",
+        "test/poly-test.js",
+        "test/quad-test.js",
+        "test/sin-test.js"
+      ],
+      "reused": [],
+      "reasons": [],
+      "requirements": {
+        "sine-endpoint": "violated"
+      },
+      "executed_test_files": 10,
+      "executed_tests": 77,
+      "seconds": 0.6169665839988738,
+      "test_seconds": 0.5197086670086719
+    }
+  },
+  {
+    "case": "module-resolution",
+    "repository": "d3-path",
+    "variant": "benign",
+    "repeat": 0,
+    "mode": "full",
+    "prime_seconds": 0.4835689169703983,
+    "baseline_files": 2,
+    "baseline_tests": 66,
+    "report": {
+      "mode": "full",
+      "route": "full",
+      "passed": true,
+      "changed": [],
+      "selected": [
+        "test/path-test.js",
+        "test/pathRound-test.js"
+      ],
+      "reused": [],
+      "reasons": [],
+      "requirements": {},
+      "executed_test_files": 2,
+      "executed_tests": 66,
+      "seconds": 0.32695083296857774,
+      "test_seconds": 0.32683625002391636
+    }
+  },
+  {
+    "case": "sine-endpoint",
+    "repository": "d3-ease",
+    "variant": "benign",
+    "repeat": 0,
+    "mode": "impact",
+    "prime_seconds": 0.7415175840142183,
+    "baseline_files": 10,
+    "baseline_tests": 77,
+    "report": {
+      "mode": "impact",
+      "route": "selected",
+      "passed": true,
+      "changed": [
+        "src/sin.js"
+      ],
+      "selected": [
+        "test/sin-test.js"
+      ],
+      "reused": [
+        "test/back-test.js",
+        "test/bounce-test.js",
+        "test/circle-test.js",
+        "test/cubic-test.js",
+        "test/elastic-test.js",
+        "test/exp-test.js",
+        "test/linear-test.js",
+        "test/poly-test.js",
+        "test/quad-test.js"
+      ],
+      "reasons": [],
+      "requirements": {
+        "sine-endpoint": "verified"
+      },
+      "executed_test_files": 1,
+      "executed_tests": 7,
+      "seconds": 0.4164638750371523,
+      "test_seconds": 0.32006429199827835
+    }
+  },
+  {
+    "case": "sine-endpoint",
+    "repository": "d3-ease",
+    "variant": "regression",
+    "repeat": 1,
+    "mode": "file",
+    "prime_seconds": 0.732310957973823,
+    "baseline_files": 10,
+    "baseline_tests": 77,
+    "report": {
+      "mode": "file",
+      "route": "selected",
+      "passed": false,
+      "changed": [
+        "src/sin.js"
+      ],
+      "selected": [
+        "test/back-test.js",
+        "test/bounce-test.js",
+        "test/circle-test.js",
+        "test/cubic-test.js",
+        "test/elastic-test.js",
+        "test/exp-test.js",
+        "test/linear-test.js",
+        "test/poly-test.js",
+        "test/quad-test.js",
+        "test/sin-test.js"
+      ],
+      "reused": [],
+      "reasons": [],
+      "requirements": {
+        "sine-endpoint": "violated"
+      },
+      "executed_test_files": 10,
+      "executed_tests": 77,
+      "seconds": 0.6560398330329917,
+      "test_seconds": 0.5583763340255246
+    }
+  },
+  {
+    "case": "module-resolution",
+    "repository": "d3-path",
+    "variant": "regression",
+    "repeat": 1,
+    "mode": "file",
+    "prime_seconds": 0.4691745840245858,
+    "baseline_files": 2,
+    "baseline_tests": 66,
+    "report": {
+      "mode": "file",
+      "route": "full",
+      "passed": false,
+      "changed": [
+        "vitest.config.js"
+      ],
+      "selected": [
+        "test/path-test.js",
+        "test/pathRound-test.js"
+      ],
+      "reused": [],
+      "reasons": [
+        "Runner configuration changed",
+        "Incomplete static coverage: vitest.config.js: relative/absolute import alias requires full verification"
+      ],
+      "requirements": {
+        "module-resolution": "violated"
+      },
+      "executed_test_files": 2,
+      "executed_tests": 66,
+      "seconds": 0.44671849999576807,
+      "test_seconds": 0.39732658403227106
+    }
+  },
+  {
+    "case": "cubic-boundary",
+    "repository": "d3-ease",
+    "variant": "benign",
+    "repeat": 0,
+    "mode": "impact",
+    "prime_seconds": 0.7543902919860557,
+    "baseline_files": 10,
+    "baseline_tests": 77,
+    "report": {
+      "mode": "impact",
+      "route": "selected",
+      "passed": true,
+      "changed": [
+        "src/cubic.js"
+      ],
+      "selected": [
+        "test/cubic-test.js"
+      ],
+      "reused": [
+        "test/back-test.js",
+        "test/bounce-test.js",
+        "test/circle-test.js",
+        "test/elastic-test.js",
+        "test/exp-test.js",
+        "test/linear-test.js",
+        "test/poly-test.js",
+        "test/quad-test.js",
+        "test/sin-test.js"
+      ],
+      "reasons": [],
+      "requirements": {
+        "cubic-boundary": "verified"
+      },
+      "executed_test_files": 1,
+      "executed_tests": 7,
+      "seconds": 0.41776854201452807,
+      "test_seconds": 0.32169049995718524
+    }
+  },
+  {
+    "case": "quadratic-direction",
+    "repository": "d3-ease",
+    "variant": "regression",
+    "repeat": 2,
+    "mode": "impact",
+    "prime_seconds": 0.724994832999073,
+    "baseline_files": 10,
+    "baseline_tests": 77,
+    "report": {
+      "mode": "impact",
+      "route": "selected",
+      "passed": false,
+      "changed": [
+        "src/quad.js"
+      ],
+      "selected": [
+        "test/quad-test.js"
+      ],
+      "reused": [
+        "test/back-test.js",
+        "test/bounce-test.js",
+        "test/circle-test.js",
+        "test/cubic-test.js",
+        "test/elastic-test.js",
+        "test/exp-test.js",
+        "test/linear-test.js",
+        "test/poly-test.js",
+        "test/sin-test.js"
+      ],
+      "reasons": [],
+      "requirements": {
+        "quadratic-direction": "violated"
+      },
+      "executed_test_files": 1,
+      "executed_tests": 7,
+      "seconds": 0.4297905000275932,
+      "test_seconds": 0.32218320801621303
+    }
+  },
+  {
+    "case": "quadratic-direction",
+    "repository": "d3-ease",
+    "variant": "regression",
+    "repeat": 0,
+    "mode": "impact",
+    "prime_seconds": 0.7423968749935739,
+    "baseline_files": 10,
+    "baseline_tests": 77,
+    "report": {
+      "mode": "impact",
+      "route": "selected",
+      "passed": false,
+      "changed": [
+        "src/quad.js"
+      ],
+      "selected": [
+        "test/quad-test.js"
+      ],
+      "reused": [
+        "test/back-test.js",
+        "test/bounce-test.js",
+        "test/circle-test.js",
+        "test/cubic-test.js",
+        "test/elastic-test.js",
+        "test/exp-test.js",
+        "test/linear-test.js",
+        "test/poly-test.js",
+        "test/sin-test.js"
+      ],
+      "reasons": [],
+      "requirements": {
+        "quadratic-direction": "violated"
+      },
+      "executed_test_files": 1,
+      "executed_tests": 7,
+      "seconds": 0.4169541250448674,
+      "test_seconds": 0.32086354098282754
+    }
+  },
+  {
+    "case": "sine-endpoint",
+    "repository": "d3-ease",
+    "variant": "regression",
+    "repeat": 1,
+    "mode": "full",
+    "prime_seconds": 0.7355842910474166,
+    "baseline_files": 10,
+    "baseline_tests": 77,
+    "report": {
+      "mode": "full",
+      "route": "full",
+      "passed": false,
+      "changed": [],
+      "selected": [
+        "test/back-test.js",
+        "test/bounce-test.js",
+        "test/circle-test.js",
+        "test/cubic-test.js",
+        "test/elastic-test.js",
+        "test/exp-test.js",
+        "test/linear-test.js",
+        "test/poly-test.js",
+        "test/quad-test.js",
+        "test/sin-test.js"
+      ],
+      "reused": [],
+      "reasons": [],
+      "requirements": {},
+      "executed_test_files": 10,
+      "executed_tests": 77,
+      "seconds": 0.5247054590145126,
+      "test_seconds": 0.524588624946773
+    }
+  },
+  {
+    "case": "module-resolution",
+    "repository": "d3-path",
+    "variant": "regression",
+    "repeat": 2,
+    "mode": "impact",
+    "prime_seconds": 0.45922862499719486,
+    "baseline_files": 2,
+    "baseline_tests": 66,
+    "report": {
+      "mode": "impact",
+      "route": "full",
+      "passed": false,
+      "changed": [
+        "vitest.config.js"
+      ],
+      "selected": [
+        "test/path-test.js",
+        "test/pathRound-test.js"
+      ],
+      "reused": [],
+      "reasons": [
+        "Runner configuration changed",
+        "Incomplete static coverage: vitest.config.js: relative/absolute import alias requires full verification"
+      ],
+      "requirements": {
+        "module-resolution": "violated"
+      },
+      "executed_test_files": 2,
+      "executed_tests": 66,
+      "seconds": 0.4470383750158362,
+      "test_seconds": 0.397248666966334
+    }
+  },
+  {
+    "case": "sine-endpoint",
+    "repository": "d3-ease",
+    "variant": "regression",
+    "repeat": 0,
+    "mode": "full",
+    "prime_seconds": 0.756324083020445,
+    "baseline_files": 10,
+    "baseline_tests": 77,
+    "report": {
+      "mode": "full",
+      "route": "full",
+      "passed": false,
+      "changed": [],
+      "selected": [
+        "test/back-test.js",
+        "test/bounce-test.js",
+        "test/circle-test.js",
+        "test/cubic-test.js",
+        "test/elastic-test.js",
+        "test/exp-test.js",
+        "test/linear-test.js",
+        "test/poly-test.js",
+        "test/quad-test.js",
+        "test/sin-test.js"
+      ],
+      "reused": [],
+      "reasons": [],
+      "requirements": {},
+      "executed_test_files": 10,
+      "executed_tests": 77,
+      "seconds": 0.5451707919710316,
+      "test_seconds": 0.5450677080079913
+    }
+  },
+  {
+    "case": "cubic-boundary",
+    "repository": "d3-ease",
+    "variant": "regression",
+    "repeat": 0,
+    "mode": "file",
+    "prime_seconds": 0.7474074590136297,
+    "baseline_files": 10,
+    "baseline_tests": 77,
+    "report": {
+      "mode": "file",
+      "route": "selected",
+      "passed": false,
+      "changed": [
+        "src/cubic.js"
+      ],
+      "selected": [
+        "test/back-test.js",
+        "test/bounce-test.js",
+        "test/circle-test.js",
+        "test/cubic-test.js",
+        "test/elastic-test.js",
+        "test/exp-test.js",
+        "test/linear-test.js",
+        "test/poly-test.js",
+        "test/quad-test.js",
+        "test/sin-test.js"
+      ],
+      "reused": [],
+      "reasons": [],
+      "requirements": {
+        "cubic-boundary": "violated"
+      },
+      "executed_test_files": 10,
+      "executed_tests": 77,
+      "seconds": 0.6456882079946809,
+      "test_seconds": 0.5495201250305399
+    }
+  },
+  {
+    "case": "numeric-coercion",
+    "repository": "d3-ease",
+    "variant": "regression",
+    "repeat": 2,
+    "mode": "file",
+    "prime_seconds": 0.7533253750298172,
+    "baseline_files": 10,
+    "baseline_tests": 77,
+    "report": {
+      "mode": "file",
+      "route": "selected",
+      "passed": false,
+      "changed": [
+        "src/linear.js"
+      ],
+      "selected": [
+        "test/back-test.js",
+        "test/bounce-test.js",
+        "test/circle-test.js",
+        "test/cubic-test.js",
+        "test/elastic-test.js",
+        "test/exp-test.js",
+        "test/linear-test.js",
+        "test/poly-test.js",
+        "test/quad-test.js",
+        "test/sin-test.js"
+      ],
+      "reused": [],
+      "reasons": [],
+      "requirements": {
+        "numeric-coercion": "violated"
+      },
+      "executed_test_files": 10,
+      "executed_tests": 77,
+      "seconds": 0.619598249963019,
+      "test_seconds": 0.5228016250184737
+    }
+  },
+  {
+    "case": "sine-endpoint",
+    "repository": "d3-ease",
+    "variant": "benign",
+    "repeat": 0,
+    "mode": "file",
+    "prime_seconds": 0.7344787089969032,
+    "baseline_files": 10,
+    "baseline_tests": 77,
+    "report": {
+      "mode": "file",
+      "route": "selected",
+      "passed": true,
+      "changed": [
+        "src/sin.js"
+      ],
+      "selected": [
+        "test/back-test.js",
+        "test/bounce-test.js",
+        "test/circle-test.js",
+        "test/cubic-test.js",
+        "test/elastic-test.js",
+        "test/exp-test.js",
+        "test/linear-test.js",
+        "test/poly-test.js",
+        "test/quad-test.js",
+        "test/sin-test.js"
+      ],
+      "reused": [],
+      "reasons": [],
+      "requirements": {
+        "sine-endpoint": "verified"
+      },
+      "executed_test_files": 10,
+      "executed_tests": 77,
+      "seconds": 0.6260335829574615,
+      "test_seconds": 0.5282094999565743
+    }
+  },
+  {
+    "case": "cubic-boundary",
+    "repository": "d3-ease",
+    "variant": "regression",
+    "repeat": 1,
+    "mode": "full",
+    "prime_seconds": 0.7459917500382289,
+    "baseline_files": 10,
+    "baseline_tests": 77,
+    "report": {
+      "mode": "full",
+      "route": "full",
+      "passed": false,
+      "changed": [],
+      "selected": [
+        "test/back-test.js",
+        "test/bounce-test.js",
+        "test/circle-test.js",
+        "test/cubic-test.js",
+        "test/elastic-test.js",
+        "test/exp-test.js",
+        "test/linear-test.js",
+        "test/poly-test.js",
+        "test/quad-test.js",
+        "test/sin-test.js"
+      ],
+      "reused": [],
+      "reasons": [],
+      "requirements": {},
+      "executed_test_files": 10,
+      "executed_tests": 77,
+      "seconds": 0.5224663749686442,
+      "test_seconds": 0.5223687500110827
+    }
+  },
+  {
+    "case": "numeric-coercion",
+    "repository": "d3-ease",
+    "variant": "benign",
+    "repeat": 0,
+    "mode": "full",
+    "prime_seconds": 0.7368792500346899,
+    "baseline_files": 10,
+    "baseline_tests": 77,
+    "report": {
+      "mode": "full",
+      "route": "full",
+      "passed": true,
+      "changed": [],
+      "selected": [
+        "test/back-test.js",
+        "test/bounce-test.js",
+        "test/circle-test.js",
+        "test/cubic-test.js",
+        "test/elastic-test.js",
+        "test/exp-test.js",
+        "test/linear-test.js",
+        "test/poly-test.js",
+        "test/quad-test.js",
+        "test/sin-test.js"
+      ],
+      "reused": [],
+      "reasons": [],
+      "requirements": {},
+      "executed_test_files": 10,
+      "executed_tests": 77,
+      "seconds": 0.5396766670164652,
+      "test_seconds": 0.5395700419903733
+    }
+  },
+  {
+    "case": "quadratic-direction",
+    "repository": "d3-ease",
+    "variant": "regression",
+    "repeat": 1,
+    "mode": "impact",
+    "prime_seconds": 0.7522940000053495,
+    "baseline_files": 10,
+    "baseline_tests": 77,
+    "report": {
+      "mode": "impact",
+      "route": "selected",
+      "passed": false,
+      "changed": [
+        "src/quad.js"
+      ],
+      "selected": [
+        "test/quad-test.js"
+      ],
+      "reused": [
+        "test/back-test.js",
+        "test/bounce-test.js",
+        "test/circle-test.js",
+        "test/cubic-test.js",
+        "test/elastic-test.js",
+        "test/exp-test.js",
+        "test/linear-test.js",
+        "test/poly-test.js",
+        "test/sin-test.js"
+      ],
+      "reasons": [],
+      "requirements": {
+        "quadratic-direction": "violated"
+      },
+      "executed_test_files": 1,
+      "executed_tests": 7,
+      "seconds": 0.42111691704485565,
+      "test_seconds": 0.3240877920179628
+    }
+  },
+  {
+    "case": "quadratic-direction",
+    "repository": "d3-ease",
+    "variant": "regression",
+    "repeat": 1,
+    "mode": "file",
+    "prime_seconds": 0.7594470410258509,
+    "baseline_files": 10,
+    "baseline_tests": 77,
+    "report": {
+      "mode": "file",
+      "route": "selected",
+      "passed": false,
+      "changed": [
+        "src/quad.js"
+      ],
+      "selected": [
+        "test/back-test.js",
+        "test/bounce-test.js",
+        "test/circle-test.js",
+        "test/cubic-test.js",
+        "test/elastic-test.js",
+        "test/exp-test.js",
+        "test/linear-test.js",
+        "test/poly-test.js",
+        "test/quad-test.js",
+        "test/sin-test.js"
+      ],
+      "reused": [],
+      "reasons": [],
+      "requirements": {
+        "quadratic-direction": "violated"
+      },
+      "executed_test_files": 10,
+      "executed_tests": 77,
+      "seconds": 0.6236350830295123,
+      "test_seconds": 0.5261893330025487
+    }
+  },
+  {
+    "case": "sine-endpoint",
+    "repository": "d3-ease",
+    "variant": "regression",
+    "repeat": 2,
+    "mode": "impact",
+    "prime_seconds": 0.8117744170012884,
+    "baseline_files": 10,
+    "baseline_tests": 77,
+    "report": {
+      "mode": "impact",
+      "route": "selected",
+      "passed": false,
+      "changed": [
+        "src/sin.js"
+      ],
+      "selected": [
+        "test/sin-test.js"
+      ],
+      "reused": [
+        "test/back-test.js",
+        "test/bounce-test.js",
+        "test/circle-test.js",
+        "test/cubic-test.js",
+        "test/elastic-test.js",
+        "test/exp-test.js",
+        "test/linear-test.js",
+        "test/poly-test.js",
+        "test/quad-test.js"
+      ],
+      "reasons": [],
+      "requirements": {
+        "sine-endpoint": "violated"
+      },
+      "executed_test_files": 1,
+      "executed_tests": 7,
+      "seconds": 0.42420808295719326,
+      "test_seconds": 0.32690629200078547
+    }
+  },
+  {
+    "case": "numeric-coercion",
+    "repository": "d3-ease",
+    "variant": "regression",
+    "repeat": 1,
+    "mode": "file",
+    "prime_seconds": 0.7451405000174418,
+    "baseline_files": 10,
+    "baseline_tests": 77,
+    "report": {
+      "mode": "file",
+      "route": "selected",
+      "passed": false,
+      "changed": [
+        "src/linear.js"
+      ],
+      "selected": [
+        "test/back-test.js",
+        "test/bounce-test.js",
+        "test/circle-test.js",
+        "test/cubic-test.js",
+        "test/elastic-test.js",
+        "test/exp-test.js",
+        "test/linear-test.js",
+        "test/poly-test.js",
+        "test/quad-test.js",
+        "test/sin-test.js"
+      ],
+      "reused": [],
+      "reasons": [],
+      "requirements": {
+        "numeric-coercion": "violated"
+      },
+      "executed_test_files": 10,
+      "executed_tests": 77,
+      "seconds": 0.6349392909905873,
+      "test_seconds": 0.5371391249937005
+    }
+  },
+  {
+    "case": "numeric-coercion",
+    "repository": "d3-ease",
+    "variant": "regression",
+    "repeat": 2,
+    "mode": "full",
+    "prime_seconds": 0.7352715409942903,
+    "baseline_files": 10,
+    "baseline_tests": 77,
+    "report": {
+      "mode": "full",
+      "route": "full",
+      "passed": false,
+      "changed": [],
+      "selected": [
+        "test/back-test.js",
+        "test/bounce-test.js",
+        "test/circle-test.js",
+        "test/cubic-test.js",
+        "test/elastic-test.js",
+        "test/exp-test.js",
+        "test/linear-test.js",
+        "test/poly-test.js",
+        "test/quad-test.js",
+        "test/sin-test.js"
+      ],
+      "reused": [],
+      "reasons": [],
+      "requirements": {},
+      "executed_test_files": 10,
+      "executed_tests": 77,
+      "seconds": 0.541004124970641,
+      "test_seconds": 0.5409051660099067
+    }
+  },
+  {
+    "case": "cubic-boundary",
+    "repository": "d3-ease",
+    "variant": "regression",
+    "repeat": 0,
+    "mode": "full",
+    "prime_seconds": 0.7426875830278732,
+    "baseline_files": 10,
+    "baseline_tests": 77,
+    "report": {
+      "mode": "full",
+      "route": "full",
+      "passed": false,
+      "changed": [],
+      "selected": [
+        "test/back-test.js",
+        "test/bounce-test.js",
+        "test/circle-test.js",
+        "test/cubic-test.js",
+        "test/elastic-test.js",
+        "test/exp-test.js",
+        "test/linear-test.js",
+        "test/poly-test.js",
+        "test/quad-test.js",
+        "test/sin-test.js"
+      ],
+      "reused": [],
+      "reasons": [],
+      "requirements": {},
+      "executed_test_files": 10,
+      "executed_tests": 77,
+      "seconds": 0.5323411669814959,
+      "test_seconds": 0.5322401669691317
+    }
+  },
+  {
+    "case": "module-resolution",
+    "repository": "d3-path",
+    "variant": "benign",
+    "repeat": 0,
+    "mode": "impact",
+    "prime_seconds": 0.46902012499049306,
+    "baseline_files": 2,
+    "baseline_tests": 66,
+    "report": {
+      "mode": "impact",
+      "route": "full",
+      "passed": true,
+      "changed": [
+        "vitest.config.js"
+      ],
+      "selected": [
+        "test/path-test.js",
+        "test/pathRound-test.js"
+      ],
+      "reused": [],
+      "reasons": [
+        "Runner configuration changed"
+      ],
+      "requirements": {
+        "module-resolution": "verified"
+      },
+      "executed_test_files": 2,
+      "executed_tests": 66,
+      "seconds": 0.37511050002649426,
+      "test_seconds": 0.3242635420174338
+    }
+  },
+  {
+    "case": "cubic-boundary",
+    "repository": "d3-ease",
+    "variant": "regression",
+    "repeat": 2,
+    "mode": "full",
+    "prime_seconds": 0.7532977910013869,
+    "baseline_files": 10,
+    "baseline_tests": 77,
+    "report": {
+      "mode": "full",
+      "route": "full",
+      "passed": false,
+      "changed": [],
+      "selected": [
+        "test/back-test.js",
+        "test/bounce-test.js",
+        "test/circle-test.js",
+        "test/cubic-test.js",
+        "test/elastic-test.js",
+        "test/exp-test.js",
+        "test/linear-test.js",
+        "test/poly-test.js",
+        "test/quad-test.js",
+        "test/sin-test.js"
+      ],
+      "reused": [],
+      "reasons": [],
+      "requirements": {},
+      "executed_test_files": 10,
+      "executed_tests": 77,
+      "seconds": 0.521223874995485,
+      "test_seconds": 0.5211293749744073
+    }
+  },
+  {
+    "case": "module-resolution",
+    "repository": "d3-path",
+    "variant": "regression",
+    "repeat": 1,
+    "mode": "impact",
+    "prime_seconds": 0.45584400004008785,
+    "baseline_files": 2,
+    "baseline_tests": 66,
+    "report": {
+      "mode": "impact",
+      "route": "full",
+      "passed": false,
+      "changed": [
+        "vitest.config.js"
+      ],
+      "selected": [
+        "test/path-test.js",
+        "test/pathRound-test.js"
+      ],
+      "reused": [],
+      "reasons": [
+        "Runner configuration changed",
+        "Incomplete static coverage: vitest.config.js: relative/absolute import alias requires full verification"
+      ],
+      "requirements": {
+        "module-resolution": "violated"
+      },
+      "executed_test_files": 2,
+      "executed_tests": 66,
+      "seconds": 0.44761791604105383,
+      "test_seconds": 0.3974667500006035
+    }
+  },
+  {
+    "case": "module-resolution",
+    "repository": "d3-path",
+    "variant": "regression",
+    "repeat": 0,
+    "mode": "full",
+    "prime_seconds": 0.46232604200486094,
+    "baseline_files": 2,
+    "baseline_tests": 66,
+    "report": {
+      "mode": "full",
+      "route": "full",
+      "passed": false,
+      "changed": [],
+      "selected": [
+        "test/path-test.js",
+        "test/pathRound-test.js"
+      ],
+      "reused": [],
+      "reasons": [],
+      "requirements": {},
+      "executed_test_files": 2,
+      "executed_tests": 66,
+      "seconds": 0.3987313330289908,
+      "test_seconds": 0.3986550829722546
+    }
+  },
+  {
+    "case": "numeric-coercion",
+    "repository": "d3-ease",
+    "variant": "regression",
+    "repeat": 0,
+    "mode": "impact",
+    "prime_seconds": 0.7336819589836523,
+    "baseline_files": 10,
+    "baseline_tests": 77,
+    "report": {
+      "mode": "impact",
+      "route": "selected",
+      "passed": false,
+      "changed": [
+        "src/linear.js"
+      ],
+      "selected": [
+        "test/linear-test.js"
+      ],
+      "reused": [
+        "test/back-test.js",
+        "test/bounce-test.js",
+        "test/circle-test.js",
+        "test/cubic-test.js",
+        "test/elastic-test.js",
+        "test/exp-test.js",
+        "test/poly-test.js",
+        "test/quad-test.js",
+        "test/sin-test.js"
+      ],
+      "reasons": [],
+      "requirements": {
+        "numeric-coercion": "violated"
+      },
+      "executed_test_files": 1,
+      "executed_tests": 2,
+      "seconds": 0.41155466699274257,
+      "test_seconds": 0.31474420899758115
+    }
+  },
+  {
+    "case": "quadratic-direction",
+    "repository": "d3-ease",
+    "variant": "regression",
+    "repeat": 0,
+    "mode": "file",
+    "prime_seconds": 0.7455205000005662,
+    "baseline_files": 10,
+    "baseline_tests": 77,
+    "report": {
+      "mode": "file",
+      "route": "selected",
+      "passed": false,
+      "changed": [
+        "src/quad.js"
+      ],
+      "selected": [
+        "test/back-test.js",
+        "test/bounce-test.js",
+        "test/circle-test.js",
+        "test/cubic-test.js",
+        "test/elastic-test.js",
+        "test/exp-test.js",
+        "test/linear-test.js",
+        "test/poly-test.js",
+        "test/quad-test.js",
+        "test/sin-test.js"
+      ],
+      "reused": [],
+      "reasons": [],
+      "requirements": {
+        "quadratic-direction": "violated"
+      },
+      "executed_test_files": 10,
+      "executed_tests": 77,
+      "seconds": 0.6300822920165956,
+      "test_seconds": 0.5338279590359889
+    }
+  },
+  {
+    "case": "cubic-boundary",
+    "repository": "d3-ease",
+    "variant": "regression",
+    "repeat": 1,
+    "mode": "file",
+    "prime_seconds": 0.7466445830068551,
+    "baseline_files": 10,
+    "baseline_tests": 77,
+    "report": {
+      "mode": "file",
+      "route": "selected",
+      "passed": false,
+      "changed": [
+        "src/cubic.js"
+      ],
+      "selected": [
+        "test/back-test.js",
+        "test/bounce-test.js",
+        "test/circle-test.js",
+        "test/cubic-test.js",
+        "test/elastic-test.js",
+        "test/exp-test.js",
+        "test/linear-test.js",
+        "test/poly-test.js",
+        "test/quad-test.js",
+        "test/sin-test.js"
+      ],
+      "reused": [],
+      "reasons": [],
+      "requirements": {
+        "cubic-boundary": "violated"
+      },
+      "executed_test_files": 10,
+      "executed_tests": 77,
+      "seconds": 0.6098827079986222,
+      "test_seconds": 0.5145040000206791
+    }
+  },
+  {
+    "case": "numeric-coercion",
+    "repository": "d3-ease",
+    "variant": "regression",
+    "repeat": 2,
+    "mode": "impact",
+    "prime_seconds": 0.7575979580287822,
+    "baseline_files": 10,
+    "baseline_tests": 77,
+    "report": {
+      "mode": "impact",
+      "route": "selected",
+      "passed": false,
+      "changed": [
+        "src/linear.js"
+      ],
+      "selected": [
+        "test/linear-test.js"
+      ],
+      "reused": [
+        "test/back-test.js",
+        "test/bounce-test.js",
+        "test/circle-test.js",
+        "test/cubic-test.js",
+        "test/elastic-test.js",
+        "test/exp-test.js",
+        "test/poly-test.js",
+        "test/quad-test.js",
+        "test/sin-test.js"
+      ],
+      "reasons": [],
+      "requirements": {
+        "numeric-coercion": "violated"
+      },
+      "executed_test_files": 1,
+      "executed_tests": 2,
+      "seconds": 0.41424433299107477,
+      "test_seconds": 0.3192707080161199
+    }
+  },
+  {
+    "case": "sine-endpoint",
+    "repository": "d3-ease",
+    "variant": "regression",
+    "repeat": 0,
+    "mode": "impact",
+    "prime_seconds": 0.7282719159848057,
+    "baseline_files": 10,
+    "baseline_tests": 77,
+    "report": {
+      "mode": "impact",
+      "route": "selected",
+      "passed": false,
+      "changed": [
+        "src/sin.js"
+      ],
+      "selected": [
+        "test/sin-test.js"
+      ],
+      "reused": [
+        "test/back-test.js",
+        "test/bounce-test.js",
+        "test/circle-test.js",
+        "test/cubic-test.js",
+        "test/elastic-test.js",
+        "test/exp-test.js",
+        "test/linear-test.js",
+        "test/poly-test.js",
+        "test/quad-test.js"
+      ],
+      "reasons": [],
+      "requirements": {
+        "sine-endpoint": "violated"
+      },
+      "executed_test_files": 1,
+      "executed_tests": 7,
+      "seconds": 0.4352643749443814,
+      "test_seconds": 0.33171054197009653
+    }
+  },
+  {
+    "case": "cubic-boundary",
+    "repository": "d3-ease",
+    "variant": "regression",
+    "repeat": 1,
+    "mode": "impact",
+    "prime_seconds": 0.7719154999940656,
+    "baseline_files": 10,
+    "baseline_tests": 77,
+    "report": {
+      "mode": "impact",
+      "route": "selected",
+      "passed": false,
+      "changed": [
+        "src/cubic.js"
+      ],
+      "selected": [
+        "test/cubic-test.js"
+      ],
+      "reused": [
+        "test/back-test.js",
+        "test/bounce-test.js",
+        "test/circle-test.js",
+        "test/elastic-test.js",
+        "test/exp-test.js",
+        "test/linear-test.js",
+        "test/poly-test.js",
+        "test/quad-test.js",
+        "test/sin-test.js"
+      ],
+      "reasons": [],
+      "requirements": {
+        "cubic-boundary": "violated"
+      },
+      "executed_test_files": 1,
+      "executed_tests": 7,
+      "seconds": 0.4347704580286518,
+      "test_seconds": 0.33613887504907325
+    }
+  },
+  {
+    "case": "sine-endpoint",
+    "repository": "d3-ease",
+    "variant": "regression",
+    "repeat": 2,
+    "mode": "full",
+    "prime_seconds": 0.7613634580047801,
+    "baseline_files": 10,
+    "baseline_tests": 77,
+    "report": {
+      "mode": "full",
+      "route": "full",
+      "passed": false,
+      "changed": [],
+      "selected": [
+        "test/back-test.js",
+        "test/bounce-test.js",
+        "test/circle-test.js",
+        "test/cubic-test.js",
+        "test/elastic-test.js",
+        "test/exp-test.js",
+        "test/linear-test.js",
+        "test/poly-test.js",
+        "test/quad-test.js",
+        "test/sin-test.js"
+      ],
+      "reused": [],
+      "reasons": [],
+      "requirements": {},
+      "executed_test_files": 10,
+      "executed_tests": 77,
+      "seconds": 0.532478999986779,
+      "test_seconds": 0.5323826670064591
+    }
+  },
+  {
+    "case": "numeric-coercion",
+    "repository": "d3-ease",
+    "variant": "regression",
+    "repeat": 0,
+    "mode": "file",
+    "prime_seconds": 0.7431739579769783,
+    "baseline_files": 10,
+    "baseline_tests": 77,
+    "report": {
+      "mode": "file",
+      "route": "selected",
+      "passed": false,
+      "changed": [
+        "src/linear.js"
+      ],
+      "selected": [
+        "test/back-test.js",
+        "test/bounce-test.js",
+        "test/circle-test.js",
+        "test/cubic-test.js",
+        "test/elastic-test.js",
+        "test/exp-test.js",
+        "test/linear-test.js",
+        "test/poly-test.js",
+        "test/quad-test.js",
+        "test/sin-test.js"
+      ],
+      "reused": [],
+      "reasons": [],
+      "requirements": {
+        "numeric-coercion": "violated"
+      },
+      "executed_test_files": 10,
+      "executed_tests": 77,
+      "seconds": 0.6518503340194002,
+      "test_seconds": 0.5433633750071749
+    }
+  },
+  {
+    "case": "numeric-coercion",
+    "repository": "d3-ease",
+    "variant": "benign",
+    "repeat": 0,
+    "mode": "file",
+    "prime_seconds": 0.9194923340110108,
+    "baseline_files": 10,
+    "baseline_tests": 77,
+    "report": {
+      "mode": "file",
+      "route": "selected",
+      "passed": true,
+      "changed": [
+        "src/linear.js"
+      ],
+      "selected": [
+        "test/back-test.js",
+        "test/bounce-test.js",
+        "test/circle-test.js",
+        "test/cubic-test.js",
+        "test/elastic-test.js",
+        "test/exp-test.js",
+        "test/linear-test.js",
+        "test/poly-test.js",
+        "test/quad-test.js",
+        "test/sin-test.js"
+      ],
+      "reused": [],
+      "reasons": [],
+      "requirements": {
+        "numeric-coercion": "verified"
+      },
+      "executed_test_files": 10,
+      "executed_tests": 77,
+      "seconds": 0.6596745420247316,
+      "test_seconds": 0.5581891249748878
+    }
+  },
+  {
+    "case": "numeric-coercion",
+    "repository": "d3-ease",
+    "variant": "benign",
+    "repeat": 0,
+    "mode": "impact",
+    "prime_seconds": 0.7479774589883164,
+    "baseline_files": 10,
+    "baseline_tests": 77,
+    "report": {
+      "mode": "impact",
+      "route": "selected",
+      "passed": true,
+      "changed": [
+        "src/linear.js"
+      ],
+      "selected": [
+        "test/linear-test.js"
+      ],
+      "reused": [
+        "test/back-test.js",
+        "test/bounce-test.js",
+        "test/circle-test.js",
+        "test/cubic-test.js",
+        "test/elastic-test.js",
+        "test/exp-test.js",
+        "test/poly-test.js",
+        "test/quad-test.js",
+        "test/sin-test.js"
+      ],
+      "reasons": [],
+      "requirements": {
+        "numeric-coercion": "verified"
+      },
+      "executed_test_files": 1,
+      "executed_tests": 2,
+      "seconds": 0.43479470803868026,
+      "test_seconds": 0.3263092919951305
+    }
+  },
+  {
+    "case": "module-resolution",
+    "repository": "d3-path",
+    "variant": "regression",
+    "repeat": 0,
+    "mode": "impact",
+    "prime_seconds": 0.47742595901945606,
+    "baseline_files": 2,
+    "baseline_tests": 66,
+    "report": {
+      "mode": "impact",
+      "route": "full",
+      "passed": false,
+      "changed": [
+        "vitest.config.js"
+      ],
+      "selected": [
+        "test/path-test.js",
+        "test/pathRound-test.js"
+      ],
+      "reused": [],
+      "reasons": [
+        "Runner configuration changed",
+        "Incomplete static coverage: vitest.config.js: relative/absolute import alias requires full verification"
+      ],
+      "requirements": {
+        "module-resolution": "violated"
+      },
+      "executed_test_files": 2,
+      "executed_tests": 66,
+      "seconds": 0.4555385419516824,
+      "test_seconds": 0.4061154170194641
+    }
+  },
+  {
+    "case": "numeric-coercion",
+    "repository": "d3-ease",
+    "variant": "regression",
+    "repeat": 1,
+    "mode": "full",
+    "prime_seconds": 0.7720885419985279,
+    "baseline_files": 10,
+    "baseline_tests": 77,
+    "report": {
+      "mode": "full",
+      "route": "full",
+      "passed": false,
+      "changed": [],
+      "selected": [
+        "test/back-test.js",
+        "test/bounce-test.js",
+        "test/circle-test.js",
+        "test/cubic-test.js",
+        "test/elastic-test.js",
+        "test/exp-test.js",
+        "test/linear-test.js",
+        "test/poly-test.js",
+        "test/quad-test.js",
+        "test/sin-test.js"
+      ],
+      "reused": [],
+      "reasons": [],
+      "requirements": {},
+      "executed_test_files": 10,
+      "executed_tests": 77,
+      "seconds": 0.5227473339764401,
+      "test_seconds": 0.5225887499982491
+    }
+  },
+  {
+    "case": "module-resolution",
+    "repository": "d3-path",
+    "variant": "benign",
+    "repeat": 0,
+    "mode": "file",
+    "prime_seconds": 0.46031229104846716,
+    "baseline_files": 2,
+    "baseline_tests": 66,
+    "report": {
+      "mode": "file",
+      "route": "full",
+      "passed": true,
+      "changed": [
+        "vitest.config.js"
+      ],
+      "selected": [
+        "test/path-test.js",
+        "test/pathRound-test.js"
+      ],
+      "reused": [],
+      "reasons": [
+        "Runner configuration changed"
+      ],
+      "requirements": {
+        "module-resolution": "verified"
+      },
+      "executed_test_files": 2,
+      "executed_tests": 66,
+      "seconds": 0.38576416595606133,
+      "test_seconds": 0.33404191699810326
+    }
+  },
+  {
+    "case": "quadratic-direction",
+    "repository": "d3-ease",
+    "variant": "benign",
+    "repeat": 0,
+    "mode": "impact",
+    "prime_seconds": 0.7666489999974146,
+    "baseline_files": 10,
+    "baseline_tests": 77,
+    "report": {
+      "mode": "impact",
+      "route": "selected",
+      "passed": true,
+      "changed": [
+        "src/quad.js"
+      ],
+      "selected": [
+        "test/quad-test.js"
+      ],
+      "reused": [
+        "test/back-test.js",
+        "test/bounce-test.js",
+        "test/circle-test.js",
+        "test/cubic-test.js",
+        "test/elastic-test.js",
+        "test/exp-test.js",
+        "test/linear-test.js",
+        "test/poly-test.js",
+        "test/sin-test.js"
+      ],
+      "reasons": [],
+      "requirements": {
+        "quadratic-direction": "verified"
+      },
+      "executed_test_files": 1,
+      "executed_tests": 7,
+      "seconds": 0.44031095801619813,
+      "test_seconds": 0.32905554195167497
+    }
+  },
+  {
+    "case": "numeric-coercion",
+    "repository": "d3-ease",
+    "variant": "regression",
+    "repeat": 1,
+    "mode": "impact",
+    "prime_seconds": 0.8031088749994524,
+    "baseline_files": 10,
+    "baseline_tests": 77,
+    "report": {
+      "mode": "impact",
+      "route": "selected",
+      "passed": false,
+      "changed": [
+        "src/linear.js"
+      ],
+      "selected": [
+        "test/linear-test.js"
+      ],
+      "reused": [
+        "test/back-test.js",
+        "test/bounce-test.js",
+        "test/circle-test.js",
+        "test/cubic-test.js",
+        "test/elastic-test.js",
+        "test/exp-test.js",
+        "test/poly-test.js",
+        "test/quad-test.js",
+        "test/sin-test.js"
+      ],
+      "reasons": [],
+      "requirements": {
+        "numeric-coercion": "violated"
+      },
+      "executed_test_files": 1,
+      "executed_tests": 2,
+      "seconds": 0.42946666601346806,
+      "test_seconds": 0.33060699998168275
+    }
+  },
+  {
+    "case": "sine-endpoint",
+    "repository": "d3-ease",
+    "variant": "benign",
+    "repeat": 0,
+    "mode": "full",
+    "prime_seconds": 0.7506498749717139,
+    "baseline_files": 10,
+    "baseline_tests": 77,
+    "report": {
+      "mode": "full",
+      "route": "full",
+      "passed": true,
+      "changed": [],
+      "selected": [
+        "test/back-test.js",
+        "test/bounce-test.js",
+        "test/circle-test.js",
+        "test/cubic-test.js",
+        "test/elastic-test.js",
+        "test/exp-test.js",
+        "test/linear-test.js",
+        "test/poly-test.js",
+        "test/quad-test.js",
+        "test/sin-test.js"
+      ],
+      "reused": [],
+      "reasons": [],
+      "requirements": {},
+      "executed_test_files": 10,
+      "executed_tests": 77,
+      "seconds": 0.5503718330292031,
+      "test_seconds": 0.550276790978387
+    }
+  },
+  {
+    "case": "quadratic-direction",
+    "repository": "d3-ease",
+    "variant": "regression",
+    "repeat": 1,
+    "mode": "full",
+    "prime_seconds": 0.7869794580037706,
+    "baseline_files": 10,
+    "baseline_tests": 77,
+    "report": {
+      "mode": "full",
+      "route": "full",
+      "passed": false,
+      "changed": [],
+      "selected": [
+        "test/back-test.js",
+        "test/bounce-test.js",
+        "test/circle-test.js",
+        "test/cubic-test.js",
+        "test/elastic-test.js",
+        "test/exp-test.js",
+        "test/linear-test.js",
+        "test/poly-test.js",
+        "test/quad-test.js",
+        "test/sin-test.js"
+      ],
+      "reused": [],
+      "reasons": [],
+      "requirements": {},
+      "executed_test_files": 10,
+      "executed_tests": 77,
+      "seconds": 0.5432041249587201,
+      "test_seconds": 0.543090499995742
+    }
+  },
+  {
+    "case": "quadratic-direction",
+    "repository": "d3-ease",
+    "variant": "benign",
+    "repeat": 0,
+    "mode": "full",
+    "prime_seconds": 0.8000086669926532,
+    "baseline_files": 10,
+    "baseline_tests": 77,
+    "report": {
+      "mode": "full",
+      "route": "full",
+      "passed": true,
+      "changed": [],
+      "selected": [
+        "test/back-test.js",
+        "test/bounce-test.js",
+        "test/circle-test.js",
+        "test/cubic-test.js",
+        "test/elastic-test.js",
+        "test/exp-test.js",
+        "test/linear-test.js",
+        "test/poly-test.js",
+        "test/quad-test.js",
+        "test/sin-test.js"
+      ],
+      "reused": [],
+      "reasons": [],
+      "requirements": {},
+      "executed_test_files": 10,
+      "executed_tests": 77,
+      "seconds": 0.5879773339838721,
+      "test_seconds": 0.58787183300592
+    }
+  },
+  {
+    "case": "cubic-boundary",
+    "repository": "d3-ease",
+    "variant": "benign",
+    "repeat": 0,
+    "mode": "file",
+    "prime_seconds": 0.8003890839754604,
+    "baseline_files": 10,
+    "baseline_tests": 77,
+    "report": {
+      "mode": "file",
+      "route": "selected",
+      "passed": true,
+      "changed": [
+        "src/cubic.js"
+      ],
+      "selected": [
+        "test/back-test.js",
+        "test/bounce-test.js",
+        "test/circle-test.js",
+        "test/cubic-test.js",
+        "test/elastic-test.js",
+        "test/exp-test.js",
+        "test/linear-test.js",
+        "test/poly-test.js",
+        "test/quad-test.js",
+        "test/sin-test.js"
+      ],
+      "reused": [],
+      "reasons": [],
+      "requirements": {
+        "cubic-boundary": "verified"
+      },
+      "executed_test_files": 10,
+      "executed_tests": 77,
+      "seconds": 0.6569302920252085,
+      "test_seconds": 0.5590587500482798
+    }
+  },
+  {
+    "case": "quadratic-direction",
+    "repository": "d3-ease",
+    "variant": "regression",
+    "repeat": 0,
+    "mode": "full",
+    "prime_seconds": 0.7964368750108406,
+    "baseline_files": 10,
+    "baseline_tests": 77,
+    "report": {
+      "mode": "full",
+      "route": "full",
+      "passed": false,
+      "changed": [],
+      "selected": [
+        "test/back-test.js",
+        "test/bounce-test.js",
+        "test/circle-test.js",
+        "test/cubic-test.js",
+        "test/elastic-test.js",
+        "test/exp-test.js",
+        "test/linear-test.js",
+        "test/poly-test.js",
+        "test/quad-test.js",
+        "test/sin-test.js"
+      ],
+      "reused": [],
+      "reasons": [],
+      "requirements": {},
+      "executed_test_files": 10,
+      "executed_tests": 77,
+      "seconds": 0.5428689160034992,
+      "test_seconds": 0.5427596250083297
+    }
+  },
+  {
+    "case": "quadratic-direction",
+    "repository": "d3-ease",
+    "variant": "regression",
+    "repeat": 2,
+    "mode": "file",
+    "prime_seconds": 0.8166894169989973,
+    "baseline_files": 10,
+    "baseline_tests": 77,
+    "report": {
+      "mode": "file",
+      "route": "selected",
+      "passed": false,
+      "changed": [
+        "src/quad.js"
+      ],
+      "selected": [
+        "test/back-test.js",
+        "test/bounce-test.js",
+        "test/circle-test.js",
+        "test/cubic-test.js",
+        "test/elastic-test.js",
+        "test/exp-test.js",
+        "test/linear-test.js",
+        "test/poly-test.js",
+        "test/quad-test.js",
+        "test/sin-test.js"
+      ],
+      "reused": [],
+      "reasons": [],
+      "requirements": {
+        "quadratic-direction": "violated"
+      },
+      "executed_test_files": 10,
+      "executed_tests": 77,
+      "seconds": 0.6558974159997888,
+      "test_seconds": 0.5574793329578824
+    }
+  },
+  {
+    "case": "numeric-coercion",
+    "repository": "d3-ease",
+    "variant": "regression",
+    "repeat": 0,
+    "mode": "full",
+    "prime_seconds": 0.8683531249989755,
+    "baseline_files": 10,
+    "baseline_tests": 77,
+    "report": {
+      "mode": "full",
+      "route": "full",
+      "passed": false,
+      "changed": [],
+      "selected": [
+        "test/back-test.js",
+        "test/bounce-test.js",
+        "test/circle-test.js",
+        "test/cubic-test.js",
+        "test/elastic-test.js",
+        "test/exp-test.js",
+        "test/linear-test.js",
+        "test/poly-test.js",
+        "test/quad-test.js",
+        "test/sin-test.js"
+      ],
+      "reused": [],
+      "reasons": [],
+      "requirements": {},
+      "executed_test_files": 10,
+      "executed_tests": 77,
+      "seconds": 0.5577604160062037,
+      "test_seconds": 0.5576437920099124
+    }
+  },
+  {
+    "case": "cubic-boundary",
+    "repository": "d3-ease",
+    "variant": "benign",
+    "repeat": 0,
+    "mode": "full",
+    "prime_seconds": 0.8153217500075698,
+    "baseline_files": 10,
+    "baseline_tests": 77,
+    "report": {
+      "mode": "full",
+      "route": "full",
+      "passed": true,
+      "changed": [],
+      "selected": [
+        "test/back-test.js",
+        "test/bounce-test.js",
+        "test/circle-test.js",
+        "test/cubic-test.js",
+        "test/elastic-test.js",
+        "test/exp-test.js",
+        "test/linear-test.js",
+        "test/poly-test.js",
+        "test/quad-test.js",
+        "test/sin-test.js"
+      ],
+      "reused": [],
+      "reasons": [],
+      "requirements": {},
+      "executed_test_files": 10,
+      "executed_tests": 77,
+      "seconds": 0.5575350830331445,
+      "test_seconds": 0.5574261249857955
+    }
+  },
+  {
+    "case": "module-resolution",
+    "repository": "d3-path",
+    "variant": "regression",
+    "repeat": 1,
+    "mode": "full",
+    "prime_seconds": 0.46136650000698864,
+    "baseline_files": 2,
+    "baseline_tests": 66,
+    "report": {
+      "mode": "full",
+      "route": "full",
+      "passed": false,
+      "changed": [],
+      "selected": [
+        "test/path-test.js",
+        "test/pathRound-test.js"
+      ],
+      "reused": [],
+      "reasons": [],
+      "requirements": {},
+      "executed_test_files": 2,
+      "executed_tests": 66,
+      "seconds": 0.3999449590337463,
+      "test_seconds": 0.39983758400194347
+    }
+  },
+  {
+    "case": "sine-endpoint",
+    "repository": "d3-ease",
+    "variant": "regression",
+    "repeat": 1,
+    "mode": "impact",
+    "prime_seconds": 0.8033370830235071,
+    "baseline_files": 10,
+    "baseline_tests": 77,
+    "report": {
+      "mode": "impact",
+      "route": "selected",
+      "passed": false,
+      "changed": [
+        "src/sin.js"
+      ],
+      "selected": [
+        "test/sin-test.js"
+      ],
+      "reused": [
+        "test/back-test.js",
+        "test/bounce-test.js",
+        "test/circle-test.js",
+        "test/cubic-test.js",
+        "test/elastic-test.js",
+        "test/exp-test.js",
+        "test/linear-test.js",
+        "test/poly-test.js",
+        "test/quad-test.js"
+      ],
+      "reasons": [],
+      "requirements": {
+        "sine-endpoint": "violated"
+      },
+      "executed_test_files": 1,
+      "executed_tests": 7,
+      "seconds": 0.42618487495929,
+      "test_seconds": 0.3256995409610681
+    }
+  },
+  {
+    "case": "cubic-boundary",
+    "repository": "d3-ease",
+    "variant": "regression",
+    "repeat": 0,
+    "mode": "impact",
+    "prime_seconds": 0.789242208993528,
+    "baseline_files": 10,
+    "baseline_tests": 77,
+    "report": {
+      "mode": "impact",
+      "route": "selected",
+      "passed": false,
+      "changed": [
+        "src/cubic.js"
+      ],
+      "selected": [
+        "test/cubic-test.js"
+      ],
+      "reused": [
+        "test/back-test.js",
+        "test/bounce-test.js",
+        "test/circle-test.js",
+        "test/elastic-test.js",
+        "test/exp-test.js",
+        "test/linear-test.js",
+        "test/poly-test.js",
+        "test/quad-test.js",
+        "test/sin-test.js"
+      ],
+      "reasons": [],
+      "requirements": {
+        "cubic-boundary": "violated"
+      },
+      "executed_test_files": 1,
+      "executed_tests": 7,
+      "seconds": 0.42565512500004843,
+      "test_seconds": 0.3211084170034155
+    }
+  }
+]
