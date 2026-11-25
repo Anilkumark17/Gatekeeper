@@ -1,0 +1,552 @@
+[
+  {
+    "case": "event-order",
+    "repeat": 0,
+    "arm": "groq-gatekeeper",
+    "status": "complete",
+    "correct": true,
+    "accepted": true,
+    "false_accept": false,
+    "localized": true,
+    "agent_called": true,
+    "tokens": 1350,
+    "seconds": 2.34056129102828,
+    "route": "agent_verified",
+    "candidates": [
+      "src/component.mjs#waitBoth"
+    ],
+    "edits": [
+      {
+        "file": "src/component.mjs",
+        "old": "import {once} from \"node:events\"; export async function waitBoth(e) { await once(e,\"a\"); await once(e,\"b\"); return true; }",
+        "new": "import {once} from \"node:events\"; export async function waitBoth(e) { const a = once(e, \"a\"); const b = once(e, \"b\"); await a; await b; return true; }"
+      }
+    ],
+    "history": false,
+    "audit_pass": true
+  },
+  {
+    "case": "queue-settlement",
+    "repeat": 0,
+    "arm": "groq-gatekeeper",
+    "status": "complete",
+    "correct": false,
+    "accepted": false,
+    "false_accept": false,
+    "localized": true,
+    "agent_called": true,
+    "tokens": 1281,
+    "seconds": 1.7517687090439722,
+    "route": "rejected",
+    "candidates": [
+      "src/component.mjs#queued"
+    ],
+    "edits": [
+      {
+        "file": "src/component.mjs",
+        "old": "export function queued() { const promise=new Promise(()=>{}); return {promise,clear(){}}; }",
+        "new": "export function queued() {\n  let resolve;\n  const promise = new Promise((r) => { resolve = r; });\n  return {\n    promise,\n    clear() {\n      resolve();\n    },\n  };\n}"
+      }
+    ],
+    "history": false,
+    "audit_pass": false
+  },
+  {
+    "case": "queue-settlement",
+    "repeat": 0,
+    "arm": "groq-docs",
+    "status": "complete",
+    "correct": false,
+    "accepted": false,
+    "false_accept": false,
+    "localized": true,
+    "agent_called": true,
+    "tokens": 909,
+    "seconds": 0.9720917920349166,
+    "route": "agent_verified",
+    "candidates": [
+      "src/component.mjs#queued"
+    ],
+    "edits": [
+      {
+        "file": "src/component.mjs",
+        "old": "export function queued() { const promise=new Promise(()=>{}); return {promise,clear(){}}; }",
+        "new": "export function queued() {\n  let resolve;\n  const promise = new Promise((r) => { resolve = r; });\n  return {\n    promise,\n    clear() {\n      resolve();\n    },\n  };\n}"
+      }
+    ],
+    "history": false,
+    "audit_pass": false
+  },
+  {
+    "case": "event-order",
+    "repeat": 1,
+    "arm": "groq-gatekeeper",
+    "status": "complete",
+    "correct": true,
+    "accepted": true,
+    "false_accept": false,
+    "localized": true,
+    "agent_called": true,
+    "tokens": 1350,
+    "seconds": 2.7942853330168873,
+    "route": "agent_verified",
+    "candidates": [
+      "src/component.mjs#waitBoth"
+    ],
+    "edits": [
+      {
+        "file": "src/component.mjs",
+        "old": "import {once} from \"node:events\"; export async function waitBoth(e) { await once(e,\"a\"); await once(e,\"b\"); return true; }",
+        "new": "import {once} from \"node:events\"; export async function waitBoth(e) { const a = once(e, \"a\"); const b = once(e, \"b\"); await a; await b; return true; }"
+      }
+    ],
+    "history": false,
+    "audit_pass": true
+  },
+  {
+    "case": "receiver-reference",
+    "repeat": 1,
+    "arm": "groq-gatekeeper",
+    "status": "complete",
+    "correct": true,
+    "accepted": true,
+    "false_accept": false,
+    "localized": true,
+    "agent_called": true,
+    "tokens": 1316,
+    "seconds": 2.2228757080156356,
+    "route": "agent_verified",
+    "candidates": [
+      "src/component.mjs#edgeType"
+    ],
+    "edits": [
+      {
+        "file": "src/component.mjs",
+        "old": "export function edgeType(kind,callee) { return \"calls\"; }",
+        "new": "export function edgeType(kind, callee) {\n  if (kind === \"constant\" && typeof callee === \"string\" && callee.includes(\".\")) {\n    return \"references\";\n  }\n  return \"calls\";\n}"
+      }
+    ],
+    "history": false,
+    "audit_pass": true
+  },
+  {
+    "case": "flow-direction",
+    "repeat": 0,
+    "arm": "groq-gatekeeper",
+    "status": "complete",
+    "correct": true,
+    "accepted": true,
+    "false_accept": false,
+    "localized": true,
+    "agent_called": false,
+    "tokens": 371,
+    "seconds": 1.4989367499947548,
+    "wall_seconds": 1.4989367499947548,
+    "throttle_wait_seconds": 0.0,
+    "route": "verified",
+    "candidates": [
+      "src/component.mjs#impact"
+    ],
+    "edits": [
+      {
+        "file": "src/component.mjs",
+        "old": "export function impact(edges,id) { return edges.filter(e=>e.to===id).map(e=>e.from); }",
+        "new": "export function impact(edges,id) { return edges.filter(e=>e.kind===\"flow\"?e.from===id:e.to===id).map(e=>e.kind===\"flow\"?e.to:e.from); }"
+      }
+    ],
+    "history": true,
+    "audit_pass": true
+  },
+  {
+    "case": "event-order",
+    "repeat": 1,
+    "arm": "groq-docs",
+    "status": "complete",
+    "correct": true,
+    "accepted": true,
+    "false_accept": false,
+    "localized": true,
+    "agent_called": true,
+    "tokens": 953,
+    "seconds": 3.6419609999866225,
+    "wall_seconds": 22.005455999984406,
+    "throttle_wait_seconds": 18.363494999997783,
+    "route": "agent_verified",
+    "candidates": [
+      "src/component.mjs#waitBoth"
+    ],
+    "edits": [
+      {
+        "file": "src/component.mjs",
+        "old": "import {once} from \"node:events\"; export async function waitBoth(e) { await once(e,\"a\"); await once(e,\"b\"); return true; }",
+        "new": "import {once} from \"node:events\"; export async function waitBoth(e) { const a = once(e, \"a\"); const b = once(e, \"b\"); await a; await b; return true; }"
+      }
+    ],
+    "history": false,
+    "audit_pass": true
+  },
+  {
+    "case": "optional-base",
+    "repeat": 0,
+    "arm": "groq-gatekeeper",
+    "status": "complete",
+    "correct": true,
+    "accepted": true,
+    "false_accept": false,
+    "localized": true,
+    "agent_called": true,
+    "tokens": 1299,
+    "seconds": 1.6696285830112174,
+    "wall_seconds": 37.426155416003894,
+    "throttle_wait_seconds": 35.75652683299268,
+    "route": "agent_verified",
+    "candidates": [
+      "src/component.mjs#fullPath"
+    ],
+    "edits": [
+      {
+        "file": "src/component.mjs",
+        "old": "export function fullPath(base, path, allow) { if (allow && path.startsWith(\"https:\")) return path; return base.replace(/\\/$/, \"\") + \"/\" + path; }",
+        "new": "export function fullPath(base, path, allow) { if (!base || (allow && path.startsWith(\"https:\"))) return path; return base.replace(/\\/$/, \"\") + \"/\" + path; }"
+      }
+    ],
+    "history": true,
+    "audit_pass": true
+  },
+  {
+    "case": "receiver-reference",
+    "repeat": 0,
+    "arm": "groq-docs",
+    "status": "complete",
+    "correct": true,
+    "accepted": true,
+    "false_accept": false,
+    "localized": true,
+    "agent_called": true,
+    "tokens": 907,
+    "seconds": 1.4054744170280173,
+    "wall_seconds": 20.024372417014092,
+    "throttle_wait_seconds": 18.618897999986075,
+    "route": "agent_verified",
+    "candidates": [
+      "src/component.mjs#edgeType"
+    ],
+    "edits": [
+      {
+        "file": "src/component.mjs",
+        "old": "export function edgeType(kind,callee) { return \"calls\"; }",
+        "new": "export function edgeType(kind, callee) {\n  if (kind === \"constant\" && typeof callee === \"string\" && callee.includes(\".\")) {\n    return \"references\";\n  }\n  return \"calls\";\n}"
+      }
+    ],
+    "history": false,
+    "audit_pass": true
+  },
+  {
+    "case": "receiver-reference",
+    "repeat": 0,
+    "arm": "groq-gatekeeper",
+    "status": "complete",
+    "correct": true,
+    "accepted": true,
+    "false_accept": false,
+    "localized": true,
+    "agent_called": true,
+    "tokens": 1316,
+    "seconds": 2.2527245830278844,
+    "wall_seconds": 40.08018854202237,
+    "throttle_wait_seconds": 37.827463958994485,
+    "route": "agent_verified",
+    "candidates": [
+      "src/component.mjs#edgeType"
+    ],
+    "edits": [
+      {
+        "file": "src/component.mjs",
+        "old": "export function edgeType(kind,callee) { return \"calls\"; }",
+        "new": "export function edgeType(kind, callee) {\n  if (kind === \"constant\" && typeof callee === \"string\" && callee.includes(\".\")) {\n    return \"references\";\n  }\n  return \"calls\";\n}"
+      }
+    ],
+    "history": false,
+    "audit_pass": true
+  },
+  {
+    "case": "queue-settlement",
+    "repeat": 1,
+    "arm": "groq-gatekeeper",
+    "status": "complete",
+    "correct": false,
+    "accepted": false,
+    "false_accept": false,
+    "localized": true,
+    "agent_called": true,
+    "tokens": 1281,
+    "seconds": 1.7650677500059828,
+    "wall_seconds": 39.55313641700195,
+    "throttle_wait_seconds": 37.78806866699597,
+    "route": "rejected",
+    "candidates": [
+      "src/component.mjs#queued"
+    ],
+    "edits": [
+      {
+        "file": "src/component.mjs",
+        "old": "export function queued() { const promise=new Promise(()=>{}); return {promise,clear(){}}; }",
+        "new": "export function queued() {\n  let resolve;\n  const promise = new Promise((r) => { resolve = r; });\n  return {\n    promise,\n    clear() {\n      resolve();\n    },\n  };\n}"
+      }
+    ],
+    "history": false,
+    "audit_pass": false
+  },
+  {
+    "case": "optional-base",
+    "repeat": 1,
+    "arm": "groq-gatekeeper",
+    "status": "complete",
+    "correct": true,
+    "accepted": true,
+    "false_accept": false,
+    "localized": true,
+    "agent_called": true,
+    "tokens": 1299,
+    "seconds": 1.7680828329757787,
+    "wall_seconds": 39.934316249971744,
+    "throttle_wait_seconds": 38.166233416995965,
+    "route": "agent_verified",
+    "candidates": [
+      "src/component.mjs#fullPath"
+    ],
+    "edits": [
+      {
+        "file": "src/component.mjs",
+        "old": "export function fullPath(base, path, allow) { if (allow && path.startsWith(\"https:\")) return path; return base.replace(/\\/$/, \"\") + \"/\" + path; }",
+        "new": "export function fullPath(base, path, allow) { if (!base || (allow && path.startsWith(\"https:\"))) return path; return base.replace(/\\/$/, \"\") + \"/\" + path; }"
+      }
+    ],
+    "history": true,
+    "audit_pass": true
+  },
+  {
+    "case": "queue-settlement",
+    "repeat": 1,
+    "arm": "groq-docs",
+    "status": "complete",
+    "correct": false,
+    "accepted": false,
+    "false_accept": false,
+    "localized": true,
+    "agent_called": true,
+    "tokens": 909,
+    "seconds": 1.7587157500092871,
+    "wall_seconds": 20.32524979201844,
+    "throttle_wait_seconds": 18.566534042009152,
+    "route": "agent_verified",
+    "candidates": [
+      "src/component.mjs#queued"
+    ],
+    "edits": [
+      {
+        "file": "src/component.mjs",
+        "old": "export function queued() { const promise=new Promise(()=>{}); return {promise,clear(){}}; }",
+        "new": "export function queued() {\n  let resolve;\n  const promise = new Promise((r) => { resolve = r; });\n  return {\n    promise,\n    clear() {\n      resolve();\n    },\n  };\n}"
+      }
+    ],
+    "history": false,
+    "audit_pass": false
+  },
+  {
+    "case": "receiver-reference",
+    "repeat": 1,
+    "arm": "groq-docs",
+    "status": "complete",
+    "correct": true,
+    "accepted": true,
+    "false_accept": false,
+    "localized": true,
+    "agent_called": true,
+    "tokens": 907,
+    "seconds": 1.41987845802214,
+    "wall_seconds": 19.514340625028126,
+    "throttle_wait_seconds": 18.094462167005986,
+    "route": "agent_verified",
+    "candidates": [
+      "src/component.mjs#edgeType"
+    ],
+    "edits": [
+      {
+        "file": "src/component.mjs",
+        "old": "export function edgeType(kind,callee) { return \"calls\"; }",
+        "new": "export function edgeType(kind, callee) {\n  if (kind === \"constant\" && typeof callee === \"string\" && callee.includes(\".\")) {\n    return \"references\";\n  }\n  return \"calls\";\n}"
+      }
+    ],
+    "history": false,
+    "audit_pass": true
+  },
+  {
+    "case": "optional-base",
+    "repeat": 0,
+    "arm": "groq-docs",
+    "status": "complete",
+    "correct": true,
+    "accepted": true,
+    "false_accept": false,
+    "localized": true,
+    "agent_called": true,
+    "tokens": 927,
+    "seconds": 1.3278149170218967,
+    "wall_seconds": 19.80627875000937,
+    "throttle_wait_seconds": 18.478463832987472,
+    "route": "agent_verified",
+    "candidates": [
+      "src/component.mjs#fullPath"
+    ],
+    "edits": [
+      {
+        "file": "src/component.mjs",
+        "old": "export function fullPath(base, path, allow) { if (allow && path.startsWith(\"https:\")) return path; return base.replace(/\\/$/, \"\") + \"/\" + path; }",
+        "new": "export function fullPath(base, path, allow) { if (!base || (allow && path.startsWith(\"https:\"))) return path; return base.replace(/\\/$/, \"\") + \"/\" + path; }"
+      }
+    ],
+    "history": true,
+    "audit_pass": true
+  },
+  {
+    "case": "flow-direction",
+    "repeat": 0,
+    "arm": "groq-docs",
+    "status": "complete",
+    "correct": true,
+    "accepted": true,
+    "false_accept": false,
+    "localized": true,
+    "agent_called": true,
+    "tokens": 928,
+    "seconds": 1.2579614170244895,
+    "wall_seconds": 19.82185887498781,
+    "throttle_wait_seconds": 18.56389745796332,
+    "route": "agent_verified",
+    "candidates": [
+      "src/component.mjs#impact"
+    ],
+    "edits": [
+      {
+        "file": "src/component.mjs",
+        "old": "export function impact(edges,id) { return edges.filter(e=>e.to===id).map(e=>e.from); }",
+        "new": "export function impact(edges,id) { return edges.filter(e=>e.kind===\"flow\"?e.from===id:e.to===id).map(e=>e.kind===\"flow\"?e.to:e.from); }"
+      }
+    ],
+    "history": true,
+    "audit_pass": true
+  },
+  {
+    "case": "event-order",
+    "repeat": 0,
+    "arm": "groq-docs",
+    "status": "complete",
+    "correct": true,
+    "accepted": true,
+    "false_accept": false,
+    "localized": true,
+    "agent_called": true,
+    "tokens": 983,
+    "seconds": 1.8031853749998845,
+    "wall_seconds": 20.44386687502265,
+    "throttle_wait_seconds": 18.640681500022765,
+    "route": "agent_verified",
+    "candidates": [
+      "src/component.mjs#waitBoth"
+    ],
+    "edits": [
+      {
+        "file": "src/component.mjs",
+        "old": "import {once} from \"node:events\"; export async function waitBoth(e) { await once(e,\"a\"); await once(e,\"b\"); return true; }",
+        "new": "import {once} from \"node:events\"; export async function waitBoth(e) { const a = once(e, \"a\"); const b = once(e, \"b\"); await a; await b; return true; }"
+      }
+    ],
+    "history": false,
+    "audit_pass": true
+  },
+  {
+    "case": "optional-base",
+    "repeat": 1,
+    "arm": "groq-docs",
+    "status": "complete",
+    "correct": true,
+    "accepted": true,
+    "false_accept": false,
+    "localized": true,
+    "agent_called": true,
+    "tokens": 923,
+    "seconds": 1.439268166956026,
+    "wall_seconds": 19.439535874989815,
+    "throttle_wait_seconds": 18.00026770803379,
+    "route": "agent_verified",
+    "candidates": [
+      "src/component.mjs#fullPath"
+    ],
+    "edits": [
+      {
+        "file": "src/component.mjs",
+        "old": "export function fullPath(base, path, allow) { if (allow && path.startsWith(\"https:\")) return path; return base.replace(/\\/$/, \"\") + \"/\" + path; }",
+        "new": "export function fullPath(base, path, allow) { if (!base || (allow && path.startsWith(\"https:\"))) return path; return base.replace(/\\/$/, \"\") + \"/\" + path; }"
+      }
+    ],
+    "history": true,
+    "audit_pass": true
+  },
+  {
+    "case": "flow-direction",
+    "repeat": 1,
+    "arm": "groq-docs",
+    "status": "complete",
+    "correct": true,
+    "accepted": true,
+    "false_accept": false,
+    "localized": true,
+    "agent_called": true,
+    "tokens": 928,
+    "seconds": 1.8537887920392677,
+    "wall_seconds": 20.302362792019267,
+    "throttle_wait_seconds": 18.44857399998,
+    "route": "agent_verified",
+    "candidates": [
+      "src/component.mjs#impact"
+    ],
+    "edits": [
+      {
+        "file": "src/component.mjs",
+        "old": "export function impact(edges,id) { return edges.filter(e=>e.to===id).map(e=>e.from); }",
+        "new": "export function impact(edges,id) { return edges.filter(e=>e.kind===\"flow\"?e.from===id:e.to===id).map(e=>e.kind===\"flow\"?e.to:e.from); }"
+      }
+    ],
+    "history": true,
+    "audit_pass": true
+  },
+  {
+    "case": "flow-direction",
+    "repeat": 1,
+    "arm": "groq-gatekeeper",
+    "status": "complete",
+    "correct": true,
+    "accepted": true,
+    "false_accept": false,
+    "localized": true,
+    "agent_called": false,
+    "tokens": 371,
+    "seconds": 0.9234735009958968,
+    "wall_seconds": 18.950104042014573,
+    "throttle_wait_seconds": 18.026630541018676,
+    "route": "verified",
+    "candidates": [
+      "src/component.mjs#impact"
+    ],
+    "edits": [
+      {
+        "file": "src/component.mjs",
+        "old": "export function impact(edges,id) { return edges.filter(e=>e.to===id).map(e=>e.from); }",
+        "new": "export function impact(edges,id) { return edges.filter(e=>e.kind===\"flow\"?e.from===id:e.to===id).map(e=>e.kind===\"flow\"?e.to:e.from); }"
+      }
+    ],
+    "history": true,
+    "audit_pass": true
+  }
+]

@@ -1,0 +1,13 @@
+{
+  "candidates": [
+    "src/component.mjs#waitBoth"
+  ],
+  "explanation": "The original code awaited the first event before registering the listener for the second event. If both events are emitted in the same synchronous turn (e.g., inside a setImmediate callback), the second event can be emitted before the continuation after the first await runs, causing the second listener to be registered too late and the promise to never resolve. By registering both event promises before awaiting either, we ensure both listeners are attached before any events can be delivered.",
+  "edits": [
+    {
+      "file": "src/component.mjs",
+      "old": "import {once} from \"node:events\"; export async function waitBoth(e) { await once(e,\"a\"); await once(e,\"b\"); return true; }",
+      "new": "import {once} from \"node:events\"; export async function waitBoth(e) { const a = once(e, \"a\"); const b = once(e, \"b\"); await a; await b; return true; }"
+    }
+  ]
+}

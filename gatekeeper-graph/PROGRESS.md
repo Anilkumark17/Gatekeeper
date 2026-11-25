@@ -5,3 +5,4 @@ L1 2026-11-06 45 passed, 2 skipped `uv run pytest -q`
 CA0 2026-11-06 57 passed `uv run pytest -q`
 context 2026-11-06 95 passed, 3 skipped `uv run pytest -q`
 reasoning-verification 2026-11-25 144 unit/regression tests passed, 1 skipped, 3 deselected; benchmark execution tests excluded. Saved 144 trials analyzed only. Five-case context study: persistent and equally scheduled docs both reject 15/15 bad edits, accept 15/15 benign edits. No model calls or full rerun. See benchmarks/focused/README.md.
+groq-follow-up 2026-11-25 20 completed trials on 5 cases, 2 repeats; Groq Qwen 3.8 27B with/without GateKeeper: both 8/10, GateKeeper +21.1% tokens and +23.6% median active time. One 429 preserved; pacing waits separate. Offline checks: 147 passed, 1 skipped, 3 deselected; Ruff/mypy passed. See benchmarks/focused/groq-results-2026-11-25/README.md.

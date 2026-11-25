@@ -1,0 +1,13 @@
+{
+  "pairs": 10,
+  "same_correctness": 10,
+  "gatekeeper_faster_active": 2,
+  "docs_faster_active": 8,
+  "successful_model_calls": {
+    "groq-docs": 10,
+    "groq-gatekeeper": 18
+  },
+  "saved_rate_limit_interruptions": 1,
+  "total_tokens_percent_change": 21.134354108259657,
+  "median_active_seconds_percent_change": 23.573605918470264
+}

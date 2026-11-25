@@ -1,0 +1,13 @@
+{
+  "candidates": [
+    "src/component.mjs#fullPath"
+  ],
+  "explanation": "The regression occurs because fullPath crashes when base is undefined. The healthy reference checks for an absent base first and returns the path unchanged, preserving the stated behavior that an absolute request URL remains usable when absolute URL joining is disabled.",
+  "edits": [
+    {
+      "file": "src/component.mjs",
+      "old": "export function fullPath(base, path, allow) { if (allow && path.startsWith(\"https:\")) return path; return base.replace(/\\/$/, \"\") + \"/\" + path; }",
+      "new": "export function fullPath(base, path, allow) { if (!base || (allow && path.startsWith(\"https:\"))) return path; return base.replace(/\\/$/, \"\") + \"/\" + path; }"
+    }
+  ]
+}

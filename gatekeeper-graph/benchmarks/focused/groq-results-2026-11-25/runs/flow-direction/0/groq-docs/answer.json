@@ -1,0 +1,13 @@
+{
+  "candidates": [
+    "src/component.mjs#impact"
+  ],
+  "explanation": "The impact query must return consumers of the provider for value flows, where the stored edge direction is from provider to consumer. The current implementation treats every edge as if the queried id were the consumer, so it returns providers instead of consumers for flow edges. The repair branches on edge kind: for flow edges it matches e.from===id and returns e.to, while for other edges it preserves the previous consumer-to-provider behavior.",
+  "edits": [
+    {
+      "file": "src/component.mjs",
+      "old": "export function impact(edges,id) { return edges.filter(e=>e.to===id).map(e=>e.from); }",
+      "new": "export function impact(edges,id) { return edges.filter(e=>e.kind===\"flow\"?e.from===id:e.to===id).map(e=>e.kind===\"flow\"?e.to:e.from); }"
+    }
+  ]
+}

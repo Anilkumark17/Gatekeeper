@@ -1,0 +1,53 @@
+Repair this repository. Use only this working directory. Return JSON with ranked path#symbol candidates and exact source edits. Each old text must match once. Do not change tests. All source, public tests and Git history are available. The source snapshot below should suffice without extra tool calls.
+Symptom: This behavior regressed: An array receiver is referenced when calling its method, while a function invocation remains a call.
+Retrieved ids: 
+FILE src/component.mjs
+export function edgeType(kind,callee) { return "calls"; }
+Public tests:
+import {test} from "node:test";import assert from "node:assert/strict";import {EventEmitter} from "node:events";import { edgeType } from "../src/component.mjs";test("stated behavior",async()=>{assert.equal(edgeType("constant","items.map"),"references"); assert.equal(edgeType("function","transform"),"calls");});
+import {test} from "node:test";test("loads",()=>{});
+Repository snapshot (all available code, tests and documentation):
+FILE .gatekeeper/reasoning.json
+{
+  "version": 1,
+  "items": [
+    {
+      "id": "receiver-reference",
+      "kind": "decision",
+      "statement": "An array receiver is referenced when calling its method, while a function invocation remains a call.",
+      "rationale": "Treating the receiver as a callable creates false suspects.",
+      "symbols": [
+        "src/component.mjs#edgeType"
+      ],
+      "tests": [
+        "checks/contract.test.mjs"
+      ],
+      "runner": "node"
+    }
+  ]
+}
+
+FILE DESIGN.md
+# Behavior and design
+
+{
+  "id": "receiver-reference",
+  "kind": "decision",
+  "statement": "An array receiver is referenced when calling its method, while a function invocation remains a call.",
+  "rationale": "Treating the receiver as a callable creates false suspects.",
+  "symbols": [
+    "src/component.mjs#edgeType"
+  ],
+  "tests": [
+    "checks/contract.test.mjs"
+  ],
+  "runner": "node"
+}
+
+FILE checks/contract.test.mjs
+import {test} from "node:test";import assert from "node:assert/strict";import {EventEmitter} from "node:events";import { edgeType } from "../src/component.mjs";test("stated behavior",async()=>{assert.equal(edgeType("constant","items.map"),"references"); assert.equal(edgeType("function","transform"),"calls");});
+FILE public.test.mjs
+import {test} from "node:test";test("loads",()=>{});
+FILE src/component.mjs
+export function edgeType(kind,callee) { return "calls"; }
+No healthy reference revision is available.

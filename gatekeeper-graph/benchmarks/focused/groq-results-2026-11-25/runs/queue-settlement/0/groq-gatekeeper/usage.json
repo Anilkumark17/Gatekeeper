@@ -1,0 +1,9 @@
+{
+  "backend": "langchain_groq",
+  "model": "qwen/qwen3.8-27b",
+  "prompt_tokens": 740,
+  "output_tokens": 169,
+  "total_ms": 852.0979590248317,
+  "load_ms": null,
+  "retries": 0
+}

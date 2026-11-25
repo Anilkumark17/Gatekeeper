@@ -556,11 +556,17 @@ All five persistence lifecycle checks detected stale evidence after edits, retai
 
 The positive result is automatic enforcement and persistent traceability. The matched documentation control was equally accurate and slightly faster in this run. Diagnostic identification means finding the violated declared record and its link; it is not an independent root-cause or model-reasoning comparison.
 
-### 13.5 Latest engineering verification
+### 13.5 Engineering verification at the original snapshot
 
 The last implementation iteration passed 144 offline unit/regression tests, with one existing skip and three live-provider tests deselected. Ruff and strict mypy passed, including real Vitest integration. Benchmark execution modules were excluded to avoid replaying older corpora.
 
 Those **144 unit tests are separate from the 144 experimental trials**. This report-writing task did not rerun either study.
+
+### 13.6 Groq follow-up: latest conditional repair versus documented proposer
+
+A follow-up on 25 November used Qwen 3.8 27B through Groq for both configurations: five development reductions, two repeats, and twenty completed observations. The direct documented proposer and the GateKeeper-assisted workflow both passed 8/10. GateKeeper used 11,234 reported tokens versus 9,274 and had a median active workflow time of 1.767 seconds versus 1.430 seconds. It avoided two repair calls but added ten context calls, so the run demonstrated no overall accuracy or efficiency gain.
+
+Both arms failed the cancellation case's rejection-oriented test; the prose only explicitly requires settlement, exposing a specification/test ambiguity. One rate-limit interruption was preserved, and forced waiting was measured separately. These are text-only API proposals, not a rerun of the earlier Codex tool-agent study or full production repositories. The [Groq report](gatekeeper-graph/benchmarks/focused/groq-results-2026-11-25/README.md) contains the complete setup, failure analysis, timing qualifications, and raw evidence. Implementation and saved-study additions after the original snapshot are tracked separately in Git.
 
 ## 14. Status against the original scope
 

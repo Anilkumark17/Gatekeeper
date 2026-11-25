@@ -1,0 +1,13 @@
+{
+  "candidates": [
+    "src/component.mjs#queued"
+  ],
+  "explanation": "The queued adapter returned a promise that never settled and a clear() that did nothing, so callers awaiting completion could hang. The fix captures the promise resolver and settles the promise when clear() is called, satisfying the requirement that cancelled pending promises are settled.",
+  "edits": [
+    {
+      "file": "src/component.mjs",
+      "old": "export function queued() { const promise=new Promise(()=>{}); return {promise,clear(){}}; }",
+      "new": "export function queued() {\n  let resolve;\n  const promise = new Promise((r) => { resolve = r; });\n  return {\n    promise,\n    clear() {\n      resolve();\n    },\n  };\n}"
+    }
+  ]
+}
