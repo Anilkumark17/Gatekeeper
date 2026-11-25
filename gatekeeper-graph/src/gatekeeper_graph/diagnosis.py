@@ -208,7 +208,7 @@ def probe(
         raise ValueError(f"test file does not exist: {test_path}")
     with TemporaryDirectory(prefix="gatekeeper-probe-") as temporary:
         copy = Path(temporary) / "repo"
-        ignored = (".git",) if runner is not None else (".git", "node_modules")
+        ignored = (".git",)
         shutil.copytree(root, copy, symlinks=True, ignore=shutil.ignore_patterns(*ignored))
         run = runner or _run_test
         before = run(copy, test_path)
@@ -230,20 +230,15 @@ def probe(
         result["after_exit_code"] = after.returncode
         result["after_output"] = after.stdout
         if result["verified"]:
-            regression = (
-                runner.regression(copy)
-                if isinstance(runner, VitestRunner)
-                else subprocess.run(
-                    ["node", "--test"],
-                    cwd=copy,
-                    capture_output=True,
-                    text=True,
-                    timeout=60,
-                    check=False,
-                )
+            from gatekeeper_graph.benchmark import Edit
+            from gatekeeper_graph.repair import check_patch
+
+            result["verified"] = check_patch(
+                root,
+                (Edit(file=candidate.file, old=candidate.current, new=candidate.replacement),),
+                runner="vitest" if isinstance(runner, VitestRunner) else "node",
             )
-            result["regression_exit_code"] = regression.returncode
-            result["verified"] = regression.returncode == 0
+            result["regression_exit_code"] = 0 if result["verified"] else 1
         return result
 
 

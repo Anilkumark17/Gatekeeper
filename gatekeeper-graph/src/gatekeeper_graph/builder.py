@@ -72,6 +72,9 @@ def build_graph(root: Path) -> BuildResult:
     combined = sorted([*contains, *edges], key=lambda edge: edge.key())
     by_id = {node.id: node for node in sorted(nodes, key=lambda node: node.id)}
     attach_contracts(root, by_id, combined)
+    from gatekeeper_graph.reasoning import attach_reasoning
+
+    attach_reasoning(root, by_id, combined)
     combined.sort(key=lambda edge: edge.key())
     graph = Graph(
         root=root.resolve().as_posix(),

@@ -84,7 +84,15 @@ def apply_summaries(
 
 
 def _is_symbol(node: Node) -> bool:
-    structural = {NodeKind.FILE, NodeKind.MODULE, NodeKind.EXTERNAL, NodeKind.CONTRACT}
+    structural = {
+        NodeKind.FILE,
+        NodeKind.MODULE,
+        NodeKind.EXTERNAL,
+        NodeKind.CONTRACT,
+        NodeKind.REQUIREMENT,
+        NodeKind.ASSUMPTION,
+        NodeKind.DECISION,
+    }
     return node.kind not in structural and node.hash is not None
 
 

@@ -1,0 +1,57 @@
+[
+  {
+    "id": "optional-base",
+    "kind": "assumption",
+    "source": "https://github.com/axios/axios/issues/6832",
+    "statement": "An absent base URL leaves an absolute request URL usable when absolute URL joining is disabled.",
+    "rationale": "The adapter can receive the option independently of a configured base URL.",
+    "good": "export function fullPath(base, path, allow) { if (!base || (allow && path.startsWith(\"https:\"))) return path; return base.replace(/\\/$/, \"\") + \"/\" + path; }",
+    "bad": "export function fullPath(base, path, allow) { if (allow && path.startsWith(\"https:\")) return path; return base.replace(/\\/$/, \"\") + \"/\" + path; }",
+    "symbol": "fullPath",
+    "check": "assert.equal(fullPath(undefined,\"https://example.test\",false),\"https://example.test\");"
+  },
+  {
+    "id": "event-order",
+    "kind": "decision",
+    "source": "https://nodejs.org/api/events.html#awaiting-multiple-events-emitted-on-processnexttick",
+    "statement": "Register all event promises before awaiting events delivered in the same synchronous turn.",
+    "rationale": "A second synchronous event can occur before continuation after the first await.",
+    "good": "import {once} from \"node:events\"; export async function waitBoth(e) { const a=once(e,\"a\"); const b=once(e,\"b\"); await a; await b; return true; }",
+    "bad": "import {once} from \"node:events\"; export async function waitBoth(e) { await once(e,\"a\"); await once(e,\"b\"); return true; }",
+    "symbol": "waitBoth",
+    "check": "const e=new EventEmitter(); const work=waitBoth(e); setImmediate(()=>{e.emit(\"a\");e.emit(\"b\");}); assert.equal(await Promise.race([work,new Promise(r=>setTimeout(()=>r(false),40))]),true);"
+  },
+  {
+    "id": "queue-settlement",
+    "kind": "requirement",
+    "source": "https://github.com/sindresorhus/p-limit/issues/25",
+    "statement": "This queue adapter must settle cancelled pending promises, so callers awaiting completion can finish.",
+    "rationale": "Discarding a queued task without settling its promise can leave shutdown waiting forever. This is an adapter policy.",
+    "good": "export function queued() { let reject; const promise=new Promise((_,r)=>{reject=r}); return {promise,clear(){reject(new Error(\"cancelled\"));}}; }",
+    "bad": "export function queued() { const promise=new Promise(()=>{}); return {promise,clear(){}}; }",
+    "symbol": "queued",
+    "check": "const q=queued(); const settled=q.promise.catch(()=>true); q.clear(); assert.equal(await Promise.race([settled,new Promise(r=>setTimeout(()=>r(false),40))]),true);"
+  },
+  {
+    "id": "flow-direction",
+    "kind": "assumption",
+    "source": "GateKeeper historical reverse_index.py before 8c8b3ea, reduced JavaScript port",
+    "statement": "Value flows point from provider to consumer. An impact query returns consumers of the provider.",
+    "rationale": "Calls and value flows have different stored directions.",
+    "good": "export function impact(edges,id) { return edges.filter(e=>e.kind===\"flow\"?e.from===id:e.to===id).map(e=>e.kind===\"flow\"?e.to:e.from); }",
+    "bad": "export function impact(edges,id) { return edges.filter(e=>e.to===id).map(e=>e.from); }",
+    "symbol": "impact",
+    "check": "assert.deepEqual(impact([{kind:\"flow\",from:\"rate\",to:\"discount\"}],\"rate\"),[\"discount\"]);"
+  },
+  {
+    "id": "receiver-reference",
+    "kind": "decision",
+    "source": "GateKeeper historical resolver/core.py before 8c8b3ea, reduced JavaScript port",
+    "statement": "An array receiver is referenced when calling its method, while a function invocation remains a call.",
+    "rationale": "Treating the receiver as a callable creates false suspects.",
+    "good": "export function edgeType(kind,callee) { return kind===\"constant\" && callee.includes(\".\")?\"references\":\"calls\"; }",
+    "bad": "export function edgeType(kind,callee) { return \"calls\"; }",
+    "symbol": "edgeType",
+    "check": "assert.equal(edgeType(\"constant\",\"items.map\"),\"references\"); assert.equal(edgeType(\"function\",\"transform\"),\"calls\");"
+  }
+]

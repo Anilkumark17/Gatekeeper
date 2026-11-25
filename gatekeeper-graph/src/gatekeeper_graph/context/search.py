@@ -53,6 +53,9 @@ _SYMBOL_KINDS = frozenset(NodeKind) - {
     NodeKind.EXTERNAL,
     NodeKind.MODULE,
     NodeKind.CONTRACT,
+    NodeKind.REQUIREMENT,
+    NodeKind.ASSUMPTION,
+    NodeKind.DECISION,
 }
 
 

@@ -29,6 +29,9 @@ class NodeKind(StrEnum):
     EXTERNAL = "external"
     MODULE = "module"
     CONTRACT = "contract"
+    REQUIREMENT = "requirement"
+    ASSUMPTION = "assumption"
+    DECISION = "decision"
 
 
 class EdgeType(StrEnum):
@@ -52,6 +55,9 @@ _SYMBOL_KINDS = frozenset(NodeKind) - {
     NodeKind.EXTERNAL,
     NodeKind.MODULE,
     NodeKind.CONTRACT,
+    NodeKind.REQUIREMENT,
+    NodeKind.ASSUMPTION,
+    NodeKind.DECISION,
 }
 
 
@@ -94,8 +100,8 @@ def make_module_id(path: str) -> str:
 
 def parse_node_id(node_id: str) -> tuple[NodeCategory, str, str | None]:
     """Split a node id into its category, path or contract name, and symbol name."""
-    if node_id.startswith(CONTRACT_PREFIX):
-        name = node_id[len(CONTRACT_PREFIX) :]
+    if node_id.startswith((CONTRACT_PREFIX, "reasoning:")):
+        name = node_id.split(":", 1)[1]
         if not name or any(char not in "abcdefghijklmnopqrstuvwxyz0123456789-_" for char in name):
             raise ValueError(f"invalid contract id node_id={node_id!r}")
         return ("contract", name, None)
@@ -168,7 +174,12 @@ class Node(BaseModel):
         category, path, name = parse_node_id(self.id)
         if self.summary_hash is not None and self.summary is None:
             raise ValueError(f"summary_hash requires summary id={self.id}")
-        if self.kind is NodeKind.CONTRACT:
+        if self.kind in {
+            NodeKind.CONTRACT,
+            NodeKind.REQUIREMENT,
+            NodeKind.ASSUMPTION,
+            NodeKind.DECISION,
+        }:
             if category != "contract" or not self.summary or not self.file or self.hash is None:
                 raise ValueError(f"contract requires statement, file, and hash id={self.id}")
             make_file_id(self.file)

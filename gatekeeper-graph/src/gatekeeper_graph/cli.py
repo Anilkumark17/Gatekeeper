@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import argparse
+import json
 import logging
+import subprocess
 import sys
 from collections.abc import Iterable, Iterator
 from pathlib import Path
@@ -81,7 +83,32 @@ def main(argv: list[str] | None = None) -> int:
     challenge.add_argument("--agent-model", required=True)
     challenge.add_argument("--effort", default="medium")
     challenge.add_argument("--timeout", type=int, default=180)
+    reasoning = commands.add_parser("reasoning", help="persist and verify reasoning records")
+    reasoning.add_argument("action", choices=["add", "inspect", "check"])
+    reasoning.add_argument("--root", type=Path, required=True)
+    reasoning.add_argument("--item", type=Path, help="JSON requirement, assumption, or decision")
     args = parser.parse_args(argv)
+    if args.command == "reasoning":
+        from gatekeeper_graph.reasoning import Item, assess, load_items, save_items
+
+        try:
+            if args.action == "add":
+                if args.item is None:
+                    raise ValueError("--item is required")
+                item = Item.model_validate_json(args.item.read_bytes())
+                existing = load_items(args.root)
+                save_items(
+                    args.root,
+                    (*(record for record in existing if record.id != item.id), item),
+                )
+            results = assess(
+                args.root, run_checks=args.action == "check", persist=args.action == "check"
+            )
+            print(json.dumps([result.model_dump(mode="json") for result in results], indent=2))
+            return 0 if all(result.status in {"verified", "declared"} for result in results) else 1
+        except (OSError, ValueError, subprocess.TimeoutExpired) as exc:
+            print(str(exc), file=sys.stderr)
+            return 2
     if args.command == "challenge":
         from gatekeeper_graph.challenge import run
 
@@ -238,8 +265,8 @@ def _show(path: Path, kind: str | None, node_id: str | None) -> int:
             print(f"node is missing id={node_id}", file=sys.stderr)
             return 2
         print(f"id={node.id} kind={node.kind.value} file={node.file}")
-        if node.kind.value == "contract":
-            print(f"declared contract: {node.summary}")
+        if node.kind.value in {"contract", "requirement", "assumption", "decision"}:
+            print(f"declared {node.kind.value}: {node.summary}")
         if node.range is not None:
             print(f"range={node.range.start}-{node.range.end}")
         print("outgoing")

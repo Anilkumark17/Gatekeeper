@@ -120,7 +120,7 @@ def render_markdown(pack: ContextPack) -> str:
     for node in pack.nodes:
         span = f"{node.file}:{node.range[0]}" if node.file and node.range else node.file or node.id
         lines.append(f"- {node.id} role={node.role} score={node.score:.3f} {span}")
-        if node.kind == "contract":
+        if node.kind in {"contract", "requirement", "assumption", "decision"}:
             lines.append(f"  Declared contract. {node.summary}")
     lines.extend(["", "## Paths", ""])
     if pack.paths:

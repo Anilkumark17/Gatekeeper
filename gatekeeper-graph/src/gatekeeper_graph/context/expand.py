@@ -130,7 +130,15 @@ def _walk(
 def _files_and_tests(reach: dict[str, Reach], index: GraphIndex) -> None:
     for node_id in list(reach):
         node = index.get(node_id)
-        file_kinds = {NodeKind.FILE, NodeKind.MODULE, NodeKind.EXTERNAL, NodeKind.CONTRACT}
+        file_kinds = {
+            NodeKind.FILE,
+            NodeKind.MODULE,
+            NodeKind.EXTERNAL,
+            NodeKind.CONTRACT,
+            NodeKind.REQUIREMENT,
+            NodeKind.ASSUMPTION,
+            NodeKind.DECISION,
+        }
         if node is not None and node.kind not in file_kinds:
             file_id = node.file
             if file_id and file_id not in reach:
