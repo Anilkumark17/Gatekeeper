@@ -1,0 +1,1033 @@
+{
+  "seed": 71,
+  "repeats": 3,
+  "cases": 5,
+  "cases_sha256": "022ad17c7d618f1a8facc5fa5984bee9f9a17651446c5fdc39b535605bb99b96",
+  "scope": "Reduced incident-derived examples; deterministic scheduling study.",
+  "timing": "Acceptance gate only; setup and later diagnostic retrieval excluded.",
+  "summary": {
+    "docs-default": {
+      "invalid_rejected": 0,
+      "benign_accepted": 15,
+      "linked_failure_identified": 0,
+      "median_seconds": 0.21160812498419546,
+      "model_tokens": 0,
+      "trials": 30
+    },
+    "docs-scheduled": {
+      "invalid_rejected": 15,
+      "benign_accepted": 15,
+      "linked_failure_identified": 15,
+      "median_seconds": 0.3180195004970301,
+      "model_tokens": 0,
+      "trials": 30
+    },
+    "persistent": {
+      "invalid_rejected": 15,
+      "benign_accepted": 15,
+      "linked_failure_identified": 15,
+      "median_seconds": 0.32617668696912006,
+      "model_tokens": 0,
+      "trials": 30
+    }
+  },
+  "lifecycle": [
+    {
+      "case": "optional-base",
+      "after_edit": "stale",
+      "check": "violated",
+      "new_session": "violated",
+      "restored": "verified"
+    },
+    {
+      "case": "event-order",
+      "after_edit": "stale",
+      "check": "violated",
+      "new_session": "violated",
+      "restored": "verified"
+    },
+    {
+      "case": "queue-settlement",
+      "after_edit": "stale",
+      "check": "violated",
+      "new_session": "violated",
+      "restored": "verified"
+    },
+    {
+      "case": "flow-direction",
+      "after_edit": "stale",
+      "check": "violated",
+      "new_session": "violated",
+      "restored": "verified"
+    },
+    {
+      "case": "receiver-reference",
+      "after_edit": "stale",
+      "check": "violated",
+      "new_session": "violated",
+      "restored": "verified"
+    }
+  ],
+  "trials": [
+    {
+      "case": "event-order",
+      "repeat": 1,
+      "arm": "docs-scheduled",
+      "mutation": "invalid",
+      "accepted": false,
+      "diagnostic_ids": [
+        "event-order"
+      ],
+      "seconds": 0.5247932500205934,
+      "model_tokens": 0
+    },
+    {
+      "case": "optional-base",
+      "repeat": 0,
+      "arm": "docs-scheduled",
+      "mutation": "invalid",
+      "accepted": false,
+      "diagnostic_ids": [
+        "optional-base"
+      ],
+      "seconds": 0.32633654202800244,
+      "model_tokens": 0
+    },
+    {
+      "case": "receiver-reference",
+      "repeat": 2,
+      "arm": "persistent",
+      "mutation": "benign",
+      "accepted": true,
+      "diagnostic_ids": [],
+      "seconds": 0.3503984999842942,
+      "model_tokens": 0
+    },
+    {
+      "case": "queue-settlement",
+      "repeat": 0,
+      "arm": "persistent",
+      "mutation": "invalid",
+      "accepted": false,
+      "diagnostic_ids": [
+        "queue-settlement"
+      ],
+      "seconds": 0.3746875409851782,
+      "model_tokens": 0
+    },
+    {
+      "case": "event-order",
+      "repeat": 2,
+      "arm": "docs-default",
+      "mutation": "invalid",
+      "accepted": true,
+      "diagnostic_ids": [],
+      "seconds": 0.21260104200337082,
+      "model_tokens": 0
+    },
+    {
+      "case": "flow-direction",
+      "repeat": 0,
+      "arm": "docs-scheduled",
+      "mutation": "benign",
+      "accepted": true,
+      "diagnostic_ids": [],
+      "seconds": 0.3097637909813784,
+      "model_tokens": 0
+    },
+    {
+      "case": "receiver-reference",
+      "repeat": 1,
+      "arm": "docs-default",
+      "mutation": "invalid",
+      "accepted": true,
+      "diagnostic_ids": [],
+      "seconds": 0.2118741250014864,
+      "model_tokens": 0
+    },
+    {
+      "case": "optional-base",
+      "repeat": 0,
+      "arm": "docs-default",
+      "mutation": "invalid",
+      "accepted": true,
+      "diagnostic_ids": [],
+      "seconds": 0.20818554202560335,
+      "model_tokens": 0
+    },
+    {
+      "case": "optional-base",
+      "repeat": 2,
+      "arm": "docs-default",
+      "mutation": "invalid",
+      "accepted": true,
+      "diagnostic_ids": [],
+      "seconds": 0.209699459024705,
+      "model_tokens": 0
+    },
+    {
+      "case": "flow-direction",
+      "repeat": 1,
+      "arm": "docs-default",
+      "mutation": "invalid",
+      "accepted": true,
+      "diagnostic_ids": [],
+      "seconds": 0.21110900002531707,
+      "model_tokens": 0
+    },
+    {
+      "case": "optional-base",
+      "repeat": 1,
+      "arm": "persistent",
+      "mutation": "invalid",
+      "accepted": false,
+      "diagnostic_ids": [
+        "optional-base"
+      ],
+      "seconds": 0.31607429101131856,
+      "model_tokens": 0
+    },
+    {
+      "case": "queue-settlement",
+      "repeat": 1,
+      "arm": "docs-default",
+      "mutation": "benign",
+      "accepted": true,
+      "diagnostic_ids": [],
+      "seconds": 0.21323445800226182,
+      "model_tokens": 0
+    },
+    {
+      "case": "queue-settlement",
+      "repeat": 0,
+      "arm": "docs-default",
+      "mutation": "invalid",
+      "accepted": true,
+      "diagnostic_ids": [],
+      "seconds": 0.20982729201205075,
+      "model_tokens": 0
+    },
+    {
+      "case": "optional-base",
+      "repeat": 2,
+      "arm": "persistent",
+      "mutation": "benign",
+      "accepted": true,
+      "diagnostic_ids": [],
+      "seconds": 0.32781145797343925,
+      "model_tokens": 0
+    },
+    {
+      "case": "event-order",
+      "repeat": 2,
+      "arm": "docs-default",
+      "mutation": "benign",
+      "accepted": true,
+      "diagnostic_ids": [],
+      "seconds": 0.21161366702290252,
+      "model_tokens": 0
+    },
+    {
+      "case": "flow-direction",
+      "repeat": 0,
+      "arm": "persistent",
+      "mutation": "benign",
+      "accepted": true,
+      "diagnostic_ids": [],
+      "seconds": 0.3196756250108592,
+      "model_tokens": 0
+    },
+    {
+      "case": "optional-base",
+      "repeat": 2,
+      "arm": "docs-scheduled",
+      "mutation": "invalid",
+      "accepted": false,
+      "diagnostic_ids": [
+        "optional-base"
+      ],
+      "seconds": 0.31247791700297967,
+      "model_tokens": 0
+    },
+    {
+      "case": "optional-base",
+      "repeat": 0,
+      "arm": "persistent",
+      "mutation": "benign",
+      "accepted": true,
+      "diagnostic_ids": [],
+      "seconds": 0.3312829160131514,
+      "model_tokens": 0
+    },
+    {
+      "case": "flow-direction",
+      "repeat": 2,
+      "arm": "docs-scheduled",
+      "mutation": "invalid",
+      "accepted": false,
+      "diagnostic_ids": [
+        "flow-direction"
+      ],
+      "seconds": 0.31103258300572634,
+      "model_tokens": 0
+    },
+    {
+      "case": "queue-settlement",
+      "repeat": 2,
+      "arm": "docs-scheduled",
+      "mutation": "benign",
+      "accepted": true,
+      "diagnostic_ids": [],
+      "seconds": 0.34737787500489503,
+      "model_tokens": 0
+    },
+    {
+      "case": "event-order",
+      "repeat": 0,
+      "arm": "persistent",
+      "mutation": "benign",
+      "accepted": true,
+      "diagnostic_ids": [],
+      "seconds": 0.3758141250000335,
+      "model_tokens": 0
+    },
+    {
+      "case": "receiver-reference",
+      "repeat": 1,
+      "arm": "persistent",
+      "mutation": "invalid",
+      "accepted": false,
+      "diagnostic_ids": [
+        "receiver-reference"
+      ],
+      "seconds": 0.31349016597960144,
+      "model_tokens": 0
+    },
+    {
+      "case": "receiver-reference",
+      "repeat": 2,
+      "arm": "docs-scheduled",
+      "mutation": "benign",
+      "accepted": true,
+      "diagnostic_ids": [],
+      "seconds": 0.30471458402462304,
+      "model_tokens": 0
+    },
+    {
+      "case": "receiver-reference",
+      "repeat": 0,
+      "arm": "docs-scheduled",
+      "mutation": "benign",
+      "accepted": true,
+      "diagnostic_ids": [],
+      "seconds": 0.31044233398279175,
+      "model_tokens": 0
+    },
+    {
+      "case": "receiver-reference",
+      "repeat": 1,
+      "arm": "docs-scheduled",
+      "mutation": "benign",
+      "accepted": true,
+      "diagnostic_ids": [],
+      "seconds": 0.3130645839846693,
+      "model_tokens": 0
+    },
+    {
+      "case": "flow-direction",
+      "repeat": 2,
+      "arm": "docs-default",
+      "mutation": "invalid",
+      "accepted": true,
+      "diagnostic_ids": [],
+      "seconds": 0.2171235000132583,
+      "model_tokens": 0
+    },
+    {
+      "case": "receiver-reference",
+      "repeat": 0,
+      "arm": "docs-default",
+      "mutation": "invalid",
+      "accepted": true,
+      "diagnostic_ids": [],
+      "seconds": 0.2123686249833554,
+      "model_tokens": 0
+    },
+    {
+      "case": "flow-direction",
+      "repeat": 1,
+      "arm": "docs-scheduled",
+      "mutation": "benign",
+      "accepted": true,
+      "diagnostic_ids": [],
+      "seconds": 0.317027082957793,
+      "model_tokens": 0
+    },
+    {
+      "case": "event-order",
+      "repeat": 1,
+      "arm": "persistent",
+      "mutation": "benign",
+      "accepted": true,
+      "diagnostic_ids": [],
+      "seconds": 0.3742173340287991,
+      "model_tokens": 0
+    },
+    {
+      "case": "event-order",
+      "repeat": 2,
+      "arm": "persistent",
+      "mutation": "invalid",
+      "accepted": false,
+      "diagnostic_ids": [
+        "event-order"
+      ],
+      "seconds": 0.3590984579641372,
+      "model_tokens": 0
+    },
+    {
+      "case": "queue-settlement",
+      "repeat": 0,
+      "arm": "docs-scheduled",
+      "mutation": "benign",
+      "accepted": true,
+      "diagnostic_ids": [],
+      "seconds": 0.356009749986697,
+      "model_tokens": 0
+    },
+    {
+      "case": "optional-base",
+      "repeat": 1,
+      "arm": "docs-scheduled",
+      "mutation": "invalid",
+      "accepted": false,
+      "diagnostic_ids": [
+        "optional-base"
+      ],
+      "seconds": 0.36186604195972905,
+      "model_tokens": 0
+    },
+    {
+      "case": "event-order",
+      "repeat": 0,
+      "arm": "docs-default",
+      "mutation": "invalid",
+      "accepted": true,
+      "diagnostic_ids": [],
+      "seconds": 0.20938095898600295,
+      "model_tokens": 0
+    },
+    {
+      "case": "event-order",
+      "repeat": 2,
+      "arm": "persistent",
+      "mutation": "benign",
+      "accepted": true,
+      "diagnostic_ids": [],
+      "seconds": 0.35975766699993983,
+      "model_tokens": 0
+    },
+    {
+      "case": "queue-settlement",
+      "repeat": 2,
+      "arm": "docs-default",
+      "mutation": "invalid",
+      "accepted": true,
+      "diagnostic_ids": [],
+      "seconds": 0.21411954204086214,
+      "model_tokens": 0
+    },
+    {
+      "case": "flow-direction",
+      "repeat": 0,
+      "arm": "docs-default",
+      "mutation": "benign",
+      "accepted": true,
+      "diagnostic_ids": [],
+      "seconds": 0.2133131250157021,
+      "model_tokens": 0
+    },
+    {
+      "case": "receiver-reference",
+      "repeat": 0,
+      "arm": "docs-default",
+      "mutation": "benign",
+      "accepted": true,
+      "diagnostic_ids": [],
+      "seconds": 0.2116025829454884,
+      "model_tokens": 0
+    },
+    {
+      "case": "flow-direction",
+      "repeat": 0,
+      "arm": "docs-default",
+      "mutation": "invalid",
+      "accepted": true,
+      "diagnostic_ids": [],
+      "seconds": 0.20805733400629833,
+      "model_tokens": 0
+    },
+    {
+      "case": "receiver-reference",
+      "repeat": 1,
+      "arm": "docs-scheduled",
+      "mutation": "invalid",
+      "accepted": false,
+      "diagnostic_ids": [
+        "receiver-reference"
+      ],
+      "seconds": 0.3099298339802772,
+      "model_tokens": 0
+    },
+    {
+      "case": "optional-base",
+      "repeat": 2,
+      "arm": "docs-default",
+      "mutation": "benign",
+      "accepted": true,
+      "diagnostic_ids": [],
+      "seconds": 0.21050479100085795,
+      "model_tokens": 0
+    },
+    {
+      "case": "queue-settlement",
+      "repeat": 1,
+      "arm": "docs-scheduled",
+      "mutation": "benign",
+      "accepted": true,
+      "diagnostic_ids": [],
+      "seconds": 0.36669345799600706,
+      "model_tokens": 0
+    },
+    {
+      "case": "flow-direction",
+      "repeat": 2,
+      "arm": "persistent",
+      "mutation": "invalid",
+      "accepted": false,
+      "diagnostic_ids": [
+        "flow-direction"
+      ],
+      "seconds": 0.31613333302084357,
+      "model_tokens": 0
+    },
+    {
+      "case": "flow-direction",
+      "repeat": 2,
+      "arm": "persistent",
+      "mutation": "benign",
+      "accepted": true,
+      "diagnostic_ids": [],
+      "seconds": 0.32454191596480086,
+      "model_tokens": 0
+    },
+    {
+      "case": "queue-settlement",
+      "repeat": 0,
+      "arm": "docs-default",
+      "mutation": "benign",
+      "accepted": true,
+      "diagnostic_ids": [],
+      "seconds": 0.2132491249940358,
+      "model_tokens": 0
+    },
+    {
+      "case": "receiver-reference",
+      "repeat": 2,
+      "arm": "docs-default",
+      "mutation": "invalid",
+      "accepted": true,
+      "diagnostic_ids": [],
+      "seconds": 0.21230870904400945,
+      "model_tokens": 0
+    },
+    {
+      "case": "event-order",
+      "repeat": 0,
+      "arm": "persistent",
+      "mutation": "invalid",
+      "accepted": false,
+      "diagnostic_ids": [
+        "event-order"
+      ],
+      "seconds": 0.35860966704785824,
+      "model_tokens": 0
+    },
+    {
+      "case": "event-order",
+      "repeat": 2,
+      "arm": "docs-scheduled",
+      "mutation": "invalid",
+      "accepted": false,
+      "diagnostic_ids": [
+        "event-order"
+      ],
+      "seconds": 0.36048266699071974,
+      "model_tokens": 0
+    },
+    {
+      "case": "queue-settlement",
+      "repeat": 1,
+      "arm": "persistent",
+      "mutation": "benign",
+      "accepted": true,
+      "diagnostic_ids": [],
+      "seconds": 0.3614501249976456,
+      "model_tokens": 0
+    },
+    {
+      "case": "queue-settlement",
+      "repeat": 2,
+      "arm": "persistent",
+      "mutation": "invalid",
+      "accepted": false,
+      "diagnostic_ids": [
+        "queue-settlement"
+      ],
+      "seconds": 0.36062883300473914,
+      "model_tokens": 0
+    },
+    {
+      "case": "queue-settlement",
+      "repeat": 2,
+      "arm": "docs-scheduled",
+      "mutation": "invalid",
+      "accepted": false,
+      "diagnostic_ids": [
+        "queue-settlement"
+      ],
+      "seconds": 0.36178504198323935,
+      "model_tokens": 0
+    },
+    {
+      "case": "flow-direction",
+      "repeat": 1,
+      "arm": "docs-scheduled",
+      "mutation": "invalid",
+      "accepted": false,
+      "diagnostic_ids": [
+        "flow-direction"
+      ],
+      "seconds": 0.31569474999560043,
+      "model_tokens": 0
+    },
+    {
+      "case": "queue-settlement",
+      "repeat": 0,
+      "arm": "docs-scheduled",
+      "mutation": "invalid",
+      "accepted": false,
+      "diagnostic_ids": [
+        "queue-settlement"
+      ],
+      "seconds": 0.353740916994866,
+      "model_tokens": 0
+    },
+    {
+      "case": "optional-base",
+      "repeat": 2,
+      "arm": "docs-scheduled",
+      "mutation": "benign",
+      "accepted": true,
+      "diagnostic_ids": [],
+      "seconds": 0.3187772920355201,
+      "model_tokens": 0
+    },
+    {
+      "case": "receiver-reference",
+      "repeat": 2,
+      "arm": "docs-scheduled",
+      "mutation": "invalid",
+      "accepted": false,
+      "diagnostic_ids": [
+        "receiver-reference"
+      ],
+      "seconds": 0.3172617089585401,
+      "model_tokens": 0
+    },
+    {
+      "case": "queue-settlement",
+      "repeat": 1,
+      "arm": "docs-default",
+      "mutation": "invalid",
+      "accepted": true,
+      "diagnostic_ids": [],
+      "seconds": 0.21750829101074487,
+      "model_tokens": 0
+    },
+    {
+      "case": "optional-base",
+      "repeat": 1,
+      "arm": "docs-default",
+      "mutation": "invalid",
+      "accepted": true,
+      "diagnostic_ids": [],
+      "seconds": 0.2058492919895798,
+      "model_tokens": 0
+    },
+    {
+      "case": "event-order",
+      "repeat": 1,
+      "arm": "persistent",
+      "mutation": "invalid",
+      "accepted": false,
+      "diagnostic_ids": [
+        "event-order"
+      ],
+      "seconds": 0.36114925000583753,
+      "model_tokens": 0
+    },
+    {
+      "case": "event-order",
+      "repeat": 1,
+      "arm": "docs-scheduled",
+      "mutation": "benign",
+      "accepted": true,
+      "diagnostic_ids": [],
+      "seconds": 0.3527367089991458,
+      "model_tokens": 0
+    },
+    {
+      "case": "queue-settlement",
+      "repeat": 2,
+      "arm": "persistent",
+      "mutation": "benign",
+      "accepted": true,
+      "diagnostic_ids": [],
+      "seconds": 0.36893024999881163,
+      "model_tokens": 0
+    },
+    {
+      "case": "flow-direction",
+      "repeat": 0,
+      "arm": "docs-scheduled",
+      "mutation": "invalid",
+      "accepted": false,
+      "diagnostic_ids": [
+        "flow-direction"
+      ],
+      "seconds": 0.3166228329646401,
+      "model_tokens": 0
+    },
+    {
+      "case": "event-order",
+      "repeat": 0,
+      "arm": "docs-scheduled",
+      "mutation": "invalid",
+      "accepted": false,
+      "diagnostic_ids": [
+        "event-order"
+      ],
+      "seconds": 0.35664858302334324,
+      "model_tokens": 0
+    },
+    {
+      "case": "optional-base",
+      "repeat": 1,
+      "arm": "docs-scheduled",
+      "mutation": "benign",
+      "accepted": true,
+      "diagnostic_ids": [],
+      "seconds": 0.31100437499117106,
+      "model_tokens": 0
+    },
+    {
+      "case": "flow-direction",
+      "repeat": 1,
+      "arm": "docs-default",
+      "mutation": "benign",
+      "accepted": true,
+      "diagnostic_ids": [],
+      "seconds": 0.21124470798531547,
+      "model_tokens": 0
+    },
+    {
+      "case": "receiver-reference",
+      "repeat": 0,
+      "arm": "persistent",
+      "mutation": "benign",
+      "accepted": true,
+      "diagnostic_ids": [],
+      "seconds": 0.3179413339821622,
+      "model_tokens": 0
+    },
+    {
+      "case": "queue-settlement",
+      "repeat": 2,
+      "arm": "docs-default",
+      "mutation": "benign",
+      "accepted": true,
+      "diagnostic_ids": [],
+      "seconds": 0.21628404199145734,
+      "model_tokens": 0
+    },
+    {
+      "case": "receiver-reference",
+      "repeat": 0,
+      "arm": "docs-scheduled",
+      "mutation": "invalid",
+      "accepted": false,
+      "diagnostic_ids": [
+        "receiver-reference"
+      ],
+      "seconds": 0.31509670900413767,
+      "model_tokens": 0
+    },
+    {
+      "case": "flow-direction",
+      "repeat": 2,
+      "arm": "docs-scheduled",
+      "mutation": "benign",
+      "accepted": true,
+      "diagnostic_ids": [],
+      "seconds": 0.3129918330232613,
+      "model_tokens": 0
+    },
+    {
+      "case": "optional-base",
+      "repeat": 0,
+      "arm": "persistent",
+      "mutation": "invalid",
+      "accepted": false,
+      "diagnostic_ids": [
+        "optional-base"
+      ],
+      "seconds": 0.3185073329950683,
+      "model_tokens": 0
+    },
+    {
+      "case": "event-order",
+      "repeat": 0,
+      "arm": "docs-scheduled",
+      "mutation": "benign",
+      "accepted": true,
+      "diagnostic_ids": [],
+      "seconds": 0.36362908402225,
+      "model_tokens": 0
+    },
+    {
+      "case": "queue-settlement",
+      "repeat": 1,
+      "arm": "docs-scheduled",
+      "mutation": "invalid",
+      "accepted": false,
+      "diagnostic_ids": [
+        "queue-settlement"
+      ],
+      "seconds": 0.3605287080281414,
+      "model_tokens": 0
+    },
+    {
+      "case": "optional-base",
+      "repeat": 2,
+      "arm": "persistent",
+      "mutation": "invalid",
+      "accepted": false,
+      "diagnostic_ids": [
+        "optional-base"
+      ],
+      "seconds": 0.31280158302979544,
+      "model_tokens": 0
+    },
+    {
+      "case": "flow-direction",
+      "repeat": 0,
+      "arm": "persistent",
+      "mutation": "invalid",
+      "accepted": false,
+      "diagnostic_ids": [
+        "flow-direction"
+      ],
+      "seconds": 0.3134267919813283,
+      "model_tokens": 0
+    },
+    {
+      "case": "queue-settlement",
+      "repeat": 1,
+      "arm": "persistent",
+      "mutation": "invalid",
+      "accepted": false,
+      "diagnostic_ids": [
+        "queue-settlement"
+      ],
+      "seconds": 0.3613601249526255,
+      "model_tokens": 0
+    },
+    {
+      "case": "flow-direction",
+      "repeat": 2,
+      "arm": "docs-default",
+      "mutation": "benign",
+      "accepted": true,
+      "diagnostic_ids": [],
+      "seconds": 0.21399654098786414,
+      "model_tokens": 0
+    },
+    {
+      "case": "optional-base",
+      "repeat": 0,
+      "arm": "docs-scheduled",
+      "mutation": "benign",
+      "accepted": true,
+      "diagnostic_ids": [],
+      "seconds": 0.3092472499702126,
+      "model_tokens": 0
+    },
+    {
+      "case": "flow-direction",
+      "repeat": 1,
+      "arm": "persistent",
+      "mutation": "invalid",
+      "accepted": false,
+      "diagnostic_ids": [
+        "flow-direction"
+      ],
+      "seconds": 0.3141809169901535,
+      "model_tokens": 0
+    },
+    {
+      "case": "event-order",
+      "repeat": 1,
+      "arm": "docs-default",
+      "mutation": "invalid",
+      "accepted": true,
+      "diagnostic_ids": [],
+      "seconds": 0.21303895901655778,
+      "model_tokens": 0
+    },
+    {
+      "case": "receiver-reference",
+      "repeat": 0,
+      "arm": "persistent",
+      "mutation": "invalid",
+      "accepted": false,
+      "diagnostic_ids": [
+        "receiver-reference"
+      ],
+      "seconds": 0.3200937499641441,
+      "model_tokens": 0
+    },
+    {
+      "case": "optional-base",
+      "repeat": 1,
+      "arm": "docs-default",
+      "mutation": "benign",
+      "accepted": true,
+      "diagnostic_ids": [],
+      "seconds": 0.220857625012286,
+      "model_tokens": 0
+    },
+    {
+      "case": "receiver-reference",
+      "repeat": 2,
+      "arm": "persistent",
+      "mutation": "invalid",
+      "accepted": false,
+      "diagnostic_ids": [
+        "receiver-reference"
+      ],
+      "seconds": 0.3146750419982709,
+      "model_tokens": 0
+    },
+    {
+      "case": "receiver-reference",
+      "repeat": 1,
+      "arm": "persistent",
+      "mutation": "benign",
+      "accepted": true,
+      "diagnostic_ids": [],
+      "seconds": 0.31949670799076557,
+      "model_tokens": 0
+    },
+    {
+      "case": "optional-base",
+      "repeat": 1,
+      "arm": "persistent",
+      "mutation": "benign",
+      "accepted": true,
+      "diagnostic_ids": [],
+      "seconds": 0.31021841696929187,
+      "model_tokens": 0
+    },
+    {
+      "case": "receiver-reference",
+      "repeat": 2,
+      "arm": "docs-default",
+      "mutation": "benign",
+      "accepted": true,
+      "diagnostic_ids": [],
+      "seconds": 0.20765395800117403,
+      "model_tokens": 0
+    },
+    {
+      "case": "event-order",
+      "repeat": 1,
+      "arm": "docs-default",
+      "mutation": "benign",
+      "accepted": true,
+      "diagnostic_ids": [],
+      "seconds": 0.21007274999283254,
+      "model_tokens": 0
+    },
+    {
+      "case": "event-order",
+      "repeat": 0,
+      "arm": "docs-default",
+      "mutation": "benign",
+      "accepted": true,
+      "diagnostic_ids": [],
+      "seconds": 0.20652712503215298,
+      "model_tokens": 0
+    },
+    {
+      "case": "event-order",
+      "repeat": 2,
+      "arm": "docs-scheduled",
+      "mutation": "benign",
+      "accepted": true,
+      "diagnostic_ids": [],
+      "seconds": 0.3486251669819467,
+      "model_tokens": 0
+    },
+    {
+      "case": "optional-base",
+      "repeat": 0,
+      "arm": "docs-default",
+      "mutation": "benign",
+      "accepted": true,
+      "diagnostic_ids": [],
+      "seconds": 0.21045425004558638,
+      "model_tokens": 0
+    },
+    {
+      "case": "receiver-reference",
+      "repeat": 1,
+      "arm": "docs-default",
+      "mutation": "benign",
+      "accepted": true,
+      "diagnostic_ids": [],
+      "seconds": 0.21062537498073652,
+      "model_tokens": 0
+    },
+    {
+      "case": "flow-direction",
+      "repeat": 1,
+      "arm": "persistent",
+      "mutation": "benign",
+      "accepted": true,
+      "diagnostic_ids": [],
+      "seconds": 0.31185645901132375,
+      "model_tokens": 0
+    },
+    {
+      "case": "queue-settlement",
+      "repeat": 0,
+      "arm": "persistent",
+      "mutation": "benign",
+      "accepted": true,
+      "diagnostic_ids": [],
+      "seconds": 0.3761114999651909,
+      "model_tokens": 0
+    }
+  ]
+}
