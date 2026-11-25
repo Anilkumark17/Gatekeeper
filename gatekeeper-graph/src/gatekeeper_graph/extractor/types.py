@@ -81,3 +81,6 @@ class FileExtraction(BaseModel):
     calls: tuple[CallRef, ...]
     references: tuple[ReferenceRef, ...] = ()
     flows: tuple[FlowRef, ...] = ()
+    lazy_bodies: tuple[tuple[str, int, int], ...] = ()
+    uncertain: tuple[str, ...] = ()
+    source_digest: str = ""

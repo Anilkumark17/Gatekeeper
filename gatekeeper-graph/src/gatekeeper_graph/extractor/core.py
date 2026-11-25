@@ -33,7 +33,7 @@ from gatekeeper_graph.parser.nodes import end_line_of, field_text, find_all, lin
 logger = logging.getLogger(__name__)
 
 
-def extract_file(parsed: ParsedFile) -> FileExtraction:
+def extract_file(parsed: ParsedFile, *, verification: bool = False) -> FileExtraction:
     """Return every fact that can be known without looking at other files."""
     symbols = _symbols(parsed)
     nodes = [
@@ -55,7 +55,76 @@ def extract_file(parsed: ParsedFile) -> FileExtraction:
         calls=_calls(parsed, symbols),
         references=_references(parsed, symbols),
         flows=_flows(parsed),
+        lazy_bodies=_lazy_bodies(parsed, symbols) if verification else (),
+        uncertain=_uncertain(parsed) if verification else (),
+        source_digest=hashlib.sha256(parsed.source).hexdigest() if verification else "",
     )
+
+
+def _lazy_bodies(parsed: ParsedFile, symbols: list[_Symbol]) -> tuple[tuple[str, int, int], ...]:
+    bodies = []
+    for symbol in symbols:
+        function = symbol.node
+        if function.type == "variable_declarator":
+            function = function.child_by_field_name("value") or function
+        if function.type not in {"function_declaration", "arrow_function", "function_expression"}:
+            continue
+        body = function.child_by_field_name("body")
+        if body is not None:
+            bodies.append((f"{parsed.path}#{symbol.name}", body.start_byte, body.end_byte))
+    return tuple(sorted(bodies, key=lambda span: span[1]))
+
+
+def _uncertain(parsed: ParsedFile) -> tuple[str, ...]:
+    reasons = set()
+    if parsed.root.has_error:
+        reasons.add("syntax errors")
+    for call in find_all(parsed.root, "call_expression", "new_expression"):
+        target = call.child_by_field_name("function") or call.child_by_field_name("constructor")
+        if target is None:
+            continue
+        name = text_of(target, parsed.source)
+        if name.split(".")[-1] in {
+            "importActual",
+            "importMock",
+            "mock",
+            "doMock",
+            "spyOn",
+            "stubGlobal",
+        }:
+            reasons.add("runtime mocking or module loading")
+        if name == "Math.random":
+            reasons.add("nondeterministic runtime input")
+        unwrapped = target
+        while unwrapped.type == "parenthesized_expression" and unwrapped.named_children:
+            unwrapped = unwrapped.named_children[0]
+        if unwrapped.type in {"function_expression", "arrow_function"}:
+            continue
+        if unwrapped.type == "call_expression":
+            # The inner factory call and callback references are collected independently.
+            continue
+        target = unwrapped
+        name = text_of(target, parsed.source)
+        if name in {"require", "eval", "Function"} or name.endswith((".require", ".constructor")):
+            reasons.add("runtime loading or evaluation")
+        elif target.type not in {"identifier", "member_expression"} or any(c in name for c in "[?"):
+            reasons.add("dynamic call target")
+    if any(
+        text_of(node, parsed.source)
+        in {
+            "process",
+            "eval",
+            "Function",
+            "Reflect",
+            "globalThis",
+            "Date",
+            "setTimeout",
+            "setInterval",
+        }
+        for node in find_all(parsed.root, "identifier")
+    ):
+        reasons.add("runtime environment, reflection, or nondeterministic input")
+    return tuple(sorted(reasons))
 
 
 class _Symbol:

@@ -83,7 +83,34 @@ def main(argv: list[str] | None = None) -> int:
     reasoning.add_argument("action", choices=["add", "inspect", "check"])
     reasoning.add_argument("--root", type=Path, required=True)
     reasoning.add_argument("--item", type=Path, help="JSON requirement, assumption, or decision")
+    verify = commands.add_parser("verify", help="select affected Node/Vitest regression checks")
+    verify.add_argument("--root", type=Path, required=True)
+    verify.add_argument("--mode", choices=["full", "file", "impact"], default="impact")
+    verify.add_argument("--runner", choices=["node", "vitest"], default="node")
+    verify.add_argument(
+        "--prime", action="store_true", help="establish a fresh full-suite checkpoint"
+    )
+    verify.add_argument("--out", type=Path)
     args = parser.parse_args(argv)
+    if args.command == "verify":
+        from gatekeeper_graph.diagnosis import _write_report
+        from gatekeeper_graph.regression import Verifier
+
+        try:
+            if args.out and (
+                args.out.resolve() == args.root.resolve()
+                or args.root.resolve() in args.out.resolve().parents
+            ):
+                raise ValueError("write the verification report outside the target repository")
+            report = Verifier(args.root, args.runner).verify(args.mode, prime=args.prime)
+            text = report.model_dump_json(indent=2) + "\n"
+            if args.out:
+                _write_report(args.out, text)
+            print(text, end="")
+            return 0 if report.passed else 1
+        except (OSError, ValueError, subprocess.TimeoutExpired) as error:
+            print(str(error), file=sys.stderr)
+            return 2
     if args.command == "reasoning":
         from gatekeeper_graph.reasoning import Item, assess, load_items, save_items
 

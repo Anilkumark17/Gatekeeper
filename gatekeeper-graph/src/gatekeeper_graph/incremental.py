@@ -21,10 +21,11 @@ class _Entry:
 class IncrementalBuilder:
     """A repository-scoped in-memory cache, cold at each watch-session start."""
 
-    def __init__(self, root: Path) -> None:
+    def __init__(self, root: Path, *, verification: bool = False) -> None:
         self.root = root.resolve()
         self._entries: dict[str, _Entry] = {}
         self._lock = threading.Lock()
+        self._verification = verification
 
     def build(self) -> BuildResult:
         with self._lock:
@@ -51,7 +52,7 @@ class IncrementalBuilder:
                 if parsed is None:
                     skipped += 1
                     continue
-                entry = _Entry(digest, extract_file(parsed))
+                entry = _Entry(digest, extract_file(parsed, verification=self._verification))
                 parsed_count += 1
             entries[relative] = entry
             # Summaries and graph consumers mutate nodes; never expose cached nodes.
