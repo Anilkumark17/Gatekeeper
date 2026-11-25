@@ -1,0 +1,30 @@
+{
+  "provider": "groq",
+  "model": "qwen/qwen3.8-27b",
+  "temperature": 0,
+  "max_output_tokens": 2048,
+  "timeout_seconds": 45,
+  "automatic_retries": 0,
+  "seed": 83,
+  "repeats": 2,
+  "arms": [
+    "groq-docs",
+    "groq-gatekeeper"
+  ],
+  "cases_sha256": "022ad17c7d618f1a8facc5fa5984bee9f9a17651446c5fdc39b535605bb99b96",
+  "audit_sha256": "5c61e28fe5d53509bceabd9981af64ea7cabdbddc82b18157abbe6dd58596d83",
+  "implementation_sha256": "4e88894c5fbdad8e609f92f5e772e9b1dc584789e6847d0bcaf1bf4a72d12c0b",
+  "cases": [
+    "optional-base",
+    "event-order",
+    "queue-settlement",
+    "flow-direction",
+    "receiver-reference"
+  ],
+  "healthy_history": [
+    "flow-direction",
+    "optional-base"
+  ],
+  "comparison": "Same Groq proposer and information; common public acceptance gate.",
+  "limits": "Five development reductions; no shell tools, production, or holdout study."
+}

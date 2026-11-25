@@ -1,0 +1,17 @@
+[
+  {
+    "case": "flow-direction",
+    "repeat": 0,
+    "arm": "groq-gatekeeper",
+    "status": "error",
+    "correct": false,
+    "accepted": false,
+    "false_accept": false,
+    "localized": false,
+    "agent_called": false,
+    "tokens": null,
+    "seconds": 0.19204633304616436,
+    "error_type": "RateLimitError",
+    "error": "Error code: 429 - {'error': {'message': 'Rate limit reached for model `qwen/qwen3.8-27b` in organization `[organization]` service tier `on_demand` on output tokens per minute (OTPM): Limit 1000, Used 983, Requested 220. Please try again in 12.18s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing', 'type': 'tokens', 'code': 'rate_limit_exceeded'}}"
+  }
+]

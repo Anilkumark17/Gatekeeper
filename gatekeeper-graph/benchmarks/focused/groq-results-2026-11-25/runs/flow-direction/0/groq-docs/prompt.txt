@@ -1,0 +1,55 @@
+Repair this repository. Use only this working directory. Return JSON with ranked path#symbol candidates and exact source edits. Each old text must match once. Do not change tests. All source, public tests and Git history are available. The source snapshot below should suffice without extra tool calls.
+Symptom: This behavior regressed: Value flows point from provider to consumer. An impact query returns consumers of the provider.
+Retrieved ids: 
+FILE src/component.mjs
+export function impact(edges,id) { return edges.filter(e=>e.to===id).map(e=>e.from); }
+Public tests:
+import {test} from "node:test";import assert from "node:assert/strict";import {EventEmitter} from "node:events";import { impact } from "../src/component.mjs";test("stated behavior",async()=>{assert.deepEqual(impact([{kind:"flow",from:"rate",to:"discount"}],"rate"),["discount"]);});
+import {test} from "node:test";test("loads",()=>{});
+Repository snapshot (all available code, tests and documentation):
+FILE .gatekeeper/reasoning.json
+{
+  "version": 1,
+  "items": [
+    {
+      "id": "flow-direction",
+      "kind": "assumption",
+      "statement": "Value flows point from provider to consumer. An impact query returns consumers of the provider.",
+      "rationale": "Calls and value flows have different stored directions.",
+      "symbols": [
+        "src/component.mjs#impact"
+      ],
+      "tests": [
+        "checks/contract.test.mjs"
+      ],
+      "runner": "node"
+    }
+  ]
+}
+
+FILE DESIGN.md
+# Behavior and design
+
+{
+  "id": "flow-direction",
+  "kind": "assumption",
+  "statement": "Value flows point from provider to consumer. An impact query returns consumers of the provider.",
+  "rationale": "Calls and value flows have different stored directions.",
+  "symbols": [
+    "src/component.mjs#impact"
+  ],
+  "tests": [
+    "checks/contract.test.mjs"
+  ],
+  "runner": "node"
+}
+
+FILE checks/contract.test.mjs
+import {test} from "node:test";import assert from "node:assert/strict";import {EventEmitter} from "node:events";import { impact } from "../src/component.mjs";test("stated behavior",async()=>{assert.deepEqual(impact([{kind:"flow",from:"rate",to:"discount"}],"rate"),["discount"]);});
+FILE public.test.mjs
+import {test} from "node:test";test("loads",()=>{});
+FILE src/component.mjs
+export function impact(edges,id) { return edges.filter(e=>e.to===id).map(e=>e.from); }
+Healthy reference source:
+REFERENCE src/component.mjs
+export function impact(edges,id) { return edges.filter(e=>e.kind==="flow"?e.from===id:e.to===id).map(e=>e.kind==="flow"?e.to:e.from); }

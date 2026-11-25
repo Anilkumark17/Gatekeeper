@@ -1,0 +1,32 @@
+{
+  "groq-docs": {
+    "trials": 10,
+    "complete": 10,
+    "correct": 8,
+    "accepted": 8,
+    "false_accepts": 0,
+    "top_three": 10,
+    "agent_calls": 10,
+    "median_seconds": 1.429573312489083,
+    "median_wall_seconds": 19.92311564600095,
+    "throttle_wait_seconds": 165.77527370798634,
+    "median_tokens": 925.0,
+    "total_known_tokens": 9274,
+    "unknown_token_trials": 0
+  },
+  "groq-gatekeeper": {
+    "trials": 10,
+    "complete": 10,
+    "correct": 8,
+    "accepted": 8,
+    "false_accepts": 0,
+    "top_three": 10,
+    "agent_calls": 8,
+    "median_seconds": 1.7665752914908808,
+    "median_wall_seconds": 10.87219468751573,
+    "throttle_wait_seconds": 167.56492341699777,
+    "median_tokens": 1299.0,
+    "total_known_tokens": 11234,
+    "unknown_token_trials": 0
+  }
+}

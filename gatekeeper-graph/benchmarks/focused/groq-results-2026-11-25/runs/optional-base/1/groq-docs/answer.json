@@ -1,0 +1,13 @@
+{
+  "candidates": [
+    "src/component.mjs#fullPath"
+  ],
+  "explanation": "The regression occurs because fullPath crashes when base is undefined, even if the path is an absolute URL. The healthy reference adds a !base guard so an absent base URL leaves the absolute request URL usable.",
+  "edits": [
+    {
+      "file": "src/component.mjs",
+      "old": "export function fullPath(base, path, allow) { if (allow && path.startsWith(\"https:\")) return path; return base.replace(/\\/$/, \"\") + \"/\" + path; }",
+      "new": "export function fullPath(base, path, allow) { if (!base || (allow && path.startsWith(\"https:\"))) return path; return base.replace(/\\/$/, \"\") + \"/\" + path; }"
+    }
+  ]
+}

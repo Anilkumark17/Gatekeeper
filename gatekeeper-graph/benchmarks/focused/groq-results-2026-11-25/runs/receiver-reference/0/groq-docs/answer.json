@@ -1,0 +1,13 @@
+{
+  "candidates": [
+    "src/component.mjs#edgeType"
+  ],
+  "explanation": "The current implementation unconditionally returns \"calls\" for every edge, which violates the stated behavior that a method call on a constant/array receiver (e.g., \"items.map\") should be classified as a reference, while a plain function invocation (e.g., \"transform\") should remain a call. The fix inspects the receiver kind and callee shape: when the receiver is a constant and the callee contains a dot (indicating a method call on that receiver), it returns \"references\"; otherwise it returns \"calls\". This satisfies both assertions in the public contract test without altering any test files.",
+  "edits": [
+    {
+      "file": "src/component.mjs",
+      "old": "export function edgeType(kind,callee) { return \"calls\"; }",
+      "new": "export function edgeType(kind, callee) {\n  if (kind === \"constant\" && typeof callee === \"string\" && callee.includes(\".\")) {\n    return \"references\";\n  }\n  return \"calls\";\n}"
+    }
+  ]
+}

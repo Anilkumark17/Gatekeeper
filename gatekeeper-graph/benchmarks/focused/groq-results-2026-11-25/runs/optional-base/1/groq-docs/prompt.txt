@@ -1,0 +1,55 @@
+Repair this repository. Use only this working directory. Return JSON with ranked path#symbol candidates and exact source edits. Each old text must match once. Do not change tests. All source, public tests and Git history are available. The source snapshot below should suffice without extra tool calls.
+Symptom: This behavior regressed: An absent base URL leaves an absolute request URL usable when absolute URL joining is disabled.
+Retrieved ids: 
+FILE src/component.mjs
+export function fullPath(base, path, allow) { if (allow && path.startsWith("https:")) return path; return base.replace(/\/$/, "") + "/" + path; }
+Public tests:
+import {test} from "node:test";import assert from "node:assert/strict";import {EventEmitter} from "node:events";import { fullPath } from "../src/component.mjs";test("stated behavior",async()=>{assert.equal(fullPath(undefined,"https://example.test",false),"https://example.test");});
+import {test} from "node:test";test("loads",()=>{});
+Repository snapshot (all available code, tests and documentation):
+FILE .gatekeeper/reasoning.json
+{
+  "version": 1,
+  "items": [
+    {
+      "id": "optional-base",
+      "kind": "assumption",
+      "statement": "An absent base URL leaves an absolute request URL usable when absolute URL joining is disabled.",
+      "rationale": "The adapter can receive the option independently of a configured base URL.",
+      "symbols": [
+        "src/component.mjs#fullPath"
+      ],
+      "tests": [
+        "checks/contract.test.mjs"
+      ],
+      "runner": "node"
+    }
+  ]
+}
+
+FILE DESIGN.md
+# Behavior and design
+
+{
+  "id": "optional-base",
+  "kind": "assumption",
+  "statement": "An absent base URL leaves an absolute request URL usable when absolute URL joining is disabled.",
+  "rationale": "The adapter can receive the option independently of a configured base URL.",
+  "symbols": [
+    "src/component.mjs#fullPath"
+  ],
+  "tests": [
+    "checks/contract.test.mjs"
+  ],
+  "runner": "node"
+}
+
+FILE checks/contract.test.mjs
+import {test} from "node:test";import assert from "node:assert/strict";import {EventEmitter} from "node:events";import { fullPath } from "../src/component.mjs";test("stated behavior",async()=>{assert.equal(fullPath(undefined,"https://example.test",false),"https://example.test");});
+FILE public.test.mjs
+import {test} from "node:test";test("loads",()=>{});
+FILE src/component.mjs
+export function fullPath(base, path, allow) { if (allow && path.startsWith("https:")) return path; return base.replace(/\/$/, "") + "/" + path; }
+Healthy reference source:
+REFERENCE src/component.mjs
+export function fullPath(base, path, allow) { if (!base || (allow && path.startsWith("https:"))) return path; return base.replace(/\/$/, "") + "/" + path; }

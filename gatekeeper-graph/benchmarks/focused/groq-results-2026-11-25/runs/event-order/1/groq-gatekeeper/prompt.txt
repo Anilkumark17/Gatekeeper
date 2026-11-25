@@ -1,0 +1,53 @@
+Repair this repository. Use only this working directory. Return JSON with ranked path#symbol candidates and exact source edits. Each old text must match once. Do not change tests. All source, public tests and Git history are available. The source snapshot below should suffice without extra tool calls.
+Symptom: This behavior regressed: Register all event promises before awaiting events delivered in the same synchronous turn.
+Retrieved ids: 
+FILE src/component.mjs
+import {once} from "node:events"; export async function waitBoth(e) { await once(e,"a"); await once(e,"b"); return true; }
+Public tests:
+import {test} from "node:test";import assert from "node:assert/strict";import {EventEmitter} from "node:events";import { waitBoth } from "../src/component.mjs";test("stated behavior",async()=>{const e=new EventEmitter(); const work=waitBoth(e); setImmediate(()=>{e.emit("a");e.emit("b");}); assert.equal(await Promise.race([work,new Promise(r=>setTimeout(()=>r(false),40))]),true);});
+import {test} from "node:test";test("loads",()=>{});
+Repository snapshot (all available code, tests and documentation):
+FILE .gatekeeper/reasoning.json
+{
+  "version": 1,
+  "items": [
+    {
+      "id": "event-order",
+      "kind": "decision",
+      "statement": "Register all event promises before awaiting events delivered in the same synchronous turn.",
+      "rationale": "A second synchronous event can occur before continuation after the first await.",
+      "symbols": [
+        "src/component.mjs#waitBoth"
+      ],
+      "tests": [
+        "checks/contract.test.mjs"
+      ],
+      "runner": "node"
+    }
+  ]
+}
+
+FILE DESIGN.md
+# Behavior and design
+
+{
+  "id": "event-order",
+  "kind": "decision",
+  "statement": "Register all event promises before awaiting events delivered in the same synchronous turn.",
+  "rationale": "A second synchronous event can occur before continuation after the first await.",
+  "symbols": [
+    "src/component.mjs#waitBoth"
+  ],
+  "tests": [
+    "checks/contract.test.mjs"
+  ],
+  "runner": "node"
+}
+
+FILE checks/contract.test.mjs
+import {test} from "node:test";import assert from "node:assert/strict";import {EventEmitter} from "node:events";import { waitBoth } from "../src/component.mjs";test("stated behavior",async()=>{const e=new EventEmitter(); const work=waitBoth(e); setImmediate(()=>{e.emit("a");e.emit("b");}); assert.equal(await Promise.race([work,new Promise(r=>setTimeout(()=>r(false),40))]),true);});
+FILE public.test.mjs
+import {test} from "node:test";test("loads",()=>{});
+FILE src/component.mjs
+import {once} from "node:events"; export async function waitBoth(e) { await once(e,"a"); await once(e,"b"); return true; }
+No healthy reference revision is available.
