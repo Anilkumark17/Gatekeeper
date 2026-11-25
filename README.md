@@ -201,6 +201,7 @@ Implemented in `gatekeeper-graph`:
 - Summaries on watch: symbols first, then file nodes, then module nodes. A failed model call keeps the previous summary and sets `stale`.
 - Incremental parsing on watch: content hashes reuse unchanged extraction facts; links and indexes refresh from current inputs. `--no-summaries` runs without a model. See the [design and demo](gatekeeper-graph/docs/incremental.md) and [measured results](gatekeeper-graph/benchmarks/incremental/results/2026-11-25/README.md).
 - Typed requirements, assumptions, and decisions with code/test links, persistent evidence, and stale-input detection. See [persistent reasoning](gatekeeper-graph/docs/persistent-reasoning.md).
+- Change-aware Node/Vitest regression verification: reuse unaffected passing checks, select affected tests through symbol dependencies, and fall back to the full suite when coverage is uncertain. See [usage and limits](gatekeeper-graph/docs/regression-selection.md).
 - Context agent under `src/gatekeeper_graph/context/`. Tests live in `tests/context/` and use `tests/fixtures/shop`, not the live `sample-js` path.
 
 Not implemented:

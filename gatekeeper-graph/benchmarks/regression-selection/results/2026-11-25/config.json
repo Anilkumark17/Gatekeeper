@@ -1,0 +1,103 @@
+{
+  "protocol": {
+    "version": 1,
+    "date": "2026-11-25",
+    "scope": "Five development regressions in two pinned upstream D3 repositories; public upstream tests unchanged. Not a blind holdout or representative ecosystem sample.",
+    "runner": "vitest",
+    "runner_version": "5.0.5",
+    "modes": [
+      "full",
+      "file",
+      "impact"
+    ],
+    "repeats": 3,
+    "benign_repeats": 1,
+    "seed": 71,
+    "criterion": {
+      "missed_regressions": 0,
+      "unnecessary_benign_rejections": 0,
+      "minimum_median_time_reduction": 0.3,
+      "cases_meeting_time_reduction": 3,
+      "reference": "Direct full-suite execution plus preservation of the passing baseline test-case inventory"
+    },
+    "repositories": {
+      "d3-ease": {
+        "url": "https://github.com/d3/d3-ease",
+        "commit": "4a37057588130cd791ebaaaf079f1a8f9be2b88e"
+      },
+      "d3-path": {
+        "url": "https://github.com/d3/d3-path",
+        "commit": "b9ab34592535861e44ce9db03de4db2c2c9c866a"
+      }
+    },
+    "cases": [
+      {
+        "id": "numeric-coercion",
+        "repository": "d3-ease",
+        "file": "src/linear.js",
+        "symbol": "linear",
+        "test": "test/linear-test.js",
+        "statement": "Linear easing coerces numeric string inputs to numbers.",
+        "old": "t => +t",
+        "new": "t => t",
+        "benign": "t => (/* unchanged semantics */ +t)",
+        "provenance": "Seeded coercion regression in upstream source"
+      },
+      {
+        "id": "quadratic-direction",
+        "repository": "d3-ease",
+        "file": "src/quad.js",
+        "symbol": "quadIn",
+        "test": "test/quad-test.js",
+        "statement": "Quadratic-in uses the inward curve, including interior values.",
+        "old": "return t * t;",
+        "new": "return t * (2 - t);",
+        "benign": "return /* unchanged semantics */ t * t;",
+        "provenance": "Seeded confusion between upstream inward and outward APIs"
+      },
+      {
+        "id": "cubic-boundary",
+        "repository": "d3-ease",
+        "file": "src/cubic.js",
+        "symbol": "cubicOut",
+        "test": "test/cubic-test.js",
+        "statement": "Cubic-out preserves the documented endpoints and curve.",
+        "old": "return --t * t * t + 1;",
+        "new": "return t * t * t + 1;",
+        "benign": "return /* unchanged semantics */ --t * t * t + 1;",
+        "provenance": "Seeded lost input-shift regression in upstream source"
+      },
+      {
+        "id": "sine-endpoint",
+        "repository": "d3-ease",
+        "file": "src/sin.js",
+        "symbol": "sinIn",
+        "test": "test/sin-test.js",
+        "statement": "Sine-in returns exactly one at its ending boundary.",
+        "old": "return (+t === 1) ? 1 : 1 - Math.cos(t * halfPi);",
+        "new": "return 1 - Math.cos(t * halfPi);",
+        "benign": "return /* unchanged semantics */ (+t === 1) ? 1 : 1 - Math.cos(t * halfPi);",
+        "provenance": "Partial reintroduction of historical D3 Ease fix 49ff665: endpoint floating-point accuracy"
+      },
+      {
+        "id": "module-resolution",
+        "repository": "d3-path",
+        "file": "vitest.config.js",
+        "symbol": "pathRound",
+        "symbol_file": "src/path.js",
+        "test": "test/pathRound-test.js",
+        "statement": "The public d3-path module exposes path construction APIs through the configured resolver.",
+        "old": "export default defineConfig({test: {include: [\"test/**/*-test.js\"]}});",
+        "new": "export default defineConfig({resolve: {alias: {\"../src/index.js\": \"test/asserts.js\"}}, test: {include: [\"test/**/*-test.js\"]}});",
+        "benign": "export default defineConfig({test: {include: [\"test/**/*-test.js\"]}});\n// unchanged configuration",
+        "provenance": "Seeded cross-component test-loader alias regression; expected full-suite fallback. Preflight corrected the alias to match the actual unchanged upstream import."
+      }
+    ]
+  },
+  "protocol_sha256": "6b811b2e8a4a447dd96cb53e1b9bfa94f778b3421e43cb8b463396969b024988",
+  "implementation_sha256": "102ce5f856eb4e263d4148f755e3a5478d54aa579fbf22f6743039aa766d4f7b",
+  "model_calls": 0,
+  "timing": "Full: tests+census. Selectors: plan+run+evidence. Excludes prime/copy/edit.",
+  "cache": "Warm index and a passing full-suite checkpoint for every fresh trial",
+  "runner_package": "5.0.5"
+}
