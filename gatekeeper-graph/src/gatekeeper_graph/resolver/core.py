@@ -33,9 +33,7 @@ def resolve_all(
     tables = _export_tables(extractions, files, config)
     edges: list[Edge] = []
     externals: dict[str, GraphNode] = {}
-    kinds = {
-        node.id: node.kind for extraction in extractions.values() for node in extraction.nodes
-    }
+    kinds = {node.id: node.kind for extraction in extractions.values() for node in extraction.nodes}
     dropped = 0
     for extraction in extractions.values():
         bindings = _bindings(extraction, tables, files, config)
@@ -61,6 +59,9 @@ def resolve_all(
             if target.startswith("external:"):
                 externals.setdefault(target, GraphNode(id=target, kind=NodeKind.EXTERNAL))
             member_on_constant = "." in call.callee and kinds.get(target) is NodeKind.CONSTANT
+            if member_on_constant and target == call.owner:
+                # Like named references, receiver self-references add no dependency.
+                continue
             edges.append(
                 Edge(
                     source=call.owner,

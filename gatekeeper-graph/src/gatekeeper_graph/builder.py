@@ -29,6 +29,8 @@ class BuildStats:
     edges: int
     dropped_calls: int
     nodes_by_kind: dict[str, int] = field(default_factory=dict)
+    files_reused: int = 0
+    files_removed: int = 0
 
 
 @dataclass(frozen=True)
@@ -65,6 +67,19 @@ def build_graph(root: Path) -> BuildResult:
             skipped += 1
             continue
         extractions[parsed.path] = extract_file(parsed)
+    return assemble_graph(root, extractions, len(paths), len(extractions), skipped)
+
+
+def assemble_graph(
+    root: Path,
+    extractions: dict[str, FileExtraction],
+    files_found: int,
+    files_parsed: int,
+    files_skipped: int,
+    files_reused: int = 0,
+    files_removed: int = 0,
+) -> BuildResult:
+    """Resolve fresh relationships and indexes from current per-file facts."""
     edges, externals, dropped = resolve_all(extractions, root)
     nodes = [node for extraction in extractions.values() for node in extraction.nodes]
     nodes.extend(externals)
@@ -87,13 +102,15 @@ def build_graph(root: Path) -> BuildResult:
     for node in graph.nodes.values():
         counts[node.kind.value] = counts.get(node.kind.value, 0) + 1
     stats = BuildStats(
-        files_found=len(paths),
-        files_parsed=len(extractions),
-        files_skipped=skipped,
+        files_found=files_found,
+        files_parsed=files_parsed,
+        files_skipped=files_skipped,
         nodes=len(graph.nodes),
         edges=len(graph.edges),
         dropped_calls=dropped,
         nodes_by_kind=counts,
+        files_reused=files_reused,
+        files_removed=files_removed,
     )
     logger.info(
         "built root=%s files=%s nodes=%s edges=%s",
