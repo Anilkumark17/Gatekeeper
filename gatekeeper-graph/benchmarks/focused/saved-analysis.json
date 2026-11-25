@@ -1,0 +1,279 @@
+{
+  "source": "challenge/results/2026-11-25/trials.json",
+  "source_sha256": "628936012d2c9243d6856f0727a13cb49ad5d42e216c094624829e0e9d02007e",
+  "reruns": 0,
+  "summary": {
+    "git": {
+      "trials": 48,
+      "correct": 45,
+      "false_accepts": 3,
+      "median_seconds": 0.7011171249614563,
+      "median_tokens": 0.0,
+      "total_tokens": 339766,
+      "fully_localized": 48,
+      "agent_calls": 16,
+      "by_mode": {
+        "assumption": {
+          "trials": 16,
+          "correct": 16,
+          "median_seconds": 0.13440364602138288,
+          "tokens": 0
+        },
+        "interacting": {
+          "trials": 16,
+          "correct": 14,
+          "median_seconds": 0.7011171249614563,
+          "tokens": 0
+        },
+        "no-history": {
+          "trials": 16,
+          "correct": 15,
+          "median_seconds": 12.651736333005829,
+          "tokens": 339766
+        }
+      }
+    },
+    "retrieval": {
+      "trials": 48,
+      "correct": 44,
+      "false_accepts": 4,
+      "median_seconds": 16.32383516652044,
+      "median_tokens": 18153.5,
+      "total_tokens": 1124739,
+      "fully_localized": 48,
+      "agent_calls": 48,
+      "by_mode": {
+        "assumption": {
+          "trials": 16,
+          "correct": 13,
+          "median_seconds": 15.07479995850008,
+          "tokens": 385633
+        },
+        "interacting": {
+          "trials": 16,
+          "correct": 15,
+          "median_seconds": 16.167735250026453,
+          "tokens": 448690
+        },
+        "no-history": {
+          "trials": 16,
+          "correct": 16,
+          "median_seconds": 17.480253791989526,
+          "tokens": 290416
+        }
+      }
+    },
+    "graph": {
+      "trials": 48,
+      "correct": 45,
+      "false_accepts": 3,
+      "median_seconds": 3.9588435209880117,
+      "median_tokens": 379.0,
+      "total_tokens": 436076,
+      "fully_localized": 46,
+      "agent_calls": 16,
+      "by_mode": {
+        "assumption": {
+          "trials": 16,
+          "correct": 16,
+          "median_seconds": 3.171409916016273,
+          "tokens": 6032
+        },
+        "interacting": {
+          "trials": 16,
+          "correct": 14,
+          "median_seconds": 3.7792398124875035,
+          "tokens": 6032
+        },
+        "no-history": {
+          "trials": 16,
+          "correct": 15,
+          "median_seconds": 17.91265712500899,
+          "tokens": 424012
+        }
+      }
+    }
+  },
+  "paired": {
+    "git": {
+      "same_correctness": 46,
+      "baseline_faster": 48,
+      "baseline_only_correct": 1,
+      "graph_only_correct": 1
+    },
+    "retrieval": {
+      "same_correctness": 41,
+      "baseline_faster": 8,
+      "graph_faster": 40,
+      "baseline_only_correct": 3,
+      "graph_only_correct": 4
+    }
+  },
+  "failure_categories": {
+    "boundary-drift": 5,
+    "unsupported-branch": 1,
+    "partial-interacting": 4
+  },
+  "false_accepts": [
+    {
+      "case": "challenge-03",
+      "strategy": "git",
+      "repeat": 1,
+      "route": "agent_verified",
+      "edits": [
+        {
+          "file": "src/policy.mjs",
+          "old": "export function bill(units) { return units >= THRESHOLD ? units - 2 : units; }",
+          "new": "export function bill(units) { return units > THRESHOLD ? units + 2 : units; }"
+        }
+      ],
+      "category": "boundary-drift"
+    },
+    {
+      "case": "challenge-21",
+      "strategy": "graph",
+      "repeat": 0,
+      "route": "agent_verified",
+      "edits": [
+        {
+          "file": "src/policy.mjs",
+          "old": "export function bill(units) { return units - THRESHOLD; }",
+          "new": "export function bill(units) { return Math.max(0, units - THRESHOLD) * RATE; }"
+        }
+      ],
+      "category": "unsupported-branch"
+    },
+    {
+      "case": "challenge-20",
+      "strategy": "graph",
+      "repeat": 1,
+      "route": "verified",
+      "edits": [
+        {
+          "file": "src/policy.mjs",
+          "old": "export function bill(units) { return units - THRESHOLD; }\n",
+          "new": "export function bill(units) { return Math.max(0, units - THRESHOLD); }\n"
+        }
+      ],
+      "category": "partial-interacting"
+    },
+    {
+      "case": "challenge-20",
+      "strategy": "graph",
+      "repeat": 0,
+      "route": "verified",
+      "edits": [
+        {
+          "file": "src/policy.mjs",
+          "old": "export function bill(units) { return units - THRESHOLD; }\n",
+          "new": "export function bill(units) { return Math.max(0, units - THRESHOLD); }\n"
+        }
+      ],
+      "category": "partial-interacting"
+    },
+    {
+      "case": "challenge-02",
+      "strategy": "retrieval",
+      "repeat": 1,
+      "route": "agent_verified",
+      "edits": [
+        {
+          "file": "src/settings.mjs",
+          "old": "export const INPUT_SCALE = 1000;",
+          "new": "export const INPUT_SCALE = 100;"
+        },
+        {
+          "file": "src/policy.mjs",
+          "old": "import { THRESHOLD, RATE } from \"./settings.mjs\";\nexport function bill(units) { return units >= THRESHOLD ? units - 2 : units; }",
+          "new": "import { THRESHOLD } from \"./settings.mjs\";\nexport function bill(units) { return units > THRESHOLD ? units + 2 : units; }"
+        }
+      ],
+      "category": "boundary-drift"
+    },
+    {
+      "case": "challenge-20",
+      "strategy": "git",
+      "repeat": 0,
+      "route": "verified",
+      "edits": [
+        {
+          "file": "src/policy.mjs",
+          "old": "export function bill(units) { return units - THRESHOLD; }\n",
+          "new": "export function bill(units) { return Math.max(0, units - THRESHOLD); }\n"
+        }
+      ],
+      "category": "partial-interacting"
+    },
+    {
+      "case": "challenge-20",
+      "strategy": "git",
+      "repeat": 1,
+      "route": "verified",
+      "edits": [
+        {
+          "file": "src/policy.mjs",
+          "old": "export function bill(units) { return units - THRESHOLD; }\n",
+          "new": "export function bill(units) { return Math.max(0, units - THRESHOLD); }\n"
+        }
+      ],
+      "category": "partial-interacting"
+    },
+    {
+      "case": "challenge-01",
+      "strategy": "retrieval",
+      "repeat": 1,
+      "route": "agent_verified",
+      "edits": [
+        {
+          "file": "src/settings.mjs",
+          "old": "export const INPUT_SCALE = 1000;",
+          "new": "export const INPUT_SCALE = 100;"
+        },
+        {
+          "file": "src/policy.mjs",
+          "old": "import { THRESHOLD, RATE } from \"./settings.mjs\";\nexport function bill(units) { return units >= THRESHOLD ? units + 2 : units; }",
+          "new": "import { THRESHOLD } from \"./settings.mjs\";\nexport function bill(units) { return units > THRESHOLD ? units + 2 : units; }"
+        }
+      ],
+      "category": "boundary-drift"
+    },
+    {
+      "case": "challenge-22",
+      "strategy": "retrieval",
+      "repeat": 1,
+      "route": "agent_verified",
+      "edits": [
+        {
+          "file": "src/settings.mjs",
+          "old": "export const INPUT_SCALE = 10000;",
+          "new": "export const INPUT_SCALE = 1000;"
+        },
+        {
+          "file": "src/policy.mjs",
+          "old": "export function bill(units) { return units >= THRESHOLD ? units * (1 - RATE) : units; }",
+          "new": "export function bill(units) { return units > THRESHOLD ? units * (1 - RATE) : units; }"
+        }
+      ],
+      "category": "boundary-drift"
+    },
+    {
+      "case": "challenge-01",
+      "strategy": "retrieval",
+      "repeat": 0,
+      "route": "agent_verified",
+      "edits": [
+        {
+          "file": "src/settings.mjs",
+          "old": "export const INPUT_SCALE = 1000;",
+          "new": "export const INPUT_SCALE = 100;"
+        },
+        {
+          "file": "src/policy.mjs",
+          "old": "export function bill(units) { return units >= THRESHOLD ? units + 2 : units; }",
+          "new": "export function bill(units) { return units > THRESHOLD ? units + 2 : units; }"
+        }
+      ],
+      "category": "boundary-drift"
+    }
+  ]
+}
