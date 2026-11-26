@@ -1,0 +1,75 @@
+{
+  "protocol": {
+    "date": "2026-11-26",
+    "frozen_implementation_commit": "c842378",
+    "frozen_hash_from": "../results/2026-11-25/config.json",
+    "repository": "https://github.com/unjs/ufo",
+    "commit": "f06c800d0c59f2a4a1b9ba65eb6cb61a84419be6",
+    "historical_fix": "5cd9e676711af3f4e4b5398ddf6ca8d52c1c7e1f",
+    "historical_pr": "https://github.com/unjs/ufo/pull/335",
+    "selection": "First supported native-Vitest repository inspected in this iteration; choose the latest source bug fix, without timing or running the selector. Radash screened out for unsupported Jest. Keep this case regardless of speed, fallback, or misses.",
+    "file": "src/utils.ts",
+    "symbol": "withoutBase",
+    "test": "test/base.test.ts",
+    "statement": "Removing a URL base collapses all leading slashes in the remainder to one slash.",
+    "old": "const trimmed = input.slice(_base.length).replace(/^\\/+/, \"\");\n  return \"/\" + trimmed;",
+    "regression": "const trimmed = input.slice(_base.length);\n  return trimmed[0] === \"/\" ? trimmed : \"/\" + trimmed;",
+    "benign": "const trimmed = input.slice(_base.length).replace(/^\\/+/, \"\");\n  return /* unchanged semantics */ \"/\" + trimmed;",
+    "modes": [
+      "full",
+      "file",
+      "impact"
+    ],
+    "cache_states": [
+      "warm",
+      "cold"
+    ],
+    "variants": [
+      "regression",
+      "benign"
+    ],
+    "repeats": 3,
+    "seed": 113,
+    "runner": "vitest",
+    "runner_version": "5.0.5",
+    "timing": {
+      "warm": "Full: direct native runner plus baseline census. Selectors: existing Verifier instance, planning, execution, evidence persistence.",
+      "cold": "Full: direct native runner plus baseline census. Selectors: new Python CLI process, import/startup, cold index, planning, execution and evidence persistence. Existing passing checkpoint retained.",
+      "excluded": "Source copies, dependency setup, edits and initial full-suite priming; record priming separately. Filesystem/OS caches are not flushed. Runtime tests only, not lint/build/typecheck."
+    },
+    "criterion": {
+      "minimum_time_reduction_vs_full": 0.3,
+      "require_both_cache_states": true,
+      "missed_regressions": 0,
+      "unnecessary_benign_rejections": 0
+    },
+    "information": "Identical source, declaration, symbol/test links, dependencies and unchanged full upstream runtime tests in all arms. No Git hints, hidden checks, synthetic cost, sleeps, model calls, selector edits or case substitution.",
+    "stop": "One case, 36 observations. Preserve negatives. Do not rerun the old benchmark or tune the engine to this case."
+  },
+  "implementation_sha256": "102ce5f856eb4e263d4148f755e3a5478d54aa579fbf22f6743039aa766d4f7b",
+  "protocol_sha256": "04948a217cffcab833c0f5a0b4cdd67c0f0e17c2bc06d8844890bb4d4477dd51",
+  "python": "3.12.15",
+  "system": "macOS-27.2.1-arm64-arm-64bit",
+  "node": "v26.8.1",
+  "runner_version": "5.0.5",
+  "model_calls": 0,
+  "source_tests_sha256": {
+    "test/base.test.ts": "1711d7a71c2a51b8caf744f53cd23fc4620a62b6f62573981efce8d807ad4716",
+    "test/double-slash.test.ts": "0d74a005885353f2f7c495e8038a547be8b23e4e17b23c7fac37e9d87ea7cd91",
+    "test/encoding.test.ts": "4466ea91db001d790acd41601b0d9f8bed9398a3a0af6763315e8cef5769bb37",
+    "test/fixture/README.md": "6e61a898b8a07074a0ce5b42fff358ce4527baf7720f0b5012d06c05f633ae59",
+    "test/fixture/toascii.json": "b34ef529ba37f1d9e2d17f824036c3d72e69f8fbc400a8643108f5a6f13b3228",
+    "test/fixture/urltestdata.json": "90f21981c78ba66b13d50ce10d4281a10e2a5f45cfff3dbe511c8cb18e6cd710",
+    "test/is-same.test.ts": "d2521317f27eb5262027aad0e0d9c7bee60e78b88f10ae0cea8de13d9e1552fa",
+    "test/join.test.ts": "e7ee8f97e478bffe238118341010a783a571f0407a4c4b3d277187d046ad843c",
+    "test/normalize.test.ts": "435455abd729f4c1392ac560d32e4aed179af2c359019ddfba32073fcb6ff5a4",
+    "test/parse.test.ts": "8f3f48909dea5c04524029acb07657b46451970ced70e40dab368c111577cb8b",
+    "test/punycode.test.ts": "f235b4b0b5351026e677a3e9ca74898043098b18f2f9a828b37163d978b2fe5e",
+    "test/query.test.ts": "11d753759a4f2613f3d1b76d49929e00bac84f548e4566ebca06d7766ba101a0",
+    "test/resolve.test.ts": "c956a716ca301e1f6ac16114f5764387e433ba1a55aa5985e55d6a8666bab7a3",
+    "test/trailing-slash.test.ts": "536c5d4ecd12afd0018d044abaf9acea22187c918ef4f588333555444ea1dc46",
+    "test/types.test-d.ts": "5a78ae712f6bc87a38c31fb03d33ef3dc6f70e0291bc514e5f9e7915072aa3f2",
+    "test/url.test.ts": "a0268089fbda2b524b2b1dc0bf1156aaad27f10d310560bb9203a6043ac671a7",
+    "test/utilities.test.ts": "0d7f595f6caa7a76ca2acde2f272b1af2161cd97d3360a7e82b52ab6cc079500"
+  }
+}

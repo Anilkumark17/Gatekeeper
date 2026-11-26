@@ -584,6 +584,14 @@ Median warm verification time was 0.532 seconds for full execution, 0.624 second
 
 The fixed criterion required a 30% median time reduction against full execution on at least three cases, with no missed regressions or unnecessary benign rejections. **Zero cases met that timing threshold.** The result supports reduced warm verification work under bounded static assumptions, without proving general repair improvement, novelty, arbitrary-JavaScript soundness, or elimination of the old ten false accepts. No models or full repair benchmark reruns were used. Fourteen new regression tests brought the offline suite to 176 passed, one existing skip and three live-provider tests deselected; Ruff, strict mypy and wheel packaging checks passed. See the [report and raw data](gatekeeper-graph/benchmarks/regression-selection/results/2026-11-25/README.md) and [architecture/usage](gatekeeper-graph/docs/regression-selection.md).
 
+### 13.9 Independent UFO validation: speedup did not generalize
+
+On 26 November, Khooshi Asmi evaluated the unchanged `c842378` verifier against one historical URL-base regression in UFO, a third repository outside the D3 development set. The case restores the two functional lines preceding upstream fix `5cd9e676…`, keeping the complete upstream runtime suite unchanged. Protocol and evaluator were committed as `2f075ee` before preflight or measurements; source hashes match the original study. Three repeats, regression/benign edits, cold/warm states and three configurations produced 36 observations. These are repeated observations of one bug.
+
+All configurations detected 3/3 bad edits and accepted 3/3 benign edits per cache state. Every impact run used full-suite fallback and executed all 13 files/489 tests. Median warm time was 0.621 seconds with impact selection versus 0.518 seconds direct execution (**19.8% slower**). From a new CLI process it was 0.917 versus 0.563 seconds (**63.0% slower**). File selection was 0.614 seconds warm and 0.962 seconds cold. Priming cost a median 0.808 seconds, excluded from these comparisons. Star exports, dynamic calls and JSON fixture loading triggered the frozen coverage guards.
+
+The fixed 30% timing criterion failed. This independently selected TypeScript project provides negative performance evidence, not proof of general selective coverage: no selective route occurred. Although larger by test count, its runtime suite remained subsecond, so effectiveness on costly suites remains untested. Fourteen verifier regression checks and evaluator/result audits passed. No model calls, source changes, case substitution or old benchmark reruns occurred. The [report, protocol and all observations](gatekeeper-graph/benchmarks/regression-selection/heldout/results/2026-11-26/README.md) preserve the failure to generalize.
+
 ## 14. Status against the original scope
 
 | Original objective / milestone | Current state | What remains |
@@ -592,7 +600,7 @@ The fixed criterion required a 30% median time reduction against full execution 
 | Persist requirements, assumptions, and decisions | Implemented through explicit records and executable links | Automatic capture/decomposition, stronger real-repository evidence, possible format consolidation |
 | Rank and probe a failure | Implemented through CLI | Added/renamed symbols, more complex multi-change repairs, stronger confidence/coverage calibration |
 | Return checked repairs and use agent only if unresolved | Implemented with shared acceptance | Missing-specification errors and false acceptance under incomplete checks |
-| Reuse unaffected regression evidence | Opt-in verifier; limited warm efficiency gain | Cold CLI latency, independent historical bugs, wider runtime coverage; fixed 30% target unmet |
+| Reuse unaffected regression evidence | Opt-in verifier; D3 warm gain, independent UFO fallback slower | Wider static/runtime coverage and costly-suite evidence; fixed 30% targets unmet; independent selective coverage unvalidated |
 | Feature request to guided build plan | Incomplete | Automated decomposition, interfaces, stepwise execution, measured pre-build warnings |
 | Visual reasoning graph and VS Code workflow | Deferred | Daemon, sidebar, user confirmation interaction |
 | Show advantage over documented baseline | Not demonstrated generally | Equally checked real-repository comparisons and a predeclared useful benefit |
@@ -601,7 +609,7 @@ The Phase 1 proposal's three objectives and the Phase 2 report's milestone label
 
 ## 15. Recommended next work
 
-The five-case upstream verification pilot now measures complete pinned repositories, with equal information and unchanged public tests. Its warm efficiency gain missed the fixed timing criterion. Keep the full repair benchmark on hold; a next validation should use one independently chosen historical bug in a held-out repository with an existing costly suite. Preserve equivalent information, record cold-start cost, and retain fallback or missed-dependency results. Do not enlarge suites artificially to create savings.
+The five-case D3 pilot's warm efficiency gain missed its timing criterion. A frozen independent historical-bug evaluation in UFO now records both cold and warm overhead: full fallback preserved detection but eliminated test savings. Its larger suite was still subsecond. Keep the full repair benchmark on hold and describe the contribution as restricted engineering savings, without a broad performance or repair-quality claim. A future coverage improvement must be generalizable and evaluated on new independent cases, including an existing costly suite; do not tune the frozen case or enlarge tests artificially.
 
 Do not claim that the ten old false accepts have been eliminated: they were investigated, not replayed with the new implementation. Do not run the full benchmark until a useful improvement appears in the small matched study without rejecting valid changes. Keep UI and additional architectural layers deferred while this evidence is developed.
 
