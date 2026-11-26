@@ -1,0 +1,47 @@
+{
+  "date": "2026-11-26",
+  "frozen_engine_commit": "c842378",
+  "original_hash_file": "benchmarks/regression-selection/results/2026-11-25/config.json",
+  "scope": "Two independently authored upstream TypeScript utility repositories. Not a blind holdout: UFO was already used for regression verification. No engine tuning or runtime repair evaluation.",
+  "repeats": 3,
+  "seed": 139,
+  "modes": ["full", "incremental"],
+  "phases": ["cold", "no_change", "body_edit", "addition", "rename", "alias_setup", "config_remap", "deletion", "requirement_edit", "invalid_manifest", "recovery"],
+  "repositories": {
+    "ufo": {
+      "url": "https://github.com/unjs/ufo",
+      "commit": "f06c800d0c59f2a4a1b9ba65eb6cb61a84419be6",
+      "edit_file": "src/utils.ts", "symbol": "withoutBase",
+      "old": "return \"/\" + trimmed;", "new": "return (\"/\" + trimmed);",
+      "helper": "src/punycode.ts", "helper_symbol": "toASCII",
+      "importer": "src/encoding.ts", "import_old": "\"./punycode\"", "quote": "\""
+    },
+    "radash": {
+      "url": "https://github.com/sodiray/radash",
+      "commit": "4cab1900d08e0997abc4f17aec3cbfe18958d766",
+      "edit_file": "src/number.ts", "symbol": "toFloat",
+      "old": "const result = parseFloat(value)", "new": "const result = parseFloat((value))",
+      "helper": "src/typed.ts", "helper_symbol": "isObject",
+      "importer": "src/object.ts", "import_old": "'./typed'", "quote": "'"
+    }
+  },
+  "mutations": {
+    "cold": "Original source with one explicit, unverified requirement declaration linked to an existing symbol. No cache.",
+    "no_change": "Repeat current build unchanged.",
+    "body_edit": "Parenthesize an existing expression in one existing function; no synthetic cost.",
+    "addition": "Copy one existing small helper module to src/__gk_added.ts, representing a new module with existing syntax.",
+    "rename": "Rename that added module to src/__gk_renamed.ts; remove old identities.",
+    "alias_setup": "Replace one existing relative import with @gatekeeper/lifecycle and add a matching path alias in the existing tsconfig.json targeting the original helper.",
+    "config_remap": "Remap only the alias to the renamed helper; require fresh links with zero incremental source parses.",
+    "deletion": "Delete the aliased helper; require removal of old nodes/edges and fresh unresolved loading behavior.",
+    "requirement_edit": "Change only the declaration statement; require refreshed graph text/hash with zero source parses.",
+    "invalid_manifest": "Make one pending source edit and corrupt the requirement manifest; both builders must fail without publishing a graph.",
+    "recovery": "Restore the valid manifest while retaining the pending edit; incremental build must parse that edit and match full rebuilding."
+  },
+  "timing": "Build API wall and CPU time: discovery through global linking/indexing. Mutation, GC, serialization, byte comparison and process startup excluded. Cold is the first build in a new Python process, not an OS-cold filesystem. Record worker startup separately.",
+  "memory": "Fresh isolated process per repository/repeat/mode. Report lifetime ru_maxrss in bytes through each build and at worker completion. Lifecycle peaks include imports, earlier phases and earlier serialization; not incremental allocation or update-only memory.",
+  "equivalence": "Compare actual graph_to_json bytes at the same absolute repository path for every successful phase. Save hashes, byte lengths, stats, semantic checks and errors; retain mismatch graphs if any.",
+  "control": "Same source snapshot and mutation sequence for both modes. Randomize worker pair order. Full re-extracts every eligible source file each time; incremental reuses file facts but performs the same global linking and indexing. No models, summaries, added test load or sleeps.",
+  "criterion": {"all_expected_graphs_byte_equal": true, "all_semantic_checks_pass": true, "both_reject_invalid_manifest_and_recover": true, "minimum_warm_time_reduction": 0.25, "minimum_qualifying_warm_phases_per_repo": 5, "cold_and_memory": "Report descriptively, including regressions; do not hide these costs."},
+  "stop": "Two repositories, three paired worker sessions each, eleven phases each: 66 comparisons, including six expected failure comparisons. Keep every observation. No engine fixes or case substitutions after measurement."
+}
