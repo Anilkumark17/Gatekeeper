@@ -1,0 +1,30 @@
+{
+  "date": "2026-11-26",
+  "protocol_commit": "6e7338b",
+  "frozen_engine_commit": "c842378",
+  "engine_hash_matches_prior_study": true,
+  "protocol_hash_matches": true,
+  "source_inventory_hashes_match": true,
+  "unique_paired_comparisons": 66,
+  "successful_byte_equal_pairs": 60,
+  "expected_failure_pairs": 6,
+  "all_semantic_checks_pass": true,
+  "criterion_met": true,
+  "checks": {
+    "existing_incremental_tests": "15 passed",
+    "evaluator_and_demo_ruff_format": "passed",
+    "demo_sample_js": "passed: 11 initial, 0 no-op, 1 edited file; full graph bytes equal",
+    "demo_ufo": "passed: 22 initial, 0 no-op, 1 edited file; full graph bytes equal"
+  },
+  "models": 0,
+  "old_repair_benchmark_reruns": 0,
+  "limits": [
+    "Two small TypeScript utility repositories on one machine; three repeats",
+    "Controlled lifecycle perturbations, not unseen real bugs or behavioral requirement verification",
+    "Full reference and incremental use the same parser/resolver; equivalence does not prove runtime completeness",
+    "Cache is in memory; global resolution and indexing still run",
+    "Cold build API timing excludes Python startup; worker startup reported separately",
+    "Process lifetime peak RSS includes earlier phases and serialization; not precise cache allocation",
+    "Build+serialization is secondary derived evidence; disk output and editor latency unmeasured"
+  ]
+}

@@ -1,0 +1,122 @@
+[
+  {
+    "repository": "ufo",
+    "repeat": 1,
+    "order": [
+      "full",
+      "incremental"
+    ],
+    "full": {
+      "mode": "full",
+      "repository": "ufo",
+      "startup_seconds": 0.24880724999820814,
+      "peak_rss_bytes": 66715648
+    },
+    "incremental": {
+      "mode": "incremental",
+      "repository": "ufo",
+      "startup_seconds": 0.181530500005465,
+      "peak_rss_bytes": 67026944
+    }
+  },
+  {
+    "repository": "radash",
+    "repeat": 2,
+    "order": [
+      "full",
+      "incremental"
+    ],
+    "full": {
+      "mode": "full",
+      "repository": "radash",
+      "startup_seconds": 0.18049883301137015,
+      "peak_rss_bytes": 79806464
+    },
+    "incremental": {
+      "mode": "incremental",
+      "repository": "radash",
+      "startup_seconds": 0.17987445800099522,
+      "peak_rss_bytes": 79790080
+    }
+  },
+  {
+    "repository": "radash",
+    "repeat": 0,
+    "order": [
+      "full",
+      "incremental"
+    ],
+    "full": {
+      "mode": "full",
+      "repository": "radash",
+      "startup_seconds": 0.17879379104124382,
+      "peak_rss_bytes": 79773696
+    },
+    "incremental": {
+      "mode": "incremental",
+      "repository": "radash",
+      "startup_seconds": 0.18327845801832154,
+      "peak_rss_bytes": 80052224
+    }
+  },
+  {
+    "repository": "ufo",
+    "repeat": 2,
+    "order": [
+      "incremental",
+      "full"
+    ],
+    "incremental": {
+      "mode": "incremental",
+      "repository": "ufo",
+      "startup_seconds": 0.18155079102143645,
+      "peak_rss_bytes": 66797568
+    },
+    "full": {
+      "mode": "full",
+      "repository": "ufo",
+      "startup_seconds": 0.1818130830070004,
+      "peak_rss_bytes": 66650112
+    }
+  },
+  {
+    "repository": "radash",
+    "repeat": 1,
+    "order": [
+      "full",
+      "incremental"
+    ],
+    "full": {
+      "mode": "full",
+      "repository": "radash",
+      "startup_seconds": 0.1811063340282999,
+      "peak_rss_bytes": 79527936
+    },
+    "incremental": {
+      "mode": "incremental",
+      "repository": "radash",
+      "startup_seconds": 0.18834787502419204,
+      "peak_rss_bytes": 80084992
+    }
+  },
+  {
+    "repository": "ufo",
+    "repeat": 0,
+    "order": [
+      "incremental",
+      "full"
+    ],
+    "incremental": {
+      "mode": "incremental",
+      "repository": "ufo",
+      "startup_seconds": 0.18697612499818206,
+      "peak_rss_bytes": 66977792
+    },
+    "full": {
+      "mode": "full",
+      "repository": "ufo",
+      "startup_seconds": 0.18853079102700576,
+      "peak_rss_bytes": 66371584
+    }
+  }
+]

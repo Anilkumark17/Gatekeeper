@@ -1,0 +1,106 @@
+{
+  "ufo": {
+    "cold": {
+      "full_median_seconds": 0.10881683195475489,
+      "incremental_median_seconds": 0.11175016599008814,
+      "speedup": 0.9737509648478426
+    },
+    "no_change": {
+      "full_median_seconds": 0.10943495703395456,
+      "incremental_median_seconds": 0.025905709015205503,
+      "speedup": 4.224356761273011
+    },
+    "body_edit": {
+      "full_median_seconds": 0.10697195801185444,
+      "incremental_median_seconds": 0.04235929099377245,
+      "speedup": 2.5253481704304535
+    },
+    "addition": {
+      "full_median_seconds": 0.1175074580241926,
+      "incremental_median_seconds": 0.03629804204683751,
+      "speedup": 3.2372946692982993
+    },
+    "rename": {
+      "full_median_seconds": 0.11798329098382965,
+      "incremental_median_seconds": 0.036108417029026896,
+      "speedup": 3.267473367469558
+    },
+    "alias_setup": {
+      "full_median_seconds": 0.11665770801482722,
+      "incremental_median_seconds": 0.03182841703528538,
+      "speedup": 3.6652060919491856
+    },
+    "config_remap": {
+      "full_median_seconds": 0.11731216596672311,
+      "incremental_median_seconds": 0.028023375023622066,
+      "speedup": 4.186225458847688
+    },
+    "deletion": {
+      "full_median_seconds": 0.10693574999459088,
+      "incremental_median_seconds": 0.02569624996976927,
+      "speedup": 4.161531356536344
+    },
+    "requirement_edit": {
+      "full_median_seconds": 0.10722562397131696,
+      "incremental_median_seconds": 0.02574762498261407,
+      "speedup": 4.164486007688881
+    },
+    "recovery": {
+      "full_median_seconds": 0.1068576659890823,
+      "incremental_median_seconds": 0.04219699994428083,
+      "speedup": 2.5323522082181875
+    }
+  },
+  "radash": {
+    "cold": {
+      "full_median_seconds": 0.40663612401112914,
+      "incremental_median_seconds": 0.4095039590029046,
+      "speedup": 0.9929968076529508
+    },
+    "no_change": {
+      "full_median_seconds": 0.4017086249659769,
+      "incremental_median_seconds": 0.06027733301743865,
+      "speedup": 6.664339725345178
+    },
+    "body_edit": {
+      "full_median_seconds": 0.40443537500686944,
+      "incremental_median_seconds": 0.06188312597805634,
+      "speedup": 6.535470996573146
+    },
+    "addition": {
+      "full_median_seconds": 0.4085457079927437,
+      "incremental_median_seconds": 0.06508279201807454,
+      "speedup": 6.277323011577069
+    },
+    "rename": {
+      "full_median_seconds": 0.41165929194539785,
+      "incremental_median_seconds": 0.06553404103033245,
+      "speedup": 6.281610068191297
+    },
+    "alias_setup": {
+      "full_median_seconds": 0.412278124014847,
+      "incremental_median_seconds": 0.07252212497405708,
+      "speedup": 5.684859953598007
+    },
+    "config_remap": {
+      "full_median_seconds": 0.4090851670480333,
+      "incremental_median_seconds": 0.06070766696939245,
+      "speedup": 6.738607946411211
+    },
+    "deletion": {
+      "full_median_seconds": 0.40370025095762685,
+      "incremental_median_seconds": 0.059632499993313104,
+      "speedup": 6.769802557378876
+    },
+    "requirement_edit": {
+      "full_median_seconds": 0.4049317089957185,
+      "incremental_median_seconds": 0.05943604197818786,
+      "speedup": 6.812898294006899
+    },
+    "recovery": {
+      "full_median_seconds": 0.4033582089468837,
+      "incremental_median_seconds": 0.0614582080161199,
+      "speedup": 6.563130002766867
+    }
+  }
+}
