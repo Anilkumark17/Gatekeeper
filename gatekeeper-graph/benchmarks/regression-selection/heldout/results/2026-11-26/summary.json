@@ -1,0 +1,75 @@
+{
+  "warm": {
+    "full": {
+      "regression_trials": 3,
+      "detected": 3,
+      "benign_trials": 3,
+      "benign_accepted": 3,
+      "regression_median_seconds": 0.5180385840358213,
+      "benign_median_seconds": 0.5463072910206392,
+      "regression_test_files": 39,
+      "regression_test_cases": 1467,
+      "full_fallbacks": 3
+    },
+    "file": {
+      "regression_trials": 3,
+      "detected": 3,
+      "benign_trials": 3,
+      "benign_accepted": 3,
+      "regression_median_seconds": 0.6140809589996934,
+      "benign_median_seconds": 0.6237378750229254,
+      "regression_test_files": 39,
+      "regression_test_cases": 1467,
+      "full_fallbacks": 3
+    },
+    "impact": {
+      "regression_trials": 3,
+      "detected": 3,
+      "benign_trials": 3,
+      "benign_accepted": 3,
+      "regression_median_seconds": 0.6206772919977084,
+      "benign_median_seconds": 0.6246746249962598,
+      "regression_test_files": 39,
+      "regression_test_cases": 1467,
+      "full_fallbacks": 3
+    },
+    "impact_time_reduction": -0.19812946588316271
+  },
+  "cold": {
+    "full": {
+      "regression_trials": 3,
+      "detected": 3,
+      "benign_trials": 3,
+      "benign_accepted": 3,
+      "regression_median_seconds": 0.5627356250188313,
+      "benign_median_seconds": 0.5246167079894803,
+      "regression_test_files": 39,
+      "regression_test_cases": 1467,
+      "full_fallbacks": 3
+    },
+    "file": {
+      "regression_trials": 3,
+      "detected": 3,
+      "benign_trials": 3,
+      "benign_accepted": 3,
+      "regression_median_seconds": 0.9621464590309188,
+      "benign_median_seconds": 1.0312837910023518,
+      "regression_test_files": 39,
+      "regression_test_cases": 1467,
+      "full_fallbacks": 3
+    },
+    "impact": {
+      "regression_trials": 3,
+      "detected": 3,
+      "benign_trials": 3,
+      "benign_accepted": 3,
+      "regression_median_seconds": 0.9171597500098869,
+      "benign_median_seconds": 0.9350945419864729,
+      "regression_test_files": 39,
+      "regression_test_cases": 1467,
+      "full_fallbacks": 3
+    },
+    "impact_time_reduction": -0.6298235072272085
+  },
+  "criterion_met": false
+}

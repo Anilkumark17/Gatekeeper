@@ -81,9 +81,12 @@ Ignored build/output directories and external services are outside the tracked i
 Local checkpoints are unsigned; unreadable/out-of-root inputs fail closed.
 
 Passing evidence persists across processes, but the extraction cache is warm only within a
-`Verifier` instance. Repeated standalone CLI calls rebuild that index. The evaluation uses a
-warm instance and separately records initial full-suite priming cost; it does not measure
-cold CLI latency. Full-suite fallback can cost more than directly running the tests.
+`Verifier` instance. Repeated standalone CLI calls rebuild that index. The initial five-case
+evaluation uses a warm instance and separately records initial full-suite priming cost.
+The later [independent UFO validation](../benchmarks/regression-selection/heldout/results/2026-11-26/README.md)
+also measures a new CLI process with a cold index and a retained passing checkpoint.
+Filesystem caches are not flushed. Full-suite fallback can cost more than direct execution;
+UFO's ordinary star exports, dynamic calls and JSON fixture loading triggered that path.
 
 The existing repair acceptance gate remains unchanged and runs its regression checks. This
 new opt-in command demonstrates test selection; it does not claim improved repair accuracy

@@ -1,0 +1,30 @@
+{
+  "date": "2026-11-26",
+  "protocol_commit": "2f075ee",
+  "observations": 36,
+  "implementation_unchanged_from": "c842378",
+  "hash_matches_prior_study": true,
+  "test_files_unchanged": true,
+  "historical_before_after_source_matches": true,
+  "all_labels_match_observed_results": true,
+  "all_routes": "full",
+  "prime_median_seconds": 0.807746499980567,
+  "prime_min_seconds": 0.7563405419932678,
+  "prime_max_seconds": 1.0388834159821272,
+  "cold_impact_cli_startup_median_seconds": 0.21157604252221063,
+  "checks": {
+    "frozen_verifier_regression_tests": "14 passed",
+    "evaluator_ruff_and_format": "passed",
+    "source_engine": "No changes; full prior 176-test suite not repeated"
+  },
+  "study_limits": [
+    "One independently selected historical bug, not six independent incidents",
+    "Full runtime suite is larger by case count but remains subsecond; not a costly-suite demonstration",
+    "Runtime tests only; upstream lint, build and typecheck excluded",
+    "Vitest 5.0.5 reused; upstream declares ^4.1.5",
+    "No OS-cache flushing; cold means new Python CLI process and cold graph index",
+    "Dependencies assumed immutable; package tree not rehashed by verifier"
+  ],
+  "model_calls": 0,
+  "old_benchmark_reruns": 0
+}

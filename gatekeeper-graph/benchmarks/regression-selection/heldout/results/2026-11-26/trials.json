@@ -1,0 +1,1526 @@
+[
+  {
+    "cache": "cold",
+    "mode": "impact",
+    "variant": "benign",
+    "repeat": 1,
+    "wall_seconds": 0.9814270420465618,
+    "prime_seconds": 1.0388834159821272,
+    "baseline_files": 13,
+    "baseline_tests": 489,
+    "report": {
+      "mode": "impact",
+      "route": "full",
+      "passed": true,
+      "changed": [
+        "src/utils.ts"
+      ],
+      "selected": [
+        "test/base.test.ts",
+        "test/double-slash.test.ts",
+        "test/encoding.test.ts",
+        "test/is-same.test.ts",
+        "test/join.test.ts",
+        "test/normalize.test.ts",
+        "test/parse.test.ts",
+        "test/punycode.test.ts",
+        "test/query.test.ts",
+        "test/resolve.test.ts",
+        "test/trailing-slash.test.ts",
+        "test/url.test.ts",
+        "test/utilities.test.ts"
+      ],
+      "reused": [],
+      "reasons": [
+        "Runtime, environment, or verification profile changed",
+        "Incomplete static coverage: src/encoding.ts: dynamic call target; src/index.ts: star re-export; src/parse.ts: dynamic call target; src/punycode.ts: dynamic call target; src/query.ts: dynamic call target; src/utils.ts: dynamic call target; test/join.test.ts: dynamic call target; test/parse.test.ts: dynamic call target; test/punycode.test.ts: external or unresolved loading: ./fixture/toascii.json; test/resolve.test.ts: dynamic call target; test/utilities.test.ts: dynamic call target"
+      ],
+      "requirements": {
+        "without-base-slashes": "verified"
+      },
+      "executed_test_files": 13,
+      "executed_tests": 489,
+      "seconds": 0.7329062499920838,
+      "test_seconds": 0.5513436659821309
+    }
+  },
+  {
+    "cache": "cold",
+    "mode": "full",
+    "variant": "benign",
+    "repeat": 2,
+    "wall_seconds": 0.5246167079894803,
+    "prime_seconds": 0.8068918749922886,
+    "baseline_files": 13,
+    "baseline_tests": 489,
+    "report": {
+      "mode": "full",
+      "route": "full",
+      "passed": true,
+      "changed": [],
+      "selected": [
+        "test/base.test.ts",
+        "test/double-slash.test.ts",
+        "test/encoding.test.ts",
+        "test/is-same.test.ts",
+        "test/join.test.ts",
+        "test/normalize.test.ts",
+        "test/parse.test.ts",
+        "test/punycode.test.ts",
+        "test/query.test.ts",
+        "test/resolve.test.ts",
+        "test/trailing-slash.test.ts",
+        "test/url.test.ts",
+        "test/utilities.test.ts"
+      ],
+      "reused": [],
+      "reasons": [],
+      "requirements": {},
+      "executed_test_files": 13,
+      "executed_tests": 489,
+      "seconds": 0.5245958340237848,
+      "test_seconds": 0.5243476670002565
+    }
+  },
+  {
+    "cache": "warm",
+    "mode": "full",
+    "variant": "benign",
+    "repeat": 0,
+    "wall_seconds": 0.5463072910206392,
+    "prime_seconds": 0.8055863749468699,
+    "baseline_files": 13,
+    "baseline_tests": 489,
+    "report": {
+      "mode": "full",
+      "route": "full",
+      "passed": true,
+      "changed": [],
+      "selected": [
+        "test/base.test.ts",
+        "test/double-slash.test.ts",
+        "test/encoding.test.ts",
+        "test/is-same.test.ts",
+        "test/join.test.ts",
+        "test/normalize.test.ts",
+        "test/parse.test.ts",
+        "test/punycode.test.ts",
+        "test/query.test.ts",
+        "test/resolve.test.ts",
+        "test/trailing-slash.test.ts",
+        "test/url.test.ts",
+        "test/utilities.test.ts"
+      ],
+      "reused": [],
+      "reasons": [],
+      "requirements": {},
+      "executed_test_files": 13,
+      "executed_tests": 489,
+      "seconds": 0.546291290957015,
+      "test_seconds": 0.5460682499688119
+    }
+  },
+  {
+    "cache": "warm",
+    "mode": "impact",
+    "variant": "regression",
+    "repeat": 2,
+    "wall_seconds": 0.658601249975618,
+    "prime_seconds": 0.8087409170111641,
+    "baseline_files": 13,
+    "baseline_tests": 489,
+    "report": {
+      "mode": "impact",
+      "route": "full",
+      "passed": false,
+      "changed": [
+        "src/utils.ts"
+      ],
+      "selected": [
+        "test/base.test.ts",
+        "test/double-slash.test.ts",
+        "test/encoding.test.ts",
+        "test/is-same.test.ts",
+        "test/join.test.ts",
+        "test/normalize.test.ts",
+        "test/parse.test.ts",
+        "test/punycode.test.ts",
+        "test/query.test.ts",
+        "test/resolve.test.ts",
+        "test/trailing-slash.test.ts",
+        "test/url.test.ts",
+        "test/utilities.test.ts"
+      ],
+      "reused": [],
+      "reasons": [
+        "Incomplete static coverage: src/encoding.ts: dynamic call target; src/index.ts: star re-export; src/parse.ts: dynamic call target; src/punycode.ts: dynamic call target; src/query.ts: dynamic call target; src/utils.ts: dynamic call target; test/join.test.ts: dynamic call target; test/parse.test.ts: dynamic call target; test/punycode.test.ts: external or unresolved loading: ./fixture/toascii.json; test/resolve.test.ts: dynamic call target; test/utilities.test.ts: dynamic call target"
+      ],
+      "requirements": {
+        "without-base-slashes": "violated"
+      },
+      "executed_test_files": 13,
+      "executed_tests": 489,
+      "seconds": 0.6575893329572864,
+      "test_seconds": 0.5647459159954451
+    }
+  },
+  {
+    "cache": "cold",
+    "mode": "full",
+    "variant": "regression",
+    "repeat": 0,
+    "wall_seconds": 0.534597166988533,
+    "prime_seconds": 0.7982396250008605,
+    "baseline_files": 13,
+    "baseline_tests": 489,
+    "report": {
+      "mode": "full",
+      "route": "full",
+      "passed": false,
+      "changed": [],
+      "selected": [
+        "test/base.test.ts",
+        "test/double-slash.test.ts",
+        "test/encoding.test.ts",
+        "test/is-same.test.ts",
+        "test/join.test.ts",
+        "test/normalize.test.ts",
+        "test/parse.test.ts",
+        "test/punycode.test.ts",
+        "test/query.test.ts",
+        "test/resolve.test.ts",
+        "test/trailing-slash.test.ts",
+        "test/url.test.ts",
+        "test/utilities.test.ts"
+      ],
+      "reused": [],
+      "reasons": [],
+      "requirements": {},
+      "executed_test_files": 13,
+      "executed_tests": 489,
+      "seconds": 0.5345756249735132,
+      "test_seconds": 0.5343382499995641
+    }
+  },
+  {
+    "cache": "cold",
+    "mode": "impact",
+    "variant": "benign",
+    "repeat": 0,
+    "wall_seconds": 0.9350945419864729,
+    "prime_seconds": 0.803069207991939,
+    "baseline_files": 13,
+    "baseline_tests": 489,
+    "report": {
+      "mode": "impact",
+      "route": "full",
+      "passed": true,
+      "changed": [
+        "src/utils.ts"
+      ],
+      "selected": [
+        "test/base.test.ts",
+        "test/double-slash.test.ts",
+        "test/encoding.test.ts",
+        "test/is-same.test.ts",
+        "test/join.test.ts",
+        "test/normalize.test.ts",
+        "test/parse.test.ts",
+        "test/punycode.test.ts",
+        "test/query.test.ts",
+        "test/resolve.test.ts",
+        "test/trailing-slash.test.ts",
+        "test/url.test.ts",
+        "test/utilities.test.ts"
+      ],
+      "reused": [],
+      "reasons": [
+        "Runtime, environment, or verification profile changed",
+        "Incomplete static coverage: src/encoding.ts: dynamic call target; src/index.ts: star re-export; src/parse.ts: dynamic call target; src/punycode.ts: dynamic call target; src/query.ts: dynamic call target; src/utils.ts: dynamic call target; test/join.test.ts: dynamic call target; test/parse.test.ts: dynamic call target; test/punycode.test.ts: external or unresolved loading: ./fixture/toascii.json; test/resolve.test.ts: dynamic call target; test/utilities.test.ts: dynamic call target"
+      ],
+      "requirements": {
+        "without-base-slashes": "verified"
+      },
+      "executed_test_files": 13,
+      "executed_tests": 489,
+      "seconds": 0.7165289589902386,
+      "test_seconds": 0.5272721669753082
+    }
+  },
+  {
+    "cache": "warm",
+    "mode": "impact",
+    "variant": "benign",
+    "repeat": 1,
+    "wall_seconds": 0.671148749999702,
+    "prime_seconds": 0.8098150829900987,
+    "baseline_files": 13,
+    "baseline_tests": 489,
+    "report": {
+      "mode": "impact",
+      "route": "full",
+      "passed": true,
+      "changed": [
+        "src/utils.ts"
+      ],
+      "selected": [
+        "test/base.test.ts",
+        "test/double-slash.test.ts",
+        "test/encoding.test.ts",
+        "test/is-same.test.ts",
+        "test/join.test.ts",
+        "test/normalize.test.ts",
+        "test/parse.test.ts",
+        "test/punycode.test.ts",
+        "test/query.test.ts",
+        "test/resolve.test.ts",
+        "test/trailing-slash.test.ts",
+        "test/url.test.ts",
+        "test/utilities.test.ts"
+      ],
+      "reused": [],
+      "reasons": [
+        "Incomplete static coverage: src/encoding.ts: dynamic call target; src/index.ts: star re-export; src/parse.ts: dynamic call target; src/punycode.ts: dynamic call target; src/query.ts: dynamic call target; src/utils.ts: dynamic call target; test/join.test.ts: dynamic call target; test/parse.test.ts: dynamic call target; test/punycode.test.ts: external or unresolved loading: ./fixture/toascii.json; test/resolve.test.ts: dynamic call target; test/utilities.test.ts: dynamic call target"
+      ],
+      "requirements": {
+        "without-base-slashes": "verified"
+      },
+      "executed_test_files": 13,
+      "executed_tests": 489,
+      "seconds": 0.6702278329757974,
+      "test_seconds": 0.5737526249722578
+    }
+  },
+  {
+    "cache": "cold",
+    "mode": "file",
+    "variant": "regression",
+    "repeat": 2,
+    "wall_seconds": 0.9621464590309188,
+    "prime_seconds": 0.8228982919827104,
+    "baseline_files": 13,
+    "baseline_tests": 489,
+    "report": {
+      "mode": "file",
+      "route": "full",
+      "passed": false,
+      "changed": [
+        "src/utils.ts"
+      ],
+      "selected": [
+        "test/base.test.ts",
+        "test/double-slash.test.ts",
+        "test/encoding.test.ts",
+        "test/is-same.test.ts",
+        "test/join.test.ts",
+        "test/normalize.test.ts",
+        "test/parse.test.ts",
+        "test/punycode.test.ts",
+        "test/query.test.ts",
+        "test/resolve.test.ts",
+        "test/trailing-slash.test.ts",
+        "test/url.test.ts",
+        "test/utilities.test.ts"
+      ],
+      "reused": [],
+      "reasons": [
+        "Runtime, environment, or verification profile changed",
+        "Incomplete static coverage: src/encoding.ts: dynamic call target; src/index.ts: star re-export; src/parse.ts: dynamic call target; src/punycode.ts: dynamic call target; src/query.ts: dynamic call target; src/utils.ts: dynamic call target; test/join.test.ts: dynamic call target; test/parse.test.ts: dynamic call target; test/punycode.test.ts: external or unresolved loading: ./fixture/toascii.json; test/resolve.test.ts: dynamic call target; test/utilities.test.ts: dynamic call target"
+      ],
+      "requirements": {
+        "without-base-slashes": "violated"
+      },
+      "executed_test_files": 13,
+      "executed_tests": 489,
+      "seconds": 0.7465170409996063,
+      "test_seconds": 0.5623153339838609
+    }
+  },
+  {
+    "cache": "warm",
+    "mode": "full",
+    "variant": "benign",
+    "repeat": 2,
+    "wall_seconds": 0.5890472910250537,
+    "prime_seconds": 0.8848929579835385,
+    "baseline_files": 13,
+    "baseline_tests": 489,
+    "report": {
+      "mode": "full",
+      "route": "full",
+      "passed": true,
+      "changed": [],
+      "selected": [
+        "test/base.test.ts",
+        "test/double-slash.test.ts",
+        "test/encoding.test.ts",
+        "test/is-same.test.ts",
+        "test/join.test.ts",
+        "test/normalize.test.ts",
+        "test/parse.test.ts",
+        "test/punycode.test.ts",
+        "test/query.test.ts",
+        "test/resolve.test.ts",
+        "test/trailing-slash.test.ts",
+        "test/url.test.ts",
+        "test/utilities.test.ts"
+      ],
+      "reused": [],
+      "reasons": [],
+      "requirements": {},
+      "executed_test_files": 13,
+      "executed_tests": 489,
+      "seconds": 0.5890282919863239,
+      "test_seconds": 0.5887999159749597
+    }
+  },
+  {
+    "cache": "warm",
+    "mode": "file",
+    "variant": "regression",
+    "repeat": 2,
+    "wall_seconds": 0.7026564999832772,
+    "prime_seconds": 0.8296391249750741,
+    "baseline_files": 13,
+    "baseline_tests": 489,
+    "report": {
+      "mode": "file",
+      "route": "full",
+      "passed": false,
+      "changed": [
+        "src/utils.ts"
+      ],
+      "selected": [
+        "test/base.test.ts",
+        "test/double-slash.test.ts",
+        "test/encoding.test.ts",
+        "test/is-same.test.ts",
+        "test/join.test.ts",
+        "test/normalize.test.ts",
+        "test/parse.test.ts",
+        "test/punycode.test.ts",
+        "test/query.test.ts",
+        "test/resolve.test.ts",
+        "test/trailing-slash.test.ts",
+        "test/url.test.ts",
+        "test/utilities.test.ts"
+      ],
+      "reused": [],
+      "reasons": [
+        "Incomplete static coverage: src/encoding.ts: dynamic call target; src/index.ts: star re-export; src/parse.ts: dynamic call target; src/punycode.ts: dynamic call target; src/query.ts: dynamic call target; src/utils.ts: dynamic call target; test/join.test.ts: dynamic call target; test/parse.test.ts: dynamic call target; test/punycode.test.ts: external or unresolved loading: ./fixture/toascii.json; test/resolve.test.ts: dynamic call target; test/utilities.test.ts: dynamic call target"
+      ],
+      "requirements": {
+        "without-base-slashes": "violated"
+      },
+      "executed_test_files": 13,
+      "executed_tests": 489,
+      "seconds": 0.7015167089994065,
+      "test_seconds": 0.5840284160221927
+    }
+  },
+  {
+    "cache": "cold",
+    "mode": "file",
+    "variant": "benign",
+    "repeat": 0,
+    "wall_seconds": 1.0312837910023518,
+    "prime_seconds": 0.8814673749729991,
+    "baseline_files": 13,
+    "baseline_tests": 489,
+    "report": {
+      "mode": "file",
+      "route": "full",
+      "passed": true,
+      "changed": [
+        "src/utils.ts"
+      ],
+      "selected": [
+        "test/base.test.ts",
+        "test/double-slash.test.ts",
+        "test/encoding.test.ts",
+        "test/is-same.test.ts",
+        "test/join.test.ts",
+        "test/normalize.test.ts",
+        "test/parse.test.ts",
+        "test/punycode.test.ts",
+        "test/query.test.ts",
+        "test/resolve.test.ts",
+        "test/trailing-slash.test.ts",
+        "test/url.test.ts",
+        "test/utilities.test.ts"
+      ],
+      "reused": [],
+      "reasons": [
+        "Runtime, environment, or verification profile changed",
+        "Incomplete static coverage: src/encoding.ts: dynamic call target; src/index.ts: star re-export; src/parse.ts: dynamic call target; src/punycode.ts: dynamic call target; src/query.ts: dynamic call target; src/utils.ts: dynamic call target; test/join.test.ts: dynamic call target; test/parse.test.ts: dynamic call target; test/punycode.test.ts: external or unresolved loading: ./fixture/toascii.json; test/resolve.test.ts: dynamic call target; test/utilities.test.ts: dynamic call target"
+      ],
+      "requirements": {
+        "without-base-slashes": "verified"
+      },
+      "executed_test_files": 13,
+      "executed_tests": 489,
+      "seconds": 0.7764935829909518,
+      "test_seconds": 0.5438490000087768
+    }
+  },
+  {
+    "cache": "warm",
+    "mode": "file",
+    "variant": "benign",
+    "repeat": 2,
+    "wall_seconds": 0.6139159169979393,
+    "prime_seconds": 0.8160090830060653,
+    "baseline_files": 13,
+    "baseline_tests": 489,
+    "report": {
+      "mode": "file",
+      "route": "full",
+      "passed": true,
+      "changed": [
+        "src/utils.ts"
+      ],
+      "selected": [
+        "test/base.test.ts",
+        "test/double-slash.test.ts",
+        "test/encoding.test.ts",
+        "test/is-same.test.ts",
+        "test/join.test.ts",
+        "test/normalize.test.ts",
+        "test/parse.test.ts",
+        "test/punycode.test.ts",
+        "test/query.test.ts",
+        "test/resolve.test.ts",
+        "test/trailing-slash.test.ts",
+        "test/url.test.ts",
+        "test/utilities.test.ts"
+      ],
+      "reused": [],
+      "reasons": [
+        "Incomplete static coverage: src/encoding.ts: dynamic call target; src/index.ts: star re-export; src/parse.ts: dynamic call target; src/punycode.ts: dynamic call target; src/query.ts: dynamic call target; src/utils.ts: dynamic call target; test/join.test.ts: dynamic call target; test/parse.test.ts: dynamic call target; test/punycode.test.ts: external or unresolved loading: ./fixture/toascii.json; test/resolve.test.ts: dynamic call target; test/utilities.test.ts: dynamic call target"
+      ],
+      "requirements": {
+        "without-base-slashes": "verified"
+      },
+      "executed_test_files": 13,
+      "executed_tests": 489,
+      "seconds": 0.613058082992211,
+      "test_seconds": 0.5173172919894569
+    }
+  },
+  {
+    "cache": "cold",
+    "mode": "file",
+    "variant": "regression",
+    "repeat": 0,
+    "wall_seconds": 0.9206608750391752,
+    "prime_seconds": 0.7832079579820856,
+    "baseline_files": 13,
+    "baseline_tests": 489,
+    "report": {
+      "mode": "file",
+      "route": "full",
+      "passed": false,
+      "changed": [
+        "src/utils.ts"
+      ],
+      "selected": [
+        "test/base.test.ts",
+        "test/double-slash.test.ts",
+        "test/encoding.test.ts",
+        "test/is-same.test.ts",
+        "test/join.test.ts",
+        "test/normalize.test.ts",
+        "test/parse.test.ts",
+        "test/punycode.test.ts",
+        "test/query.test.ts",
+        "test/resolve.test.ts",
+        "test/trailing-slash.test.ts",
+        "test/url.test.ts",
+        "test/utilities.test.ts"
+      ],
+      "reused": [],
+      "reasons": [
+        "Runtime, environment, or verification profile changed",
+        "Incomplete static coverage: src/encoding.ts: dynamic call target; src/index.ts: star re-export; src/parse.ts: dynamic call target; src/punycode.ts: dynamic call target; src/query.ts: dynamic call target; src/utils.ts: dynamic call target; test/join.test.ts: dynamic call target; test/parse.test.ts: dynamic call target; test/punycode.test.ts: external or unresolved loading: ./fixture/toascii.json; test/resolve.test.ts: dynamic call target; test/utilities.test.ts: dynamic call target"
+      ],
+      "requirements": {
+        "without-base-slashes": "violated"
+      },
+      "executed_test_files": 13,
+      "executed_tests": 489,
+      "seconds": 0.7044911670382135,
+      "test_seconds": 0.5205262079834938
+    }
+  },
+  {
+    "cache": "cold",
+    "mode": "full",
+    "variant": "benign",
+    "repeat": 0,
+    "wall_seconds": 0.5889694160432555,
+    "prime_seconds": 0.8696106660063379,
+    "baseline_files": 13,
+    "baseline_tests": 489,
+    "report": {
+      "mode": "full",
+      "route": "full",
+      "passed": true,
+      "changed": [],
+      "selected": [
+        "test/base.test.ts",
+        "test/double-slash.test.ts",
+        "test/encoding.test.ts",
+        "test/is-same.test.ts",
+        "test/join.test.ts",
+        "test/normalize.test.ts",
+        "test/parse.test.ts",
+        "test/punycode.test.ts",
+        "test/query.test.ts",
+        "test/resolve.test.ts",
+        "test/trailing-slash.test.ts",
+        "test/url.test.ts",
+        "test/utilities.test.ts"
+      ],
+      "reused": [],
+      "reasons": [],
+      "requirements": {},
+      "executed_test_files": 13,
+      "executed_tests": 489,
+      "seconds": 0.5889464169740677,
+      "test_seconds": 0.5887319999746978
+    }
+  },
+  {
+    "cache": "cold",
+    "mode": "impact",
+    "variant": "regression",
+    "repeat": 2,
+    "wall_seconds": 0.9604889590409584,
+    "prime_seconds": 0.800947499985341,
+    "baseline_files": 13,
+    "baseline_tests": 489,
+    "report": {
+      "mode": "impact",
+      "route": "full",
+      "passed": false,
+      "changed": [
+        "src/utils.ts"
+      ],
+      "selected": [
+        "test/base.test.ts",
+        "test/double-slash.test.ts",
+        "test/encoding.test.ts",
+        "test/is-same.test.ts",
+        "test/join.test.ts",
+        "test/normalize.test.ts",
+        "test/parse.test.ts",
+        "test/punycode.test.ts",
+        "test/query.test.ts",
+        "test/resolve.test.ts",
+        "test/trailing-slash.test.ts",
+        "test/url.test.ts",
+        "test/utilities.test.ts"
+      ],
+      "reused": [],
+      "reasons": [
+        "Runtime, environment, or verification profile changed",
+        "Incomplete static coverage: src/encoding.ts: dynamic call target; src/index.ts: star re-export; src/parse.ts: dynamic call target; src/punycode.ts: dynamic call target; src/query.ts: dynamic call target; src/utils.ts: dynamic call target; test/join.test.ts: dynamic call target; test/parse.test.ts: dynamic call target; test/punycode.test.ts: external or unresolved loading: ./fixture/toascii.json; test/resolve.test.ts: dynamic call target; test/utilities.test.ts: dynamic call target"
+      ],
+      "requirements": {
+        "without-base-slashes": "violated"
+      },
+      "executed_test_files": 13,
+      "executed_tests": 489,
+      "seconds": 0.7496810829616152,
+      "test_seconds": 0.5559300419990905
+    }
+  },
+  {
+    "cache": "warm",
+    "mode": "file",
+    "variant": "regression",
+    "repeat": 0,
+    "wall_seconds": 0.6050407500006258,
+    "prime_seconds": 0.7821613749838434,
+    "baseline_files": 13,
+    "baseline_tests": 489,
+    "report": {
+      "mode": "file",
+      "route": "full",
+      "passed": false,
+      "changed": [
+        "src/utils.ts"
+      ],
+      "selected": [
+        "test/base.test.ts",
+        "test/double-slash.test.ts",
+        "test/encoding.test.ts",
+        "test/is-same.test.ts",
+        "test/join.test.ts",
+        "test/normalize.test.ts",
+        "test/parse.test.ts",
+        "test/punycode.test.ts",
+        "test/query.test.ts",
+        "test/resolve.test.ts",
+        "test/trailing-slash.test.ts",
+        "test/url.test.ts",
+        "test/utilities.test.ts"
+      ],
+      "reused": [],
+      "reasons": [
+        "Incomplete static coverage: src/encoding.ts: dynamic call target; src/index.ts: star re-export; src/parse.ts: dynamic call target; src/punycode.ts: dynamic call target; src/query.ts: dynamic call target; src/utils.ts: dynamic call target; test/join.test.ts: dynamic call target; test/parse.test.ts: dynamic call target; test/punycode.test.ts: external or unresolved loading: ./fixture/toascii.json; test/resolve.test.ts: dynamic call target; test/utilities.test.ts: dynamic call target"
+      ],
+      "requirements": {
+        "without-base-slashes": "violated"
+      },
+      "executed_test_files": 13,
+      "executed_tests": 489,
+      "seconds": 0.603974457946606,
+      "test_seconds": 0.5098170000128448
+    }
+  },
+  {
+    "cache": "warm",
+    "mode": "impact",
+    "variant": "regression",
+    "repeat": 0,
+    "wall_seconds": 0.6188513329834677,
+    "prime_seconds": 0.7747649590019137,
+    "baseline_files": 13,
+    "baseline_tests": 489,
+    "report": {
+      "mode": "impact",
+      "route": "full",
+      "passed": false,
+      "changed": [
+        "src/utils.ts"
+      ],
+      "selected": [
+        "test/base.test.ts",
+        "test/double-slash.test.ts",
+        "test/encoding.test.ts",
+        "test/is-same.test.ts",
+        "test/join.test.ts",
+        "test/normalize.test.ts",
+        "test/parse.test.ts",
+        "test/punycode.test.ts",
+        "test/query.test.ts",
+        "test/resolve.test.ts",
+        "test/trailing-slash.test.ts",
+        "test/url.test.ts",
+        "test/utilities.test.ts"
+      ],
+      "reused": [],
+      "reasons": [
+        "Incomplete static coverage: src/encoding.ts: dynamic call target; src/index.ts: star re-export; src/parse.ts: dynamic call target; src/punycode.ts: dynamic call target; src/query.ts: dynamic call target; src/utils.ts: dynamic call target; test/join.test.ts: dynamic call target; test/parse.test.ts: dynamic call target; test/punycode.test.ts: external or unresolved loading: ./fixture/toascii.json; test/resolve.test.ts: dynamic call target; test/utilities.test.ts: dynamic call target"
+      ],
+      "requirements": {
+        "without-base-slashes": "violated"
+      },
+      "executed_test_files": 13,
+      "executed_tests": 489,
+      "seconds": 0.6178815829916857,
+      "test_seconds": 0.5247407910064794
+    }
+  },
+  {
+    "cache": "warm",
+    "mode": "file",
+    "variant": "benign",
+    "repeat": 1,
+    "wall_seconds": 0.6440965830115601,
+    "prime_seconds": 0.7964740830357186,
+    "baseline_files": 13,
+    "baseline_tests": 489,
+    "report": {
+      "mode": "file",
+      "route": "full",
+      "passed": true,
+      "changed": [
+        "src/utils.ts"
+      ],
+      "selected": [
+        "test/base.test.ts",
+        "test/double-slash.test.ts",
+        "test/encoding.test.ts",
+        "test/is-same.test.ts",
+        "test/join.test.ts",
+        "test/normalize.test.ts",
+        "test/parse.test.ts",
+        "test/punycode.test.ts",
+        "test/query.test.ts",
+        "test/resolve.test.ts",
+        "test/trailing-slash.test.ts",
+        "test/url.test.ts",
+        "test/utilities.test.ts"
+      ],
+      "reused": [],
+      "reasons": [
+        "Incomplete static coverage: src/encoding.ts: dynamic call target; src/index.ts: star re-export; src/parse.ts: dynamic call target; src/punycode.ts: dynamic call target; src/query.ts: dynamic call target; src/utils.ts: dynamic call target; test/join.test.ts: dynamic call target; test/parse.test.ts: dynamic call target; test/punycode.test.ts: external or unresolved loading: ./fixture/toascii.json; test/resolve.test.ts: dynamic call target; test/utilities.test.ts: dynamic call target"
+      ],
+      "requirements": {
+        "without-base-slashes": "verified"
+      },
+      "executed_test_files": 13,
+      "executed_tests": 489,
+      "seconds": 0.6426064589759335,
+      "test_seconds": 0.5457997919875197
+    }
+  },
+  {
+    "cache": "cold",
+    "mode": "file",
+    "variant": "benign",
+    "repeat": 2,
+    "wall_seconds": 1.188076958002057,
+    "prime_seconds": 0.9093297909712419,
+    "baseline_files": 13,
+    "baseline_tests": 489,
+    "report": {
+      "mode": "file",
+      "route": "full",
+      "passed": true,
+      "changed": [
+        "src/utils.ts"
+      ],
+      "selected": [
+        "test/base.test.ts",
+        "test/double-slash.test.ts",
+        "test/encoding.test.ts",
+        "test/is-same.test.ts",
+        "test/join.test.ts",
+        "test/normalize.test.ts",
+        "test/parse.test.ts",
+        "test/punycode.test.ts",
+        "test/query.test.ts",
+        "test/resolve.test.ts",
+        "test/trailing-slash.test.ts",
+        "test/url.test.ts",
+        "test/utilities.test.ts"
+      ],
+      "reused": [],
+      "reasons": [
+        "Runtime, environment, or verification profile changed",
+        "Incomplete static coverage: src/encoding.ts: dynamic call target; src/index.ts: star re-export; src/parse.ts: dynamic call target; src/punycode.ts: dynamic call target; src/query.ts: dynamic call target; src/utils.ts: dynamic call target; test/join.test.ts: dynamic call target; test/parse.test.ts: dynamic call target; test/punycode.test.ts: external or unresolved loading: ./fixture/toascii.json; test/resolve.test.ts: dynamic call target; test/utilities.test.ts: dynamic call target"
+      ],
+      "requirements": {
+        "without-base-slashes": "verified"
+      },
+      "executed_test_files": 13,
+      "executed_tests": 489,
+      "seconds": 0.8291003329795785,
+      "test_seconds": 0.629191665968392
+    }
+  },
+  {
+    "cache": "cold",
+    "mode": "full",
+    "variant": "regression",
+    "repeat": 2,
+    "wall_seconds": 0.5651202090084553,
+    "prime_seconds": 1.0091890419716947,
+    "baseline_files": 13,
+    "baseline_tests": 489,
+    "report": {
+      "mode": "full",
+      "route": "full",
+      "passed": false,
+      "changed": [],
+      "selected": [
+        "test/base.test.ts",
+        "test/double-slash.test.ts",
+        "test/encoding.test.ts",
+        "test/is-same.test.ts",
+        "test/join.test.ts",
+        "test/normalize.test.ts",
+        "test/parse.test.ts",
+        "test/punycode.test.ts",
+        "test/query.test.ts",
+        "test/resolve.test.ts",
+        "test/trailing-slash.test.ts",
+        "test/url.test.ts",
+        "test/utilities.test.ts"
+      ],
+      "reused": [],
+      "reasons": [],
+      "requirements": {},
+      "executed_test_files": 13,
+      "executed_tests": 489,
+      "seconds": 0.5650983339874074,
+      "test_seconds": 0.5648985829902813
+    }
+  },
+  {
+    "cache": "cold",
+    "mode": "impact",
+    "variant": "regression",
+    "repeat": 1,
+    "wall_seconds": 0.9171597500098869,
+    "prime_seconds": 0.8183198339538649,
+    "baseline_files": 13,
+    "baseline_tests": 489,
+    "report": {
+      "mode": "impact",
+      "route": "full",
+      "passed": false,
+      "changed": [
+        "src/utils.ts"
+      ],
+      "selected": [
+        "test/base.test.ts",
+        "test/double-slash.test.ts",
+        "test/encoding.test.ts",
+        "test/is-same.test.ts",
+        "test/join.test.ts",
+        "test/normalize.test.ts",
+        "test/parse.test.ts",
+        "test/punycode.test.ts",
+        "test/query.test.ts",
+        "test/resolve.test.ts",
+        "test/trailing-slash.test.ts",
+        "test/url.test.ts",
+        "test/utilities.test.ts"
+      ],
+      "reused": [],
+      "reasons": [
+        "Runtime, environment, or verification profile changed",
+        "Incomplete static coverage: src/encoding.ts: dynamic call target; src/index.ts: star re-export; src/parse.ts: dynamic call target; src/punycode.ts: dynamic call target; src/query.ts: dynamic call target; src/utils.ts: dynamic call target; test/join.test.ts: dynamic call target; test/parse.test.ts: dynamic call target; test/punycode.test.ts: external or unresolved loading: ./fixture/toascii.json; test/resolve.test.ts: dynamic call target; test/utilities.test.ts: dynamic call target"
+      ],
+      "requirements": {
+        "without-base-slashes": "violated"
+      },
+      "executed_test_files": 13,
+      "executed_tests": 489,
+      "seconds": 0.7072550839511678,
+      "test_seconds": 0.5273716250085272
+    }
+  },
+  {
+    "cache": "warm",
+    "mode": "impact",
+    "variant": "benign",
+    "repeat": 0,
+    "wall_seconds": 0.6246746249962598,
+    "prime_seconds": 0.7937107919715345,
+    "baseline_files": 13,
+    "baseline_tests": 489,
+    "report": {
+      "mode": "impact",
+      "route": "full",
+      "passed": true,
+      "changed": [
+        "src/utils.ts"
+      ],
+      "selected": [
+        "test/base.test.ts",
+        "test/double-slash.test.ts",
+        "test/encoding.test.ts",
+        "test/is-same.test.ts",
+        "test/join.test.ts",
+        "test/normalize.test.ts",
+        "test/parse.test.ts",
+        "test/punycode.test.ts",
+        "test/query.test.ts",
+        "test/resolve.test.ts",
+        "test/trailing-slash.test.ts",
+        "test/url.test.ts",
+        "test/utilities.test.ts"
+      ],
+      "reused": [],
+      "reasons": [
+        "Incomplete static coverage: src/encoding.ts: dynamic call target; src/index.ts: star re-export; src/parse.ts: dynamic call target; src/punycode.ts: dynamic call target; src/query.ts: dynamic call target; src/utils.ts: dynamic call target; test/join.test.ts: dynamic call target; test/parse.test.ts: dynamic call target; test/punycode.test.ts: external or unresolved loading: ./fixture/toascii.json; test/resolve.test.ts: dynamic call target; test/utilities.test.ts: dynamic call target"
+      ],
+      "requirements": {
+        "without-base-slashes": "verified"
+      },
+      "executed_test_files": 13,
+      "executed_tests": 489,
+      "seconds": 0.6238330409978516,
+      "test_seconds": 0.5295169589808211
+    }
+  },
+  {
+    "cache": "cold",
+    "mode": "file",
+    "variant": "regression",
+    "repeat": 1,
+    "wall_seconds": 1.0898682919796556,
+    "prime_seconds": 1.0265152079518884,
+    "baseline_files": 13,
+    "baseline_tests": 489,
+    "report": {
+      "mode": "file",
+      "route": "full",
+      "passed": false,
+      "changed": [
+        "src/utils.ts"
+      ],
+      "selected": [
+        "test/base.test.ts",
+        "test/double-slash.test.ts",
+        "test/encoding.test.ts",
+        "test/is-same.test.ts",
+        "test/join.test.ts",
+        "test/normalize.test.ts",
+        "test/parse.test.ts",
+        "test/punycode.test.ts",
+        "test/query.test.ts",
+        "test/resolve.test.ts",
+        "test/trailing-slash.test.ts",
+        "test/url.test.ts",
+        "test/utilities.test.ts"
+      ],
+      "reused": [],
+      "reasons": [
+        "Runtime, environment, or verification profile changed",
+        "Incomplete static coverage: src/encoding.ts: dynamic call target; src/index.ts: star re-export; src/parse.ts: dynamic call target; src/punycode.ts: dynamic call target; src/query.ts: dynamic call target; src/utils.ts: dynamic call target; test/join.test.ts: dynamic call target; test/parse.test.ts: dynamic call target; test/punycode.test.ts: external or unresolved loading: ./fixture/toascii.json; test/resolve.test.ts: dynamic call target; test/utilities.test.ts: dynamic call target"
+      ],
+      "requirements": {
+        "without-base-slashes": "violated"
+      },
+      "executed_test_files": 13,
+      "executed_tests": 489,
+      "seconds": 0.8137564170174301,
+      "test_seconds": 0.6162356249988079
+    }
+  },
+  {
+    "cache": "cold",
+    "mode": "full",
+    "variant": "regression",
+    "repeat": 1,
+    "wall_seconds": 0.5627356250188313,
+    "prime_seconds": 0.8641052919556387,
+    "baseline_files": 13,
+    "baseline_tests": 489,
+    "report": {
+      "mode": "full",
+      "route": "full",
+      "passed": false,
+      "changed": [],
+      "selected": [
+        "test/base.test.ts",
+        "test/double-slash.test.ts",
+        "test/encoding.test.ts",
+        "test/is-same.test.ts",
+        "test/join.test.ts",
+        "test/normalize.test.ts",
+        "test/parse.test.ts",
+        "test/punycode.test.ts",
+        "test/query.test.ts",
+        "test/resolve.test.ts",
+        "test/trailing-slash.test.ts",
+        "test/url.test.ts",
+        "test/utilities.test.ts"
+      ],
+      "reused": [],
+      "reasons": [],
+      "requirements": {},
+      "executed_test_files": 13,
+      "executed_tests": 489,
+      "seconds": 0.5627097090473399,
+      "test_seconds": 0.5617865000385791
+    }
+  },
+  {
+    "cache": "warm",
+    "mode": "full",
+    "variant": "benign",
+    "repeat": 1,
+    "wall_seconds": 0.5191105420235544,
+    "prime_seconds": 0.8673132919939235,
+    "baseline_files": 13,
+    "baseline_tests": 489,
+    "report": {
+      "mode": "full",
+      "route": "full",
+      "passed": true,
+      "changed": [],
+      "selected": [
+        "test/base.test.ts",
+        "test/double-slash.test.ts",
+        "test/encoding.test.ts",
+        "test/is-same.test.ts",
+        "test/join.test.ts",
+        "test/normalize.test.ts",
+        "test/parse.test.ts",
+        "test/punycode.test.ts",
+        "test/query.test.ts",
+        "test/resolve.test.ts",
+        "test/trailing-slash.test.ts",
+        "test/url.test.ts",
+        "test/utilities.test.ts"
+      ],
+      "reused": [],
+      "reasons": [],
+      "requirements": {},
+      "executed_test_files": 13,
+      "executed_tests": 489,
+      "seconds": 0.5190927920048125,
+      "test_seconds": 0.5188777499715798
+    }
+  },
+  {
+    "cache": "warm",
+    "mode": "file",
+    "variant": "benign",
+    "repeat": 0,
+    "wall_seconds": 0.6237378750229254,
+    "prime_seconds": 0.7897460419917479,
+    "baseline_files": 13,
+    "baseline_tests": 489,
+    "report": {
+      "mode": "file",
+      "route": "full",
+      "passed": true,
+      "changed": [
+        "src/utils.ts"
+      ],
+      "selected": [
+        "test/base.test.ts",
+        "test/double-slash.test.ts",
+        "test/encoding.test.ts",
+        "test/is-same.test.ts",
+        "test/join.test.ts",
+        "test/normalize.test.ts",
+        "test/parse.test.ts",
+        "test/punycode.test.ts",
+        "test/query.test.ts",
+        "test/resolve.test.ts",
+        "test/trailing-slash.test.ts",
+        "test/url.test.ts",
+        "test/utilities.test.ts"
+      ],
+      "reused": [],
+      "reasons": [
+        "Incomplete static coverage: src/encoding.ts: dynamic call target; src/index.ts: star re-export; src/parse.ts: dynamic call target; src/punycode.ts: dynamic call target; src/query.ts: dynamic call target; src/utils.ts: dynamic call target; test/join.test.ts: dynamic call target; test/parse.test.ts: dynamic call target; test/punycode.test.ts: external or unresolved loading: ./fixture/toascii.json; test/resolve.test.ts: dynamic call target; test/utilities.test.ts: dynamic call target"
+      ],
+      "requirements": {
+        "without-base-slashes": "verified"
+      },
+      "executed_test_files": 13,
+      "executed_tests": 489,
+      "seconds": 0.6229328750050627,
+      "test_seconds": 0.5284622919862159
+    }
+  },
+  {
+    "cache": "warm",
+    "mode": "full",
+    "variant": "regression",
+    "repeat": 2,
+    "wall_seconds": 0.5180385840358213,
+    "prime_seconds": 0.7847164589911699,
+    "baseline_files": 13,
+    "baseline_tests": 489,
+    "report": {
+      "mode": "full",
+      "route": "full",
+      "passed": false,
+      "changed": [],
+      "selected": [
+        "test/base.test.ts",
+        "test/double-slash.test.ts",
+        "test/encoding.test.ts",
+        "test/is-same.test.ts",
+        "test/join.test.ts",
+        "test/normalize.test.ts",
+        "test/parse.test.ts",
+        "test/punycode.test.ts",
+        "test/query.test.ts",
+        "test/resolve.test.ts",
+        "test/trailing-slash.test.ts",
+        "test/url.test.ts",
+        "test/utilities.test.ts"
+      ],
+      "reused": [],
+      "reasons": [],
+      "requirements": {},
+      "executed_test_files": 13,
+      "executed_tests": 489,
+      "seconds": 0.5180195420398377,
+      "test_seconds": 0.5178200000082143
+    }
+  },
+  {
+    "cache": "warm",
+    "mode": "full",
+    "variant": "regression",
+    "repeat": 0,
+    "wall_seconds": 0.5198275000439025,
+    "prime_seconds": 0.7563405419932678,
+    "baseline_files": 13,
+    "baseline_tests": 489,
+    "report": {
+      "mode": "full",
+      "route": "full",
+      "passed": false,
+      "changed": [],
+      "selected": [
+        "test/base.test.ts",
+        "test/double-slash.test.ts",
+        "test/encoding.test.ts",
+        "test/is-same.test.ts",
+        "test/join.test.ts",
+        "test/normalize.test.ts",
+        "test/parse.test.ts",
+        "test/punycode.test.ts",
+        "test/query.test.ts",
+        "test/resolve.test.ts",
+        "test/trailing-slash.test.ts",
+        "test/url.test.ts",
+        "test/utilities.test.ts"
+      ],
+      "reused": [],
+      "reasons": [],
+      "requirements": {},
+      "executed_test_files": 13,
+      "executed_tests": 489,
+      "seconds": 0.5198104580049403,
+      "test_seconds": 0.519601917010732
+    }
+  },
+  {
+    "cache": "cold",
+    "mode": "file",
+    "variant": "benign",
+    "repeat": 1,
+    "wall_seconds": 0.9721793330390938,
+    "prime_seconds": 0.7951387910288759,
+    "baseline_files": 13,
+    "baseline_tests": 489,
+    "report": {
+      "mode": "file",
+      "route": "full",
+      "passed": true,
+      "changed": [
+        "src/utils.ts"
+      ],
+      "selected": [
+        "test/base.test.ts",
+        "test/double-slash.test.ts",
+        "test/encoding.test.ts",
+        "test/is-same.test.ts",
+        "test/join.test.ts",
+        "test/normalize.test.ts",
+        "test/parse.test.ts",
+        "test/punycode.test.ts",
+        "test/query.test.ts",
+        "test/resolve.test.ts",
+        "test/trailing-slash.test.ts",
+        "test/url.test.ts",
+        "test/utilities.test.ts"
+      ],
+      "reused": [],
+      "reasons": [
+        "Runtime, environment, or verification profile changed",
+        "Incomplete static coverage: src/encoding.ts: dynamic call target; src/index.ts: star re-export; src/parse.ts: dynamic call target; src/punycode.ts: dynamic call target; src/query.ts: dynamic call target; src/utils.ts: dynamic call target; test/join.test.ts: dynamic call target; test/parse.test.ts: dynamic call target; test/punycode.test.ts: external or unresolved loading: ./fixture/toascii.json; test/resolve.test.ts: dynamic call target; test/utilities.test.ts: dynamic call target"
+      ],
+      "requirements": {
+        "without-base-slashes": "verified"
+      },
+      "executed_test_files": 13,
+      "executed_tests": 489,
+      "seconds": 0.715290208987426,
+      "test_seconds": 0.5304289999767207
+    }
+  },
+  {
+    "cache": "warm",
+    "mode": "impact",
+    "variant": "regression",
+    "repeat": 1,
+    "wall_seconds": 0.6206772919977084,
+    "prime_seconds": 0.8133898749947548,
+    "baseline_files": 13,
+    "baseline_tests": 489,
+    "report": {
+      "mode": "impact",
+      "route": "full",
+      "passed": false,
+      "changed": [
+        "src/utils.ts"
+      ],
+      "selected": [
+        "test/base.test.ts",
+        "test/double-slash.test.ts",
+        "test/encoding.test.ts",
+        "test/is-same.test.ts",
+        "test/join.test.ts",
+        "test/normalize.test.ts",
+        "test/parse.test.ts",
+        "test/punycode.test.ts",
+        "test/query.test.ts",
+        "test/resolve.test.ts",
+        "test/trailing-slash.test.ts",
+        "test/url.test.ts",
+        "test/utilities.test.ts"
+      ],
+      "reused": [],
+      "reasons": [
+        "Incomplete static coverage: src/encoding.ts: dynamic call target; src/index.ts: star re-export; src/parse.ts: dynamic call target; src/punycode.ts: dynamic call target; src/query.ts: dynamic call target; src/utils.ts: dynamic call target; test/join.test.ts: dynamic call target; test/parse.test.ts: dynamic call target; test/punycode.test.ts: external or unresolved loading: ./fixture/toascii.json; test/resolve.test.ts: dynamic call target; test/utilities.test.ts: dynamic call target"
+      ],
+      "requirements": {
+        "without-base-slashes": "violated"
+      },
+      "executed_test_files": 13,
+      "executed_tests": 489,
+      "seconds": 0.6196397919557057,
+      "test_seconds": 0.5265411250293255
+    }
+  },
+  {
+    "cache": "warm",
+    "mode": "file",
+    "variant": "regression",
+    "repeat": 1,
+    "wall_seconds": 0.6140809589996934,
+    "prime_seconds": 0.8343922499916516,
+    "baseline_files": 13,
+    "baseline_tests": 489,
+    "report": {
+      "mode": "file",
+      "route": "full",
+      "passed": false,
+      "changed": [
+        "src/utils.ts"
+      ],
+      "selected": [
+        "test/base.test.ts",
+        "test/double-slash.test.ts",
+        "test/encoding.test.ts",
+        "test/is-same.test.ts",
+        "test/join.test.ts",
+        "test/normalize.test.ts",
+        "test/parse.test.ts",
+        "test/punycode.test.ts",
+        "test/query.test.ts",
+        "test/resolve.test.ts",
+        "test/trailing-slash.test.ts",
+        "test/url.test.ts",
+        "test/utilities.test.ts"
+      ],
+      "reused": [],
+      "reasons": [
+        "Incomplete static coverage: src/encoding.ts: dynamic call target; src/index.ts: star re-export; src/parse.ts: dynamic call target; src/punycode.ts: dynamic call target; src/query.ts: dynamic call target; src/utils.ts: dynamic call target; test/join.test.ts: dynamic call target; test/parse.test.ts: dynamic call target; test/punycode.test.ts: external or unresolved loading: ./fixture/toascii.json; test/resolve.test.ts: dynamic call target; test/utilities.test.ts: dynamic call target"
+      ],
+      "requirements": {
+        "without-base-slashes": "violated"
+      },
+      "executed_test_files": 13,
+      "executed_tests": 489,
+      "seconds": 0.6130564589984715,
+      "test_seconds": 0.5195141249569133
+    }
+  },
+  {
+    "cache": "cold",
+    "mode": "full",
+    "variant": "benign",
+    "repeat": 1,
+    "wall_seconds": 0.5170792500139214,
+    "prime_seconds": 0.7866592920036055,
+    "baseline_files": 13,
+    "baseline_tests": 489,
+    "report": {
+      "mode": "full",
+      "route": "full",
+      "passed": true,
+      "changed": [],
+      "selected": [
+        "test/base.test.ts",
+        "test/double-slash.test.ts",
+        "test/encoding.test.ts",
+        "test/is-same.test.ts",
+        "test/join.test.ts",
+        "test/normalize.test.ts",
+        "test/parse.test.ts",
+        "test/punycode.test.ts",
+        "test/query.test.ts",
+        "test/resolve.test.ts",
+        "test/trailing-slash.test.ts",
+        "test/url.test.ts",
+        "test/utilities.test.ts"
+      ],
+      "reused": [],
+      "reasons": [],
+      "requirements": {},
+      "executed_test_files": 13,
+      "executed_tests": 489,
+      "seconds": 0.5170574159710668,
+      "test_seconds": 0.5168288749991916
+    }
+  },
+  {
+    "cache": "cold",
+    "mode": "impact",
+    "variant": "regression",
+    "repeat": 0,
+    "wall_seconds": 0.9159666660125367,
+    "prime_seconds": 0.782010208000429,
+    "baseline_files": 13,
+    "baseline_tests": 489,
+    "report": {
+      "mode": "impact",
+      "route": "full",
+      "passed": false,
+      "changed": [
+        "src/utils.ts"
+      ],
+      "selected": [
+        "test/base.test.ts",
+        "test/double-slash.test.ts",
+        "test/encoding.test.ts",
+        "test/is-same.test.ts",
+        "test/join.test.ts",
+        "test/normalize.test.ts",
+        "test/parse.test.ts",
+        "test/punycode.test.ts",
+        "test/query.test.ts",
+        "test/resolve.test.ts",
+        "test/trailing-slash.test.ts",
+        "test/url.test.ts",
+        "test/utilities.test.ts"
+      ],
+      "reused": [],
+      "reasons": [
+        "Runtime, environment, or verification profile changed",
+        "Incomplete static coverage: src/encoding.ts: dynamic call target; src/index.ts: star re-export; src/parse.ts: dynamic call target; src/punycode.ts: dynamic call target; src/query.ts: dynamic call target; src/utils.ts: dynamic call target; test/join.test.ts: dynamic call target; test/parse.test.ts: dynamic call target; test/punycode.test.ts: external or unresolved loading: ./fixture/toascii.json; test/resolve.test.ts: dynamic call target; test/utilities.test.ts: dynamic call target"
+      ],
+      "requirements": {
+        "without-base-slashes": "violated"
+      },
+      "executed_test_files": 13,
+      "executed_tests": 489,
+      "seconds": 0.707050416036509,
+      "test_seconds": 0.5183129999786615
+    }
+  },
+  {
+    "cache": "cold",
+    "mode": "impact",
+    "variant": "benign",
+    "repeat": 2,
+    "wall_seconds": 0.8831476669874974,
+    "prime_seconds": 0.8086011249688454,
+    "baseline_files": 13,
+    "baseline_tests": 489,
+    "report": {
+      "mode": "impact",
+      "route": "full",
+      "passed": true,
+      "changed": [
+        "src/utils.ts"
+      ],
+      "selected": [
+        "test/base.test.ts",
+        "test/double-slash.test.ts",
+        "test/encoding.test.ts",
+        "test/is-same.test.ts",
+        "test/join.test.ts",
+        "test/normalize.test.ts",
+        "test/parse.test.ts",
+        "test/punycode.test.ts",
+        "test/query.test.ts",
+        "test/resolve.test.ts",
+        "test/trailing-slash.test.ts",
+        "test/url.test.ts",
+        "test/utilities.test.ts"
+      ],
+      "reused": [],
+      "reasons": [
+        "Runtime, environment, or verification profile changed",
+        "Incomplete static coverage: src/encoding.ts: dynamic call target; src/index.ts: star re-export; src/parse.ts: dynamic call target; src/punycode.ts: dynamic call target; src/query.ts: dynamic call target; src/utils.ts: dynamic call target; test/join.test.ts: dynamic call target; test/parse.test.ts: dynamic call target; test/punycode.test.ts: external or unresolved loading: ./fixture/toascii.json; test/resolve.test.ts: dynamic call target; test/utilities.test.ts: dynamic call target"
+      ],
+      "requirements": {
+        "without-base-slashes": "verified"
+      },
+      "executed_test_files": 13,
+      "executed_tests": 489,
+      "seconds": 0.6708034580224194,
+      "test_seconds": 0.49202054197667167
+    }
+  },
+  {
+    "cache": "warm",
+    "mode": "impact",
+    "variant": "benign",
+    "repeat": 2,
+    "wall_seconds": 0.6055329159717076,
+    "prime_seconds": 0.7625372080365196,
+    "baseline_files": 13,
+    "baseline_tests": 489,
+    "report": {
+      "mode": "impact",
+      "route": "full",
+      "passed": true,
+      "changed": [
+        "src/utils.ts"
+      ],
+      "selected": [
+        "test/base.test.ts",
+        "test/double-slash.test.ts",
+        "test/encoding.test.ts",
+        "test/is-same.test.ts",
+        "test/join.test.ts",
+        "test/normalize.test.ts",
+        "test/parse.test.ts",
+        "test/punycode.test.ts",
+        "test/query.test.ts",
+        "test/resolve.test.ts",
+        "test/trailing-slash.test.ts",
+        "test/url.test.ts",
+        "test/utilities.test.ts"
+      ],
+      "reused": [],
+      "reasons": [
+        "Incomplete static coverage: src/encoding.ts: dynamic call target; src/index.ts: star re-export; src/parse.ts: dynamic call target; src/punycode.ts: dynamic call target; src/query.ts: dynamic call target; src/utils.ts: dynamic call target; test/join.test.ts: dynamic call target; test/parse.test.ts: dynamic call target; test/punycode.test.ts: external or unresolved loading: ./fixture/toascii.json; test/resolve.test.ts: dynamic call target; test/utilities.test.ts: dynamic call target"
+      ],
+      "requirements": {
+        "without-base-slashes": "verified"
+      },
+      "executed_test_files": 13,
+      "executed_tests": 489,
+      "seconds": 0.6047222500201315,
+      "test_seconds": 0.5109349170234054
+    }
+  },
+  {
+    "cache": "warm",
+    "mode": "full",
+    "variant": "regression",
+    "repeat": 1,
+    "wall_seconds": 0.5168440420529805,
+    "prime_seconds": 0.770184250024613,
+    "baseline_files": 13,
+    "baseline_tests": 489,
+    "report": {
+      "mode": "full",
+      "route": "full",
+      "passed": false,
+      "changed": [],
+      "selected": [
+        "test/base.test.ts",
+        "test/double-slash.test.ts",
+        "test/encoding.test.ts",
+        "test/is-same.test.ts",
+        "test/join.test.ts",
+        "test/normalize.test.ts",
+        "test/parse.test.ts",
+        "test/punycode.test.ts",
+        "test/query.test.ts",
+        "test/resolve.test.ts",
+        "test/trailing-slash.test.ts",
+        "test/url.test.ts",
+        "test/utilities.test.ts"
+      ],
+      "reused": [],
+      "reasons": [],
+      "requirements": {},
+      "executed_test_files": 13,
+      "executed_tests": 489,
+      "seconds": 0.5168239999911748,
+      "test_seconds": 0.5166085420059972
+    }
+  }
+]
