@@ -1,0 +1,32 @@
+{
+  "date": "2026-11-26",
+  "frozen_implementation_commit": "c842378",
+  "frozen_hash_from": "../results/2026-11-25/config.json",
+  "repository": "https://github.com/unjs/ufo",
+  "commit": "f06c800d0c59f2a4a1b9ba65eb6cb61a84419be6",
+  "historical_fix": "5cd9e676711af3f4e4b5398ddf6ca8d52c1c7e1f",
+  "historical_pr": "https://github.com/unjs/ufo/pull/335",
+  "selection": "First supported native-Vitest repository inspected in this iteration; choose the latest source bug fix, without timing or running the selector. Radash screened out for unsupported Jest. Keep this case regardless of speed, fallback, or misses.",
+  "file": "src/utils.ts",
+  "symbol": "withoutBase",
+  "test": "test/base.test.ts",
+  "statement": "Removing a URL base collapses all leading slashes in the remainder to one slash.",
+  "old": "const trimmed = input.slice(_base.length).replace(/^\\/+/, \"\");\n  return \"/\" + trimmed;",
+  "regression": "const trimmed = input.slice(_base.length);\n  return trimmed[0] === \"/\" ? trimmed : \"/\" + trimmed;",
+  "benign": "const trimmed = input.slice(_base.length).replace(/^\\/+/, \"\");\n  return /* unchanged semantics */ \"/\" + trimmed;",
+  "modes": ["full", "file", "impact"],
+  "cache_states": ["warm", "cold"],
+  "variants": ["regression", "benign"],
+  "repeats": 3,
+  "seed": 113,
+  "runner": "vitest",
+  "runner_version": "5.0.5",
+  "timing": {
+    "warm": "Full: direct native runner plus baseline census. Selectors: existing Verifier instance, planning, execution, evidence persistence.",
+    "cold": "Full: direct native runner plus baseline census. Selectors: new Python CLI process, import/startup, cold index, planning, execution and evidence persistence. Existing passing checkpoint retained.",
+    "excluded": "Source copies, dependency setup, edits and initial full-suite priming; record priming separately. Filesystem/OS caches are not flushed. Runtime tests only, not lint/build/typecheck."
+  },
+  "criterion": {"minimum_time_reduction_vs_full": 0.3, "require_both_cache_states": true, "missed_regressions": 0, "unnecessary_benign_rejections": 0},
+  "information": "Identical source, declaration, symbol/test links, dependencies and unchanged full upstream runtime tests in all arms. No Git hints, hidden checks, synthetic cost, sleeps, model calls, selector edits or case substitution.",
+  "stop": "One case, 36 observations. Preserve negatives. Do not rerun the old benchmark or tune the engine to this case."
+}
