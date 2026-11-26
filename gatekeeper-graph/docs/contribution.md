@@ -5,8 +5,8 @@ cache of JS/TS file extraction facts, integrated with graph rebuilding and persi
 requirement/assumption/design-decision declarations. After a change it reuses unchanged file
 facts and refreshes cross-file resolution, declaration links, reverse indexes and search data.
 
-The claim to validate is: **warm incremental graph maintenance reduces rebuilding work while
-producing exactly the same serialized graph as a complete rebuild of the same current inputs**.
+The measured claim is: **warm incremental graph maintenance reduced rebuilding work on two
+upstream projects while producing exactly the same serialized graph as a complete rebuild**.
 This concerns graph maintenance. Graph equivalence verifies agreement with the reference
 implementation; it does not prove that either graph captures every runtime dependency or that
 declared requirements are behaviorally satisfied.
@@ -27,6 +27,11 @@ general repair-quality or end-to-end repair-speed advantage. Persistent checks a
 equally scheduled documentation in the earlier small study. These negative findings remain
 part of the project report.
 
-The [fixed lifecycle protocol](../benchmarks/incremental/lifecycle/protocol.json) defines the
-new test before measurement. Results and the final qualified claim will be linked after the
-evaluation. UI work, model calls and old repair-benchmark reruns are outside this iteration.
+The [fixed lifecycle protocol](../benchmarks/incremental/lifecycle/protocol.json) was committed
+before measurement. The [results](../benchmarks/incremental/lifecycle/results/2026-11-26/README.md)
+record 60/60 byte-identical successful graph pairs and six matching failure/recovery checks.
+Warm body-edit builds were 2.89× faster on UFO and 9.08× on Radash; including serialization,
+the gains were 2.53× and 6.54×. Cold builds were 2.9% and 0.8% slower, with slightly higher
+process peak memory. Both projects are small TypeScript utility libraries; there is no broad
+scalability or repair-quality claim. UI work, model calls and old repair-benchmark reruns
+remain outside this iteration.

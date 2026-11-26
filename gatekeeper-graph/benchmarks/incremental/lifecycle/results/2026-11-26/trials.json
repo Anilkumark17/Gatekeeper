@@ -1,0 +1,5294 @@
+[
+  {
+    "repository": "ufo",
+    "repeat": 1,
+    "phase": "cold",
+    "order": [
+      "full",
+      "incremental"
+    ],
+    "byte_equal": true,
+    "correct": true,
+    "full": {
+      "phase": "cold",
+      "seconds": 0.11124708398710936,
+      "cpu_seconds": 0.10264800000000002,
+      "peak_rss_before_bytes": 55492608,
+      "peak_rss_after_build_bytes": 61816832,
+      "error": null,
+      "stats": {
+        "files_found": 22,
+        "files_parsed": 22,
+        "files_skipped": 0,
+        "nodes": 133,
+        "edges": 595,
+        "dropped_calls": 294,
+        "nodes_by_kind": {
+          "file": 22,
+          "external": 2,
+          "module": 22,
+          "constant": 33,
+          "function": 53,
+          "requirement": 1
+        },
+        "files_reused": 0,
+        "files_removed": 0
+      },
+      "checks": {
+        "declaration_attached": true,
+        "governed_symbol_attached": true
+      },
+      "serialization_seconds": 0.008818832982797176,
+      "graph_sha256": "c929ef385bb108ed9e1869dfafba4f7e5366169547a4dfa8d0513089c53ef17a",
+      "graph_bytes": 532794
+    },
+    "incremental": {
+      "phase": "cold",
+      "seconds": 0.10430083400569856,
+      "cpu_seconds": 0.104298,
+      "peak_rss_before_bytes": 55590912,
+      "peak_rss_after_build_bytes": 62046208,
+      "error": null,
+      "stats": {
+        "files_found": 22,
+        "files_parsed": 22,
+        "files_skipped": 0,
+        "nodes": 133,
+        "edges": 595,
+        "dropped_calls": 294,
+        "nodes_by_kind": {
+          "file": 22,
+          "external": 2,
+          "module": 22,
+          "constant": 33,
+          "function": 53,
+          "requirement": 1
+        },
+        "files_reused": 0,
+        "files_removed": 0
+      },
+      "checks": {
+        "declaration_attached": true,
+        "governed_symbol_attached": true
+      },
+      "serialization_seconds": 0.00870612496510148,
+      "graph_sha256": "c929ef385bb108ed9e1869dfafba4f7e5366169547a4dfa8d0513089c53ef17a",
+      "graph_bytes": 532794
+    }
+  },
+  {
+    "repository": "ufo",
+    "repeat": 1,
+    "phase": "no_change",
+    "order": [
+      "full",
+      "incremental"
+    ],
+    "byte_equal": true,
+    "correct": true,
+    "full": {
+      "phase": "no_change",
+      "seconds": 0.10082616598811,
+      "cpu_seconds": 0.10067500000000001,
+      "peak_rss_before_bytes": 65323008,
+      "peak_rss_after_build_bytes": 65323008,
+      "error": null,
+      "stats": {
+        "files_found": 22,
+        "files_parsed": 22,
+        "files_skipped": 0,
+        "nodes": 133,
+        "edges": 595,
+        "dropped_calls": 294,
+        "nodes_by_kind": {
+          "file": 22,
+          "external": 2,
+          "module": 22,
+          "constant": 33,
+          "function": 53,
+          "requirement": 1
+        },
+        "files_reused": 0,
+        "files_removed": 0
+      },
+      "checks": {
+        "declaration_attached": true,
+        "governed_symbol_attached": true,
+        "unchanged_graph": true
+      },
+      "serialization_seconds": 0.008608791045844555,
+      "graph_sha256": "c929ef385bb108ed9e1869dfafba4f7e5366169547a4dfa8d0513089c53ef17a",
+      "graph_bytes": 532794
+    },
+    "incremental": {
+      "phase": "no_change",
+      "seconds": 0.01708145800512284,
+      "cpu_seconds": 0.017081000000000013,
+      "peak_rss_before_bytes": 65585152,
+      "peak_rss_after_build_bytes": 65585152,
+      "error": null,
+      "stats": {
+        "files_found": 22,
+        "files_parsed": 0,
+        "files_skipped": 0,
+        "nodes": 133,
+        "edges": 595,
+        "dropped_calls": 294,
+        "nodes_by_kind": {
+          "file": 22,
+          "external": 2,
+          "module": 22,
+          "constant": 33,
+          "function": 53,
+          "requirement": 1
+        },
+        "files_reused": 22,
+        "files_removed": 0
+      },
+      "checks": {
+        "declaration_attached": true,
+        "governed_symbol_attached": true,
+        "expected_parse_count": true,
+        "unchanged_graph": true
+      },
+      "serialization_seconds": 0.008379542035982013,
+      "graph_sha256": "c929ef385bb108ed9e1869dfafba4f7e5366169547a4dfa8d0513089c53ef17a",
+      "graph_bytes": 532794
+    }
+  },
+  {
+    "repository": "ufo",
+    "repeat": 1,
+    "phase": "body_edit",
+    "order": [
+      "full",
+      "incremental"
+    ],
+    "byte_equal": true,
+    "correct": true,
+    "full": {
+      "phase": "body_edit",
+      "seconds": 0.09867183299502358,
+      "cpu_seconds": 0.09866899999999995,
+      "peak_rss_before_bytes": 65339392,
+      "peak_rss_after_build_bytes": 65339392,
+      "error": null,
+      "stats": {
+        "files_found": 22,
+        "files_parsed": 22,
+        "files_skipped": 0,
+        "nodes": 133,
+        "edges": 595,
+        "dropped_calls": 294,
+        "nodes_by_kind": {
+          "file": 22,
+          "external": 2,
+          "module": 22,
+          "constant": 33,
+          "function": 53,
+          "requirement": 1
+        },
+        "files_reused": 0,
+        "files_removed": 0
+      },
+      "checks": {
+        "declaration_attached": true,
+        "governed_symbol_attached": true,
+        "graph_changed": true
+      },
+      "serialization_seconds": 0.008300125016830862,
+      "graph_sha256": "503d5ba1139551b98cdf08096a9d70d15d880a1916ac16f00d26ae1e25f03f59",
+      "graph_bytes": 532794
+    },
+    "incremental": {
+      "phase": "body_edit",
+      "seconds": 0.03350554098142311,
+      "cpu_seconds": 0.03349099999999999,
+      "peak_rss_before_bytes": 65601536,
+      "peak_rss_after_build_bytes": 65601536,
+      "error": null,
+      "stats": {
+        "files_found": 22,
+        "files_parsed": 1,
+        "files_skipped": 0,
+        "nodes": 133,
+        "edges": 595,
+        "dropped_calls": 294,
+        "nodes_by_kind": {
+          "file": 22,
+          "external": 2,
+          "module": 22,
+          "constant": 33,
+          "function": 53,
+          "requirement": 1
+        },
+        "files_reused": 21,
+        "files_removed": 0
+      },
+      "checks": {
+        "declaration_attached": true,
+        "governed_symbol_attached": true,
+        "expected_parse_count": true,
+        "graph_changed": true
+      },
+      "serialization_seconds": 0.008125875028781593,
+      "graph_sha256": "503d5ba1139551b98cdf08096a9d70d15d880a1916ac16f00d26ae1e25f03f59",
+      "graph_bytes": 532794
+    }
+  },
+  {
+    "repository": "ufo",
+    "repeat": 1,
+    "phase": "addition",
+    "order": [
+      "full",
+      "incremental"
+    ],
+    "byte_equal": true,
+    "correct": true,
+    "full": {
+      "phase": "addition",
+      "seconds": 0.1170528749935329,
+      "cpu_seconds": 0.11692100000000005,
+      "peak_rss_before_bytes": 65372160,
+      "peak_rss_after_build_bytes": 65372160,
+      "error": null,
+      "stats": {
+        "files_found": 23,
+        "files_parsed": 23,
+        "files_skipped": 0,
+        "nodes": 144,
+        "edges": 730,
+        "dropped_calls": 296,
+        "nodes_by_kind": {
+          "file": 23,
+          "external": 2,
+          "module": 23,
+          "constant": 40,
+          "function": 55,
+          "requirement": 1
+        },
+        "files_reused": 0,
+        "files_removed": 0
+      },
+      "checks": {
+        "declaration_attached": true,
+        "governed_symbol_attached": true,
+        "added_file_present": true,
+        "graph_changed": true
+      },
+      "serialization_seconds": 0.009640167001634836,
+      "graph_sha256": "8e909996e24accfcf4afbb92e661982681db125bfae3cd08d606eb0ce7ed3d29",
+      "graph_bytes": 582837
+    },
+    "incremental": {
+      "phase": "addition",
+      "seconds": 0.026613374997396022,
+      "cpu_seconds": 0.026600999999999986,
+      "peak_rss_before_bytes": 65667072,
+      "peak_rss_after_build_bytes": 65667072,
+      "error": null,
+      "stats": {
+        "files_found": 23,
+        "files_parsed": 1,
+        "files_skipped": 0,
+        "nodes": 144,
+        "edges": 730,
+        "dropped_calls": 296,
+        "nodes_by_kind": {
+          "file": 23,
+          "external": 2,
+          "module": 23,
+          "constant": 40,
+          "function": 55,
+          "requirement": 1
+        },
+        "files_reused": 22,
+        "files_removed": 0
+      },
+      "checks": {
+        "declaration_attached": true,
+        "governed_symbol_attached": true,
+        "added_file_present": true,
+        "expected_parse_count": true,
+        "graph_changed": true
+      },
+      "serialization_seconds": 0.00922825001180172,
+      "graph_sha256": "8e909996e24accfcf4afbb92e661982681db125bfae3cd08d606eb0ce7ed3d29",
+      "graph_bytes": 582837
+    }
+  },
+  {
+    "repository": "ufo",
+    "repeat": 1,
+    "phase": "rename",
+    "order": [
+      "full",
+      "incremental"
+    ],
+    "byte_equal": true,
+    "correct": true,
+    "full": {
+      "phase": "rename",
+      "seconds": 0.1224614160018973,
+      "cpu_seconds": 0.11730300000000005,
+      "peak_rss_before_bytes": 66076672,
+      "peak_rss_after_build_bytes": 66076672,
+      "error": null,
+      "stats": {
+        "files_found": 23,
+        "files_parsed": 23,
+        "files_skipped": 0,
+        "nodes": 144,
+        "edges": 730,
+        "dropped_calls": 296,
+        "nodes_by_kind": {
+          "file": 23,
+          "external": 2,
+          "module": 23,
+          "constant": 40,
+          "function": 55,
+          "requirement": 1
+        },
+        "files_reused": 0,
+        "files_removed": 0
+      },
+      "checks": {
+        "declaration_attached": true,
+        "governed_symbol_attached": true,
+        "old_filename_removed": true,
+        "renamed_file_present": true,
+        "graph_changed": true
+      },
+      "serialization_seconds": 0.009159167006146163,
+      "graph_sha256": "89890fdc012f404ea7bf3475ceb7826e014983a22d8c533c39abf40de5be3285",
+      "graph_bytes": 584145
+    },
+    "incremental": {
+      "phase": "rename",
+      "seconds": 0.02657849999377504,
+      "cpu_seconds": 0.02657799999999999,
+      "peak_rss_before_bytes": 66355200,
+      "peak_rss_after_build_bytes": 66355200,
+      "error": null,
+      "stats": {
+        "files_found": 23,
+        "files_parsed": 1,
+        "files_skipped": 0,
+        "nodes": 144,
+        "edges": 730,
+        "dropped_calls": 296,
+        "nodes_by_kind": {
+          "file": 23,
+          "external": 2,
+          "module": 23,
+          "constant": 40,
+          "function": 55,
+          "requirement": 1
+        },
+        "files_reused": 22,
+        "files_removed": 1
+      },
+      "checks": {
+        "declaration_attached": true,
+        "governed_symbol_attached": true,
+        "old_filename_removed": true,
+        "renamed_file_present": true,
+        "expected_parse_count": true,
+        "removed_count": true,
+        "graph_changed": true
+      },
+      "serialization_seconds": 0.00915125000756234,
+      "graph_sha256": "89890fdc012f404ea7bf3475ceb7826e014983a22d8c533c39abf40de5be3285",
+      "graph_bytes": 584145
+    }
+  },
+  {
+    "repository": "ufo",
+    "repeat": 1,
+    "phase": "alias_setup",
+    "order": [
+      "full",
+      "incremental"
+    ],
+    "byte_equal": true,
+    "correct": true,
+    "full": {
+      "phase": "alias_setup",
+      "seconds": 0.10582429094938561,
+      "cpu_seconds": 0.10582000000000003,
+      "peak_rss_before_bytes": 66699264,
+      "peak_rss_after_build_bytes": 66699264,
+      "error": null,
+      "stats": {
+        "files_found": 23,
+        "files_parsed": 23,
+        "files_skipped": 0,
+        "nodes": 144,
+        "edges": 730,
+        "dropped_calls": 296,
+        "nodes_by_kind": {
+          "file": 23,
+          "external": 2,
+          "module": 23,
+          "constant": 40,
+          "function": 55,
+          "requirement": 1
+        },
+        "files_reused": 0,
+        "files_removed": 0
+      },
+      "checks": {
+        "declaration_attached": true,
+        "governed_symbol_attached": true,
+        "old_filename_removed": true,
+        "renamed_file_present": true,
+        "alias_relinked": true,
+        "symbol_relinked": true,
+        "graph_changed": true
+      },
+      "serialization_seconds": 0.009491541015449911,
+      "graph_sha256": "cde2e9c4706cbafd5f1431462da532e731c41246424eeded3e702cd4293f079c",
+      "graph_bytes": 584286
+    },
+    "incremental": {
+      "phase": "alias_setup",
+      "seconds": 0.022186707996297628,
+      "cpu_seconds": 0.022187000000000012,
+      "peak_rss_before_bytes": 67026944,
+      "peak_rss_after_build_bytes": 67026944,
+      "error": null,
+      "stats": {
+        "files_found": 23,
+        "files_parsed": 1,
+        "files_skipped": 0,
+        "nodes": 144,
+        "edges": 730,
+        "dropped_calls": 296,
+        "nodes_by_kind": {
+          "file": 23,
+          "external": 2,
+          "module": 23,
+          "constant": 40,
+          "function": 55,
+          "requirement": 1
+        },
+        "files_reused": 22,
+        "files_removed": 0
+      },
+      "checks": {
+        "declaration_attached": true,
+        "governed_symbol_attached": true,
+        "old_filename_removed": true,
+        "renamed_file_present": true,
+        "alias_relinked": true,
+        "symbol_relinked": true,
+        "expected_parse_count": true,
+        "graph_changed": true
+      },
+      "serialization_seconds": 0.00910895800916478,
+      "graph_sha256": "cde2e9c4706cbafd5f1431462da532e731c41246424eeded3e702cd4293f079c",
+      "graph_bytes": 584286
+    }
+  },
+  {
+    "repository": "ufo",
+    "repeat": 1,
+    "phase": "config_remap",
+    "order": [
+      "full",
+      "incremental"
+    ],
+    "byte_equal": true,
+    "correct": true,
+    "full": {
+      "phase": "config_remap",
+      "seconds": 0.10745045798830688,
+      "cpu_seconds": 0.10744100000000012,
+      "peak_rss_before_bytes": 66715648,
+      "peak_rss_after_build_bytes": 66715648,
+      "error": null,
+      "stats": {
+        "files_found": 23,
+        "files_parsed": 23,
+        "files_skipped": 0,
+        "nodes": 144,
+        "edges": 730,
+        "dropped_calls": 296,
+        "nodes_by_kind": {
+          "file": 23,
+          "external": 2,
+          "module": 23,
+          "constant": 40,
+          "function": 55,
+          "requirement": 1
+        },
+        "files_reused": 0,
+        "files_removed": 0
+      },
+      "checks": {
+        "declaration_attached": true,
+        "governed_symbol_attached": true,
+        "old_filename_removed": true,
+        "renamed_file_present": true,
+        "alias_relinked": true,
+        "symbol_relinked": true,
+        "graph_changed": true
+      },
+      "serialization_seconds": 0.009861707978416234,
+      "graph_sha256": "002ca074b75489642d83ef63428b4cb5c49f3cdb733acef540378288d73b369b",
+      "graph_bytes": 584372
+    },
+    "incremental": {
+      "phase": "config_remap",
+      "seconds": 0.01860225002747029,
+      "cpu_seconds": 0.01859299999999997,
+      "peak_rss_before_bytes": 67026944,
+      "peak_rss_after_build_bytes": 67026944,
+      "error": null,
+      "stats": {
+        "files_found": 23,
+        "files_parsed": 0,
+        "files_skipped": 0,
+        "nodes": 144,
+        "edges": 730,
+        "dropped_calls": 296,
+        "nodes_by_kind": {
+          "file": 23,
+          "external": 2,
+          "module": 23,
+          "constant": 40,
+          "function": 55,
+          "requirement": 1
+        },
+        "files_reused": 23,
+        "files_removed": 0
+      },
+      "checks": {
+        "declaration_attached": true,
+        "governed_symbol_attached": true,
+        "old_filename_removed": true,
+        "renamed_file_present": true,
+        "alias_relinked": true,
+        "symbol_relinked": true,
+        "expected_parse_count": true,
+        "graph_changed": true
+      },
+      "serialization_seconds": 0.009057375020347536,
+      "graph_sha256": "002ca074b75489642d83ef63428b4cb5c49f3cdb733acef540378288d73b369b",
+      "graph_bytes": 584372
+    }
+  },
+  {
+    "repository": "ufo",
+    "repeat": 1,
+    "phase": "deletion",
+    "order": [
+      "full",
+      "incremental"
+    ],
+    "byte_equal": true,
+    "correct": true,
+    "full": {
+      "phase": "deletion",
+      "seconds": 0.11160825000843033,
+      "cpu_seconds": 0.10723700000000003,
+      "peak_rss_before_bytes": 66715648,
+      "peak_rss_after_build_bytes": 66715648,
+      "error": null,
+      "stats": {
+        "files_found": 22,
+        "files_parsed": 22,
+        "files_skipped": 0,
+        "nodes": 133,
+        "edges": 594,
+        "dropped_calls": 295,
+        "nodes_by_kind": {
+          "file": 22,
+          "external": 2,
+          "module": 22,
+          "constant": 33,
+          "function": 53,
+          "requirement": 1
+        },
+        "files_reused": 0,
+        "files_removed": 0
+      },
+      "checks": {
+        "declaration_attached": true,
+        "governed_symbol_attached": true,
+        "old_filename_removed": true,
+        "deleted_file_removed": true,
+        "deleted_alias_is_unresolved": true,
+        "graph_changed": true
+      },
+      "serialization_seconds": 0.009280833008233458,
+      "graph_sha256": "4e135441dfe1014cee9409fd9682a9b4bdaa63eecea34bee9a83c33c0670e067",
+      "graph_bytes": 532633
+    },
+    "incremental": {
+      "phase": "deletion",
+      "seconds": 0.017059292003978044,
+      "cpu_seconds": 0.017058000000000018,
+      "peak_rss_before_bytes": 67026944,
+      "peak_rss_after_build_bytes": 67026944,
+      "error": null,
+      "stats": {
+        "files_found": 22,
+        "files_parsed": 0,
+        "files_skipped": 0,
+        "nodes": 133,
+        "edges": 594,
+        "dropped_calls": 295,
+        "nodes_by_kind": {
+          "file": 22,
+          "external": 2,
+          "module": 22,
+          "constant": 33,
+          "function": 53,
+          "requirement": 1
+        },
+        "files_reused": 22,
+        "files_removed": 1
+      },
+      "checks": {
+        "declaration_attached": true,
+        "governed_symbol_attached": true,
+        "old_filename_removed": true,
+        "deleted_file_removed": true,
+        "deleted_alias_is_unresolved": true,
+        "expected_parse_count": true,
+        "removed_count": true,
+        "graph_changed": true
+      },
+      "serialization_seconds": 0.00832929101306945,
+      "graph_sha256": "4e135441dfe1014cee9409fd9682a9b4bdaa63eecea34bee9a83c33c0670e067",
+      "graph_bytes": 532633
+    }
+  },
+  {
+    "repository": "ufo",
+    "repeat": 1,
+    "phase": "requirement_edit",
+    "order": [
+      "full",
+      "incremental"
+    ],
+    "byte_equal": true,
+    "correct": true,
+    "full": {
+      "phase": "requirement_edit",
+      "seconds": 0.09941495797829702,
+      "cpu_seconds": 0.09911999999999987,
+      "peak_rss_before_bytes": 66715648,
+      "peak_rss_after_build_bytes": 66715648,
+      "error": null,
+      "stats": {
+        "files_found": 22,
+        "files_parsed": 22,
+        "files_skipped": 0,
+        "nodes": 133,
+        "edges": 594,
+        "dropped_calls": 295,
+        "nodes_by_kind": {
+          "file": 22,
+          "external": 2,
+          "module": 22,
+          "constant": 33,
+          "function": 53,
+          "requirement": 1
+        },
+        "files_reused": 0,
+        "files_removed": 0
+      },
+      "checks": {
+        "declaration_attached": true,
+        "governed_symbol_attached": true,
+        "old_filename_removed": true,
+        "deleted_file_removed": true,
+        "deleted_alias_is_unresolved": true,
+        "declaration_hash_refreshed": true,
+        "graph_changed": true
+      },
+      "serialization_seconds": 0.008515541965607554,
+      "graph_sha256": "a8ac51c5e0d2118ed9bc7ee5abcd86c494f5c85d9cac0c4743cc3d0d0cca02ef",
+      "graph_bytes": 532855
+    },
+    "incremental": {
+      "phase": "requirement_edit",
+      "seconds": 0.01706562499748543,
+      "cpu_seconds": 0.017063999999999968,
+      "peak_rss_before_bytes": 67026944,
+      "peak_rss_after_build_bytes": 67026944,
+      "error": null,
+      "stats": {
+        "files_found": 22,
+        "files_parsed": 0,
+        "files_skipped": 0,
+        "nodes": 133,
+        "edges": 594,
+        "dropped_calls": 295,
+        "nodes_by_kind": {
+          "file": 22,
+          "external": 2,
+          "module": 22,
+          "constant": 33,
+          "function": 53,
+          "requirement": 1
+        },
+        "files_reused": 22,
+        "files_removed": 0
+      },
+      "checks": {
+        "declaration_attached": true,
+        "governed_symbol_attached": true,
+        "old_filename_removed": true,
+        "deleted_file_removed": true,
+        "deleted_alias_is_unresolved": true,
+        "declaration_hash_refreshed": true,
+        "expected_parse_count": true,
+        "graph_changed": true
+      },
+      "serialization_seconds": 0.008285874966531992,
+      "graph_sha256": "a8ac51c5e0d2118ed9bc7ee5abcd86c494f5c85d9cac0c4743cc3d0d0cca02ef",
+      "graph_bytes": 532855
+    }
+  },
+  {
+    "repository": "ufo",
+    "repeat": 1,
+    "phase": "invalid_manifest",
+    "order": [
+      "full",
+      "incremental"
+    ],
+    "byte_equal": null,
+    "correct": true,
+    "full": {
+      "phase": "invalid_manifest",
+      "seconds": 0.09259237500373274,
+      "cpu_seconds": 0.09207700000000019,
+      "peak_rss_before_bytes": 66715648,
+      "peak_rss_after_build_bytes": 66715648,
+      "error": {
+        "type": "ValidationError",
+        "detail": "1 validation error for Manifest\n  Invalid JSON: expected value at line 1 column 1 [type=json_invalid, input_value=b'invalid JSON', input_type=bytes]\n    For further information visit https://errors.pydantic.dev/2.14/v/json_invalid"
+      },
+      "stats": null,
+      "checks": {
+        "expected_failure": true
+      }
+    },
+    "incremental": {
+      "phase": "invalid_manifest",
+      "seconds": 0.027869374956935644,
+      "cpu_seconds": 0.02786899999999992,
+      "peak_rss_before_bytes": 67026944,
+      "peak_rss_after_build_bytes": 67026944,
+      "error": {
+        "type": "ValidationError",
+        "detail": "1 validation error for Manifest\n  Invalid JSON: expected value at line 1 column 1 [type=json_invalid, input_value=b'invalid JSON', input_type=bytes]\n    For further information visit https://errors.pydantic.dev/2.14/v/json_invalid"
+      },
+      "stats": null,
+      "checks": {
+        "expected_failure": true
+      }
+    }
+  },
+  {
+    "repository": "ufo",
+    "repeat": 1,
+    "phase": "recovery",
+    "order": [
+      "full",
+      "incremental"
+    ],
+    "byte_equal": true,
+    "correct": true,
+    "full": {
+      "phase": "recovery",
+      "seconds": 0.09701150003820658,
+      "cpu_seconds": 0.0970120000000001,
+      "peak_rss_before_bytes": 66715648,
+      "peak_rss_after_build_bytes": 66715648,
+      "error": null,
+      "stats": {
+        "files_found": 22,
+        "files_parsed": 22,
+        "files_skipped": 0,
+        "nodes": 133,
+        "edges": 594,
+        "dropped_calls": 295,
+        "nodes_by_kind": {
+          "file": 22,
+          "external": 2,
+          "module": 22,
+          "constant": 33,
+          "function": 53,
+          "requirement": 1
+        },
+        "files_reused": 0,
+        "files_removed": 0
+      },
+      "checks": {
+        "declaration_attached": true,
+        "governed_symbol_attached": true,
+        "old_filename_removed": true,
+        "deleted_file_removed": true,
+        "deleted_alias_is_unresolved": true,
+        "graph_changed": true
+      },
+      "serialization_seconds": 0.008307499985676259,
+      "graph_sha256": "87696d22b74853b94493e6fb57fcb152abc5acaa1da322eca35576137ac2f6ca",
+      "graph_bytes": 532855
+    },
+    "incremental": {
+      "phase": "recovery",
+      "seconds": 0.03349587495904416,
+      "cpu_seconds": 0.03349599999999997,
+      "peak_rss_before_bytes": 67026944,
+      "peak_rss_after_build_bytes": 67026944,
+      "error": null,
+      "stats": {
+        "files_found": 22,
+        "files_parsed": 1,
+        "files_skipped": 0,
+        "nodes": 133,
+        "edges": 594,
+        "dropped_calls": 295,
+        "nodes_by_kind": {
+          "file": 22,
+          "external": 2,
+          "module": 22,
+          "constant": 33,
+          "function": 53,
+          "requirement": 1
+        },
+        "files_reused": 21,
+        "files_removed": 0
+      },
+      "checks": {
+        "declaration_attached": true,
+        "governed_symbol_attached": true,
+        "old_filename_removed": true,
+        "deleted_file_removed": true,
+        "deleted_alias_is_unresolved": true,
+        "expected_parse_count": true,
+        "graph_changed": true
+      },
+      "serialization_seconds": 0.008042457979172468,
+      "graph_sha256": "87696d22b74853b94493e6fb57fcb152abc5acaa1da322eca35576137ac2f6ca",
+      "graph_bytes": 532855
+    }
+  },
+  {
+    "repository": "radash",
+    "repeat": 2,
+    "phase": "cold",
+    "order": [
+      "full",
+      "incremental"
+    ],
+    "byte_equal": true,
+    "correct": true,
+    "full": {
+      "phase": "cold",
+      "seconds": 0.4683097500237636,
+      "cpu_seconds": 0.404555,
+      "peak_rss_before_bytes": 55574528,
+      "peak_rss_after_build_bytes": 71843840,
+      "error": null,
+      "stats": {
+        "files_found": 24,
+        "files_parsed": 23,
+        "files_skipped": 1,
+        "nodes": 249,
+        "edges": 1746,
+        "dropped_calls": 2185,
+        "nodes_by_kind": {
+          "file": 23,
+          "constant": 13,
+          "function": 184,
+          "external": 5,
+          "module": 23,
+          "requirement": 1
+        },
+        "files_reused": 0,
+        "files_removed": 0
+      },
+      "checks": {
+        "declaration_attached": true,
+        "governed_symbol_attached": true
+      },
+      "serialization_seconds": 0.01963366597192362,
+      "graph_sha256": "6c38aeaeeab04c85a85274122980ab0cbc95ab8b1e8f911247f04655a3b63383",
+      "graph_bytes": 1140684
+    },
+    "incremental": {
+      "phase": "cold",
+      "seconds": 0.3844053749926388,
+      "cpu_seconds": 0.384375,
+      "peak_rss_before_bytes": 55296000,
+      "peak_rss_after_build_bytes": 71843840,
+      "error": null,
+      "stats": {
+        "files_found": 24,
+        "files_parsed": 23,
+        "files_skipped": 1,
+        "nodes": 249,
+        "edges": 1746,
+        "dropped_calls": 2185,
+        "nodes_by_kind": {
+          "file": 23,
+          "constant": 13,
+          "function": 184,
+          "external": 5,
+          "module": 23,
+          "requirement": 1
+        },
+        "files_reused": 0,
+        "files_removed": 0
+      },
+      "checks": {
+        "declaration_attached": true,
+        "governed_symbol_attached": true
+      },
+      "serialization_seconds": 0.019619458995293826,
+      "graph_sha256": "6c38aeaeeab04c85a85274122980ab0cbc95ab8b1e8f911247f04655a3b63383",
+      "graph_bytes": 1140684
+    }
+  },
+  {
+    "repository": "radash",
+    "repeat": 2,
+    "phase": "no_change",
+    "order": [
+      "full",
+      "incremental"
+    ],
+    "byte_equal": true,
+    "correct": true,
+    "full": {
+      "phase": "no_change",
+      "seconds": 0.3803433749708347,
+      "cpu_seconds": 0.38029100000000005,
+      "peak_rss_before_bytes": 79200256,
+      "peak_rss_after_build_bytes": 79200256,
+      "error": null,
+      "stats": {
+        "files_found": 24,
+        "files_parsed": 23,
+        "files_skipped": 1,
+        "nodes": 249,
+        "edges": 1746,
+        "dropped_calls": 2185,
+        "nodes_by_kind": {
+          "file": 23,
+          "constant": 13,
+          "function": 184,
+          "external": 5,
+          "module": 23,
+          "requirement": 1
+        },
+        "files_reused": 0,
+        "files_removed": 0
+      },
+      "checks": {
+        "declaration_attached": true,
+        "governed_symbol_attached": true,
+        "unchanged_graph": true
+      },
+      "serialization_seconds": 0.02136524999514222,
+      "graph_sha256": "6c38aeaeeab04c85a85274122980ab0cbc95ab8b1e8f911247f04655a3b63383",
+      "graph_bytes": 1140684
+    },
+    "incremental": {
+      "phase": "no_change",
+      "seconds": 0.04001333296764642,
+      "cpu_seconds": 0.040013000000000076,
+      "peak_rss_before_bytes": 79118336,
+      "peak_rss_after_build_bytes": 79118336,
+      "error": null,
+      "stats": {
+        "files_found": 24,
+        "files_parsed": 0,
+        "files_skipped": 1,
+        "nodes": 249,
+        "edges": 1746,
+        "dropped_calls": 2185,
+        "nodes_by_kind": {
+          "file": 23,
+          "constant": 13,
+          "function": 184,
+          "external": 5,
+          "module": 23,
+          "requirement": 1
+        },
+        "files_reused": 23,
+        "files_removed": 0
+      },
+      "checks": {
+        "declaration_attached": true,
+        "governed_symbol_attached": true,
+        "expected_parse_count": true,
+        "unchanged_graph": true
+      },
+      "serialization_seconds": 0.019358791992999613,
+      "graph_sha256": "6c38aeaeeab04c85a85274122980ab0cbc95ab8b1e8f911247f04655a3b63383",
+      "graph_bytes": 1140684
+    }
+  },
+  {
+    "repository": "radash",
+    "repeat": 2,
+    "phase": "body_edit",
+    "order": [
+      "full",
+      "incremental"
+    ],
+    "byte_equal": true,
+    "correct": true,
+    "full": {
+      "phase": "body_edit",
+      "seconds": 0.3851832500076853,
+      "cpu_seconds": 0.3847649999999998,
+      "peak_rss_before_bytes": 79380480,
+      "peak_rss_after_build_bytes": 79380480,
+      "error": null,
+      "stats": {
+        "files_found": 24,
+        "files_parsed": 23,
+        "files_skipped": 1,
+        "nodes": 249,
+        "edges": 1746,
+        "dropped_calls": 2185,
+        "nodes_by_kind": {
+          "file": 23,
+          "constant": 13,
+          "function": 184,
+          "external": 5,
+          "module": 23,
+          "requirement": 1
+        },
+        "files_reused": 0,
+        "files_removed": 0
+      },
+      "checks": {
+        "declaration_attached": true,
+        "governed_symbol_attached": true,
+        "graph_changed": true
+      },
+      "serialization_seconds": 0.01925212499918416,
+      "graph_sha256": "7d13a07a84495a045653777bf8c700236bbda1ce167bc0ec85a7935623759107",
+      "graph_bytes": 1140684
+    },
+    "incremental": {
+      "phase": "body_edit",
+      "seconds": 0.04196791700087488,
+      "cpu_seconds": 0.041968000000000005,
+      "peak_rss_before_bytes": 79282176,
+      "peak_rss_after_build_bytes": 79282176,
+      "error": null,
+      "stats": {
+        "files_found": 24,
+        "files_parsed": 1,
+        "files_skipped": 1,
+        "nodes": 249,
+        "edges": 1746,
+        "dropped_calls": 2185,
+        "nodes_by_kind": {
+          "file": 23,
+          "constant": 13,
+          "function": 184,
+          "external": 5,
+          "module": 23,
+          "requirement": 1
+        },
+        "files_reused": 22,
+        "files_removed": 0
+      },
+      "checks": {
+        "declaration_attached": true,
+        "governed_symbol_attached": true,
+        "expected_parse_count": true,
+        "graph_changed": true
+      },
+      "serialization_seconds": 0.019915208977181464,
+      "graph_sha256": "7d13a07a84495a045653777bf8c700236bbda1ce167bc0ec85a7935623759107",
+      "graph_bytes": 1140684
+    }
+  },
+  {
+    "repository": "radash",
+    "repeat": 2,
+    "phase": "addition",
+    "order": [
+      "full",
+      "incremental"
+    ],
+    "byte_equal": true,
+    "correct": true,
+    "full": {
+      "phase": "addition",
+      "seconds": 0.3867049589753151,
+      "cpu_seconds": 0.38668499999999995,
+      "peak_rss_before_bytes": 79413248,
+      "peak_rss_after_build_bytes": 79413248,
+      "error": null,
+      "stats": {
+        "files_found": 25,
+        "files_parsed": 24,
+        "files_skipped": 1,
+        "nodes": 264,
+        "edges": 1770,
+        "dropped_calls": 2198,
+        "nodes_by_kind": {
+          "file": 24,
+          "constant": 14,
+          "function": 196,
+          "external": 5,
+          "module": 24,
+          "requirement": 1
+        },
+        "files_reused": 0,
+        "files_removed": 0
+      },
+      "checks": {
+        "declaration_attached": true,
+        "governed_symbol_attached": true,
+        "added_file_present": true,
+        "graph_changed": true
+      },
+      "serialization_seconds": 0.019769833015743643,
+      "graph_sha256": "374ea1adfe8df89f3134523f21b9abda8e289754ca4d5a2573d3853e0ad43ff6",
+      "graph_bytes": 1165639
+    },
+    "incremental": {
+      "phase": "addition",
+      "seconds": 0.04514537495560944,
+      "cpu_seconds": 0.04513699999999998,
+      "peak_rss_before_bytes": 79331328,
+      "peak_rss_after_build_bytes": 79331328,
+      "error": null,
+      "stats": {
+        "files_found": 25,
+        "files_parsed": 1,
+        "files_skipped": 1,
+        "nodes": 264,
+        "edges": 1770,
+        "dropped_calls": 2198,
+        "nodes_by_kind": {
+          "file": 24,
+          "constant": 14,
+          "function": 196,
+          "external": 5,
+          "module": 24,
+          "requirement": 1
+        },
+        "files_reused": 23,
+        "files_removed": 0
+      },
+      "checks": {
+        "declaration_attached": true,
+        "governed_symbol_attached": true,
+        "added_file_present": true,
+        "expected_parse_count": true,
+        "graph_changed": true
+      },
+      "serialization_seconds": 0.019765375007409602,
+      "graph_sha256": "374ea1adfe8df89f3134523f21b9abda8e289754ca4d5a2573d3853e0ad43ff6",
+      "graph_bytes": 1165639
+    }
+  },
+  {
+    "repository": "radash",
+    "repeat": 2,
+    "phase": "rename",
+    "order": [
+      "full",
+      "incremental"
+    ],
+    "byte_equal": true,
+    "correct": true,
+    "full": {
+      "phase": "rename",
+      "seconds": 0.3919294169754721,
+      "cpu_seconds": 0.3916249999999999,
+      "peak_rss_before_bytes": 79773696,
+      "peak_rss_after_build_bytes": 79773696,
+      "error": null,
+      "stats": {
+        "files_found": 25,
+        "files_parsed": 24,
+        "files_skipped": 1,
+        "nodes": 264,
+        "edges": 1770,
+        "dropped_calls": 2198,
+        "nodes_by_kind": {
+          "file": 24,
+          "constant": 14,
+          "function": 196,
+          "external": 5,
+          "module": 24,
+          "requirement": 1
+        },
+        "files_reused": 0,
+        "files_removed": 0
+      },
+      "checks": {
+        "declaration_attached": true,
+        "governed_symbol_attached": true,
+        "old_filename_removed": true,
+        "renamed_file_present": true,
+        "graph_changed": true
+      },
+      "serialization_seconds": 0.01972987496992573,
+      "graph_sha256": "18b5bec4af7dcf16405bc3010326be0811afd672a53ced613163d04d468ce8c9",
+      "graph_bytes": 1166351
+    },
+    "incremental": {
+      "phase": "rename",
+      "seconds": 0.04513329203473404,
+      "cpu_seconds": 0.04513400000000001,
+      "peak_rss_before_bytes": 79691776,
+      "peak_rss_after_build_bytes": 79691776,
+      "error": null,
+      "stats": {
+        "files_found": 25,
+        "files_parsed": 1,
+        "files_skipped": 1,
+        "nodes": 264,
+        "edges": 1770,
+        "dropped_calls": 2198,
+        "nodes_by_kind": {
+          "file": 24,
+          "constant": 14,
+          "function": 196,
+          "external": 5,
+          "module": 24,
+          "requirement": 1
+        },
+        "files_reused": 23,
+        "files_removed": 1
+      },
+      "checks": {
+        "declaration_attached": true,
+        "governed_symbol_attached": true,
+        "old_filename_removed": true,
+        "renamed_file_present": true,
+        "expected_parse_count": true,
+        "removed_count": true,
+        "graph_changed": true
+      },
+      "serialization_seconds": 0.019782040966674685,
+      "graph_sha256": "18b5bec4af7dcf16405bc3010326be0811afd672a53ced613163d04d468ce8c9",
+      "graph_bytes": 1166351
+    }
+  },
+  {
+    "repository": "radash",
+    "repeat": 2,
+    "phase": "alias_setup",
+    "order": [
+      "full",
+      "incremental"
+    ],
+    "byte_equal": true,
+    "correct": true,
+    "full": {
+      "phase": "alias_setup",
+      "seconds": 0.39264954102691263,
+      "cpu_seconds": 0.3906459999999998,
+      "peak_rss_before_bytes": 79806464,
+      "peak_rss_after_build_bytes": 79806464,
+      "error": null,
+      "stats": {
+        "files_found": 25,
+        "files_parsed": 24,
+        "files_skipped": 1,
+        "nodes": 264,
+        "edges": 1770,
+        "dropped_calls": 2198,
+        "nodes_by_kind": {
+          "file": 24,
+          "constant": 14,
+          "function": 196,
+          "external": 5,
+          "module": 24,
+          "requirement": 1
+        },
+        "files_reused": 0,
+        "files_removed": 0
+      },
+      "checks": {
+        "declaration_attached": true,
+        "governed_symbol_attached": true,
+        "old_filename_removed": true,
+        "renamed_file_present": true,
+        "alias_relinked": true,
+        "symbol_relinked": true,
+        "graph_changed": true
+      },
+      "serialization_seconds": 0.01962858298793435,
+      "graph_sha256": "05a7b2212adf60d85da74d6ecb3172521c2286ec8930c79529f0d8e2a9c52562",
+      "graph_bytes": 1166520
+    },
+    "incremental": {
+      "phase": "alias_setup",
+      "seconds": 0.05228554201312363,
+      "cpu_seconds": 0.052285000000000026,
+      "peak_rss_before_bytes": 79790080,
+      "peak_rss_after_build_bytes": 79790080,
+      "error": null,
+      "stats": {
+        "files_found": 25,
+        "files_parsed": 1,
+        "files_skipped": 1,
+        "nodes": 264,
+        "edges": 1770,
+        "dropped_calls": 2198,
+        "nodes_by_kind": {
+          "file": 24,
+          "constant": 14,
+          "function": 196,
+          "external": 5,
+          "module": 24,
+          "requirement": 1
+        },
+        "files_reused": 23,
+        "files_removed": 0
+      },
+      "checks": {
+        "declaration_attached": true,
+        "governed_symbol_attached": true,
+        "old_filename_removed": true,
+        "renamed_file_present": true,
+        "alias_relinked": true,
+        "symbol_relinked": true,
+        "expected_parse_count": true,
+        "graph_changed": true
+      },
+      "serialization_seconds": 0.019608583010267466,
+      "graph_sha256": "05a7b2212adf60d85da74d6ecb3172521c2286ec8930c79529f0d8e2a9c52562",
+      "graph_bytes": 1166520
+    }
+  },
+  {
+    "repository": "radash",
+    "repeat": 2,
+    "phase": "config_remap",
+    "order": [
+      "full",
+      "incremental"
+    ],
+    "byte_equal": true,
+    "correct": true,
+    "full": {
+      "phase": "config_remap",
+      "seconds": 0.38820412498898804,
+      "cpu_seconds": 0.388201,
+      "peak_rss_before_bytes": 79806464,
+      "peak_rss_after_build_bytes": 79806464,
+      "error": null,
+      "stats": {
+        "files_found": 25,
+        "files_parsed": 24,
+        "files_skipped": 1,
+        "nodes": 264,
+        "edges": 1770,
+        "dropped_calls": 2198,
+        "nodes_by_kind": {
+          "file": 24,
+          "constant": 14,
+          "function": 196,
+          "external": 5,
+          "module": 24,
+          "requirement": 1
+        },
+        "files_reused": 0,
+        "files_removed": 0
+      },
+      "checks": {
+        "declaration_attached": true,
+        "governed_symbol_attached": true,
+        "old_filename_removed": true,
+        "renamed_file_present": true,
+        "alias_relinked": true,
+        "symbol_relinked": true,
+        "graph_changed": true
+      },
+      "serialization_seconds": 0.020782541017979383,
+      "graph_sha256": "bed8cccfd2734ef7d5f2c5e8a589423ebcff1de02e446c3d7d1f0077e55b7207",
+      "graph_bytes": 1166647
+    },
+    "incremental": {
+      "phase": "config_remap",
+      "seconds": 0.04059945797780529,
+      "cpu_seconds": 0.04059899999999994,
+      "peak_rss_before_bytes": 79790080,
+      "peak_rss_after_build_bytes": 79790080,
+      "error": null,
+      "stats": {
+        "files_found": 25,
+        "files_parsed": 0,
+        "files_skipped": 1,
+        "nodes": 264,
+        "edges": 1770,
+        "dropped_calls": 2198,
+        "nodes_by_kind": {
+          "file": 24,
+          "constant": 14,
+          "function": 196,
+          "external": 5,
+          "module": 24,
+          "requirement": 1
+        },
+        "files_reused": 24,
+        "files_removed": 0
+      },
+      "checks": {
+        "declaration_attached": true,
+        "governed_symbol_attached": true,
+        "old_filename_removed": true,
+        "renamed_file_present": true,
+        "alias_relinked": true,
+        "symbol_relinked": true,
+        "expected_parse_count": true,
+        "graph_changed": true
+      },
+      "serialization_seconds": 0.01967216597404331,
+      "graph_sha256": "bed8cccfd2734ef7d5f2c5e8a589423ebcff1de02e446c3d7d1f0077e55b7207",
+      "graph_bytes": 1166647
+    }
+  },
+  {
+    "repository": "radash",
+    "repeat": 2,
+    "phase": "deletion",
+    "order": [
+      "full",
+      "incremental"
+    ],
+    "byte_equal": true,
+    "correct": true,
+    "full": {
+      "phase": "deletion",
+      "seconds": 0.3840686669573188,
+      "cpu_seconds": 0.38406399999999996,
+      "peak_rss_before_bytes": 79806464,
+      "peak_rss_after_build_bytes": 79806464,
+      "error": null,
+      "stats": {
+        "files_found": 24,
+        "files_parsed": 23,
+        "files_skipped": 1,
+        "nodes": 249,
+        "edges": 1742,
+        "dropped_calls": 2189,
+        "nodes_by_kind": {
+          "file": 23,
+          "constant": 13,
+          "function": 184,
+          "external": 5,
+          "module": 23,
+          "requirement": 1
+        },
+        "files_reused": 0,
+        "files_removed": 0
+      },
+      "checks": {
+        "declaration_attached": true,
+        "governed_symbol_attached": true,
+        "old_filename_removed": true,
+        "deleted_file_removed": true,
+        "deleted_alias_is_unresolved": true,
+        "graph_changed": true
+      },
+      "serialization_seconds": 0.019195625034626573,
+      "graph_sha256": "41e5034dace6c51302142b50d6b5293eba1296d2488d4b55340805d21d038cc3",
+      "graph_bytes": 1139592
+    },
+    "incremental": {
+      "phase": "deletion",
+      "seconds": 0.03988045803271234,
+      "cpu_seconds": 0.039879999999999916,
+      "peak_rss_before_bytes": 79790080,
+      "peak_rss_after_build_bytes": 79790080,
+      "error": null,
+      "stats": {
+        "files_found": 24,
+        "files_parsed": 0,
+        "files_skipped": 1,
+        "nodes": 249,
+        "edges": 1742,
+        "dropped_calls": 2189,
+        "nodes_by_kind": {
+          "file": 23,
+          "constant": 13,
+          "function": 184,
+          "external": 5,
+          "module": 23,
+          "requirement": 1
+        },
+        "files_reused": 23,
+        "files_removed": 1
+      },
+      "checks": {
+        "declaration_attached": true,
+        "governed_symbol_attached": true,
+        "old_filename_removed": true,
+        "deleted_file_removed": true,
+        "deleted_alias_is_unresolved": true,
+        "expected_parse_count": true,
+        "removed_count": true,
+        "graph_changed": true
+      },
+      "serialization_seconds": 0.019108665990643203,
+      "graph_sha256": "41e5034dace6c51302142b50d6b5293eba1296d2488d4b55340805d21d038cc3",
+      "graph_bytes": 1139592
+    }
+  },
+  {
+    "repository": "radash",
+    "repeat": 2,
+    "phase": "requirement_edit",
+    "order": [
+      "full",
+      "incremental"
+    ],
+    "byte_equal": true,
+    "correct": true,
+    "full": {
+      "phase": "requirement_edit",
+      "seconds": 0.3809525000397116,
+      "cpu_seconds": 0.3809520000000002,
+      "peak_rss_before_bytes": 79806464,
+      "peak_rss_after_build_bytes": 79806464,
+      "error": null,
+      "stats": {
+        "files_found": 24,
+        "files_parsed": 23,
+        "files_skipped": 1,
+        "nodes": 249,
+        "edges": 1742,
+        "dropped_calls": 2189,
+        "nodes_by_kind": {
+          "file": 23,
+          "constant": 13,
+          "function": 184,
+          "external": 5,
+          "module": 23,
+          "requirement": 1
+        },
+        "files_reused": 0,
+        "files_removed": 0
+      },
+      "checks": {
+        "declaration_attached": true,
+        "governed_symbol_attached": true,
+        "old_filename_removed": true,
+        "deleted_file_removed": true,
+        "deleted_alias_is_unresolved": true,
+        "declaration_hash_refreshed": true,
+        "graph_changed": true
+      },
+      "serialization_seconds": 0.01921437500277534,
+      "graph_sha256": "e8b1b3ebbc21c4a43b3d96406686f6be0e07fb266caafef443b373e61aab1b20",
+      "graph_bytes": 1139795
+    },
+    "incremental": {
+      "phase": "requirement_edit",
+      "seconds": 0.03991912497440353,
+      "cpu_seconds": 0.03991900000000004,
+      "peak_rss_before_bytes": 79790080,
+      "peak_rss_after_build_bytes": 79790080,
+      "error": null,
+      "stats": {
+        "files_found": 24,
+        "files_parsed": 0,
+        "files_skipped": 1,
+        "nodes": 249,
+        "edges": 1742,
+        "dropped_calls": 2189,
+        "nodes_by_kind": {
+          "file": 23,
+          "constant": 13,
+          "function": 184,
+          "external": 5,
+          "module": 23,
+          "requirement": 1
+        },
+        "files_reused": 23,
+        "files_removed": 0
+      },
+      "checks": {
+        "declaration_attached": true,
+        "governed_symbol_attached": true,
+        "old_filename_removed": true,
+        "deleted_file_removed": true,
+        "deleted_alias_is_unresolved": true,
+        "declaration_hash_refreshed": true,
+        "expected_parse_count": true,
+        "graph_changed": true
+      },
+      "serialization_seconds": 0.01911549997748807,
+      "graph_sha256": "e8b1b3ebbc21c4a43b3d96406686f6be0e07fb266caafef443b373e61aab1b20",
+      "graph_bytes": 1139795
+    }
+  },
+  {
+    "repository": "radash",
+    "repeat": 2,
+    "phase": "invalid_manifest",
+    "order": [
+      "full",
+      "incremental"
+    ],
+    "byte_equal": null,
+    "correct": true,
+    "full": {
+      "phase": "invalid_manifest",
+      "seconds": 0.3709307910175994,
+      "cpu_seconds": 0.3709319999999998,
+      "peak_rss_before_bytes": 79806464,
+      "peak_rss_after_build_bytes": 79806464,
+      "error": {
+        "type": "ValidationError",
+        "detail": "1 validation error for Manifest\n  Invalid JSON: expected value at line 1 column 1 [type=json_invalid, input_value=b'invalid JSON', input_type=bytes]\n    For further information visit https://errors.pydantic.dev/2.14/v/json_invalid"
+      },
+      "stats": null,
+      "checks": {
+        "expected_failure": true
+      }
+    },
+    "incremental": {
+      "phase": "invalid_manifest",
+      "seconds": 0.03007683396572247,
+      "cpu_seconds": 0.03007599999999999,
+      "peak_rss_before_bytes": 79790080,
+      "peak_rss_after_build_bytes": 79790080,
+      "error": {
+        "type": "ValidationError",
+        "detail": "1 validation error for Manifest\n  Invalid JSON: expected value at line 1 column 1 [type=json_invalid, input_value=b'invalid JSON', input_type=bytes]\n    For further information visit https://errors.pydantic.dev/2.14/v/json_invalid"
+      },
+      "stats": null,
+      "checks": {
+        "expected_failure": true
+      }
+    }
+  },
+  {
+    "repository": "radash",
+    "repeat": 2,
+    "phase": "recovery",
+    "order": [
+      "full",
+      "incremental"
+    ],
+    "byte_equal": true,
+    "correct": true,
+    "full": {
+      "phase": "recovery",
+      "seconds": 0.38117629097541794,
+      "cpu_seconds": 0.3811770000000001,
+      "peak_rss_before_bytes": 79806464,
+      "peak_rss_after_build_bytes": 79806464,
+      "error": null,
+      "stats": {
+        "files_found": 24,
+        "files_parsed": 23,
+        "files_skipped": 1,
+        "nodes": 249,
+        "edges": 1742,
+        "dropped_calls": 2189,
+        "nodes_by_kind": {
+          "file": 23,
+          "constant": 13,
+          "function": 184,
+          "external": 5,
+          "module": 23,
+          "requirement": 1
+        },
+        "files_reused": 0,
+        "files_removed": 0
+      },
+      "checks": {
+        "declaration_attached": true,
+        "governed_symbol_attached": true,
+        "old_filename_removed": true,
+        "deleted_file_removed": true,
+        "deleted_alias_is_unresolved": true,
+        "graph_changed": true
+      },
+      "serialization_seconds": 0.01922641700366512,
+      "graph_sha256": "1b137c35171651c4c8b8599503abb759b98a58d2dcac98d65bd8d592c40c3421",
+      "graph_bytes": 1139795
+    },
+    "incremental": {
+      "phase": "recovery",
+      "seconds": 0.042279332992620766,
+      "cpu_seconds": 0.04218300000000008,
+      "peak_rss_before_bytes": 79790080,
+      "peak_rss_after_build_bytes": 79790080,
+      "error": null,
+      "stats": {
+        "files_found": 24,
+        "files_parsed": 1,
+        "files_skipped": 1,
+        "nodes": 249,
+        "edges": 1742,
+        "dropped_calls": 2189,
+        "nodes_by_kind": {
+          "file": 23,
+          "constant": 13,
+          "function": 184,
+          "external": 5,
+          "module": 23,
+          "requirement": 1
+        },
+        "files_reused": 22,
+        "files_removed": 0
+      },
+      "checks": {
+        "declaration_attached": true,
+        "governed_symbol_attached": true,
+        "old_filename_removed": true,
+        "deleted_file_removed": true,
+        "deleted_alias_is_unresolved": true,
+        "expected_parse_count": true,
+        "graph_changed": true
+      },
+      "serialization_seconds": 0.01917887502349913,
+      "graph_sha256": "1b137c35171651c4c8b8599503abb759b98a58d2dcac98d65bd8d592c40c3421",
+      "graph_bytes": 1139795
+    }
+  },
+  {
+    "repository": "radash",
+    "repeat": 0,
+    "phase": "cold",
+    "order": [
+      "full",
+      "incremental"
+    ],
+    "byte_equal": true,
+    "correct": true,
+    "full": {
+      "phase": "cold",
+      "seconds": 0.3852331670350395,
+      "cpu_seconds": 0.38521299999999997,
+      "peak_rss_before_bytes": 55476224,
+      "peak_rss_after_build_bytes": 71729152,
+      "error": null,
+      "stats": {
+        "files_found": 24,
+        "files_parsed": 23,
+        "files_skipped": 1,
+        "nodes": 249,
+        "edges": 1746,
+        "dropped_calls": 2185,
+        "nodes_by_kind": {
+          "file": 23,
+          "constant": 13,
+          "function": 184,
+          "external": 5,
+          "module": 23,
+          "requirement": 1
+        },
+        "files_reused": 0,
+        "files_removed": 0
+      },
+      "checks": {
+        "declaration_attached": true,
+        "governed_symbol_attached": true
+      },
+      "serialization_seconds": 0.02008979197125882,
+      "graph_sha256": "07c864b52c689085bfce0bd73ca7f04ac6f6e28b659761d10ba4fe18f96083c7",
+      "graph_bytes": 1140684
+    },
+    "incremental": {
+      "phase": "cold",
+      "seconds": 0.38996025000233203,
+      "cpu_seconds": 0.38996099999999995,
+      "peak_rss_before_bytes": 55459840,
+      "peak_rss_after_build_bytes": 72073216,
+      "error": null,
+      "stats": {
+        "files_found": 24,
+        "files_parsed": 23,
+        "files_skipped": 1,
+        "nodes": 249,
+        "edges": 1746,
+        "dropped_calls": 2185,
+        "nodes_by_kind": {
+          "file": 23,
+          "constant": 13,
+          "function": 184,
+          "external": 5,
+          "module": 23,
+          "requirement": 1
+        },
+        "files_reused": 0,
+        "files_removed": 0
+      },
+      "checks": {
+        "declaration_attached": true,
+        "governed_symbol_attached": true
+      },
+      "serialization_seconds": 0.019543709000572562,
+      "graph_sha256": "07c864b52c689085bfce0bd73ca7f04ac6f6e28b659761d10ba4fe18f96083c7",
+      "graph_bytes": 1140684
+    }
+  },
+  {
+    "repository": "radash",
+    "repeat": 0,
+    "phase": "no_change",
+    "order": [
+      "full",
+      "incremental"
+    ],
+    "byte_equal": true,
+    "correct": true,
+    "full": {
+      "phase": "no_change",
+      "seconds": 0.38188129098853096,
+      "cpu_seconds": 0.38187399999999994,
+      "peak_rss_before_bytes": 79167488,
+      "peak_rss_after_build_bytes": 79167488,
+      "error": null,
+      "stats": {
+        "files_found": 24,
+        "files_parsed": 23,
+        "files_skipped": 1,
+        "nodes": 249,
+        "edges": 1746,
+        "dropped_calls": 2185,
+        "nodes_by_kind": {
+          "file": 23,
+          "constant": 13,
+          "function": 184,
+          "external": 5,
+          "module": 23,
+          "requirement": 1
+        },
+        "files_reused": 0,
+        "files_removed": 0
+      },
+      "checks": {
+        "declaration_attached": true,
+        "governed_symbol_attached": true,
+        "unchanged_graph": true
+      },
+      "serialization_seconds": 0.01944008405553177,
+      "graph_sha256": "07c864b52c689085bfce0bd73ca7f04ac6f6e28b659761d10ba4fe18f96083c7",
+      "graph_bytes": 1140684
+    },
+    "incremental": {
+      "phase": "no_change",
+      "seconds": 0.040721583005506545,
+      "cpu_seconds": 0.040721999999999925,
+      "peak_rss_before_bytes": 79347712,
+      "peak_rss_after_build_bytes": 79347712,
+      "error": null,
+      "stats": {
+        "files_found": 24,
+        "files_parsed": 0,
+        "files_skipped": 1,
+        "nodes": 249,
+        "edges": 1746,
+        "dropped_calls": 2185,
+        "nodes_by_kind": {
+          "file": 23,
+          "constant": 13,
+          "function": 184,
+          "external": 5,
+          "module": 23,
+          "requirement": 1
+        },
+        "files_reused": 23,
+        "files_removed": 0
+      },
+      "checks": {
+        "declaration_attached": true,
+        "governed_symbol_attached": true,
+        "expected_parse_count": true,
+        "unchanged_graph": true
+      },
+      "serialization_seconds": 0.019555750011932105,
+      "graph_sha256": "07c864b52c689085bfce0bd73ca7f04ac6f6e28b659761d10ba4fe18f96083c7",
+      "graph_bytes": 1140684
+    }
+  },
+  {
+    "repository": "radash",
+    "repeat": 0,
+    "phase": "body_edit",
+    "order": [
+      "full",
+      "incremental"
+    ],
+    "byte_equal": true,
+    "correct": true,
+    "full": {
+      "phase": "body_edit",
+      "seconds": 0.3827326669706963,
+      "cpu_seconds": 0.3827290000000001,
+      "peak_rss_before_bytes": 79347712,
+      "peak_rss_after_build_bytes": 79347712,
+      "error": null,
+      "stats": {
+        "files_found": 24,
+        "files_parsed": 23,
+        "files_skipped": 1,
+        "nodes": 249,
+        "edges": 1746,
+        "dropped_calls": 2185,
+        "nodes_by_kind": {
+          "file": 23,
+          "constant": 13,
+          "function": 184,
+          "external": 5,
+          "module": 23,
+          "requirement": 1
+        },
+        "files_reused": 0,
+        "files_removed": 0
+      },
+      "checks": {
+        "declaration_attached": true,
+        "governed_symbol_attached": true,
+        "graph_changed": true
+      },
+      "serialization_seconds": 0.019170250045135617,
+      "graph_sha256": "6c1ba768b4557f8af13e4a45096917320d724f40f74c30dd26cbc212d175211e",
+      "graph_bytes": 1140684
+    },
+    "incremental": {
+      "phase": "body_edit",
+      "seconds": 0.042400874954182655,
+      "cpu_seconds": 0.04239999999999999,
+      "peak_rss_before_bytes": 79527936,
+      "peak_rss_after_build_bytes": 79527936,
+      "error": null,
+      "stats": {
+        "files_found": 24,
+        "files_parsed": 1,
+        "files_skipped": 1,
+        "nodes": 249,
+        "edges": 1746,
+        "dropped_calls": 2185,
+        "nodes_by_kind": {
+          "file": 23,
+          "constant": 13,
+          "function": 184,
+          "external": 5,
+          "module": 23,
+          "requirement": 1
+        },
+        "files_reused": 22,
+        "files_removed": 0
+      },
+      "checks": {
+        "declaration_attached": true,
+        "governed_symbol_attached": true,
+        "expected_parse_count": true,
+        "graph_changed": true
+      },
+      "serialization_seconds": 0.019408499996643513,
+      "graph_sha256": "6c1ba768b4557f8af13e4a45096917320d724f40f74c30dd26cbc212d175211e",
+      "graph_bytes": 1140684
+    }
+  },
+  {
+    "repository": "radash",
+    "repeat": 0,
+    "phase": "addition",
+    "order": [
+      "full",
+      "incremental"
+    ],
+    "byte_equal": true,
+    "correct": true,
+    "full": {
+      "phase": "addition",
+      "seconds": 0.38872866600286216,
+      "cpu_seconds": 0.3887289999999999,
+      "peak_rss_before_bytes": 79380480,
+      "peak_rss_after_build_bytes": 79380480,
+      "error": null,
+      "stats": {
+        "files_found": 25,
+        "files_parsed": 24,
+        "files_skipped": 1,
+        "nodes": 264,
+        "edges": 1770,
+        "dropped_calls": 2198,
+        "nodes_by_kind": {
+          "file": 24,
+          "constant": 14,
+          "function": 196,
+          "external": 5,
+          "module": 24,
+          "requirement": 1
+        },
+        "files_reused": 0,
+        "files_removed": 0
+      },
+      "checks": {
+        "declaration_attached": true,
+        "governed_symbol_attached": true,
+        "added_file_present": true,
+        "graph_changed": true
+      },
+      "serialization_seconds": 0.019817041989881545,
+      "graph_sha256": "1e9d905244527e0aa48dce208f96fc91f73003a9c95cd0b95832ca249f2f64d1",
+      "graph_bytes": 1165639
+    },
+    "incremental": {
+      "phase": "addition",
+      "seconds": 0.04555395897477865,
+      "cpu_seconds": 0.045538999999999996,
+      "peak_rss_before_bytes": 79577088,
+      "peak_rss_after_build_bytes": 79577088,
+      "error": null,
+      "stats": {
+        "files_found": 25,
+        "files_parsed": 1,
+        "files_skipped": 1,
+        "nodes": 264,
+        "edges": 1770,
+        "dropped_calls": 2198,
+        "nodes_by_kind": {
+          "file": 24,
+          "constant": 14,
+          "function": 196,
+          "external": 5,
+          "module": 24,
+          "requirement": 1
+        },
+        "files_reused": 23,
+        "files_removed": 0
+      },
+      "checks": {
+        "declaration_attached": true,
+        "governed_symbol_attached": true,
+        "added_file_present": true,
+        "expected_parse_count": true,
+        "graph_changed": true
+      },
+      "serialization_seconds": 0.01952883304329589,
+      "graph_sha256": "1e9d905244527e0aa48dce208f96fc91f73003a9c95cd0b95832ca249f2f64d1",
+      "graph_bytes": 1165639
+    }
+  },
+  {
+    "repository": "radash",
+    "repeat": 0,
+    "phase": "rename",
+    "order": [
+      "full",
+      "incremental"
+    ],
+    "byte_equal": true,
+    "correct": true,
+    "full": {
+      "phase": "rename",
+      "seconds": 0.39014033298008144,
+      "cpu_seconds": 0.39014100000000007,
+      "peak_rss_before_bytes": 79724544,
+      "peak_rss_after_build_bytes": 79724544,
+      "error": null,
+      "stats": {
+        "files_found": 25,
+        "files_parsed": 24,
+        "files_skipped": 1,
+        "nodes": 264,
+        "edges": 1770,
+        "dropped_calls": 2198,
+        "nodes_by_kind": {
+          "file": 24,
+          "constant": 14,
+          "function": 196,
+          "external": 5,
+          "module": 24,
+          "requirement": 1
+        },
+        "files_reused": 0,
+        "files_removed": 0
+      },
+      "checks": {
+        "declaration_attached": true,
+        "governed_symbol_attached": true,
+        "old_filename_removed": true,
+        "renamed_file_present": true,
+        "graph_changed": true
+      },
+      "serialization_seconds": 0.019709707994479686,
+      "graph_sha256": "a3aac0522d41c8691aa8529c9790ab4c40c8b3b4f19706678a1f856006932553",
+      "graph_bytes": 1166351
+    },
+    "incremental": {
+      "phase": "rename",
+      "seconds": 0.04559558304026723,
+      "cpu_seconds": 0.04559599999999997,
+      "peak_rss_before_bytes": 79937536,
+      "peak_rss_after_build_bytes": 79937536,
+      "error": null,
+      "stats": {
+        "files_found": 25,
+        "files_parsed": 1,
+        "files_skipped": 1,
+        "nodes": 264,
+        "edges": 1770,
+        "dropped_calls": 2198,
+        "nodes_by_kind": {
+          "file": 24,
+          "constant": 14,
+          "function": 196,
+          "external": 5,
+          "module": 24,
+          "requirement": 1
+        },
+        "files_reused": 23,
+        "files_removed": 1
+      },
+      "checks": {
+        "declaration_attached": true,
+        "governed_symbol_attached": true,
+        "old_filename_removed": true,
+        "renamed_file_present": true,
+        "expected_parse_count": true,
+        "removed_count": true,
+        "graph_changed": true
+      },
+      "serialization_seconds": 0.019938457990065217,
+      "graph_sha256": "a3aac0522d41c8691aa8529c9790ab4c40c8b3b4f19706678a1f856006932553",
+      "graph_bytes": 1166351
+    }
+  },
+  {
+    "repository": "radash",
+    "repeat": 0,
+    "phase": "alias_setup",
+    "order": [
+      "full",
+      "incremental"
+    ],
+    "byte_equal": true,
+    "correct": true,
+    "full": {
+      "phase": "alias_setup",
+      "seconds": 0.39012662501772866,
+      "cpu_seconds": 0.3900969999999999,
+      "peak_rss_before_bytes": 79773696,
+      "peak_rss_after_build_bytes": 79773696,
+      "error": null,
+      "stats": {
+        "files_found": 25,
+        "files_parsed": 24,
+        "files_skipped": 1,
+        "nodes": 264,
+        "edges": 1770,
+        "dropped_calls": 2198,
+        "nodes_by_kind": {
+          "file": 24,
+          "constant": 14,
+          "function": 196,
+          "external": 5,
+          "module": 24,
+          "requirement": 1
+        },
+        "files_reused": 0,
+        "files_removed": 0
+      },
+      "checks": {
+        "declaration_attached": true,
+        "governed_symbol_attached": true,
+        "old_filename_removed": true,
+        "renamed_file_present": true,
+        "alias_relinked": true,
+        "symbol_relinked": true,
+        "graph_changed": true
+      },
+      "serialization_seconds": 0.01981262501794845,
+      "graph_sha256": "a055aeec716c5584eb5736b736269747b35484c9bf93928f7d8fad578816d51a",
+      "graph_bytes": 1166520
+    },
+    "incremental": {
+      "phase": "alias_setup",
+      "seconds": 0.05280845798552036,
+      "cpu_seconds": 0.052807999999999966,
+      "peak_rss_before_bytes": 80052224,
+      "peak_rss_after_build_bytes": 80052224,
+      "error": null,
+      "stats": {
+        "files_found": 25,
+        "files_parsed": 1,
+        "files_skipped": 1,
+        "nodes": 264,
+        "edges": 1770,
+        "dropped_calls": 2198,
+        "nodes_by_kind": {
+          "file": 24,
+          "constant": 14,
+          "function": 196,
+          "external": 5,
+          "module": 24,
+          "requirement": 1
+        },
+        "files_reused": 23,
+        "files_removed": 0
+      },
+      "checks": {
+        "declaration_attached": true,
+        "governed_symbol_attached": true,
+        "old_filename_removed": true,
+        "renamed_file_present": true,
+        "alias_relinked": true,
+        "symbol_relinked": true,
+        "expected_parse_count": true,
+        "graph_changed": true
+      },
+      "serialization_seconds": 0.019713666988536716,
+      "graph_sha256": "a055aeec716c5584eb5736b736269747b35484c9bf93928f7d8fad578816d51a",
+      "graph_bytes": 1166520
+    }
+  },
+  {
+    "repository": "radash",
+    "repeat": 0,
+    "phase": "config_remap",
+    "order": [
+      "full",
+      "incremental"
+    ],
+    "byte_equal": true,
+    "correct": true,
+    "full": {
+      "phase": "config_remap",
+      "seconds": 0.389259250019677,
+      "cpu_seconds": 0.3892599999999997,
+      "peak_rss_before_bytes": 79773696,
+      "peak_rss_after_build_bytes": 79773696,
+      "error": null,
+      "stats": {
+        "files_found": 25,
+        "files_parsed": 24,
+        "files_skipped": 1,
+        "nodes": 264,
+        "edges": 1770,
+        "dropped_calls": 2198,
+        "nodes_by_kind": {
+          "file": 24,
+          "constant": 14,
+          "function": 196,
+          "external": 5,
+          "module": 24,
+          "requirement": 1
+        },
+        "files_reused": 0,
+        "files_removed": 0
+      },
+      "checks": {
+        "declaration_attached": true,
+        "governed_symbol_attached": true,
+        "old_filename_removed": true,
+        "renamed_file_present": true,
+        "alias_relinked": true,
+        "symbol_relinked": true,
+        "graph_changed": true
+      },
+      "serialization_seconds": 0.019825917028356344,
+      "graph_sha256": "624aa54e0d9ac2ee6dffb4ea63d8a41d0ff26b10db76fdff3a927e684359a463",
+      "graph_bytes": 1166647
+    },
+    "incremental": {
+      "phase": "config_remap",
+      "seconds": 0.04100020800251514,
+      "cpu_seconds": 0.041001000000000065,
+      "peak_rss_before_bytes": 80052224,
+      "peak_rss_after_build_bytes": 80052224,
+      "error": null,
+      "stats": {
+        "files_found": 25,
+        "files_parsed": 0,
+        "files_skipped": 1,
+        "nodes": 264,
+        "edges": 1770,
+        "dropped_calls": 2198,
+        "nodes_by_kind": {
+          "file": 24,
+          "constant": 14,
+          "function": 196,
+          "external": 5,
+          "module": 24,
+          "requirement": 1
+        },
+        "files_reused": 24,
+        "files_removed": 0
+      },
+      "checks": {
+        "declaration_attached": true,
+        "governed_symbol_attached": true,
+        "old_filename_removed": true,
+        "renamed_file_present": true,
+        "alias_relinked": true,
+        "symbol_relinked": true,
+        "expected_parse_count": true,
+        "graph_changed": true
+      },
+      "serialization_seconds": 0.01970745896687731,
+      "graph_sha256": "624aa54e0d9ac2ee6dffb4ea63d8a41d0ff26b10db76fdff3a927e684359a463",
+      "graph_bytes": 1166647
+    }
+  },
+  {
+    "repository": "radash",
+    "repeat": 0,
+    "phase": "deletion",
+    "order": [
+      "full",
+      "incremental"
+    ],
+    "byte_equal": true,
+    "correct": true,
+    "full": {
+      "phase": "deletion",
+      "seconds": 0.3843764169723727,
+      "cpu_seconds": 0.38437699999999975,
+      "peak_rss_before_bytes": 79773696,
+      "peak_rss_after_build_bytes": 79773696,
+      "error": null,
+      "stats": {
+        "files_found": 24,
+        "files_parsed": 23,
+        "files_skipped": 1,
+        "nodes": 249,
+        "edges": 1742,
+        "dropped_calls": 2189,
+        "nodes_by_kind": {
+          "file": 23,
+          "constant": 13,
+          "function": 184,
+          "external": 5,
+          "module": 23,
+          "requirement": 1
+        },
+        "files_reused": 0,
+        "files_removed": 0
+      },
+      "checks": {
+        "declaration_attached": true,
+        "governed_symbol_attached": true,
+        "old_filename_removed": true,
+        "deleted_file_removed": true,
+        "deleted_alias_is_unresolved": true,
+        "graph_changed": true
+      },
+      "serialization_seconds": 0.01932383398525417,
+      "graph_sha256": "eccb8ae9222e20b86eb9a050ee785a50caba89e473339782f0978ca1286448ef",
+      "graph_bytes": 1139592
+    },
+    "incremental": {
+      "phase": "deletion",
+      "seconds": 0.04037933301879093,
+      "cpu_seconds": 0.04038000000000008,
+      "peak_rss_before_bytes": 80052224,
+      "peak_rss_after_build_bytes": 80052224,
+      "error": null,
+      "stats": {
+        "files_found": 24,
+        "files_parsed": 0,
+        "files_skipped": 1,
+        "nodes": 249,
+        "edges": 1742,
+        "dropped_calls": 2189,
+        "nodes_by_kind": {
+          "file": 23,
+          "constant": 13,
+          "function": 184,
+          "external": 5,
+          "module": 23,
+          "requirement": 1
+        },
+        "files_reused": 23,
+        "files_removed": 1
+      },
+      "checks": {
+        "declaration_attached": true,
+        "governed_symbol_attached": true,
+        "old_filename_removed": true,
+        "deleted_file_removed": true,
+        "deleted_alias_is_unresolved": true,
+        "expected_parse_count": true,
+        "removed_count": true,
+        "graph_changed": true
+      },
+      "serialization_seconds": 0.019253166974522173,
+      "graph_sha256": "eccb8ae9222e20b86eb9a050ee785a50caba89e473339782f0978ca1286448ef",
+      "graph_bytes": 1139592
+    }
+  },
+  {
+    "repository": "radash",
+    "repeat": 0,
+    "phase": "requirement_edit",
+    "order": [
+      "full",
+      "incremental"
+    ],
+    "byte_equal": true,
+    "correct": true,
+    "full": {
+      "phase": "requirement_edit",
+      "seconds": 0.38531504198908806,
+      "cpu_seconds": 0.3853150000000003,
+      "peak_rss_before_bytes": 79773696,
+      "peak_rss_after_build_bytes": 79773696,
+      "error": null,
+      "stats": {
+        "files_found": 24,
+        "files_parsed": 23,
+        "files_skipped": 1,
+        "nodes": 249,
+        "edges": 1742,
+        "dropped_calls": 2189,
+        "nodes_by_kind": {
+          "file": 23,
+          "constant": 13,
+          "function": 184,
+          "external": 5,
+          "module": 23,
+          "requirement": 1
+        },
+        "files_reused": 0,
+        "files_removed": 0
+      },
+      "checks": {
+        "declaration_attached": true,
+        "governed_symbol_attached": true,
+        "old_filename_removed": true,
+        "deleted_file_removed": true,
+        "deleted_alias_is_unresolved": true,
+        "declaration_hash_refreshed": true,
+        "graph_changed": true
+      },
+      "serialization_seconds": 0.01961666700663045,
+      "graph_sha256": "f4097be27ee1ebeba682f74e54f52d5f1d61dfce6e14b645fc62c4aebbdae207",
+      "graph_bytes": 1139795
+    },
+    "incremental": {
+      "phase": "requirement_edit",
+      "seconds": 0.040172083012294024,
+      "cpu_seconds": 0.040172000000000097,
+      "peak_rss_before_bytes": 80052224,
+      "peak_rss_after_build_bytes": 80052224,
+      "error": null,
+      "stats": {
+        "files_found": 24,
+        "files_parsed": 0,
+        "files_skipped": 1,
+        "nodes": 249,
+        "edges": 1742,
+        "dropped_calls": 2189,
+        "nodes_by_kind": {
+          "file": 23,
+          "constant": 13,
+          "function": 184,
+          "external": 5,
+          "module": 23,
+          "requirement": 1
+        },
+        "files_reused": 23,
+        "files_removed": 0
+      },
+      "checks": {
+        "declaration_attached": true,
+        "governed_symbol_attached": true,
+        "old_filename_removed": true,
+        "deleted_file_removed": true,
+        "deleted_alias_is_unresolved": true,
+        "declaration_hash_refreshed": true,
+        "expected_parse_count": true,
+        "graph_changed": true
+      },
+      "serialization_seconds": 0.019263958965893835,
+      "graph_sha256": "f4097be27ee1ebeba682f74e54f52d5f1d61dfce6e14b645fc62c4aebbdae207",
+      "graph_bytes": 1139795
+    }
+  },
+  {
+    "repository": "radash",
+    "repeat": 0,
+    "phase": "invalid_manifest",
+    "order": [
+      "full",
+      "incremental"
+    ],
+    "byte_equal": null,
+    "correct": true,
+    "full": {
+      "phase": "invalid_manifest",
+      "seconds": 0.37411133298883215,
+      "cpu_seconds": 0.3741120000000002,
+      "peak_rss_before_bytes": 79773696,
+      "peak_rss_after_build_bytes": 79773696,
+      "error": {
+        "type": "ValidationError",
+        "detail": "1 validation error for Manifest\n  Invalid JSON: expected value at line 1 column 1 [type=json_invalid, input_value=b'invalid JSON', input_type=bytes]\n    For further information visit https://errors.pydantic.dev/2.14/v/json_invalid"
+      },
+      "stats": null,
+      "checks": {
+        "expected_failure": true
+      }
+    },
+    "incremental": {
+      "phase": "invalid_manifest",
+      "seconds": 0.031099791987799108,
+      "cpu_seconds": 0.03109099999999998,
+      "peak_rss_before_bytes": 80052224,
+      "peak_rss_after_build_bytes": 80052224,
+      "error": {
+        "type": "ValidationError",
+        "detail": "1 validation error for Manifest\n  Invalid JSON: expected value at line 1 column 1 [type=json_invalid, input_value=b'invalid JSON', input_type=bytes]\n    For further information visit https://errors.pydantic.dev/2.14/v/json_invalid"
+      },
+      "stats": null,
+      "checks": {
+        "expected_failure": true
+      }
+    }
+  },
+  {
+    "repository": "radash",
+    "repeat": 0,
+    "phase": "recovery",
+    "order": [
+      "full",
+      "incremental"
+    ],
+    "byte_equal": true,
+    "correct": true,
+    "full": {
+      "phase": "recovery",
+      "seconds": 0.384007666958496,
+      "cpu_seconds": 0.3840079999999997,
+      "peak_rss_before_bytes": 79773696,
+      "peak_rss_after_build_bytes": 79773696,
+      "error": null,
+      "stats": {
+        "files_found": 24,
+        "files_parsed": 23,
+        "files_skipped": 1,
+        "nodes": 249,
+        "edges": 1742,
+        "dropped_calls": 2189,
+        "nodes_by_kind": {
+          "file": 23,
+          "constant": 13,
+          "function": 184,
+          "external": 5,
+          "module": 23,
+          "requirement": 1
+        },
+        "files_reused": 0,
+        "files_removed": 0
+      },
+      "checks": {
+        "declaration_attached": true,
+        "governed_symbol_attached": true,
+        "old_filename_removed": true,
+        "deleted_file_removed": true,
+        "deleted_alias_is_unresolved": true,
+        "graph_changed": true
+      },
+      "serialization_seconds": 0.019350541988387704,
+      "graph_sha256": "abdf28eb3b0e6382cf66ad12aefbfdf44cf38e115580bad92a86b225bcfc9d56",
+      "graph_bytes": 1139795
+    },
+    "incremental": {
+      "phase": "recovery",
+      "seconds": 0.041979041998274624,
+      "cpu_seconds": 0.04197799999999985,
+      "peak_rss_before_bytes": 80052224,
+      "peak_rss_after_build_bytes": 80052224,
+      "error": null,
+      "stats": {
+        "files_found": 24,
+        "files_parsed": 1,
+        "files_skipped": 1,
+        "nodes": 249,
+        "edges": 1742,
+        "dropped_calls": 2189,
+        "nodes_by_kind": {
+          "file": 23,
+          "constant": 13,
+          "function": 184,
+          "external": 5,
+          "module": 23,
+          "requirement": 1
+        },
+        "files_reused": 22,
+        "files_removed": 0
+      },
+      "checks": {
+        "declaration_attached": true,
+        "governed_symbol_attached": true,
+        "old_filename_removed": true,
+        "deleted_file_removed": true,
+        "deleted_alias_is_unresolved": true,
+        "expected_parse_count": true,
+        "graph_changed": true
+      },
+      "serialization_seconds": 0.01929200004087761,
+      "graph_sha256": "abdf28eb3b0e6382cf66ad12aefbfdf44cf38e115580bad92a86b225bcfc9d56",
+      "graph_bytes": 1139795
+    }
+  },
+  {
+    "repository": "ufo",
+    "repeat": 2,
+    "phase": "cold",
+    "order": [
+      "incremental",
+      "full"
+    ],
+    "byte_equal": true,
+    "correct": true,
+    "full": {
+      "phase": "cold",
+      "seconds": 0.10022766597103328,
+      "cpu_seconds": 0.10022799999999998,
+      "peak_rss_before_bytes": 55410688,
+      "peak_rss_after_build_bytes": 61734912,
+      "error": null,
+      "stats": {
+        "files_found": 22,
+        "files_parsed": 22,
+        "files_skipped": 0,
+        "nodes": 133,
+        "edges": 595,
+        "dropped_calls": 294,
+        "nodes_by_kind": {
+          "file": 22,
+          "external": 2,
+          "module": 22,
+          "constant": 33,
+          "function": 53,
+          "requirement": 1
+        },
+        "files_reused": 0,
+        "files_removed": 0
+      },
+      "checks": {
+        "declaration_attached": true,
+        "governed_symbol_attached": true
+      },
+      "serialization_seconds": 0.008589165983721614,
+      "graph_sha256": "8e2ef062797cad4e2051fe119fba2b5f4d0bab6ae094e140e34db0e9efbf2f04",
+      "graph_bytes": 532794
+    },
+    "incremental": {
+      "phase": "cold",
+      "seconds": 0.10122437501559034,
+      "cpu_seconds": 0.10122400000000001,
+      "peak_rss_before_bytes": 55525376,
+      "peak_rss_after_build_bytes": 62013440,
+      "error": null,
+      "stats": {
+        "files_found": 22,
+        "files_parsed": 22,
+        "files_skipped": 0,
+        "nodes": 133,
+        "edges": 595,
+        "dropped_calls": 294,
+        "nodes_by_kind": {
+          "file": 22,
+          "external": 2,
+          "module": 22,
+          "constant": 33,
+          "function": 53,
+          "requirement": 1
+        },
+        "files_reused": 0,
+        "files_removed": 0
+      },
+      "checks": {
+        "declaration_attached": true,
+        "governed_symbol_attached": true
+      },
+      "serialization_seconds": 0.008564958989154547,
+      "graph_sha256": "8e2ef062797cad4e2051fe119fba2b5f4d0bab6ae094e140e34db0e9efbf2f04",
+      "graph_bytes": 532794
+    }
+  },
+  {
+    "repository": "ufo",
+    "repeat": 2,
+    "phase": "no_change",
+    "order": [
+      "incremental",
+      "full"
+    ],
+    "byte_equal": true,
+    "correct": true,
+    "full": {
+      "phase": "no_change",
+      "seconds": 0.10031758394325152,
+      "cpu_seconds": 0.10031500000000004,
+      "peak_rss_before_bytes": 65241088,
+      "peak_rss_after_build_bytes": 65241088,
+      "error": null,
+      "stats": {
+        "files_found": 22,
+        "files_parsed": 22,
+        "files_skipped": 0,
+        "nodes": 133,
+        "edges": 595,
+        "dropped_calls": 294,
+        "nodes_by_kind": {
+          "file": 22,
+          "external": 2,
+          "module": 22,
+          "constant": 33,
+          "function": 53,
+          "requirement": 1
+        },
+        "files_reused": 0,
+        "files_removed": 0
+      },
+      "checks": {
+        "declaration_attached": true,
+        "governed_symbol_attached": true,
+        "unchanged_graph": true
+      },
+      "serialization_seconds": 0.008553833002224565,
+      "graph_sha256": "8e2ef062797cad4e2051fe119fba2b5f4d0bab6ae094e140e34db0e9efbf2f04",
+      "graph_bytes": 532794
+    },
+    "incremental": {
+      "phase": "no_change",
+      "seconds": 0.017306209017988294,
+      "cpu_seconds": 0.017308999999999963,
+      "peak_rss_before_bytes": 65355776,
+      "peak_rss_after_build_bytes": 65355776,
+      "error": null,
+      "stats": {
+        "files_found": 22,
+        "files_parsed": 0,
+        "files_skipped": 0,
+        "nodes": 133,
+        "edges": 595,
+        "dropped_calls": 294,
+        "nodes_by_kind": {
+          "file": 22,
+          "external": 2,
+          "module": 22,
+          "constant": 33,
+          "function": 53,
+          "requirement": 1
+        },
+        "files_reused": 22,
+        "files_removed": 0
+      },
+      "checks": {
+        "declaration_attached": true,
+        "governed_symbol_attached": true,
+        "expected_parse_count": true,
+        "unchanged_graph": true
+      },
+      "serialization_seconds": 0.008599499997217208,
+      "graph_sha256": "8e2ef062797cad4e2051fe119fba2b5f4d0bab6ae094e140e34db0e9efbf2f04",
+      "graph_bytes": 532794
+    }
+  },
+  {
+    "repository": "ufo",
+    "repeat": 2,
+    "phase": "body_edit",
+    "order": [
+      "incremental",
+      "full"
+    ],
+    "byte_equal": true,
+    "correct": true,
+    "full": {
+      "phase": "body_edit",
+      "seconds": 0.09876304195495322,
+      "cpu_seconds": 0.09875400000000006,
+      "peak_rss_before_bytes": 65273856,
+      "peak_rss_after_build_bytes": 65273856,
+      "error": null,
+      "stats": {
+        "files_found": 22,
+        "files_parsed": 22,
+        "files_skipped": 0,
+        "nodes": 133,
+        "edges": 595,
+        "dropped_calls": 294,
+        "nodes_by_kind": {
+          "file": 22,
+          "external": 2,
+          "module": 22,
+          "constant": 33,
+          "function": 53,
+          "requirement": 1
+        },
+        "files_reused": 0,
+        "files_removed": 0
+      },
+      "checks": {
+        "declaration_attached": true,
+        "governed_symbol_attached": true,
+        "graph_changed": true
+      },
+      "serialization_seconds": 0.008448790991678834,
+      "graph_sha256": "1cca942b370bbb9a921d554b52508b1cfbaf4f37bca163cae364783ae7dcbe3a",
+      "graph_bytes": 532794
+    },
+    "incremental": {
+      "phase": "body_edit",
+      "seconds": 0.034136040951125324,
+      "cpu_seconds": 0.034135000000000026,
+      "peak_rss_before_bytes": 65355776,
+      "peak_rss_after_build_bytes": 65355776,
+      "error": null,
+      "stats": {
+        "files_found": 22,
+        "files_parsed": 1,
+        "files_skipped": 0,
+        "nodes": 133,
+        "edges": 595,
+        "dropped_calls": 294,
+        "nodes_by_kind": {
+          "file": 22,
+          "external": 2,
+          "module": 22,
+          "constant": 33,
+          "function": 53,
+          "requirement": 1
+        },
+        "files_reused": 21,
+        "files_removed": 0
+      },
+      "checks": {
+        "declaration_attached": true,
+        "governed_symbol_attached": true,
+        "expected_parse_count": true,
+        "graph_changed": true
+      },
+      "serialization_seconds": 0.008223250042647123,
+      "graph_sha256": "1cca942b370bbb9a921d554b52508b1cfbaf4f37bca163cae364783ae7dcbe3a",
+      "graph_bytes": 532794
+    }
+  },
+  {
+    "repository": "ufo",
+    "repeat": 2,
+    "phase": "addition",
+    "order": [
+      "incremental",
+      "full"
+    ],
+    "byte_equal": true,
+    "correct": true,
+    "full": {
+      "phase": "addition",
+      "seconds": 0.10820583300665021,
+      "cpu_seconds": 0.10820700000000005,
+      "peak_rss_before_bytes": 65306624,
+      "peak_rss_after_build_bytes": 65306624,
+      "error": null,
+      "stats": {
+        "files_found": 23,
+        "files_parsed": 23,
+        "files_skipped": 0,
+        "nodes": 144,
+        "edges": 730,
+        "dropped_calls": 296,
+        "nodes_by_kind": {
+          "file": 23,
+          "external": 2,
+          "module": 23,
+          "constant": 40,
+          "function": 55,
+          "requirement": 1
+        },
+        "files_reused": 0,
+        "files_removed": 0
+      },
+      "checks": {
+        "declaration_attached": true,
+        "governed_symbol_attached": true,
+        "added_file_present": true,
+        "graph_changed": true
+      },
+      "serialization_seconds": 0.009301625017542392,
+      "graph_sha256": "e4c5d85dd0252e4f1ba9a2959f5b8cff1016e97356f0eea21a937e622e0d09b0",
+      "graph_bytes": 582837
+    },
+    "incremental": {
+      "phase": "addition",
+      "seconds": 0.0269394590286538,
+      "cpu_seconds": 0.02694000000000002,
+      "peak_rss_before_bytes": 65437696,
+      "peak_rss_after_build_bytes": 65437696,
+      "error": null,
+      "stats": {
+        "files_found": 23,
+        "files_parsed": 1,
+        "files_skipped": 0,
+        "nodes": 144,
+        "edges": 730,
+        "dropped_calls": 296,
+        "nodes_by_kind": {
+          "file": 23,
+          "external": 2,
+          "module": 23,
+          "constant": 40,
+          "function": 55,
+          "requirement": 1
+        },
+        "files_reused": 22,
+        "files_removed": 0
+      },
+      "checks": {
+        "declaration_attached": true,
+        "governed_symbol_attached": true,
+        "added_file_present": true,
+        "expected_parse_count": true,
+        "graph_changed": true
+      },
+      "serialization_seconds": 0.009358583018183708,
+      "graph_sha256": "e4c5d85dd0252e4f1ba9a2959f5b8cff1016e97356f0eea21a937e622e0d09b0",
+      "graph_bytes": 582837
+    }
+  },
+  {
+    "repository": "ufo",
+    "repeat": 2,
+    "phase": "rename",
+    "order": [
+      "incremental",
+      "full"
+    ],
+    "byte_equal": true,
+    "correct": true,
+    "full": {
+      "phase": "rename",
+      "seconds": 0.1083352499990724,
+      "cpu_seconds": 0.10832400000000009,
+      "peak_rss_before_bytes": 66011136,
+      "peak_rss_after_build_bytes": 66011136,
+      "error": null,
+      "stats": {
+        "files_found": 23,
+        "files_parsed": 23,
+        "files_skipped": 0,
+        "nodes": 144,
+        "edges": 730,
+        "dropped_calls": 296,
+        "nodes_by_kind": {
+          "file": 23,
+          "external": 2,
+          "module": 23,
+          "constant": 40,
+          "function": 55,
+          "requirement": 1
+        },
+        "files_reused": 0,
+        "files_removed": 0
+      },
+      "checks": {
+        "declaration_attached": true,
+        "governed_symbol_attached": true,
+        "old_filename_removed": true,
+        "renamed_file_present": true,
+        "graph_changed": true
+      },
+      "serialization_seconds": 0.009195916005410254,
+      "graph_sha256": "0e45d4961af7d10ea927822436790225a7a7d636135898bf171fba6c819e57d0",
+      "graph_bytes": 584145
+    },
+    "incremental": {
+      "phase": "rename",
+      "seconds": 0.026769292016979307,
+      "cpu_seconds": 0.026768000000000014,
+      "peak_rss_before_bytes": 66125824,
+      "peak_rss_after_build_bytes": 66125824,
+      "error": null,
+      "stats": {
+        "files_found": 23,
+        "files_parsed": 1,
+        "files_skipped": 0,
+        "nodes": 144,
+        "edges": 730,
+        "dropped_calls": 296,
+        "nodes_by_kind": {
+          "file": 23,
+          "external": 2,
+          "module": 23,
+          "constant": 40,
+          "function": 55,
+          "requirement": 1
+        },
+        "files_reused": 22,
+        "files_removed": 1
+      },
+      "checks": {
+        "declaration_attached": true,
+        "governed_symbol_attached": true,
+        "old_filename_removed": true,
+        "renamed_file_present": true,
+        "expected_parse_count": true,
+        "removed_count": true,
+        "graph_changed": true
+      },
+      "serialization_seconds": 0.009339125012047589,
+      "graph_sha256": "0e45d4961af7d10ea927822436790225a7a7d636135898bf171fba6c819e57d0",
+      "graph_bytes": 584145
+    }
+  },
+  {
+    "repository": "ufo",
+    "repeat": 2,
+    "phase": "alias_setup",
+    "order": [
+      "incremental",
+      "full"
+    ],
+    "byte_equal": true,
+    "correct": true,
+    "full": {
+      "phase": "alias_setup",
+      "seconds": 0.10796637501334772,
+      "cpu_seconds": 0.10795600000000005,
+      "peak_rss_before_bytes": 66633728,
+      "peak_rss_after_build_bytes": 66633728,
+      "error": null,
+      "stats": {
+        "files_found": 23,
+        "files_parsed": 23,
+        "files_skipped": 0,
+        "nodes": 144,
+        "edges": 730,
+        "dropped_calls": 296,
+        "nodes_by_kind": {
+          "file": 23,
+          "external": 2,
+          "module": 23,
+          "constant": 40,
+          "function": 55,
+          "requirement": 1
+        },
+        "files_reused": 0,
+        "files_removed": 0
+      },
+      "checks": {
+        "declaration_attached": true,
+        "governed_symbol_attached": true,
+        "old_filename_removed": true,
+        "renamed_file_present": true,
+        "alias_relinked": true,
+        "symbol_relinked": true,
+        "graph_changed": true
+      },
+      "serialization_seconds": 0.009255915996618569,
+      "graph_sha256": "fa0d83042a36fc51185d280aa0371c51aaf66292686d9897bc8a9513f292e876",
+      "graph_bytes": 584286
+    },
+    "incremental": {
+      "phase": "alias_setup",
+      "seconds": 0.022576167015358806,
+      "cpu_seconds": 0.022577000000000014,
+      "peak_rss_before_bytes": 66797568,
+      "peak_rss_after_build_bytes": 66797568,
+      "error": null,
+      "stats": {
+        "files_found": 23,
+        "files_parsed": 1,
+        "files_skipped": 0,
+        "nodes": 144,
+        "edges": 730,
+        "dropped_calls": 296,
+        "nodes_by_kind": {
+          "file": 23,
+          "external": 2,
+          "module": 23,
+          "constant": 40,
+          "function": 55,
+          "requirement": 1
+        },
+        "files_reused": 22,
+        "files_removed": 0
+      },
+      "checks": {
+        "declaration_attached": true,
+        "governed_symbol_attached": true,
+        "old_filename_removed": true,
+        "renamed_file_present": true,
+        "alias_relinked": true,
+        "symbol_relinked": true,
+        "expected_parse_count": true,
+        "graph_changed": true
+      },
+      "serialization_seconds": 0.009252250019926578,
+      "graph_sha256": "fa0d83042a36fc51185d280aa0371c51aaf66292686d9897bc8a9513f292e876",
+      "graph_bytes": 584286
+    }
+  },
+  {
+    "repository": "ufo",
+    "repeat": 2,
+    "phase": "config_remap",
+    "order": [
+      "incremental",
+      "full"
+    ],
+    "byte_equal": true,
+    "correct": true,
+    "full": {
+      "phase": "config_remap",
+      "seconds": 0.10805441701086238,
+      "cpu_seconds": 0.10803900000000011,
+      "peak_rss_before_bytes": 66650112,
+      "peak_rss_after_build_bytes": 66650112,
+      "error": null,
+      "stats": {
+        "files_found": 23,
+        "files_parsed": 23,
+        "files_skipped": 0,
+        "nodes": 144,
+        "edges": 730,
+        "dropped_calls": 296,
+        "nodes_by_kind": {
+          "file": 23,
+          "external": 2,
+          "module": 23,
+          "constant": 40,
+          "function": 55,
+          "requirement": 1
+        },
+        "files_reused": 0,
+        "files_removed": 0
+      },
+      "checks": {
+        "declaration_attached": true,
+        "governed_symbol_attached": true,
+        "old_filename_removed": true,
+        "renamed_file_present": true,
+        "alias_relinked": true,
+        "symbol_relinked": true,
+        "graph_changed": true
+      },
+      "serialization_seconds": 0.00930316699668765,
+      "graph_sha256": "7697882980278f719c15348969797cabf09e5cb7a4ca70d45cd13dc3de96332e",
+      "graph_bytes": 584372
+    },
+    "incremental": {
+      "phase": "config_remap",
+      "seconds": 0.018773000047076494,
+      "cpu_seconds": 0.01877299999999993,
+      "peak_rss_before_bytes": 66797568,
+      "peak_rss_after_build_bytes": 66797568,
+      "error": null,
+      "stats": {
+        "files_found": 23,
+        "files_parsed": 0,
+        "files_skipped": 0,
+        "nodes": 144,
+        "edges": 730,
+        "dropped_calls": 296,
+        "nodes_by_kind": {
+          "file": 23,
+          "external": 2,
+          "module": 23,
+          "constant": 40,
+          "function": 55,
+          "requirement": 1
+        },
+        "files_reused": 23,
+        "files_removed": 0
+      },
+      "checks": {
+        "declaration_attached": true,
+        "governed_symbol_attached": true,
+        "old_filename_removed": true,
+        "renamed_file_present": true,
+        "alias_relinked": true,
+        "symbol_relinked": true,
+        "expected_parse_count": true,
+        "graph_changed": true
+      },
+      "serialization_seconds": 0.009268582973163575,
+      "graph_sha256": "7697882980278f719c15348969797cabf09e5cb7a4ca70d45cd13dc3de96332e",
+      "graph_bytes": 584372
+    }
+  },
+  {
+    "repository": "ufo",
+    "repeat": 2,
+    "phase": "deletion",
+    "order": [
+      "incremental",
+      "full"
+    ],
+    "byte_equal": true,
+    "correct": true,
+    "full": {
+      "phase": "deletion",
+      "seconds": 0.09847383300075307,
+      "cpu_seconds": 0.09847300000000003,
+      "peak_rss_before_bytes": 66650112,
+      "peak_rss_after_build_bytes": 66650112,
+      "error": null,
+      "stats": {
+        "files_found": 22,
+        "files_parsed": 22,
+        "files_skipped": 0,
+        "nodes": 133,
+        "edges": 594,
+        "dropped_calls": 295,
+        "nodes_by_kind": {
+          "file": 22,
+          "external": 2,
+          "module": 22,
+          "constant": 33,
+          "function": 53,
+          "requirement": 1
+        },
+        "files_reused": 0,
+        "files_removed": 0
+      },
+      "checks": {
+        "declaration_attached": true,
+        "governed_symbol_attached": true,
+        "old_filename_removed": true,
+        "deleted_file_removed": true,
+        "deleted_alias_is_unresolved": true,
+        "graph_changed": true
+      },
+      "serialization_seconds": 0.008461916993837804,
+      "graph_sha256": "608bb50675afa8353985cb72b6a8bd61cca656c35f0024f10e4bfc7469a37113",
+      "graph_bytes": 532633
+    },
+    "incremental": {
+      "phase": "deletion",
+      "seconds": 0.017276917002163827,
+      "cpu_seconds": 0.017278000000000016,
+      "peak_rss_before_bytes": 66797568,
+      "peak_rss_after_build_bytes": 66797568,
+      "error": null,
+      "stats": {
+        "files_found": 22,
+        "files_parsed": 0,
+        "files_skipped": 0,
+        "nodes": 133,
+        "edges": 594,
+        "dropped_calls": 295,
+        "nodes_by_kind": {
+          "file": 22,
+          "external": 2,
+          "module": 22,
+          "constant": 33,
+          "function": 53,
+          "requirement": 1
+        },
+        "files_reused": 22,
+        "files_removed": 1
+      },
+      "checks": {
+        "declaration_attached": true,
+        "governed_symbol_attached": true,
+        "old_filename_removed": true,
+        "deleted_file_removed": true,
+        "deleted_alias_is_unresolved": true,
+        "expected_parse_count": true,
+        "removed_count": true,
+        "graph_changed": true
+      },
+      "serialization_seconds": 0.008419332967605442,
+      "graph_sha256": "608bb50675afa8353985cb72b6a8bd61cca656c35f0024f10e4bfc7469a37113",
+      "graph_bytes": 532633
+    }
+  },
+  {
+    "repository": "ufo",
+    "repeat": 2,
+    "phase": "requirement_edit",
+    "order": [
+      "incremental",
+      "full"
+    ],
+    "byte_equal": true,
+    "correct": true,
+    "full": {
+      "phase": "requirement_edit",
+      "seconds": 0.0988096660003066,
+      "cpu_seconds": 0.09881000000000006,
+      "peak_rss_before_bytes": 66650112,
+      "peak_rss_after_build_bytes": 66650112,
+      "error": null,
+      "stats": {
+        "files_found": 22,
+        "files_parsed": 22,
+        "files_skipped": 0,
+        "nodes": 133,
+        "edges": 594,
+        "dropped_calls": 295,
+        "nodes_by_kind": {
+          "file": 22,
+          "external": 2,
+          "module": 22,
+          "constant": 33,
+          "function": 53,
+          "requirement": 1
+        },
+        "files_reused": 0,
+        "files_removed": 0
+      },
+      "checks": {
+        "declaration_attached": true,
+        "governed_symbol_attached": true,
+        "old_filename_removed": true,
+        "deleted_file_removed": true,
+        "deleted_alias_is_unresolved": true,
+        "declaration_hash_refreshed": true,
+        "graph_changed": true
+      },
+      "serialization_seconds": 0.008415957971010357,
+      "graph_sha256": "0a908ca5aed69d9489b5d9326dcd7a138cea39dc134f80e4c445d824e141d584",
+      "graph_bytes": 532855
+    },
+    "incremental": {
+      "phase": "requirement_edit",
+      "seconds": 0.018301417003385723,
+      "cpu_seconds": 0.01816200000000001,
+      "peak_rss_before_bytes": 66797568,
+      "peak_rss_after_build_bytes": 66797568,
+      "error": null,
+      "stats": {
+        "files_found": 22,
+        "files_parsed": 0,
+        "files_skipped": 0,
+        "nodes": 133,
+        "edges": 594,
+        "dropped_calls": 295,
+        "nodes_by_kind": {
+          "file": 22,
+          "external": 2,
+          "module": 22,
+          "constant": 33,
+          "function": 53,
+          "requirement": 1
+        },
+        "files_reused": 22,
+        "files_removed": 0
+      },
+      "checks": {
+        "declaration_attached": true,
+        "governed_symbol_attached": true,
+        "old_filename_removed": true,
+        "deleted_file_removed": true,
+        "deleted_alias_is_unresolved": true,
+        "declaration_hash_refreshed": true,
+        "expected_parse_count": true,
+        "graph_changed": true
+      },
+      "serialization_seconds": 0.008993000024929643,
+      "graph_sha256": "0a908ca5aed69d9489b5d9326dcd7a138cea39dc134f80e4c445d824e141d584",
+      "graph_bytes": 532855
+    }
+  },
+  {
+    "repository": "ufo",
+    "repeat": 2,
+    "phase": "invalid_manifest",
+    "order": [
+      "incremental",
+      "full"
+    ],
+    "byte_equal": null,
+    "correct": true,
+    "full": {
+      "phase": "invalid_manifest",
+      "seconds": 0.0936289579840377,
+      "cpu_seconds": 0.09362899999999996,
+      "peak_rss_before_bytes": 66650112,
+      "peak_rss_after_build_bytes": 66650112,
+      "error": {
+        "type": "ValidationError",
+        "detail": "1 validation error for Manifest\n  Invalid JSON: expected value at line 1 column 1 [type=json_invalid, input_value=b'invalid JSON', input_type=bytes]\n    For further information visit https://errors.pydantic.dev/2.14/v/json_invalid"
+      },
+      "stats": null,
+      "checks": {
+        "expected_failure": true
+      }
+    },
+    "incremental": {
+      "phase": "invalid_manifest",
+      "seconds": 0.02897129097254947,
+      "cpu_seconds": 0.028947999999999974,
+      "peak_rss_before_bytes": 66797568,
+      "peak_rss_after_build_bytes": 66797568,
+      "error": {
+        "type": "ValidationError",
+        "detail": "1 validation error for Manifest\n  Invalid JSON: expected value at line 1 column 1 [type=json_invalid, input_value=b'invalid JSON', input_type=bytes]\n    For further information visit https://errors.pydantic.dev/2.14/v/json_invalid"
+      },
+      "stats": null,
+      "checks": {
+        "expected_failure": true
+      }
+    }
+  },
+  {
+    "repository": "ufo",
+    "repeat": 2,
+    "phase": "recovery",
+    "order": [
+      "incremental",
+      "full"
+    ],
+    "byte_equal": true,
+    "correct": true,
+    "full": {
+      "phase": "recovery",
+      "seconds": 0.09852358303032815,
+      "cpu_seconds": 0.09852299999999992,
+      "peak_rss_before_bytes": 66650112,
+      "peak_rss_after_build_bytes": 66650112,
+      "error": null,
+      "stats": {
+        "files_found": 22,
+        "files_parsed": 22,
+        "files_skipped": 0,
+        "nodes": 133,
+        "edges": 594,
+        "dropped_calls": 295,
+        "nodes_by_kind": {
+          "file": 22,
+          "external": 2,
+          "module": 22,
+          "constant": 33,
+          "function": 53,
+          "requirement": 1
+        },
+        "files_reused": 0,
+        "files_removed": 0
+      },
+      "checks": {
+        "declaration_attached": true,
+        "governed_symbol_attached": true,
+        "old_filename_removed": true,
+        "deleted_file_removed": true,
+        "deleted_alias_is_unresolved": true,
+        "graph_changed": true
+      },
+      "serialization_seconds": 0.008459292002953589,
+      "graph_sha256": "e912c0a05264199a7e8964b91dfd7839121a5219cc310cbe24e242f6dc68448b",
+      "graph_bytes": 532855
+    },
+    "incremental": {
+      "phase": "recovery",
+      "seconds": 0.03397574997507036,
+      "cpu_seconds": 0.033976000000000006,
+      "peak_rss_before_bytes": 66797568,
+      "peak_rss_after_build_bytes": 66797568,
+      "error": null,
+      "stats": {
+        "files_found": 22,
+        "files_parsed": 1,
+        "files_skipped": 0,
+        "nodes": 133,
+        "edges": 594,
+        "dropped_calls": 295,
+        "nodes_by_kind": {
+          "file": 22,
+          "external": 2,
+          "module": 22,
+          "constant": 33,
+          "function": 53,
+          "requirement": 1
+        },
+        "files_reused": 21,
+        "files_removed": 0
+      },
+      "checks": {
+        "declaration_attached": true,
+        "governed_symbol_attached": true,
+        "old_filename_removed": true,
+        "deleted_file_removed": true,
+        "deleted_alias_is_unresolved": true,
+        "expected_parse_count": true,
+        "graph_changed": true
+      },
+      "serialization_seconds": 0.008221249969210476,
+      "graph_sha256": "e912c0a05264199a7e8964b91dfd7839121a5219cc310cbe24e242f6dc68448b",
+      "graph_bytes": 532855
+    }
+  },
+  {
+    "repository": "radash",
+    "repeat": 1,
+    "phase": "cold",
+    "order": [
+      "full",
+      "incremental"
+    ],
+    "byte_equal": true,
+    "correct": true,
+    "full": {
+      "phase": "cold",
+      "seconds": 0.38692879100563005,
+      "cpu_seconds": 0.38692899999999997,
+      "peak_rss_before_bytes": 55459840,
+      "peak_rss_after_build_bytes": 71729152,
+      "error": null,
+      "stats": {
+        "files_found": 24,
+        "files_parsed": 23,
+        "files_skipped": 1,
+        "nodes": 249,
+        "edges": 1746,
+        "dropped_calls": 2185,
+        "nodes_by_kind": {
+          "file": 23,
+          "constant": 13,
+          "function": 184,
+          "external": 5,
+          "module": 23,
+          "requirement": 1
+        },
+        "files_reused": 0,
+        "files_removed": 0
+      },
+      "checks": {
+        "declaration_attached": true,
+        "governed_symbol_attached": true
+      },
+      "serialization_seconds": 0.019707333005499095,
+      "graph_sha256": "ba7af6007c9121e2cc305549e0bfe0e9f32420787a76e113c5bf5f2d844a933e",
+      "graph_bytes": 1140684
+    },
+    "incremental": {
+      "phase": "cold",
+      "seconds": 0.39897333399858326,
+      "cpu_seconds": 0.398963,
+      "peak_rss_before_bytes": 55328768,
+      "peak_rss_after_build_bytes": 71991296,
+      "error": null,
+      "stats": {
+        "files_found": 24,
+        "files_parsed": 23,
+        "files_skipped": 1,
+        "nodes": 249,
+        "edges": 1746,
+        "dropped_calls": 2185,
+        "nodes_by_kind": {
+          "file": 23,
+          "constant": 13,
+          "function": 184,
+          "external": 5,
+          "module": 23,
+          "requirement": 1
+        },
+        "files_reused": 0,
+        "files_removed": 0
+      },
+      "checks": {
+        "declaration_attached": true,
+        "governed_symbol_attached": true
+      },
+      "serialization_seconds": 0.02011816599406302,
+      "graph_sha256": "ba7af6007c9121e2cc305549e0bfe0e9f32420787a76e113c5bf5f2d844a933e",
+      "graph_bytes": 1140684
+    }
+  },
+  {
+    "repository": "radash",
+    "repeat": 1,
+    "phase": "no_change",
+    "order": [
+      "full",
+      "incremental"
+    ],
+    "byte_equal": true,
+    "correct": true,
+    "full": {
+      "phase": "no_change",
+      "seconds": 0.387316791980993,
+      "cpu_seconds": 0.38726700000000003,
+      "peak_rss_before_bytes": 78938112,
+      "peak_rss_after_build_bytes": 78938112,
+      "error": null,
+      "stats": {
+        "files_found": 24,
+        "files_parsed": 23,
+        "files_skipped": 1,
+        "nodes": 249,
+        "edges": 1746,
+        "dropped_calls": 2185,
+        "nodes_by_kind": {
+          "file": 23,
+          "constant": 13,
+          "function": 184,
+          "external": 5,
+          "module": 23,
+          "requirement": 1
+        },
+        "files_reused": 0,
+        "files_removed": 0
+      },
+      "checks": {
+        "declaration_attached": true,
+        "governed_symbol_attached": true,
+        "unchanged_graph": true
+      },
+      "serialization_seconds": 0.019422916986513883,
+      "graph_sha256": "ba7af6007c9121e2cc305549e0bfe0e9f32420787a76e113c5bf5f2d844a933e",
+      "graph_bytes": 1140684
+    },
+    "incremental": {
+      "phase": "no_change",
+      "seconds": 0.04158537497278303,
+      "cpu_seconds": 0.04158499999999998,
+      "peak_rss_before_bytes": 79429632,
+      "peak_rss_after_build_bytes": 79429632,
+      "error": null,
+      "stats": {
+        "files_found": 24,
+        "files_parsed": 0,
+        "files_skipped": 1,
+        "nodes": 249,
+        "edges": 1746,
+        "dropped_calls": 2185,
+        "nodes_by_kind": {
+          "file": 23,
+          "constant": 13,
+          "function": 184,
+          "external": 5,
+          "module": 23,
+          "requirement": 1
+        },
+        "files_reused": 23,
+        "files_removed": 0
+      },
+      "checks": {
+        "declaration_attached": true,
+        "governed_symbol_attached": true,
+        "expected_parse_count": true,
+        "unchanged_graph": true
+      },
+      "serialization_seconds": 0.020039582974277437,
+      "graph_sha256": "ba7af6007c9121e2cc305549e0bfe0e9f32420787a76e113c5bf5f2d844a933e",
+      "graph_bytes": 1140684
+    }
+  },
+  {
+    "repository": "radash",
+    "repeat": 1,
+    "phase": "body_edit",
+    "order": [
+      "full",
+      "incremental"
+    ],
+    "byte_equal": true,
+    "correct": true,
+    "full": {
+      "phase": "body_edit",
+      "seconds": 0.38765183300711215,
+      "cpu_seconds": 0.38761999999999985,
+      "peak_rss_before_bytes": 79101952,
+      "peak_rss_after_build_bytes": 79101952,
+      "error": null,
+      "stats": {
+        "files_found": 24,
+        "files_parsed": 23,
+        "files_skipped": 1,
+        "nodes": 249,
+        "edges": 1746,
+        "dropped_calls": 2185,
+        "nodes_by_kind": {
+          "file": 23,
+          "constant": 13,
+          "function": 184,
+          "external": 5,
+          "module": 23,
+          "requirement": 1
+        },
+        "files_reused": 0,
+        "files_removed": 0
+      },
+      "checks": {
+        "declaration_attached": true,
+        "governed_symbol_attached": true,
+        "graph_changed": true
+      },
+      "serialization_seconds": 0.019596583966631442,
+      "graph_sha256": "c6b400cd5c64f4774b0d1c541f78cb6bfccf4de66a19231cfd329c4f9a14049e",
+      "graph_bytes": 1140684
+    },
+    "incremental": {
+      "phase": "body_edit",
+      "seconds": 0.043345583020709455,
+      "cpu_seconds": 0.043345999999999996,
+      "peak_rss_before_bytes": 79593472,
+      "peak_rss_after_build_bytes": 79593472,
+      "error": null,
+      "stats": {
+        "files_found": 24,
+        "files_parsed": 1,
+        "files_skipped": 1,
+        "nodes": 249,
+        "edges": 1746,
+        "dropped_calls": 2185,
+        "nodes_by_kind": {
+          "file": 23,
+          "constant": 13,
+          "function": 184,
+          "external": 5,
+          "module": 23,
+          "requirement": 1
+        },
+        "files_reused": 22,
+        "files_removed": 0
+      },
+      "checks": {
+        "declaration_attached": true,
+        "governed_symbol_attached": true,
+        "expected_parse_count": true,
+        "graph_changed": true
+      },
+      "serialization_seconds": 0.019769374979659915,
+      "graph_sha256": "c6b400cd5c64f4774b0d1c541f78cb6bfccf4de66a19231cfd329c4f9a14049e",
+      "graph_bytes": 1140684
+    }
+  },
+  {
+    "repository": "radash",
+    "repeat": 1,
+    "phase": "addition",
+    "order": [
+      "full",
+      "incremental"
+    ],
+    "byte_equal": true,
+    "correct": true,
+    "full": {
+      "phase": "addition",
+      "seconds": 0.3897637919872068,
+      "cpu_seconds": 0.389764,
+      "peak_rss_before_bytes": 79118336,
+      "peak_rss_after_build_bytes": 79118336,
+      "error": null,
+      "stats": {
+        "files_found": 25,
+        "files_parsed": 24,
+        "files_skipped": 1,
+        "nodes": 264,
+        "edges": 1770,
+        "dropped_calls": 2198,
+        "nodes_by_kind": {
+          "file": 24,
+          "constant": 14,
+          "function": 196,
+          "external": 5,
+          "module": 24,
+          "requirement": 1
+        },
+        "files_reused": 0,
+        "files_removed": 0
+      },
+      "checks": {
+        "declaration_attached": true,
+        "governed_symbol_attached": true,
+        "added_file_present": true,
+        "graph_changed": true
+      },
+      "serialization_seconds": 0.019894541997928172,
+      "graph_sha256": "105d11776a7b630b83aba864ed4948a4948ffebabc1dfcd3d480b9409f2a9d77",
+      "graph_bytes": 1165639
+    },
+    "incremental": {
+      "phase": "addition",
+      "seconds": 0.04676929098786786,
+      "cpu_seconds": 0.04677000000000009,
+      "peak_rss_before_bytes": 79642624,
+      "peak_rss_after_build_bytes": 79642624,
+      "error": null,
+      "stats": {
+        "files_found": 25,
+        "files_parsed": 1,
+        "files_skipped": 1,
+        "nodes": 264,
+        "edges": 1770,
+        "dropped_calls": 2198,
+        "nodes_by_kind": {
+          "file": 24,
+          "constant": 14,
+          "function": 196,
+          "external": 5,
+          "module": 24,
+          "requirement": 1
+        },
+        "files_reused": 23,
+        "files_removed": 0
+      },
+      "checks": {
+        "declaration_attached": true,
+        "governed_symbol_attached": true,
+        "added_file_present": true,
+        "expected_parse_count": true,
+        "graph_changed": true
+      },
+      "serialization_seconds": 0.02032279100967571,
+      "graph_sha256": "105d11776a7b630b83aba864ed4948a4948ffebabc1dfcd3d480b9409f2a9d77",
+      "graph_bytes": 1165639
+    }
+  },
+  {
+    "repository": "radash",
+    "repeat": 1,
+    "phase": "rename",
+    "order": [
+      "full",
+      "incremental"
+    ],
+    "byte_equal": true,
+    "correct": true,
+    "full": {
+      "phase": "rename",
+      "seconds": 0.3926913329632953,
+      "cpu_seconds": 0.3926639999999999,
+      "peak_rss_before_bytes": 79478784,
+      "peak_rss_after_build_bytes": 79478784,
+      "error": null,
+      "stats": {
+        "files_found": 25,
+        "files_parsed": 24,
+        "files_skipped": 1,
+        "nodes": 264,
+        "edges": 1770,
+        "dropped_calls": 2198,
+        "nodes_by_kind": {
+          "file": 24,
+          "constant": 14,
+          "function": 196,
+          "external": 5,
+          "module": 24,
+          "requirement": 1
+        },
+        "files_reused": 0,
+        "files_removed": 0
+      },
+      "checks": {
+        "declaration_attached": true,
+        "governed_symbol_attached": true,
+        "old_filename_removed": true,
+        "renamed_file_present": true,
+        "graph_changed": true
+      },
+      "serialization_seconds": 0.020014167006593198,
+      "graph_sha256": "dec8c2dd0593ef595b858df8f3cd0a4ce64efc37400f494d70c12ecae85caf8f",
+      "graph_bytes": 1166351
+    },
+    "incremental": {
+      "phase": "rename",
+      "seconds": 0.04607791599119082,
+      "cpu_seconds": 0.04607800000000006,
+      "peak_rss_before_bytes": 79986688,
+      "peak_rss_after_build_bytes": 79986688,
+      "error": null,
+      "stats": {
+        "files_found": 25,
+        "files_parsed": 1,
+        "files_skipped": 1,
+        "nodes": 264,
+        "edges": 1770,
+        "dropped_calls": 2198,
+        "nodes_by_kind": {
+          "file": 24,
+          "constant": 14,
+          "function": 196,
+          "external": 5,
+          "module": 24,
+          "requirement": 1
+        },
+        "files_reused": 23,
+        "files_removed": 1
+      },
+      "checks": {
+        "declaration_attached": true,
+        "governed_symbol_attached": true,
+        "old_filename_removed": true,
+        "renamed_file_present": true,
+        "expected_parse_count": true,
+        "removed_count": true,
+        "graph_changed": true
+      },
+      "serialization_seconds": 0.020275874994695187,
+      "graph_sha256": "dec8c2dd0593ef595b858df8f3cd0a4ce64efc37400f494d70c12ecae85caf8f",
+      "graph_bytes": 1166351
+    }
+  },
+  {
+    "repository": "radash",
+    "repeat": 1,
+    "phase": "alias_setup",
+    "order": [
+      "full",
+      "incremental"
+    ],
+    "byte_equal": true,
+    "correct": true,
+    "full": {
+      "phase": "alias_setup",
+      "seconds": 0.3950385409989394,
+      "cpu_seconds": 0.395035,
+      "peak_rss_before_bytes": 79527936,
+      "peak_rss_after_build_bytes": 79527936,
+      "error": null,
+      "stats": {
+        "files_found": 25,
+        "files_parsed": 24,
+        "files_skipped": 1,
+        "nodes": 264,
+        "edges": 1770,
+        "dropped_calls": 2198,
+        "nodes_by_kind": {
+          "file": 24,
+          "constant": 14,
+          "function": 196,
+          "external": 5,
+          "module": 24,
+          "requirement": 1
+        },
+        "files_reused": 0,
+        "files_removed": 0
+      },
+      "checks": {
+        "declaration_attached": true,
+        "governed_symbol_attached": true,
+        "old_filename_removed": true,
+        "renamed_file_present": true,
+        "alias_relinked": true,
+        "symbol_relinked": true,
+        "graph_changed": true
+      },
+      "serialization_seconds": 0.019988000043667853,
+      "graph_sha256": "f1a964e664e3473ad6bd5a92733419acbcb080a45c57f2ada224ff636cf0cdf5",
+      "graph_bytes": 1166520
+    },
+    "incremental": {
+      "phase": "alias_setup",
+      "seconds": 0.05396091705188155,
+      "cpu_seconds": 0.05396000000000001,
+      "peak_rss_before_bytes": 80084992,
+      "peak_rss_after_build_bytes": 80084992,
+      "error": null,
+      "stats": {
+        "files_found": 25,
+        "files_parsed": 1,
+        "files_skipped": 1,
+        "nodes": 264,
+        "edges": 1770,
+        "dropped_calls": 2198,
+        "nodes_by_kind": {
+          "file": 24,
+          "constant": 14,
+          "function": 196,
+          "external": 5,
+          "module": 24,
+          "requirement": 1
+        },
+        "files_reused": 23,
+        "files_removed": 0
+      },
+      "checks": {
+        "declaration_attached": true,
+        "governed_symbol_attached": true,
+        "old_filename_removed": true,
+        "renamed_file_present": true,
+        "alias_relinked": true,
+        "symbol_relinked": true,
+        "expected_parse_count": true,
+        "graph_changed": true
+      },
+      "serialization_seconds": 0.020171375013887882,
+      "graph_sha256": "f1a964e664e3473ad6bd5a92733419acbcb080a45c57f2ada224ff636cf0cdf5",
+      "graph_bytes": 1166520
+    }
+  },
+  {
+    "repository": "radash",
+    "repeat": 1,
+    "phase": "config_remap",
+    "order": [
+      "full",
+      "incremental"
+    ],
+    "byte_equal": true,
+    "correct": true,
+    "full": {
+      "phase": "config_remap",
+      "seconds": 0.39550316700479016,
+      "cpu_seconds": 0.39550399999999986,
+      "peak_rss_before_bytes": 79527936,
+      "peak_rss_after_build_bytes": 79527936,
+      "error": null,
+      "stats": {
+        "files_found": 25,
+        "files_parsed": 24,
+        "files_skipped": 1,
+        "nodes": 264,
+        "edges": 1770,
+        "dropped_calls": 2198,
+        "nodes_by_kind": {
+          "file": 24,
+          "constant": 14,
+          "function": 196,
+          "external": 5,
+          "module": 24,
+          "requirement": 1
+        },
+        "files_reused": 0,
+        "files_removed": 0
+      },
+      "checks": {
+        "declaration_attached": true,
+        "governed_symbol_attached": true,
+        "old_filename_removed": true,
+        "renamed_file_present": true,
+        "alias_relinked": true,
+        "symbol_relinked": true,
+        "graph_changed": true
+      },
+      "serialization_seconds": 0.020014750014524907,
+      "graph_sha256": "ce9be1a5e797f1c43d06820aa3ac459e67500e1cb6332a669e44b1a0a3de1d8b",
+      "graph_bytes": 1166647
+    },
+    "incremental": {
+      "phase": "config_remap",
+      "seconds": 0.042075500008650124,
+      "cpu_seconds": 0.04206299999999996,
+      "peak_rss_before_bytes": 80084992,
+      "peak_rss_after_build_bytes": 80084992,
+      "error": null,
+      "stats": {
+        "files_found": 25,
+        "files_parsed": 0,
+        "files_skipped": 1,
+        "nodes": 264,
+        "edges": 1770,
+        "dropped_calls": 2198,
+        "nodes_by_kind": {
+          "file": 24,
+          "constant": 14,
+          "function": 196,
+          "external": 5,
+          "module": 24,
+          "requirement": 1
+        },
+        "files_reused": 24,
+        "files_removed": 0
+      },
+      "checks": {
+        "declaration_attached": true,
+        "governed_symbol_attached": true,
+        "old_filename_removed": true,
+        "renamed_file_present": true,
+        "alias_relinked": true,
+        "symbol_relinked": true,
+        "expected_parse_count": true,
+        "graph_changed": true
+      },
+      "serialization_seconds": 0.02031545899808407,
+      "graph_sha256": "ce9be1a5e797f1c43d06820aa3ac459e67500e1cb6332a669e44b1a0a3de1d8b",
+      "graph_bytes": 1166647
+    }
+  },
+  {
+    "repository": "radash",
+    "repeat": 1,
+    "phase": "deletion",
+    "order": [
+      "full",
+      "incremental"
+    ],
+    "byte_equal": true,
+    "correct": true,
+    "full": {
+      "phase": "deletion",
+      "seconds": 0.3908614999963902,
+      "cpu_seconds": 0.390857,
+      "peak_rss_before_bytes": 79527936,
+      "peak_rss_after_build_bytes": 79527936,
+      "error": null,
+      "stats": {
+        "files_found": 24,
+        "files_parsed": 23,
+        "files_skipped": 1,
+        "nodes": 249,
+        "edges": 1742,
+        "dropped_calls": 2189,
+        "nodes_by_kind": {
+          "file": 23,
+          "constant": 13,
+          "function": 184,
+          "external": 5,
+          "module": 23,
+          "requirement": 1
+        },
+        "files_reused": 0,
+        "files_removed": 0
+      },
+      "checks": {
+        "declaration_attached": true,
+        "governed_symbol_attached": true,
+        "old_filename_removed": true,
+        "deleted_file_removed": true,
+        "deleted_alias_is_unresolved": true,
+        "graph_changed": true
+      },
+      "serialization_seconds": 0.01982454099925235,
+      "graph_sha256": "0f8286fb81e78ee45bab8c8b607dc561c15aee288e337731de753f1734717886",
+      "graph_bytes": 1139592
+    },
+    "incremental": {
+      "phase": "deletion",
+      "seconds": 0.04189866699744016,
+      "cpu_seconds": 0.04189900000000013,
+      "peak_rss_before_bytes": 80084992,
+      "peak_rss_after_build_bytes": 80084992,
+      "error": null,
+      "stats": {
+        "files_found": 24,
+        "files_parsed": 0,
+        "files_skipped": 1,
+        "nodes": 249,
+        "edges": 1742,
+        "dropped_calls": 2189,
+        "nodes_by_kind": {
+          "file": 23,
+          "constant": 13,
+          "function": 184,
+          "external": 5,
+          "module": 23,
+          "requirement": 1
+        },
+        "files_reused": 23,
+        "files_removed": 1
+      },
+      "checks": {
+        "declaration_attached": true,
+        "governed_symbol_attached": true,
+        "old_filename_removed": true,
+        "deleted_file_removed": true,
+        "deleted_alias_is_unresolved": true,
+        "expected_parse_count": true,
+        "removed_count": true,
+        "graph_changed": true
+      },
+      "serialization_seconds": 0.019587791000958532,
+      "graph_sha256": "0f8286fb81e78ee45bab8c8b607dc561c15aee288e337731de753f1734717886",
+      "graph_bytes": 1139592
+    }
+  },
+  {
+    "repository": "radash",
+    "repeat": 1,
+    "phase": "requirement_edit",
+    "order": [
+      "full",
+      "incremental"
+    ],
+    "byte_equal": true,
+    "correct": true,
+    "full": {
+      "phase": "requirement_edit",
+      "seconds": 0.3912319579976611,
+      "cpu_seconds": 0.391232,
+      "peak_rss_before_bytes": 79527936,
+      "peak_rss_after_build_bytes": 79527936,
+      "error": null,
+      "stats": {
+        "files_found": 24,
+        "files_parsed": 23,
+        "files_skipped": 1,
+        "nodes": 249,
+        "edges": 1742,
+        "dropped_calls": 2189,
+        "nodes_by_kind": {
+          "file": 23,
+          "constant": 13,
+          "function": 184,
+          "external": 5,
+          "module": 23,
+          "requirement": 1
+        },
+        "files_reused": 0,
+        "files_removed": 0
+      },
+      "checks": {
+        "declaration_attached": true,
+        "governed_symbol_attached": true,
+        "old_filename_removed": true,
+        "deleted_file_removed": true,
+        "deleted_alias_is_unresolved": true,
+        "declaration_hash_refreshed": true,
+        "graph_changed": true
+      },
+      "serialization_seconds": 0.019689499982632697,
+      "graph_sha256": "6a2bb2717f301281be88e45a04eb83c17c8fb0b783c050a8fc1f9fe751451edd",
+      "graph_bytes": 1139795
+    },
+    "incremental": {
+      "phase": "requirement_edit",
+      "seconds": 0.041568375017959625,
+      "cpu_seconds": 0.0415589999999999,
+      "peak_rss_before_bytes": 80084992,
+      "peak_rss_after_build_bytes": 80084992,
+      "error": null,
+      "stats": {
+        "files_found": 24,
+        "files_parsed": 0,
+        "files_skipped": 1,
+        "nodes": 249,
+        "edges": 1742,
+        "dropped_calls": 2189,
+        "nodes_by_kind": {
+          "file": 23,
+          "constant": 13,
+          "function": 184,
+          "external": 5,
+          "module": 23,
+          "requirement": 1
+        },
+        "files_reused": 23,
+        "files_removed": 0
+      },
+      "checks": {
+        "declaration_attached": true,
+        "governed_symbol_attached": true,
+        "old_filename_removed": true,
+        "deleted_file_removed": true,
+        "deleted_alias_is_unresolved": true,
+        "declaration_hash_refreshed": true,
+        "expected_parse_count": true,
+        "graph_changed": true
+      },
+      "serialization_seconds": 0.01941712503321469,
+      "graph_sha256": "6a2bb2717f301281be88e45a04eb83c17c8fb0b783c050a8fc1f9fe751451edd",
+      "graph_bytes": 1139795
+    }
+  },
+  {
+    "repository": "radash",
+    "repeat": 1,
+    "phase": "invalid_manifest",
+    "order": [
+      "full",
+      "incremental"
+    ],
+    "byte_equal": null,
+    "correct": true,
+    "full": {
+      "phase": "invalid_manifest",
+      "seconds": 0.38078920799307525,
+      "cpu_seconds": 0.3807800000000001,
+      "peak_rss_before_bytes": 79527936,
+      "peak_rss_after_build_bytes": 79527936,
+      "error": {
+        "type": "ValidationError",
+        "detail": "1 validation error for Manifest\n  Invalid JSON: expected value at line 1 column 1 [type=json_invalid, input_value=b'invalid JSON', input_type=bytes]\n    For further information visit https://errors.pydantic.dev/2.14/v/json_invalid"
+      },
+      "stats": null,
+      "checks": {
+        "expected_failure": true
+      }
+    },
+    "incremental": {
+      "phase": "invalid_manifest",
+      "seconds": 0.03328712499933317,
+      "cpu_seconds": 0.033155000000000046,
+      "peak_rss_before_bytes": 80084992,
+      "peak_rss_after_build_bytes": 80084992,
+      "error": {
+        "type": "ValidationError",
+        "detail": "1 validation error for Manifest\n  Invalid JSON: expected value at line 1 column 1 [type=json_invalid, input_value=b'invalid JSON', input_type=bytes]\n    For further information visit https://errors.pydantic.dev/2.14/v/json_invalid"
+      },
+      "stats": null,
+      "checks": {
+        "expected_failure": true
+      }
+    }
+  },
+  {
+    "repository": "radash",
+    "repeat": 1,
+    "phase": "recovery",
+    "order": [
+      "full",
+      "incremental"
+    ],
+    "byte_equal": true,
+    "correct": true,
+    "full": {
+      "phase": "recovery",
+      "seconds": 0.3900191249558702,
+      "cpu_seconds": 0.390015,
+      "peak_rss_before_bytes": 79527936,
+      "peak_rss_after_build_bytes": 79527936,
+      "error": null,
+      "stats": {
+        "files_found": 24,
+        "files_parsed": 23,
+        "files_skipped": 1,
+        "nodes": 249,
+        "edges": 1742,
+        "dropped_calls": 2189,
+        "nodes_by_kind": {
+          "file": 23,
+          "constant": 13,
+          "function": 184,
+          "external": 5,
+          "module": 23,
+          "requirement": 1
+        },
+        "files_reused": 0,
+        "files_removed": 0
+      },
+      "checks": {
+        "declaration_attached": true,
+        "governed_symbol_attached": true,
+        "old_filename_removed": true,
+        "deleted_file_removed": true,
+        "deleted_alias_is_unresolved": true,
+        "graph_changed": true
+      },
+      "serialization_seconds": 0.019693458976689726,
+      "graph_sha256": "5588d3e2a31e61e2d950f5b937a782ae012b63aa631bc27303bf20fd1e789656",
+      "graph_bytes": 1139795
+    },
+    "incremental": {
+      "phase": "recovery",
+      "seconds": 0.04354550002608448,
+      "cpu_seconds": 0.043533000000000044,
+      "peak_rss_before_bytes": 80084992,
+      "peak_rss_after_build_bytes": 80084992,
+      "error": null,
+      "stats": {
+        "files_found": 24,
+        "files_parsed": 1,
+        "files_skipped": 1,
+        "nodes": 249,
+        "edges": 1742,
+        "dropped_calls": 2189,
+        "nodes_by_kind": {
+          "file": 23,
+          "constant": 13,
+          "function": 184,
+          "external": 5,
+          "module": 23,
+          "requirement": 1
+        },
+        "files_reused": 22,
+        "files_removed": 0
+      },
+      "checks": {
+        "declaration_attached": true,
+        "governed_symbol_attached": true,
+        "old_filename_removed": true,
+        "deleted_file_removed": true,
+        "deleted_alias_is_unresolved": true,
+        "expected_parse_count": true,
+        "graph_changed": true
+      },
+      "serialization_seconds": 0.019928791967686266,
+      "graph_sha256": "5588d3e2a31e61e2d950f5b937a782ae012b63aa631bc27303bf20fd1e789656",
+      "graph_bytes": 1139795
+    }
+  },
+  {
+    "repository": "ufo",
+    "repeat": 0,
+    "phase": "cold",
+    "order": [
+      "incremental",
+      "full"
+    ],
+    "byte_equal": true,
+    "correct": true,
+    "full": {
+      "phase": "cold",
+      "seconds": 0.09948974999133497,
+      "cpu_seconds": 0.09948399999999999,
+      "peak_rss_before_bytes": 55328768,
+      "peak_rss_after_build_bytes": 61603840,
+      "error": null,
+      "stats": {
+        "files_found": 22,
+        "files_parsed": 22,
+        "files_skipped": 0,
+        "nodes": 133,
+        "edges": 595,
+        "dropped_calls": 294,
+        "nodes_by_kind": {
+          "file": 22,
+          "external": 2,
+          "module": 22,
+          "constant": 33,
+          "function": 53,
+          "requirement": 1
+        },
+        "files_reused": 0,
+        "files_removed": 0
+      },
+      "checks": {
+        "declaration_attached": true,
+        "governed_symbol_attached": true
+      },
+      "serialization_seconds": 0.008619041997008026,
+      "graph_sha256": "ab573f35546245d1ed99753c55edc692d4ec475f96b162af10e8edcf7867c879",
+      "graph_bytes": 532794
+    },
+    "incremental": {
+      "phase": "cold",
+      "seconds": 0.10313333297381178,
+      "cpu_seconds": 0.10312099999999999,
+      "peak_rss_before_bytes": 55476224,
+      "peak_rss_after_build_bytes": 62029824,
+      "error": null,
+      "stats": {
+        "files_found": 22,
+        "files_parsed": 22,
+        "files_skipped": 0,
+        "nodes": 133,
+        "edges": 595,
+        "dropped_calls": 294,
+        "nodes_by_kind": {
+          "file": 22,
+          "external": 2,
+          "module": 22,
+          "constant": 33,
+          "function": 53,
+          "requirement": 1
+        },
+        "files_reused": 0,
+        "files_removed": 0
+      },
+      "checks": {
+        "declaration_attached": true,
+        "governed_symbol_attached": true
+      },
+      "serialization_seconds": 0.00861683301627636,
+      "graph_sha256": "ab573f35546245d1ed99753c55edc692d4ec475f96b162af10e8edcf7867c879",
+      "graph_bytes": 532794
+    }
+  },
+  {
+    "repository": "ufo",
+    "repeat": 0,
+    "phase": "no_change",
+    "order": [
+      "incremental",
+      "full"
+    ],
+    "byte_equal": true,
+    "correct": true,
+    "full": {
+      "phase": "no_change",
+      "seconds": 0.10100787505507469,
+      "cpu_seconds": 0.10100799999999999,
+      "peak_rss_before_bytes": 64929792,
+      "peak_rss_after_build_bytes": 64929792,
+      "error": null,
+      "stats": {
+        "files_found": 22,
+        "files_parsed": 22,
+        "files_skipped": 0,
+        "nodes": 133,
+        "edges": 595,
+        "dropped_calls": 294,
+        "nodes_by_kind": {
+          "file": 22,
+          "external": 2,
+          "module": 22,
+          "constant": 33,
+          "function": 53,
+          "requirement": 1
+        },
+        "files_reused": 0,
+        "files_removed": 0
+      },
+      "checks": {
+        "declaration_attached": true,
+        "governed_symbol_attached": true,
+        "unchanged_graph": true
+      },
+      "serialization_seconds": 0.008518459042534232,
+      "graph_sha256": "ab573f35546245d1ed99753c55edc692d4ec475f96b162af10e8edcf7867c879",
+      "graph_bytes": 532794
+    },
+    "incremental": {
+      "phase": "no_change",
+      "seconds": 0.01765662495745346,
+      "cpu_seconds": 0.017654000000000003,
+      "peak_rss_before_bytes": 65568768,
+      "peak_rss_after_build_bytes": 65568768,
+      "error": null,
+      "stats": {
+        "files_found": 22,
+        "files_parsed": 0,
+        "files_skipped": 0,
+        "nodes": 133,
+        "edges": 595,
+        "dropped_calls": 294,
+        "nodes_by_kind": {
+          "file": 22,
+          "external": 2,
+          "module": 22,
+          "constant": 33,
+          "function": 53,
+          "requirement": 1
+        },
+        "files_reused": 22,
+        "files_removed": 0
+      },
+      "checks": {
+        "declaration_attached": true,
+        "governed_symbol_attached": true,
+        "expected_parse_count": true,
+        "unchanged_graph": true
+      },
+      "serialization_seconds": 0.008708790992386639,
+      "graph_sha256": "ab573f35546245d1ed99753c55edc692d4ec475f96b162af10e8edcf7867c879",
+      "graph_bytes": 532794
+    }
+  },
+  {
+    "repository": "ufo",
+    "repeat": 0,
+    "phase": "body_edit",
+    "order": [
+      "incremental",
+      "full"
+    ],
+    "byte_equal": true,
+    "correct": true,
+    "full": {
+      "phase": "body_edit",
+      "seconds": 0.09794454101938754,
+      "cpu_seconds": 0.09793999999999997,
+      "peak_rss_before_bytes": 64995328,
+      "peak_rss_after_build_bytes": 64995328,
+      "error": null,
+      "stats": {
+        "files_found": 22,
+        "files_parsed": 22,
+        "files_skipped": 0,
+        "nodes": 133,
+        "edges": 595,
+        "dropped_calls": 294,
+        "nodes_by_kind": {
+          "file": 22,
+          "external": 2,
+          "module": 22,
+          "constant": 33,
+          "function": 53,
+          "requirement": 1
+        },
+        "files_reused": 0,
+        "files_removed": 0
+      },
+      "checks": {
+        "declaration_attached": true,
+        "governed_symbol_attached": true,
+        "graph_changed": true
+      },
+      "serialization_seconds": 0.008438625023700297,
+      "graph_sha256": "a81881d2cb0edd0b80a3180f1b55bb230a2fa1d5dd7f0ae70d1bd88d6acb9e35",
+      "graph_bytes": 532794
+    },
+    "incremental": {
+      "phase": "body_edit",
+      "seconds": 0.03423549997387454,
+      "cpu_seconds": 0.034235000000000015,
+      "peak_rss_before_bytes": 65568768,
+      "peak_rss_after_build_bytes": 65568768,
+      "error": null,
+      "stats": {
+        "files_found": 22,
+        "files_parsed": 1,
+        "files_skipped": 0,
+        "nodes": 133,
+        "edges": 595,
+        "dropped_calls": 294,
+        "nodes_by_kind": {
+          "file": 22,
+          "external": 2,
+          "module": 22,
+          "constant": 33,
+          "function": 53,
+          "requirement": 1
+        },
+        "files_reused": 21,
+        "files_removed": 0
+      },
+      "checks": {
+        "declaration_attached": true,
+        "governed_symbol_attached": true,
+        "expected_parse_count": true,
+        "graph_changed": true
+      },
+      "serialization_seconds": 0.008291875012218952,
+      "graph_sha256": "a81881d2cb0edd0b80a3180f1b55bb230a2fa1d5dd7f0ae70d1bd88d6acb9e35",
+      "graph_bytes": 532794
+    }
+  },
+  {
+    "repository": "ufo",
+    "repeat": 0,
+    "phase": "addition",
+    "order": [
+      "incremental",
+      "full"
+    ],
+    "byte_equal": true,
+    "correct": true,
+    "full": {
+      "phase": "addition",
+      "seconds": 0.10699275002116337,
+      "cpu_seconds": 0.106993,
+      "peak_rss_before_bytes": 65044480,
+      "peak_rss_after_build_bytes": 65044480,
+      "error": null,
+      "stats": {
+        "files_found": 23,
+        "files_parsed": 23,
+        "files_skipped": 0,
+        "nodes": 144,
+        "edges": 730,
+        "dropped_calls": 296,
+        "nodes_by_kind": {
+          "file": 23,
+          "external": 2,
+          "module": 23,
+          "constant": 40,
+          "function": 55,
+          "requirement": 1
+        },
+        "files_reused": 0,
+        "files_removed": 0
+      },
+      "checks": {
+        "declaration_attached": true,
+        "governed_symbol_attached": true,
+        "added_file_present": true,
+        "graph_changed": true
+      },
+      "serialization_seconds": 0.009280666999984533,
+      "graph_sha256": "fa2cc6a7a972abae19516c648263f02d4b93f9d023d367b340379550177c08ba",
+      "graph_bytes": 582837
+    },
+    "incremental": {
+      "phase": "addition",
+      "seconds": 0.0271852919831872,
+      "cpu_seconds": 0.027186000000000043,
+      "peak_rss_before_bytes": 65634304,
+      "peak_rss_after_build_bytes": 65634304,
+      "error": null,
+      "stats": {
+        "files_found": 23,
+        "files_parsed": 1,
+        "files_skipped": 0,
+        "nodes": 144,
+        "edges": 730,
+        "dropped_calls": 296,
+        "nodes_by_kind": {
+          "file": 23,
+          "external": 2,
+          "module": 23,
+          "constant": 40,
+          "function": 55,
+          "requirement": 1
+        },
+        "files_reused": 22,
+        "files_removed": 0
+      },
+      "checks": {
+        "declaration_attached": true,
+        "governed_symbol_attached": true,
+        "added_file_present": true,
+        "expected_parse_count": true,
+        "graph_changed": true
+      },
+      "serialization_seconds": 0.009403500007465482,
+      "graph_sha256": "fa2cc6a7a972abae19516c648263f02d4b93f9d023d367b340379550177c08ba",
+      "graph_bytes": 582837
+    }
+  },
+  {
+    "repository": "ufo",
+    "repeat": 0,
+    "phase": "rename",
+    "order": [
+      "incremental",
+      "full"
+    ],
+    "byte_equal": true,
+    "correct": true,
+    "full": {
+      "phase": "rename",
+      "seconds": 0.10853100003441796,
+      "cpu_seconds": 0.10850599999999999,
+      "peak_rss_before_bytes": 65748992,
+      "peak_rss_after_build_bytes": 65748992,
+      "error": null,
+      "stats": {
+        "files_found": 23,
+        "files_parsed": 23,
+        "files_skipped": 0,
+        "nodes": 144,
+        "edges": 730,
+        "dropped_calls": 296,
+        "nodes_by_kind": {
+          "file": 23,
+          "external": 2,
+          "module": 23,
+          "constant": 40,
+          "function": 55,
+          "requirement": 1
+        },
+        "files_reused": 0,
+        "files_removed": 0
+      },
+      "checks": {
+        "declaration_attached": true,
+        "governed_symbol_attached": true,
+        "old_filename_removed": true,
+        "renamed_file_present": true,
+        "graph_changed": true
+      },
+      "serialization_seconds": 0.00945229094941169,
+      "graph_sha256": "dea227607924f3bddf84544e2ff6422befa4ad7387b9c221869ab25fdb9baf38",
+      "graph_bytes": 584145
+    },
+    "incremental": {
+      "phase": "rename",
+      "seconds": 0.02714829199248925,
+      "cpu_seconds": 0.02710600000000002,
+      "peak_rss_before_bytes": 66306048,
+      "peak_rss_after_build_bytes": 66306048,
+      "error": null,
+      "stats": {
+        "files_found": 23,
+        "files_parsed": 1,
+        "files_skipped": 0,
+        "nodes": 144,
+        "edges": 730,
+        "dropped_calls": 296,
+        "nodes_by_kind": {
+          "file": 23,
+          "external": 2,
+          "module": 23,
+          "constant": 40,
+          "function": 55,
+          "requirement": 1
+        },
+        "files_reused": 22,
+        "files_removed": 1
+      },
+      "checks": {
+        "declaration_attached": true,
+        "governed_symbol_attached": true,
+        "old_filename_removed": true,
+        "renamed_file_present": true,
+        "expected_parse_count": true,
+        "removed_count": true,
+        "graph_changed": true
+      },
+      "serialization_seconds": 0.009326624975074083,
+      "graph_sha256": "dea227607924f3bddf84544e2ff6422befa4ad7387b9c221869ab25fdb9baf38",
+      "graph_bytes": 584145
+    }
+  },
+  {
+    "repository": "ufo",
+    "repeat": 0,
+    "phase": "alias_setup",
+    "order": [
+      "incremental",
+      "full"
+    ],
+    "byte_equal": true,
+    "correct": true,
+    "full": {
+      "phase": "alias_setup",
+      "seconds": 0.10743058304069564,
+      "cpu_seconds": 0.10742999999999991,
+      "peak_rss_before_bytes": 66355200,
+      "peak_rss_after_build_bytes": 66355200,
+      "error": null,
+      "stats": {
+        "files_found": 23,
+        "files_parsed": 23,
+        "files_skipped": 0,
+        "nodes": 144,
+        "edges": 730,
+        "dropped_calls": 296,
+        "nodes_by_kind": {
+          "file": 23,
+          "external": 2,
+          "module": 23,
+          "constant": 40,
+          "function": 55,
+          "requirement": 1
+        },
+        "files_reused": 0,
+        "files_removed": 0
+      },
+      "checks": {
+        "declaration_attached": true,
+        "governed_symbol_attached": true,
+        "old_filename_removed": true,
+        "renamed_file_present": true,
+        "alias_relinked": true,
+        "symbol_relinked": true,
+        "graph_changed": true
+      },
+      "serialization_seconds": 0.009227124974131584,
+      "graph_sha256": "569f3539472fa77f81da4f4ac2351ed9604afbb6819af612e0d4efe5cbc14043",
+      "graph_bytes": 584286
+    },
+    "incremental": {
+      "phase": "alias_setup",
+      "seconds": 0.022699708002619445,
+      "cpu_seconds": 0.022699000000000025,
+      "peak_rss_before_bytes": 66977792,
+      "peak_rss_after_build_bytes": 66977792,
+      "error": null,
+      "stats": {
+        "files_found": 23,
+        "files_parsed": 1,
+        "files_skipped": 0,
+        "nodes": 144,
+        "edges": 730,
+        "dropped_calls": 296,
+        "nodes_by_kind": {
+          "file": 23,
+          "external": 2,
+          "module": 23,
+          "constant": 40,
+          "function": 55,
+          "requirement": 1
+        },
+        "files_reused": 22,
+        "files_removed": 0
+      },
+      "checks": {
+        "declaration_attached": true,
+        "governed_symbol_attached": true,
+        "old_filename_removed": true,
+        "renamed_file_present": true,
+        "alias_relinked": true,
+        "symbol_relinked": true,
+        "expected_parse_count": true,
+        "graph_changed": true
+      },
+      "serialization_seconds": 0.009205833019223064,
+      "graph_sha256": "569f3539472fa77f81da4f4ac2351ed9604afbb6819af612e0d4efe5cbc14043",
+      "graph_bytes": 584286
+    }
+  },
+  {
+    "repository": "ufo",
+    "repeat": 0,
+    "phase": "config_remap",
+    "order": [
+      "incremental",
+      "full"
+    ],
+    "byte_equal": true,
+    "correct": true,
+    "full": {
+      "phase": "config_remap",
+      "seconds": 0.10711558302864432,
+      "cpu_seconds": 0.10710699999999995,
+      "peak_rss_before_bytes": 66371584,
+      "peak_rss_after_build_bytes": 66371584,
+      "error": null,
+      "stats": {
+        "files_found": 23,
+        "files_parsed": 23,
+        "files_skipped": 0,
+        "nodes": 144,
+        "edges": 730,
+        "dropped_calls": 296,
+        "nodes_by_kind": {
+          "file": 23,
+          "external": 2,
+          "module": 23,
+          "constant": 40,
+          "function": 55,
+          "requirement": 1
+        },
+        "files_reused": 0,
+        "files_removed": 0
+      },
+      "checks": {
+        "declaration_attached": true,
+        "governed_symbol_attached": true,
+        "old_filename_removed": true,
+        "renamed_file_present": true,
+        "alias_relinked": true,
+        "symbol_relinked": true,
+        "graph_changed": true
+      },
+      "serialization_seconds": 0.009312290989328176,
+      "graph_sha256": "ab89a3c45d755ea71d6fde85362b082cc34bbc027c8aa449545e11180ee2b5a9",
+      "graph_bytes": 584372
+    },
+    "incremental": {
+      "phase": "config_remap",
+      "seconds": 0.018782125029247254,
+      "cpu_seconds": 0.018782999999999994,
+      "peak_rss_before_bytes": 66977792,
+      "peak_rss_after_build_bytes": 66977792,
+      "error": null,
+      "stats": {
+        "files_found": 23,
+        "files_parsed": 0,
+        "files_skipped": 0,
+        "nodes": 144,
+        "edges": 730,
+        "dropped_calls": 296,
+        "nodes_by_kind": {
+          "file": 23,
+          "external": 2,
+          "module": 23,
+          "constant": 40,
+          "function": 55,
+          "requirement": 1
+        },
+        "files_reused": 23,
+        "files_removed": 0
+      },
+      "checks": {
+        "declaration_attached": true,
+        "governed_symbol_attached": true,
+        "old_filename_removed": true,
+        "renamed_file_present": true,
+        "alias_relinked": true,
+        "symbol_relinked": true,
+        "expected_parse_count": true,
+        "graph_changed": true
+      },
+      "serialization_seconds": 0.009241249994374812,
+      "graph_sha256": "ab89a3c45d755ea71d6fde85362b082cc34bbc027c8aa449545e11180ee2b5a9",
+      "graph_bytes": 584372
+    }
+  },
+  {
+    "repository": "ufo",
+    "repeat": 0,
+    "phase": "deletion",
+    "order": [
+      "incremental",
+      "full"
+    ],
+    "byte_equal": true,
+    "correct": true,
+    "full": {
+      "phase": "deletion",
+      "seconds": 0.0979347910033539,
+      "cpu_seconds": 0.0979350000000001,
+      "peak_rss_before_bytes": 66371584,
+      "peak_rss_after_build_bytes": 66371584,
+      "error": null,
+      "stats": {
+        "files_found": 22,
+        "files_parsed": 22,
+        "files_skipped": 0,
+        "nodes": 133,
+        "edges": 594,
+        "dropped_calls": 295,
+        "nodes_by_kind": {
+          "file": 22,
+          "external": 2,
+          "module": 22,
+          "constant": 33,
+          "function": 53,
+          "requirement": 1
+        },
+        "files_reused": 0,
+        "files_removed": 0
+      },
+      "checks": {
+        "declaration_attached": true,
+        "governed_symbol_attached": true,
+        "old_filename_removed": true,
+        "deleted_file_removed": true,
+        "deleted_alias_is_unresolved": true,
+        "graph_changed": true
+      },
+      "serialization_seconds": 0.00846300000557676,
+      "graph_sha256": "14a04cb2c4d9203be330810363f30a11f4656af1305d30992008741a60c69dd5",
+      "graph_bytes": 532633
+    },
+    "incremental": {
+      "phase": "deletion",
+      "seconds": 0.017331791983451694,
+      "cpu_seconds": 0.017332000000000014,
+      "peak_rss_before_bytes": 66977792,
+      "peak_rss_after_build_bytes": 66977792,
+      "error": null,
+      "stats": {
+        "files_found": 22,
+        "files_parsed": 0,
+        "files_skipped": 0,
+        "nodes": 133,
+        "edges": 594,
+        "dropped_calls": 295,
+        "nodes_by_kind": {
+          "file": 22,
+          "external": 2,
+          "module": 22,
+          "constant": 33,
+          "function": 53,
+          "requirement": 1
+        },
+        "files_reused": 22,
+        "files_removed": 1
+      },
+      "checks": {
+        "declaration_attached": true,
+        "governed_symbol_attached": true,
+        "old_filename_removed": true,
+        "deleted_file_removed": true,
+        "deleted_alias_is_unresolved": true,
+        "expected_parse_count": true,
+        "removed_count": true,
+        "graph_changed": true
+      },
+      "serialization_seconds": 0.00844929099548608,
+      "graph_sha256": "14a04cb2c4d9203be330810363f30a11f4656af1305d30992008741a60c69dd5",
+      "graph_bytes": 532633
+    }
+  },
+  {
+    "repository": "ufo",
+    "repeat": 0,
+    "phase": "requirement_edit",
+    "order": [
+      "incremental",
+      "full"
+    ],
+    "byte_equal": true,
+    "correct": true,
+    "full": {
+      "phase": "requirement_edit",
+      "seconds": 0.09768025000812486,
+      "cpu_seconds": 0.09767999999999999,
+      "peak_rss_before_bytes": 66371584,
+      "peak_rss_after_build_bytes": 66371584,
+      "error": null,
+      "stats": {
+        "files_found": 22,
+        "files_parsed": 22,
+        "files_skipped": 0,
+        "nodes": 133,
+        "edges": 594,
+        "dropped_calls": 295,
+        "nodes_by_kind": {
+          "file": 22,
+          "external": 2,
+          "module": 22,
+          "constant": 33,
+          "function": 53,
+          "requirement": 1
+        },
+        "files_reused": 0,
+        "files_removed": 0
+      },
+      "checks": {
+        "declaration_attached": true,
+        "governed_symbol_attached": true,
+        "old_filename_removed": true,
+        "deleted_file_removed": true,
+        "deleted_alias_is_unresolved": true,
+        "declaration_hash_refreshed": true,
+        "graph_changed": true
+      },
+      "serialization_seconds": 0.008483374956995249,
+      "graph_sha256": "a43b99399f6b23fbd1782f2efbb269c9fdfe2f52158645ff8e091b6168134f67",
+      "graph_bytes": 532855
+    },
+    "incremental": {
+      "phase": "requirement_edit",
+      "seconds": 0.0172792500234209,
+      "cpu_seconds": 0.017279000000000044,
+      "peak_rss_before_bytes": 66977792,
+      "peak_rss_after_build_bytes": 66977792,
+      "error": null,
+      "stats": {
+        "files_found": 22,
+        "files_parsed": 0,
+        "files_skipped": 0,
+        "nodes": 133,
+        "edges": 594,
+        "dropped_calls": 295,
+        "nodes_by_kind": {
+          "file": 22,
+          "external": 2,
+          "module": 22,
+          "constant": 33,
+          "function": 53,
+          "requirement": 1
+        },
+        "files_reused": 22,
+        "files_removed": 0
+      },
+      "checks": {
+        "declaration_attached": true,
+        "governed_symbol_attached": true,
+        "old_filename_removed": true,
+        "deleted_file_removed": true,
+        "deleted_alias_is_unresolved": true,
+        "declaration_hash_refreshed": true,
+        "expected_parse_count": true,
+        "graph_changed": true
+      },
+      "serialization_seconds": 0.00846837495919317,
+      "graph_sha256": "a43b99399f6b23fbd1782f2efbb269c9fdfe2f52158645ff8e091b6168134f67",
+      "graph_bytes": 532855
+    }
+  },
+  {
+    "repository": "ufo",
+    "repeat": 0,
+    "phase": "invalid_manifest",
+    "order": [
+      "incremental",
+      "full"
+    ],
+    "byte_equal": null,
+    "correct": true,
+    "full": {
+      "phase": "invalid_manifest",
+      "seconds": 0.09756500000366941,
+      "cpu_seconds": 0.09744900000000012,
+      "peak_rss_before_bytes": 66371584,
+      "peak_rss_after_build_bytes": 66371584,
+      "error": {
+        "type": "ValidationError",
+        "detail": "1 validation error for Manifest\n  Invalid JSON: expected value at line 1 column 1 [type=json_invalid, input_value=b'invalid JSON', input_type=bytes]\n    For further information visit https://errors.pydantic.dev/2.14/v/json_invalid"
+      },
+      "stats": null,
+      "checks": {
+        "expected_failure": true
+      }
+    },
+    "incremental": {
+      "phase": "invalid_manifest",
+      "seconds": 0.029403791995719075,
+      "cpu_seconds": 0.029390000000000027,
+      "peak_rss_before_bytes": 66977792,
+      "peak_rss_after_build_bytes": 66977792,
+      "error": {
+        "type": "ValidationError",
+        "detail": "1 validation error for Manifest\n  Invalid JSON: expected value at line 1 column 1 [type=json_invalid, input_value=b'invalid JSON', input_type=bytes]\n    For further information visit https://errors.pydantic.dev/2.14/v/json_invalid"
+      },
+      "stats": null,
+      "checks": {
+        "expected_failure": true
+      }
+    }
+  },
+  {
+    "repository": "ufo",
+    "repeat": 0,
+    "phase": "recovery",
+    "order": [
+      "incremental",
+      "full"
+    ],
+    "byte_equal": true,
+    "correct": true,
+    "full": {
+      "phase": "recovery",
+      "seconds": 0.09819216595496982,
+      "cpu_seconds": 0.09816399999999992,
+      "peak_rss_before_bytes": 66371584,
+      "peak_rss_after_build_bytes": 66371584,
+      "error": null,
+      "stats": {
+        "files_found": 22,
+        "files_parsed": 22,
+        "files_skipped": 0,
+        "nodes": 133,
+        "edges": 594,
+        "dropped_calls": 295,
+        "nodes_by_kind": {
+          "file": 22,
+          "external": 2,
+          "module": 22,
+          "constant": 33,
+          "function": 53,
+          "requirement": 1
+        },
+        "files_reused": 0,
+        "files_removed": 0
+      },
+      "checks": {
+        "declaration_attached": true,
+        "governed_symbol_attached": true,
+        "old_filename_removed": true,
+        "deleted_file_removed": true,
+        "deleted_alias_is_unresolved": true,
+        "graph_changed": true
+      },
+      "serialization_seconds": 0.008665500034112483,
+      "graph_sha256": "5d2f4f2c65ed1e69a1145d82f89e25903c7a62159f28f204b6b4eaf98294033f",
+      "graph_bytes": 532855
+    },
+    "incremental": {
+      "phase": "recovery",
+      "seconds": 0.035406666982453316,
+      "cpu_seconds": 0.035360999999999976,
+      "peak_rss_before_bytes": 66977792,
+      "peak_rss_after_build_bytes": 66977792,
+      "error": null,
+      "stats": {
+        "files_found": 22,
+        "files_parsed": 1,
+        "files_skipped": 0,
+        "nodes": 133,
+        "edges": 594,
+        "dropped_calls": 295,
+        "nodes_by_kind": {
+          "file": 22,
+          "external": 2,
+          "module": 22,
+          "constant": 33,
+          "function": 53,
+          "requirement": 1
+        },
+        "files_reused": 21,
+        "files_removed": 0
+      },
+      "checks": {
+        "declaration_attached": true,
+        "governed_symbol_attached": true,
+        "old_filename_removed": true,
+        "deleted_file_removed": true,
+        "deleted_alias_is_unresolved": true,
+        "expected_parse_count": true,
+        "graph_changed": true
+      },
+      "serialization_seconds": 0.008324291033204645,
+      "graph_sha256": "5d2f4f2c65ed1e69a1145d82f89e25903c7a62159f28f204b6b4eaf98294033f",
+      "graph_bytes": 532855
+    }
+  }
+]

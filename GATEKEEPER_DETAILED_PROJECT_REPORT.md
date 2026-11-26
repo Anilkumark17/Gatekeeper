@@ -592,11 +592,22 @@ All configurations detected 3/3 bad edits and accepted 3/3 benign edits per cach
 
 The fixed 30% timing criterion failed. This independently selected TypeScript project provides negative performance evidence, not proof of general selective coverage: no selective route occurred. Although larger by test count, its runtime suite remained subsecond, so effectiveness on costly suites remains untested. Fourteen verifier regression checks and evaluator/result audits passed. No model calls, source changes, case substitution or old benchmark reruns occurred. The [report, protocol and all observations](gatekeeper-graph/benchmarks/regression-selection/heldout/results/2026-11-26/README.md) preserve the failure to generalize.
 
+### 13.10 Independent graph-maintenance lifecycle evaluation
+
+Khooshi Asmi froze the package source at `c842378` and committed the contribution boundary, two-project protocol and evaluator as `6e7338b` before measurement. Three paired sessions on complete pinned UFO and Radash checkouts exercised cold/no-op builds, function edits, additions, renames, alias introduction/remapping, deletion, declaration edits, invalid manifests and recovery. Worker order was randomized and memory measured in fresh processes. All **60/60 successful graph pairs matched actual serialized bytes**, and both builders rejected all **6/6 invalid-manifest pairs** before recovering correctly. Component links, unresolved imports, declaration hashes and parse counts also passed explicit checks.
+
+Median warm body-edit build time fell from 98.7 to 34.1 ms on UFO (**2.89×**) and 385.2 to 42.4 ms on Radash (**9.08×**), parsing one file rather than 22/23. Both repositories exceeded the fixed 25% warm reduction criterion on all nine warm phases; at least five were required. Including serialization gives smaller gains of **2.53× and 6.54×**. Cold builds were **2.9% and 0.8% slower**. Median process-lifetime peak RSS increased slightly: 63.56→63.88 MiB and 76.08→76.34 MiB. These peaks include imports, earlier phases and serialization, not just cache allocation.
+
+This supports the engineering contribution of maintaining the existing code-and-requirement-declaration graph efficiently while preserving full-rebuild output on the measured projects. It does not demonstrate a new parsing algorithm, better repairs, behavioral requirement satisfaction or complete runtime coverage. Both projects are small TypeScript utility libraries; UFO was already used in another evaluation, so this is not blind validation. The full and incremental builders share parser/resolver limitations. Global relationships/indexes still rebuild and the cache remains session-local.
+
+All 15 existing incremental-builder tests and evaluator/demo lint/format checks passed. The demo now accepts an upstream repository and source file; its UFO run parsed 22 files initially, zero after no change and one after an edit, with full-rebuild graph equivalence. Source/engine/protocol hashes and all observations were audited. No model calls, engine fixes or old repair benchmark reruns occurred. See the [contribution statement](gatekeeper-graph/docs/contribution.md), [report and raw evidence](gatekeeper-graph/benchmarks/incremental/lifecycle/results/2026-11-26/README.md) and [demo instructions](gatekeeper-graph/docs/incremental.md).
+
 ## 14. Status against the original scope
 
 | Original objective / milestone | Current state | What remains |
 | --- | --- | --- |
 | Code graph and context retrieval | Implemented for the prototype | Broader static/runtime coverage, folder-level grouping, incremental relationship resolution; per-file parsing reuse is implemented |
+| Efficient graph maintenance | Warm speedup with exact full-rebuild equivalence on two upstream lifecycle evaluations | Cold overhead, slightly higher memory, large-project scaling; not a repair-quality or novelty claim |
 | Persist requirements, assumptions, and decisions | Implemented through explicit records and executable links | Automatic capture/decomposition, stronger real-repository evidence, possible format consolidation |
 | Rank and probe a failure | Implemented through CLI | Added/renamed symbols, more complex multi-change repairs, stronger confidence/coverage calibration |
 | Return checked repairs and use agent only if unresolved | Implemented with shared acceptance | Missing-specification errors and false acceptance under incomplete checks |
@@ -609,7 +620,7 @@ The Phase 1 proposal's three objectives and the Phase 2 report's milestone label
 
 ## 15. Recommended next work
 
-The five-case D3 pilot's warm efficiency gain missed its timing criterion. A frozen independent historical-bug evaluation in UFO now records both cold and warm overhead: full fallback preserved detection but eliminated test savings. Its larger suite was still subsecond. Keep the full repair benchmark on hold and describe the contribution as restricted engineering savings, without a broad performance or repair-quality claim. A future coverage improvement must be generalizable and evaluated on new independent cases, including an existing costly suite; do not tune the frozen case or enlarge tests artificially.
+The two-project graph lifecycle study now validates a specific engineering contribution: faster warm graph maintenance with full-rebuild equivalence across source/configuration/declaration changes and recovery. Use the contribution statement and reproducible upstream demo to present that result. Keep the negative D3/UFO regression-selection and repair comparisons alongside it; they do not establish general repair benefit. Larger-project scaling, runtime coverage and semantic requirement verification remain future work. Keep the full repair benchmark and UI on hold, and distinguish this achieved contribution from the incomplete feature-to-guided-build proposal.
 
 Do not claim that the ten old false accepts have been eliminated: they were investigated, not replayed with the new implementation. Do not run the full benchmark until a useful improvement appears in the small matched study without rejecting valid changes. Keep UI and additional architectural layers deferred while this evidence is developed.
 

@@ -1,0 +1,280 @@
+{
+  "protocol": {
+    "date": "2026-11-26",
+    "frozen_engine_commit": "c842378",
+    "original_hash_file": "benchmarks/regression-selection/results/2026-11-25/config.json",
+    "scope": "Two independently authored upstream TypeScript utility repositories. Not a blind holdout: UFO was already used for regression verification. No engine tuning or runtime repair evaluation.",
+    "repeats": 3,
+    "seed": 139,
+    "modes": [
+      "full",
+      "incremental"
+    ],
+    "phases": [
+      "cold",
+      "no_change",
+      "body_edit",
+      "addition",
+      "rename",
+      "alias_setup",
+      "config_remap",
+      "deletion",
+      "requirement_edit",
+      "invalid_manifest",
+      "recovery"
+    ],
+    "repositories": {
+      "ufo": {
+        "url": "https://github.com/unjs/ufo",
+        "commit": "f06c800d0c59f2a4a1b9ba65eb6cb61a84419be6",
+        "edit_file": "src/utils.ts",
+        "symbol": "withoutBase",
+        "old": "return \"/\" + trimmed;",
+        "new": "return (\"/\" + trimmed);",
+        "helper": "src/punycode.ts",
+        "helper_symbol": "toASCII",
+        "importer": "src/encoding.ts",
+        "import_old": "\"./punycode\"",
+        "quote": "\""
+      },
+      "radash": {
+        "url": "https://github.com/sodiray/radash",
+        "commit": "4cab1900d08e0997abc4f17aec3cbfe18958d766",
+        "edit_file": "src/number.ts",
+        "symbol": "toFloat",
+        "old": "const result = parseFloat(value)",
+        "new": "const result = parseFloat((value))",
+        "helper": "src/typed.ts",
+        "helper_symbol": "isObject",
+        "importer": "src/object.ts",
+        "import_old": "'./typed'",
+        "quote": "'"
+      }
+    },
+    "mutations": {
+      "cold": "Original source with one explicit, unverified requirement declaration linked to an existing symbol. No cache.",
+      "no_change": "Repeat current build unchanged.",
+      "body_edit": "Parenthesize an existing expression in one existing function; no synthetic cost.",
+      "addition": "Copy one existing small helper module to src/__gk_added.ts, representing a new module with existing syntax.",
+      "rename": "Rename that added module to src/__gk_renamed.ts; remove old identities.",
+      "alias_setup": "Replace one existing relative import with @gatekeeper/lifecycle and add a matching path alias in the existing tsconfig.json targeting the original helper.",
+      "config_remap": "Remap only the alias to the renamed helper; require fresh links with zero incremental source parses.",
+      "deletion": "Delete the aliased helper; require removal of old nodes/edges and fresh unresolved loading behavior.",
+      "requirement_edit": "Change only the declaration statement; require refreshed graph text/hash with zero source parses.",
+      "invalid_manifest": "Make one pending source edit and corrupt the requirement manifest; both builders must fail without publishing a graph.",
+      "recovery": "Restore the valid manifest while retaining the pending edit; incremental build must parse that edit and match full rebuilding."
+    },
+    "timing": "Build API wall and CPU time: discovery through global linking/indexing. Mutation, GC, serialization, byte comparison and process startup excluded. Cold is the first build in a new Python process, not an OS-cold filesystem. Record worker startup separately.",
+    "memory": "Fresh isolated process per repository/repeat/mode. Report lifetime ru_maxrss in bytes through each build and at worker completion. Lifecycle peaks include imports, earlier phases and earlier serialization; not incremental allocation or update-only memory.",
+    "equivalence": "Compare actual graph_to_json bytes at the same absolute repository path for every successful phase. Save hashes, byte lengths, stats, semantic checks and errors; retain mismatch graphs if any.",
+    "control": "Same source snapshot and mutation sequence for both modes. Randomize worker pair order. Full re-extracts every eligible source file each time; incremental reuses file facts but performs the same global linking and indexing. No models, summaries, added test load or sleeps.",
+    "criterion": {
+      "all_expected_graphs_byte_equal": true,
+      "all_semantic_checks_pass": true,
+      "both_reject_invalid_manifest_and_recover": true,
+      "minimum_warm_time_reduction": 0.25,
+      "minimum_qualifying_warm_phases_per_repo": 5,
+      "cold_and_memory": "Report descriptively, including regressions; do not hide these costs."
+    },
+    "stop": "Two repositories, three paired worker sessions each, eleven phases each: 66 comparisons, including six expected failure comparisons. Keep every observation. No engine fixes or case substitutions after measurement."
+  },
+  "engine_sha256": "102ce5f856eb4e263d4148f755e3a5478d54aa579fbf22f6743039aa766d4f7b",
+  "protocol_sha256": "9c58db71d29793f5daef67c585c3e7887bc4500d9da8612ce9b023bac3df8abc",
+  "python": "3.12.15",
+  "system": "macOS-27.2.1-arm64-arm-64bit",
+  "inventory": {
+    "ufo": {
+      "commit": "f06c800d0c59f2a4a1b9ba65eb6cb61a84419be6",
+      "eligible_files": 22,
+      "files": {
+        "eslint.config.mjs": {
+          "bytes": 214,
+          "sha256": "b7cc14e83d2435e8bf7e868525827add678ceebc27eac141857bdf15f6cced43"
+        },
+        "src/encoding.ts": {
+          "bytes": 4475,
+          "sha256": "8700a80814edd5ecfa19bc19d61b8ad0be0dfc60dfde5ddd86ab399fda5503dc"
+        },
+        "src/index.ts": {
+          "bytes": 126,
+          "sha256": "42486fac22b82f8b6be79c8941e3b1827dde1a8103e9772f6ccddf2d7fdd50d3"
+        },
+        "src/parse.ts": {
+          "bytes": 5988,
+          "sha256": "c8b4224297787a599669cc7e41242113a927c1f5fd9b2d1c835440f247d716ea"
+        },
+        "src/punycode.ts": {
+          "bytes": 3003,
+          "sha256": "e389c56c10d46e33804ca595f0ece4adce3f4f16526c1f7556aeecdb53509c7b"
+        },
+        "src/query.ts": {
+          "bytes": 3352,
+          "sha256": "be4106f9d10b9ac90da3893c0046956375d7c67ff1430ddc8a77de899e19db49"
+        },
+        "src/url.ts": {
+          "bytes": 3367,
+          "sha256": "ddf9f468f1f1c169ea6fd6bc72b746c9fc4d928ee59bb08968f894452e64feca"
+        },
+        "src/utils.ts": {
+          "bytes": 18078,
+          "sha256": "bced262a057669ad04a2f4f6cb47439dbe3851f7c9db0f9b965ac7a004047933"
+        },
+        "test/base.test.ts": {
+          "bytes": 2928,
+          "sha256": "1711d7a71c2a51b8caf744f53cd23fc4620a62b6f62573981efce8d807ad4716"
+        },
+        "test/double-slash.test.ts": {
+          "bytes": 619,
+          "sha256": "0d74a005885353f2f7c495e8038a547be8b23e4e17b23c7fac37e9d87ea7cd91"
+        },
+        "test/encoding.test.ts": {
+          "bytes": 6099,
+          "sha256": "4466ea91db001d790acd41601b0d9f8bed9398a3a0af6763315e8cef5769bb37"
+        },
+        "test/is-same.test.ts": {
+          "bytes": 567,
+          "sha256": "d2521317f27eb5262027aad0e0d9c7bee60e78b88f10ae0cea8de13d9e1552fa"
+        },
+        "test/join.test.ts": {
+          "bytes": 2160,
+          "sha256": "e7ee8f97e478bffe238118341010a783a571f0407a4c4b3d277187d046ad843c"
+        },
+        "test/normalize.test.ts": {
+          "bytes": 3703,
+          "sha256": "435455abd729f4c1392ac560d32e4aed179af2c359019ddfba32073fcb6ff5a4"
+        },
+        "test/parse.test.ts": {
+          "bytes": 7634,
+          "sha256": "8f3f48909dea5c04524029acb07657b46451970ced70e40dab368c111577cb8b"
+        },
+        "test/punycode.test.ts": {
+          "bytes": 495,
+          "sha256": "f235b4b0b5351026e677a3e9ca74898043098b18f2f9a828b37163d978b2fe5e"
+        },
+        "test/query.test.ts": {
+          "bytes": 3593,
+          "sha256": "11d753759a4f2613f3d1b76d49929e00bac84f548e4566ebca06d7766ba101a0"
+        },
+        "test/resolve.test.ts": {
+          "bytes": 1044,
+          "sha256": "c956a716ca301e1f6ac16114f5764387e433ba1a55aa5985e55d6a8666bab7a3"
+        },
+        "test/trailing-slash.test.ts": {
+          "bytes": 2300,
+          "sha256": "536c5d4ecd12afd0018d044abaf9acea22187c918ef4f588333555444ea1dc46"
+        },
+        "test/types.test-d.ts": {
+          "bytes": 510,
+          "sha256": "5a78ae712f6bc87a38c31fb03d33ef3dc6f70e0291bc514e5f9e7915072aa3f2"
+        },
+        "test/url.test.ts": {
+          "bytes": 2148,
+          "sha256": "a0268089fbda2b524b2b1dc0bf1156aaad27f10d310560bb9203a6043ac671a7"
+        },
+        "test/utilities.test.ts": {
+          "bytes": 10313,
+          "sha256": "0d7f595f6caa7a76ca2acde2f272b1af2161cd97d3360a7e82b52ab6cc079500"
+        }
+      }
+    },
+    "radash": {
+      "commit": "4cab1900d08e0997abc4f17aec3cbfe18958d766",
+      "eligible_files": 23,
+      "files": {
+        "cdn/radash.esm.js": {
+          "bytes": 25704,
+          "sha256": "ad5fa526f9fea93838997ecf16a3e2600a684f4d6250706044c2ef1138020a11"
+        },
+        "cdn/radash.js": {
+          "bytes": 29425,
+          "sha256": "cf8c79e4060924215cc87e7ec6fa1a01a20248f7ed139ceeb67d8900d3c59afc"
+        },
+        "jest.config.js": {
+          "bytes": 355,
+          "sha256": "e98a35195ae8aa42742bfa2f749ae13310c067d9c246cac3c741cd4542957643"
+        },
+        "rollup.config.mjs": {
+          "bytes": 2928,
+          "sha256": "72a69f8e656cd3476af86c172f83226323c54f787c8d75944cc2ca96d88c623d"
+        },
+        "src/array.ts": {
+          "bytes": 15157,
+          "sha256": "269d1880cc920fb09e07956eeed38013ed849ac64d6908be800b2256326aa789"
+        },
+        "src/async.ts": {
+          "bytes": 9053,
+          "sha256": "f012481fe341524e2123d29403af3c520dcbfa5b0cb7b600719e89da88966d52"
+        },
+        "src/curry.ts": {
+          "bytes": 15317,
+          "sha256": "3536d0ee52cc8ff501d14e8a5675550bf59e23d1d207b181b24fd160d7883de3"
+        },
+        "src/index.ts": {
+          "bytes": 1222,
+          "sha256": "1e2db31198fd76b04a677ee3895208e2229bebb802569aa3e61bcca33900f057"
+        },
+        "src/number.ts": {
+          "bytes": 2042,
+          "sha256": "d6b716707e3b248f7c1fa36fe9feae168b504078196c573f6b3a8d712362b051"
+        },
+        "src/object.ts": {
+          "bytes": 9453,
+          "sha256": "8b81637bd4fe4ea96da4501e61282beed9eeadb9106022d17053cd441e7a0f07"
+        },
+        "src/random.ts": {
+          "bytes": 960,
+          "sha256": "6a6d2feb34d6f4e176cadd2240cbdb664c21305503ef45aaaa6720d756b0e6b5"
+        },
+        "src/series.ts": {
+          "bytes": 2520,
+          "sha256": "2a3d3e142bd21e815855ff728870003bb1f00f3c4488c2dfd8b4177522d1c766"
+        },
+        "src/string.ts": {
+          "bytes": 4177,
+          "sha256": "eee805d1498cb47a0ef5d14f983470690d30d4d72063575e0cd5a77bbf904cb8"
+        },
+        "src/tests/array.test.ts": {
+          "bytes": 25040,
+          "sha256": "2467a6b44520ba5919e942f5dcb4d321ee0ed543bbf4a66a479675003dac542b"
+        },
+        "src/tests/async.test.ts": {
+          "bytes": 16975,
+          "sha256": "f8053a2f0f5304fd0f245b1f7db94f1e3f37d47acbc0bf90c5e80f72dd55b46c"
+        },
+        "src/tests/curry.test.ts": {
+          "bytes": 12566,
+          "sha256": "53e934b6d8291fddcbd545a2ddc6005d02a03099762cac2471a989860db32a86"
+        },
+        "src/tests/number.test.ts": {
+          "bytes": 3303,
+          "sha256": "7c2fcbca89c6a8bb62321c3992405e1d5aa8de359870bff8fefcf27e1f63db86"
+        },
+        "src/tests/object.test.ts": {
+          "bytes": 18138,
+          "sha256": "ec7efe8e06e4e400bc51d02aec3345dcac2b4b71919f13626e41d8e774eec10e"
+        },
+        "src/tests/random.test.ts": {
+          "bytes": 2459,
+          "sha256": "09cd1c456d66d1bf1d8297ae81f4c0dcbd75ef7a53e890ac187770c58244beaf"
+        },
+        "src/tests/series.test.ts": {
+          "bytes": 2896,
+          "sha256": "37b87bb3bbe99617fd6659a017c27a97fb459275c0ba4fce179a5acdffbc1c84"
+        },
+        "src/tests/string.test.ts": {
+          "bytes": 6404,
+          "sha256": "b3eae4d93c81b984515740bb3f0c11eb4bb8935be696efdd18281af6bc4ed018"
+        },
+        "src/tests/typed.test.ts": {
+          "bytes": 16660,
+          "sha256": "7515a0c4736bff00dbf14916c76c7a4acf195dcadcbcac6e9061e4b7836273f1"
+        },
+        "src/typed.ts": {
+          "bytes": 3045,
+          "sha256": "6bff3586c15010fa5b6e3dc416aedd2b0db2a3da3af93f412dd08382813ce289"
+        }
+      }
+    }
+  },
+  "model_calls": 0
+}
