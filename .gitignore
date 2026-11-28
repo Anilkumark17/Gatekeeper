@@ -6,3 +6,4 @@ random/
 **/.gatekeeper/evidence.json
 **/.gatekeeper/regression.json
 **/.gatekeeper/last-verification.json
+submission/
