@@ -1,0 +1,279 @@
+{
+  "benchmark_id": "banking-system",
+  "stages": {
+    "stage_01": {
+      "active_requirements": [
+        "BANK-REQ-001"
+      ],
+      "superseded_requirements": [],
+      "expected_relevant_modules": [
+        "banking.transactions",
+        "banking.ledger",
+        "banking.accounts"
+      ]
+    },
+    "stage_02": {
+      "active_requirements": [
+        "BANK-REQ-001",
+        "BANK-REQ-002"
+      ],
+      "superseded_requirements": [],
+      "expected_relevant_modules": [
+        "banking.transactions",
+        "banking.ledger",
+        "banking.accounts"
+      ]
+    },
+    "stage_03": {
+      "active_requirements": [
+        "BANK-REQ-001",
+        "BANK-REQ-002",
+        "BANK-REQ-003"
+      ],
+      "superseded_requirements": [],
+      "expected_relevant_modules": [
+        "banking.transactions",
+        "banking.ledger",
+        "banking.accounts"
+      ]
+    },
+    "stage_04": {
+      "active_requirements": [
+        "BANK-REQ-001",
+        "BANK-REQ-002",
+        "BANK-REQ-003",
+        "BANK-REQ-004"
+      ],
+      "superseded_requirements": [],
+      "expected_relevant_modules": [
+        "banking.transactions",
+        "banking.ledger",
+        "banking.accounts"
+      ]
+    },
+    "stage_05": {
+      "active_requirements": [
+        "BANK-REQ-001",
+        "BANK-REQ-002",
+        "BANK-REQ-003",
+        "BANK-REQ-004",
+        "BANK-REQ-005"
+      ],
+      "superseded_requirements": [],
+      "expected_relevant_modules": [
+        "banking.transactions",
+        "banking.ledger",
+        "banking.accounts"
+      ]
+    },
+    "stage_06": {
+      "active_requirements": [
+        "BANK-REQ-001",
+        "BANK-REQ-002",
+        "BANK-REQ-003",
+        "BANK-REQ-004",
+        "BANK-REQ-005",
+        "BANK-REQ-006"
+      ],
+      "superseded_requirements": [],
+      "expected_relevant_modules": [
+        "banking.transactions",
+        "banking.ledger",
+        "banking.accounts"
+      ]
+    },
+    "stage_07": {
+      "active_requirements": [
+        "BANK-REQ-001",
+        "BANK-REQ-002",
+        "BANK-REQ-003",
+        "BANK-REQ-004",
+        "BANK-REQ-005",
+        "BANK-REQ-006",
+        "BANK-REQ-007"
+      ],
+      "superseded_requirements": [],
+      "expected_relevant_modules": [
+        "banking.transactions",
+        "banking.ledger",
+        "banking.accounts"
+      ]
+    },
+    "stage_08": {
+      "active_requirements": [
+        "BANK-REQ-001",
+        "BANK-REQ-002",
+        "BANK-REQ-003",
+        "BANK-REQ-004",
+        "BANK-REQ-005",
+        "BANK-REQ-006",
+        "BANK-REQ-007",
+        "BANK-REQ-008"
+      ],
+      "superseded_requirements": [],
+      "expected_relevant_modules": [
+        "banking.transactions",
+        "banking.ledger",
+        "banking.accounts"
+      ]
+    },
+    "stage_09": {
+      "active_requirements": [
+        "BANK-REQ-001",
+        "BANK-REQ-002",
+        "BANK-REQ-003",
+        "BANK-REQ-004",
+        "BANK-REQ-005",
+        "BANK-REQ-006",
+        "BANK-REQ-007",
+        "BANK-REQ-008",
+        "BANK-REQ-009"
+      ],
+      "superseded_requirements": [],
+      "expected_relevant_modules": [
+        "banking.transactions",
+        "banking.ledger",
+        "banking.accounts"
+      ]
+    },
+    "stage_10": {
+      "active_requirements": [
+        "BANK-REQ-001",
+        "BANK-REQ-002",
+        "BANK-REQ-003",
+        "BANK-REQ-004",
+        "BANK-REQ-005",
+        "BANK-REQ-006",
+        "BANK-REQ-007",
+        "BANK-REQ-008",
+        "BANK-REQ-009",
+        "BANK-REQ-010"
+      ],
+      "superseded_requirements": [],
+      "expected_relevant_modules": [
+        "banking.transactions",
+        "banking.ledger",
+        "banking.accounts"
+      ]
+    },
+    "stage_11": {
+      "active_requirements": [
+        "BANK-REQ-001",
+        "BANK-REQ-002",
+        "BANK-REQ-003",
+        "BANK-REQ-004",
+        "BANK-REQ-005",
+        "BANK-REQ-006",
+        "BANK-REQ-007",
+        "BANK-REQ-008",
+        "BANK-REQ-009",
+        "BANK-REQ-010",
+        "BANK-REQ-011"
+      ],
+      "superseded_requirements": [],
+      "expected_relevant_modules": [
+        "banking.transactions",
+        "banking.ledger",
+        "banking.accounts"
+      ]
+    },
+    "stage_12": {
+      "active_requirements": [
+        "BANK-REQ-001",
+        "BANK-REQ-002",
+        "BANK-REQ-003",
+        "BANK-REQ-004",
+        "BANK-REQ-005",
+        "BANK-REQ-006",
+        "BANK-REQ-007",
+        "BANK-REQ-008",
+        "BANK-REQ-009",
+        "BANK-REQ-010",
+        "BANK-REQ-011",
+        "BANK-REQ-012"
+      ],
+      "superseded_requirements": [],
+      "expected_relevant_modules": [
+        "banking.transactions",
+        "banking.ledger",
+        "banking.accounts"
+      ]
+    },
+    "stage_13": {
+      "active_requirements": [
+        "BANK-REQ-001",
+        "BANK-REQ-002",
+        "BANK-REQ-003",
+        "BANK-REQ-004",
+        "BANK-REQ-005",
+        "BANK-REQ-006",
+        "BANK-REQ-007",
+        "BANK-REQ-008",
+        "BANK-REQ-009",
+        "BANK-REQ-010",
+        "BANK-REQ-011",
+        "BANK-REQ-012",
+        "BANK-REQ-013"
+      ],
+      "superseded_requirements": [],
+      "expected_relevant_modules": [
+        "banking.transactions",
+        "banking.ledger",
+        "banking.accounts"
+      ]
+    },
+    "stage_14": {
+      "active_requirements": [
+        "BANK-REQ-001",
+        "BANK-REQ-002",
+        "BANK-REQ-003",
+        "BANK-REQ-004",
+        "BANK-REQ-005",
+        "BANK-REQ-006",
+        "BANK-REQ-007",
+        "BANK-REQ-008",
+        "BANK-REQ-009",
+        "BANK-REQ-010",
+        "BANK-REQ-011",
+        "BANK-REQ-012",
+        "BANK-REQ-013",
+        "BANK-REQ-014"
+      ],
+      "superseded_requirements": [
+        "BANK-REQ-008"
+      ],
+      "expected_relevant_modules": [
+        "banking.transactions",
+        "banking.ledger",
+        "banking.accounts"
+      ]
+    },
+    "stage_15": {
+      "active_requirements": [
+        "BANK-REQ-001",
+        "BANK-REQ-002",
+        "BANK-REQ-003",
+        "BANK-REQ-004",
+        "BANK-REQ-005",
+        "BANK-REQ-006",
+        "BANK-REQ-007",
+        "BANK-REQ-008",
+        "BANK-REQ-009",
+        "BANK-REQ-010",
+        "BANK-REQ-011",
+        "BANK-REQ-012",
+        "BANK-REQ-013",
+        "BANK-REQ-014",
+        "BANK-REQ-015"
+      ],
+      "superseded_requirements": [
+        "BANK-REQ-008"
+      ],
+      "expected_relevant_modules": [
+        "banking.transactions",
+        "banking.ledger",
+        "banking.accounts"
+      ]
+    }
+  }
+}
