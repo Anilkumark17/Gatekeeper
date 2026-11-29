@@ -17,5 +17,5 @@
   "repair_evaluation": false,
   "coding_agent_calls": 0,
   "scope": "Four seeded context-retrieval smoke cases; prior benchmark corpora and private oracles not replayed",
-  "import_fix": "Cleared macOS UF_HIDDEN on the editable-install gatekeeper_graph.pth file; package import and uv CLI checked in independent invocations"
+  "import_fix": "Clearing macOS UF_HIDDEN on the editable .pth file restored imports across independent checks, but the flag later recurred. PYTHONPATH=src is the verified source-tree workaround; no permanent environment repair is claimed."
 }

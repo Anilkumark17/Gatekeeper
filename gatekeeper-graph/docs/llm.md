@@ -23,6 +23,8 @@ This changes local environment metadata; it does not require a dependency reinst
 changes to the GPU server. If another process reapplies the flag, an immediate source-tree
 workaround is `PYTHONPATH=src uv run gatekeeper ...` from this directory. See the
 [upstream report](https://github.com/astral-sh/uv/issues/16977) for the same macOS failure mode.
+The flag was observed to recur during the cluster setup on this machine; use the explicit
+`PYTHONPATH=src` command in that case rather than repeatedly reinstalling dependencies.
 
 ## Interface
 
@@ -48,7 +50,7 @@ Importing `gatekeeper_graph.llm` does not import LangChain. Constructing a LangC
 2. `[llm]` in `gatekeeper.toml` in the current directory.
 3. `GATEKEEPER_LLM_PROVIDER`, `GATEKEEPER_LLM_MODEL`, and `GATEKEEPER_LLM_BASE_URL`. These win.
 
-`GROQ_API_KEY` is never a config field, never part of `repr(config)`, and never written to logs.
+`GROQ_API_KEY` is never a config field, never part of `repr(config)`, and never written to logs. A local `.env` in the project directory fills it when the variable is unset. `.env` is gitignored. `.env.example` shows the names only.
 
 ```toml
 [llm]
