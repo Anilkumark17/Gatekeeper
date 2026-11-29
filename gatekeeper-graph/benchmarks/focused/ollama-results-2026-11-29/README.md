@@ -66,3 +66,16 @@ Vitest installation, four integration checks passed separately (179 distinct pas
 in total), with one existing skip and three live-provider tests deselected. Ruff and strict
 mypy passed. Five-case deterministic preflight confirmed intended repairs pass and original
 defects fail. No source changes or corpus corrections were made during the model study.
+
+## Subsequent GPU infrastructure check
+
+The replacement node `gnode002` exposed a GTX 1080 Ti through `nvidia-smi`, but its Ollama
+CUDA discovery subprocess exited with `signal: bus error (core dumped)`. Ollama explicitly
+fell back to CPU, and the forwarded endpoint reported `size_vram: 0`. This is an infrastructure
+failure, not another scored repair outcome. No pending repair trials were run under CPU fallback.
+
+The comparison runner now rejects missing, CPU-only, partially offloaded, changed-digest or
+changed-context placement after warmup and before each new trial. Eleven offline guard/proposer
+checks passed. The package engine, generation settings, case data, existing observations and
+the append-only continuation rule are unchanged. Resume only after full GPU placement is
+restored. Any change of node/driver between sessions must be disclosed in timing comparisons.
