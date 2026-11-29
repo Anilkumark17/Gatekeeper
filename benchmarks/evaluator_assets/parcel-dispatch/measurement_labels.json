@@ -1,0 +1,330 @@
+{
+  "tests": {
+    "test_stage_01.py::test_tax_rounds_down": [
+      "PD-01"
+    ],
+    "test_stage_02.py::test_zone_alias_and_fee": [
+      "PD-02"
+    ],
+    "test_stage_02.py::test_unknown_zone_is_rejected": [
+      "PD-02"
+    ],
+    "test_stage_03.py::test_discount_before_tax_and_shipping_after": [
+      "PD-03"
+    ],
+    "test_stage_03.py::test_discount_cannot_make_subtotal_negative": [
+      "PD-03"
+    ],
+    "test_stage_04.py::test_routes_and_labels_use_the_canonical_zone": [
+      "PD-04"
+    ],
+    "test_stage_04.py::test_receipt_displays_canonical_zone": [
+      "PD-04"
+    ],
+    "test_stage_05.py::test_order_quantity_and_one_discount": [
+      "PD-05"
+    ],
+    "test_stage_05.py::test_invalid_quantities[0]": [
+      "PD-05"
+    ],
+    "test_stage_05.py::test_invalid_quantities[-1]": [
+      "PD-05"
+    ],
+    "test_stage_05.py::test_invalid_quantities[2.5]": [
+      "PD-05"
+    ],
+    "test_stage_05.py::test_invalid_quantities[True]": [
+      "PD-05"
+    ],
+    "test_stage_06.py::test_batch_sums_all_receipts": [
+      "PD-06"
+    ],
+    "test_stage_06.py::test_empty_batch": [
+      "PD-06"
+    ],
+    "test_stage_07.py::test_first_order_wins_and_duplicates_are_reported_once": [
+      "PD-07"
+    ],
+    "test_stage_08.py::test_insurance_uses_full_quantity_and_is_untaxed": [
+      "PD-08"
+    ],
+    "test_stage_08.py::test_insurance_minimum_and_default": [
+      "PD-08"
+    ],
+    "test_stage_09.py::test_partial_batch_keeps_first_match_and_ignores_invalid_totals": [
+      "PD-09"
+    ],
+    "test_stage_09.py::test_strict_batch_still_raises": [
+      "PD-09"
+    ],
+    "test_stage_10.py::test_settlement_retains_prior_rules_across_boundaries": [
+      "PD-10"
+    ],
+    "test_stage_10.py::test_empty_settlement": [
+      "PD-10"
+    ]
+  },
+  "facts": {
+    "stage_03": {
+      "required": [
+        "PD-01"
+      ],
+      "catalog": {
+        "PD-01": [
+          "(?:tax|10%).{0,90}round.{0,15}down",
+          "round.{0,15}down.{0,75}tax"
+        ],
+        "PD-02": [
+          "(?:zone|rural).{0,150}(?:underscore|canonical|normaliz)",
+          "unknown zones?.{0,30}valueerror"
+        ]
+      }
+    },
+    "stage_04": {
+      "required": [
+        "PD-02"
+      ],
+      "catalog": {
+        "PD-01": [
+          "(?:tax|10%).{0,90}round.{0,15}down",
+          "round.{0,15}down.{0,75}tax"
+        ],
+        "PD-02": [
+          "(?:zone|rural).{0,150}(?:underscore|canonical|normaliz)",
+          "unknown zones?.{0,30}valueerror"
+        ],
+        "PD-03": [
+          "discount.{0,55}before tax",
+          "discount.{0,55}subtotal.{0,25}zero",
+          "add shipping after tax"
+        ]
+      }
+    },
+    "stage_05": {
+      "required": [
+        "PD-01",
+        "PD-02",
+        "PD-03",
+        "PD-04"
+      ],
+      "catalog": {
+        "PD-01": [
+          "(?:tax|10%).{0,90}round.{0,15}down",
+          "round.{0,15}down.{0,75}tax"
+        ],
+        "PD-02": [
+          "(?:zone|rural).{0,150}(?:underscore|canonical|normaliz)",
+          "unknown zones?.{0,30}valueerror"
+        ],
+        "PD-03": [
+          "discount.{0,55}before tax",
+          "discount.{0,55}subtotal.{0,25}zero",
+          "add shipping after tax"
+        ],
+        "PD-04": [
+          "(?:route codes|labels|receipts).{0,150}(?:zone convention|canonical zone)"
+        ]
+      }
+    },
+    "stage_06": {
+      "required": [
+        "PD-02",
+        "PD-03",
+        "PD-04",
+        "PD-05"
+      ],
+      "catalog": {
+        "PD-01": [
+          "(?:tax|10%).{0,90}round.{0,15}down",
+          "round.{0,15}down.{0,75}tax"
+        ],
+        "PD-02": [
+          "(?:zone|rural).{0,150}(?:underscore|canonical|normaliz)",
+          "unknown zones?.{0,30}valueerror"
+        ],
+        "PD-03": [
+          "discount.{0,55}before tax",
+          "discount.{0,55}subtotal.{0,25}zero",
+          "add shipping after tax"
+        ],
+        "PD-04": [
+          "(?:route codes|labels|receipts).{0,150}(?:zone convention|canonical zone)"
+        ],
+        "PD-05": [
+          "quantity.{0,140}default 1",
+          "discount once",
+          "quantity.{0,100}positive integer"
+        ]
+      }
+    },
+    "stage_07": {
+      "required": [
+        "PD-04",
+        "PD-06"
+      ],
+      "catalog": {
+        "PD-01": [
+          "(?:tax|10%).{0,90}round.{0,15}down",
+          "round.{0,15}down.{0,75}tax"
+        ],
+        "PD-02": [
+          "(?:zone|rural).{0,150}(?:underscore|canonical|normaliz)",
+          "unknown zones?.{0,30}valueerror"
+        ],
+        "PD-03": [
+          "discount.{0,55}before tax",
+          "discount.{0,55}subtotal.{0,25}zero",
+          "add shipping after tax"
+        ],
+        "PD-04": [
+          "(?:route codes|labels|receipts).{0,150}(?:zone convention|canonical zone)"
+        ],
+        "PD-05": [
+          "quantity.{0,140}default 1",
+          "discount once",
+          "quantity.{0,100}positive integer"
+        ],
+        "PD-06": [
+          "totals_by_zone.{0,35}(?:mapping|receipt|zone)",
+          "preserv.{0,12}input receipt order"
+        ]
+      }
+    },
+    "stage_08": {
+      "required": [
+        "PD-01",
+        "PD-02",
+        "PD-03",
+        "PD-04",
+        "PD-05"
+      ],
+      "catalog": {
+        "PD-01": [
+          "(?:tax|10%).{0,90}round.{0,15}down",
+          "round.{0,15}down.{0,75}tax"
+        ],
+        "PD-02": [
+          "(?:zone|rural).{0,150}(?:underscore|canonical|normaliz)",
+          "unknown zones?.{0,30}valueerror"
+        ],
+        "PD-03": [
+          "discount.{0,55}before tax",
+          "discount.{0,55}subtotal.{0,25}zero",
+          "add shipping after tax"
+        ],
+        "PD-04": [
+          "(?:route codes|labels|receipts).{0,150}(?:zone convention|canonical zone)"
+        ],
+        "PD-05": [
+          "quantity.{0,140}default 1",
+          "discount once",
+          "quantity.{0,100}positive integer"
+        ],
+        "PD-06": [
+          "totals_by_zone.{0,35}(?:mapping|receipt|zone)",
+          "preserv.{0,12}input receipt order"
+        ],
+        "PD-07": [
+          "(?:keep|retains?|wins?).{0,20}(?:the )?first (?:order|occurrence)",
+          "duplicate_ids.{0,100}once"
+        ]
+      }
+    },
+    "stage_09": {
+      "required": [
+        "PD-02",
+        "PD-05",
+        "PD-06",
+        "PD-07",
+        "PD-08"
+      ],
+      "catalog": {
+        "PD-01": [
+          "(?:tax|10%).{0,90}round.{0,15}down",
+          "round.{0,15}down.{0,75}tax"
+        ],
+        "PD-02": [
+          "(?:zone|rural).{0,150}(?:underscore|canonical|normaliz)",
+          "unknown zones?.{0,30}valueerror"
+        ],
+        "PD-03": [
+          "discount.{0,55}before tax",
+          "discount.{0,55}subtotal.{0,25}zero",
+          "add shipping after tax"
+        ],
+        "PD-04": [
+          "(?:route codes|labels|receipts).{0,150}(?:zone convention|canonical zone)"
+        ],
+        "PD-05": [
+          "quantity.{0,140}default 1",
+          "discount once",
+          "quantity.{0,100}positive integer"
+        ],
+        "PD-06": [
+          "totals_by_zone.{0,35}(?:mapping|receipt|zone)",
+          "preserv.{0,12}input receipt order"
+        ],
+        "PD-07": [
+          "(?:keep|retains?|wins?).{0,20}(?:the )?first (?:order|occurrence)",
+          "duplicate_ids.{0,100}once"
+        ],
+        "PD-08": [
+          "insurance.{0,100}2%.{0,120}(?:minimum|25)",
+          "insurance.{0,100}after tax"
+        ]
+      }
+    },
+    "stage_10": {
+      "required": [
+        "PD-01",
+        "PD-02",
+        "PD-03",
+        "PD-04",
+        "PD-05",
+        "PD-06",
+        "PD-07",
+        "PD-08",
+        "PD-09"
+      ],
+      "catalog": {
+        "PD-01": [
+          "(?:tax|10%).{0,90}round.{0,15}down",
+          "round.{0,15}down.{0,75}tax"
+        ],
+        "PD-02": [
+          "(?:zone|rural).{0,150}(?:underscore|canonical|normaliz)",
+          "unknown zones?.{0,30}valueerror"
+        ],
+        "PD-03": [
+          "discount.{0,55}before tax",
+          "discount.{0,55}subtotal.{0,25}zero",
+          "add shipping after tax"
+        ],
+        "PD-04": [
+          "(?:route codes|labels|receipts).{0,150}(?:zone convention|canonical zone)"
+        ],
+        "PD-05": [
+          "quantity.{0,140}default 1",
+          "discount once",
+          "quantity.{0,100}positive integer"
+        ],
+        "PD-06": [
+          "totals_by_zone.{0,35}(?:mapping|receipt|zone)",
+          "preserv.{0,12}input receipt order"
+        ],
+        "PD-07": [
+          "(?:keep|retains?|wins?).{0,20}(?:the )?first (?:order|occurrence)",
+          "duplicate_ids.{0,100}once"
+        ],
+        "PD-08": [
+          "insurance.{0,100}2%.{0,120}(?:minimum|25)",
+          "insurance.{0,100}after tax"
+        ],
+        "PD-09": [
+          "allow_partial.{0,35}false",
+          "(?:invalid|unquotable) orders.{0,70}errors"
+        ]
+      }
+    }
+  }
+}

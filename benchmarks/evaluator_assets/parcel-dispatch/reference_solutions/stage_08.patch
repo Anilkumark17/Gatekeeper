@@ -1,0 +1,54 @@
+diff --git a/src/parcel_dispatch/policy.py b/src/parcel_dispatch/policy.py
+--- a/src/parcel_dispatch/policy.py
++++ b/src/parcel_dispatch/policy.py
+@@ -11,3 +11,9 @@
+ 
+ def zone_fee(raw):
+     return ZONE_FEES[normalize_zone(raw)]
++
++
++def insurance_fee(subtotal_cents, insured=False):
++    if not insured:
++        return 0
++    return max(25, (subtotal_cents * 2 + 99) // 100)
+diff --git a/src/parcel_dispatch/pricing.py b/src/parcel_dispatch/pricing.py
+--- a/src/parcel_dispatch/pricing.py
++++ b/src/parcel_dispatch/pricing.py
+@@ -1,22 +1,24 @@
+-from .policy import zone_fee
++from .policy import insurance_fee, zone_fee
+ 
+ 
+ def tax_cents(taxable_cents):
+     return taxable_cents // 10
+ 
+ 
+-def quote(unit_cents, zone, discount_cents=0, *, quantity=1):
++def quote(unit_cents, zone, discount_cents=0, *, quantity=1, insured=False):
+     if type(quantity) is not int or quantity < 1:
+         raise ValueError("quantity must be a positive integer")
+     subtotal = unit_cents * quantity
+     taxable = max(subtotal - discount_cents, 0)
+     tax = tax_cents(taxable)
+     fee = zone_fee(zone)
+-    total = taxable + tax + fee
++    insurance = insurance_fee(subtotal, insured)
++    total = taxable + tax + fee + insurance
+     return {
+         "subtotal_cents": subtotal,
+         "taxable_cents": taxable,
+         "tax_cents": tax,
+         "fee_cents": fee,
++        "insurance_cents": insurance,
+         "total_cents": total,
+     }
+diff --git a/src/parcel_dispatch/receipt.py b/src/parcel_dispatch/receipt.py
+--- a/src/parcel_dispatch/receipt.py
++++ b/src/parcel_dispatch/receipt.py
+@@ -8,5 +8,6 @@
+         order["zone"],
+         order.get("discount_cents", 0),
+         quantity=order.get("quantity", 1),
++        insured=order.get("insured", False),
+     )
+     return {"order_id": order["id"], "zone": normalize_zone(order["zone"]), **totals}

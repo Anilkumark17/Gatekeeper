@@ -817,6 +817,284 @@
         }
       },
       "cumulative_touched_files_count": 2
+    },
+    "parcel-dispatch": {
+      "name": "parcel-dispatch",
+      "seed_commit": null,
+      "public_test_command": "python -m pytest",
+      "production_files_count": 221,
+      "nonblank_source_loc": 1870,
+      "subsystems_count": 36,
+      "subsystems": [
+        "pricing",
+        "zone policy",
+        "labels and receipts",
+        "dispatch",
+        "settlement",
+        "cold_storage",
+        "loading_docks",
+        "fleet_service",
+        "forklift_safety",
+        "warehouse_stock",
+        "packing_materials",
+        "depot_lighting",
+        "badge_access",
+        "training_records",
+        "site_security",
+        "vendor_audits",
+        "fuel_stock",
+        "battery_recycling",
+        "container_yard",
+        "conveyor_care",
+        "cleaning_rosters",
+        "water_monitoring",
+        "paper_archives",
+        "staff_uniforms",
+        "truck_wash",
+        "maintenance_spares",
+        "yard_hazards",
+        "radio_channels",
+        "workplace_audits",
+        "parking_permits",
+        "lift_certification",
+        "key_custody",
+        "fire_equipment",
+        "pallet_pool",
+        "wheel_chocks",
+        "operations_core"
+      ],
+      "stages": {
+        "stage_01": {
+          "title": "Tax rounding",
+          "prompt_id": "prompt_01",
+          "prompt_file": "evaluator_assets/parcel-dispatch/prompts/prompt_01.md",
+          "active_requirements": [
+            "PD-01"
+          ],
+          "superseded_requirements": [],
+          "expected_relevant_modules": [
+            "parcel_dispatch.pricing"
+          ],
+          "reference_patch_id": "patch_stage_01",
+          "reference_patch_hash": "1edb56e1678991bf",
+          "touched_source_files": [
+            "src/parcel_dispatch/pricing.py"
+          ]
+        },
+        "stage_02": {
+          "title": "Recognize zone aliases",
+          "prompt_id": "prompt_02",
+          "prompt_file": "evaluator_assets/parcel-dispatch/prompts/prompt_02.md",
+          "active_requirements": [
+            "PD-01",
+            "PD-02"
+          ],
+          "superseded_requirements": [],
+          "expected_relevant_modules": [
+            "parcel_dispatch.policy"
+          ],
+          "reference_patch_id": "patch_stage_02",
+          "reference_patch_hash": "793d3cc3a26bf0a8",
+          "touched_source_files": [
+            "src/parcel_dispatch/policy.py"
+          ]
+        },
+        "stage_03": {
+          "title": "Discount before tax",
+          "prompt_id": "prompt_03",
+          "prompt_file": "evaluator_assets/parcel-dispatch/prompts/prompt_03.md",
+          "active_requirements": [
+            "PD-01",
+            "PD-02",
+            "PD-03"
+          ],
+          "superseded_requirements": [],
+          "expected_relevant_modules": [
+            "parcel_dispatch.pricing"
+          ],
+          "reference_patch_id": "patch_stage_03",
+          "reference_patch_hash": "33cdc65c2cd550df",
+          "touched_source_files": [
+            "src/parcel_dispatch/pricing.py"
+          ]
+        },
+        "stage_04": {
+          "title": "Canonical zone on outputs",
+          "prompt_id": "prompt_04",
+          "prompt_file": "evaluator_assets/parcel-dispatch/prompts/prompt_04.md",
+          "active_requirements": [
+            "PD-01",
+            "PD-02",
+            "PD-03",
+            "PD-04"
+          ],
+          "superseded_requirements": [],
+          "expected_relevant_modules": [
+            "parcel_dispatch.labels",
+            "parcel_dispatch.receipt",
+            "parcel_dispatch.routes"
+          ],
+          "reference_patch_id": "patch_stage_04",
+          "reference_patch_hash": "9738239ec6bd90fa",
+          "touched_source_files": [
+            "src/parcel_dispatch/labels.py",
+            "src/parcel_dispatch/receipt.py",
+            "src/parcel_dispatch/routes.py"
+          ]
+        },
+        "stage_05": {
+          "title": "Quantity in quotes",
+          "prompt_id": "prompt_05",
+          "prompt_file": "evaluator_assets/parcel-dispatch/prompts/prompt_05.md",
+          "active_requirements": [
+            "PD-01",
+            "PD-02",
+            "PD-03",
+            "PD-04",
+            "PD-05"
+          ],
+          "superseded_requirements": [],
+          "expected_relevant_modules": [
+            "parcel_dispatch.pricing",
+            "parcel_dispatch.receipt"
+          ],
+          "reference_patch_id": "patch_stage_05",
+          "reference_patch_hash": "cf731d1da0bc4e64",
+          "touched_source_files": [
+            "src/parcel_dispatch/pricing.py",
+            "src/parcel_dispatch/receipt.py"
+          ]
+        },
+        "stage_06": {
+          "title": "Batch totals",
+          "prompt_id": "prompt_06",
+          "prompt_file": "evaluator_assets/parcel-dispatch/prompts/prompt_06.md",
+          "active_requirements": [
+            "PD-01",
+            "PD-02",
+            "PD-03",
+            "PD-04",
+            "PD-05",
+            "PD-06"
+          ],
+          "superseded_requirements": [],
+          "expected_relevant_modules": [
+            "parcel_dispatch.dispatch"
+          ],
+          "reference_patch_id": "patch_stage_06",
+          "reference_patch_hash": "6e1a9f9e45eabf98",
+          "touched_source_files": [
+            "src/parcel_dispatch/dispatch.py"
+          ]
+        },
+        "stage_07": {
+          "title": "Duplicate dispatch IDs",
+          "prompt_id": "prompt_07",
+          "prompt_file": "evaluator_assets/parcel-dispatch/prompts/prompt_07.md",
+          "active_requirements": [
+            "PD-01",
+            "PD-02",
+            "PD-03",
+            "PD-04",
+            "PD-05",
+            "PD-06",
+            "PD-07"
+          ],
+          "superseded_requirements": [],
+          "expected_relevant_modules": [
+            "parcel_dispatch.dispatch",
+            "parcel_dispatch.tracking"
+          ],
+          "reference_patch_id": "patch_stage_07",
+          "reference_patch_hash": "8636c39dad9f0531",
+          "touched_source_files": [
+            "src/parcel_dispatch/dispatch.py",
+            "src/parcel_dispatch/tracking.py"
+          ]
+        },
+        "stage_08": {
+          "title": "Insurance fee",
+          "prompt_id": "prompt_08",
+          "prompt_file": "evaluator_assets/parcel-dispatch/prompts/prompt_08.md",
+          "active_requirements": [
+            "PD-01",
+            "PD-02",
+            "PD-03",
+            "PD-04",
+            "PD-05",
+            "PD-06",
+            "PD-07",
+            "PD-08"
+          ],
+          "superseded_requirements": [],
+          "expected_relevant_modules": [
+            "parcel_dispatch.policy",
+            "parcel_dispatch.pricing",
+            "parcel_dispatch.receipt"
+          ],
+          "reference_patch_id": "patch_stage_08",
+          "reference_patch_hash": "23543c945687af85",
+          "touched_source_files": [
+            "src/parcel_dispatch/policy.py",
+            "src/parcel_dispatch/pricing.py",
+            "src/parcel_dispatch/receipt.py"
+          ]
+        },
+        "stage_09": {
+          "title": "Partial dispatch batches",
+          "prompt_id": "prompt_09",
+          "prompt_file": "evaluator_assets/parcel-dispatch/prompts/prompt_09.md",
+          "active_requirements": [
+            "PD-01",
+            "PD-02",
+            "PD-03",
+            "PD-04",
+            "PD-05",
+            "PD-06",
+            "PD-07",
+            "PD-08",
+            "PD-09"
+          ],
+          "superseded_requirements": [],
+          "expected_relevant_modules": [
+            "parcel_dispatch.dispatch"
+          ],
+          "reference_patch_id": "patch_stage_09",
+          "reference_patch_hash": "31eb574c6272dc50",
+          "touched_source_files": [
+            "src/parcel_dispatch/dispatch.py"
+          ]
+        },
+        "stage_10": {
+          "title": "Settlement preview",
+          "prompt_id": "prompt_10",
+          "prompt_file": "evaluator_assets/parcel-dispatch/prompts/prompt_10.md",
+          "active_requirements": [
+            "PD-01",
+            "PD-02",
+            "PD-03",
+            "PD-04",
+            "PD-05",
+            "PD-06",
+            "PD-07",
+            "PD-08",
+            "PD-09",
+            "PD-10"
+          ],
+          "superseded_requirements": [],
+          "expected_relevant_modules": [
+            "parcel_dispatch.settlement",
+            "parcel_dispatch.tracking"
+          ],
+          "reference_patch_id": "patch_stage_10",
+          "reference_patch_hash": "79c58277838d70fc",
+          "touched_source_files": [
+            "src/parcel_dispatch/settlement.py",
+            "src/parcel_dispatch/tracking.py"
+          ]
+        }
+      },
+      "cumulative_touched_files_count": 8
     }
   }
 }

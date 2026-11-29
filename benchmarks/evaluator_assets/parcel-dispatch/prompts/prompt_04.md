@@ -1,0 +1,1 @@
+Route codes, printed labels, and receipts currently echo raw zone input. Make each output use the same zone convention as pricing. Keep the existing string formats and receipt fields. The functions are `routes.route_code`, `labels.print_label`, and `receipt.render_receipt`.

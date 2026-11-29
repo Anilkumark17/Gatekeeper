@@ -1,0 +1,42 @@
+diff --git a/src/parcel_dispatch/settlement.py b/src/parcel_dispatch/settlement.py
+--- a/src/parcel_dispatch/settlement.py
++++ b/src/parcel_dispatch/settlement.py
+@@ -1,9 +1,15 @@
+ from .dispatch import batch_dispatch
++from .tracking import partition_posted
+ 
+ 
+ def settle_orders(orders, posted_ids=()):
+-    batch = batch_dispatch(orders)
++    pending, skipped_ids = partition_posted(orders, posted_ids)
++    batch = batch_dispatch(pending, allow_partial=True)
+     return {
+         "accepted_ids": [receipt["order_id"] for receipt in batch["receipts"]],
+         "posted_total_cents": batch["total_cents"],
++        "posted_by_zone": batch["totals_by_zone"],
++        "skipped_ids": skipped_ids,
++        "duplicate_ids": batch["duplicate_ids"],
++        "errors": batch["errors"],
+     }
+diff --git a/src/parcel_dispatch/tracking.py b/src/parcel_dispatch/tracking.py
+--- a/src/parcel_dispatch/tracking.py
++++ b/src/parcel_dispatch/tracking.py
+@@ -11,3 +11,18 @@
+             seen.add(order_id)
+             first_orders.append(order)
+     return first_orders, duplicate_ids
++
++
++def partition_posted(orders, posted_ids):
++    posted = set(posted_ids)
++    pending = []
++    skipped = []
++    skipped_seen = set()
++    for order in orders:
++        order_id = order["id"]
++        if order_id not in posted:
++            pending.append(order)
++        elif order_id not in skipped_seen:
++            skipped.append(order_id)
++            skipped_seen.add(order_id)
++    return pending, skipped

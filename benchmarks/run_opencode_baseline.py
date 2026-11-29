@@ -133,7 +133,8 @@ def run_benchmark_for_mode(
 
 def main():
     parser = argparse.ArgumentParser(description="Run OpenCode benchmarks")
-    parser.add_argument("--repo", default="cafe-management", choices=["cafe-management", "ecommerce-platform", "banking-system"])
+    repositories = json.loads((REPO_ROOT / "benchmarks/manifest.json").read_text())["repositories"]
+    parser.add_argument("--repo", default="cafe-management", choices=list(repositories))
     parser.add_argument("--mode", default="both",
                         choices=["independent", "continued", "both", "graph-only", "hybrid", "all"])
     parser.add_argument("--stages", default="1,2,3,4,5", help="Comma-separated stage numbers, e.g. 1,2,3,4,5")

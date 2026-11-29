@@ -1,0 +1,16 @@
+diff --git a/src/parcel_dispatch/policy.py b/src/parcel_dispatch/policy.py
+--- a/src/parcel_dispatch/policy.py
++++ b/src/parcel_dispatch/policy.py
+@@ -2,7 +2,11 @@
+ 
+ 
+ def normalize_zone(raw):
+-    return raw.upper()
++    words = raw.replace("-", " ").split()
++    zone = "_".join(words).upper()
++    if zone not in ZONE_FEES:
++        raise ValueError(f"Unknown zone: {raw}")
++    return zone
+ 
+ 
+ def zone_fee(raw):
