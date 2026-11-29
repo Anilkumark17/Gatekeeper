@@ -1,0 +1,36 @@
+{
+  "ollama-docs": {
+    "trials": 4,
+    "complete": 3,
+    "correct": 0,
+    "accepted": 0,
+    "false_accepts": 0,
+    "top_three": 3,
+    "agent_calls": 4,
+    "median_seconds": 3.3090443330584094,
+    "median_wall_seconds": 3.3090443330584094,
+    "throttle_wait_seconds": 0,
+    "median_tokens": 889,
+    "total_known_tokens": 2573,
+    "unknown_token_trials": 1,
+    "model_calls": 4,
+    "repair_model_calls": 4
+  },
+  "ollama-gatekeeper": {
+    "trials": 9,
+    "complete": 9,
+    "correct": 1,
+    "accepted": 1,
+    "false_accepts": 0,
+    "top_three": 9,
+    "agent_calls": 8,
+    "median_seconds": 5.081032042042352,
+    "median_wall_seconds": 5.081032042042352,
+    "throttle_wait_seconds": 0,
+    "median_tokens": 1251,
+    "total_known_tokens": 10379,
+    "unknown_token_trials": 0,
+    "model_calls": 17,
+    "repair_model_calls": 8
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "candidates": [
+    "src/component.mjs#waitBoth"
+  ],
+  "explanation": "The function `waitBoth` is not following the requirement to register all event promises before awaiting events delivered in the same synchronous turn. This can lead to a second synchronous event occurring before the first await, which is not allowed.",
+  "edits": [
+    {
+      "file": "src/component.mjs",
+      "old": "await once(e, \"a\"); await once(e, \"b\");",
+      "new": "const promiseA = once(e, \"a\"); const promiseB = once(e, \"b\"); await Promise.all([promiseA, promiseB]);"
+    }
+  ]
+}

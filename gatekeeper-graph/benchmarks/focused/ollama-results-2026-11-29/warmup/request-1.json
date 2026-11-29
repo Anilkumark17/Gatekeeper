@@ -1,0 +1,31 @@
+{
+  "purpose": "warmup",
+  "system": "Return JSON: ok is true.",
+  "user": "Check readiness.",
+  "schema": {
+    "properties": {
+      "ok": {
+        "title": "Ok",
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "ok"
+    ],
+    "title": "Warmup",
+    "type": "object"
+  },
+  "answer": {
+    "ok": true
+  },
+  "stats": {
+    "backend": "ollama_http",
+    "model": "qwen2.5-coder:7b",
+    "prompt_tokens": 40,
+    "output_tokens": 9,
+    "total_ms": 4301.21848,
+    "load_ms": 4046.060354,
+    "retries": 0
+  },
+  "wall_seconds": 4.313187458086759
+}

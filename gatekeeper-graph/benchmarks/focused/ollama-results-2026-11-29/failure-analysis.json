@@ -1,0 +1,136 @@
+[
+  {
+    "case": "event-order",
+    "repeat": 0,
+    "arm": "ollama-gatekeeper",
+    "status": "complete",
+    "category": "unapplicable_exact_edit",
+    "mismatches": [
+      {
+        "file": "src/component.mjs",
+        "matches": 0
+      }
+    ]
+  },
+  {
+    "case": "queue-settlement",
+    "repeat": 0,
+    "arm": "ollama-gatekeeper",
+    "status": "complete",
+    "category": "public_or_linked_check_failure",
+    "test_exit": 1,
+    "output": "\u2716 stated behavior (0.626584ms)\n\u2714 loads (0.364625ms)\n\u2139 tests 2\n\u2139 suites 0\n\u2139 pass 1\n\u2139 fail 1\n\u2139 cancelled 0\n\u2139 skipped 0\n\u2139 todo 0\n\u2139 duration_ms 83.434458\n\n\u2716 failing tests:\n\ntest at checks/contract.test.mjs:1:159\n\u2716 stated behavior (0.626584ms)\n  TypeError: this.reject is not a function\n      at Object.clear (file:///private/var/folders/t4/t4f_62f17vq_jjr6k507nhzw0000gn/T/gatekeeper-repair-diagnostic-gipeji7x/app/src/component.mjs:1:162)\n      at TestContext.<anonymous> (file:///private/var/folders/t4/t4f_62f17vq_jjr6k507nhzw0000gn/T/gatekeeper-repair-diagnostic-gipeji7x/app/checks/contract.test.mjs:1:253)\n      at Test.runInAsyncScope (node:async_hooks:226:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.start (node:internal/test_runner/test:1262:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)\n"
+  },
+  {
+    "case": "queue-settlement",
+    "repeat": 0,
+    "arm": "ollama-docs",
+    "status": "complete",
+    "category": "public_or_linked_check_failure",
+    "test_exit": 1,
+    "output": "\u2716 stated behavior (0.468792ms)\n\u2714 loads (0.365041ms)\n\u2139 tests 2\n\u2139 suites 0\n\u2139 pass 1\n\u2139 fail 1\n\u2139 cancelled 0\n\u2139 skipped 0\n\u2139 todo 0\n\u2139 duration_ms 60.89625\n\n\u2716 failing tests:\n\ntest at checks/contract.test.mjs:1:159\n\u2716 stated behavior (0.468792ms)\n  TypeError: this.reject is not a function\n      at Object.clear (file:///private/var/folders/t4/t4f_62f17vq_jjr6k507nhzw0000gn/T/gatekeeper-repair-diagnostic-d2edjhec/app/src/component.mjs:1:159)\n      at TestContext.<anonymous> (file:///private/var/folders/t4/t4f_62f17vq_jjr6k507nhzw0000gn/T/gatekeeper-repair-diagnostic-d2edjhec/app/checks/contract.test.mjs:1:253)\n      at Test.runInAsyncScope (node:async_hooks:226:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.start (node:internal/test_runner/test:1262:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)\n"
+  },
+  {
+    "case": "event-order",
+    "repeat": 1,
+    "arm": "ollama-gatekeeper",
+    "status": "complete",
+    "category": "unapplicable_exact_edit",
+    "mismatches": [
+      {
+        "file": "src/component.mjs",
+        "matches": 0
+      }
+    ]
+  },
+  {
+    "case": "receiver-reference",
+    "repeat": 1,
+    "arm": "ollama-gatekeeper",
+    "status": "complete",
+    "category": "public_or_linked_check_failure",
+    "test_exit": 1,
+    "output": "\u2716 stated behavior (0.954417ms)\n\u2714 loads (0.461542ms)\n\u2139 tests 2\n\u2139 suites 0\n\u2139 pass 1\n\u2139 fail 1\n\u2139 cancelled 0\n\u2139 skipped 0\n\u2139 todo 0\n\u2139 duration_ms 63.173375\n\n\u2716 failing tests:\n\ntest at checks/contract.test.mjs:1:161\n\u2716 stated behavior (0.954417ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + 'calls'\n  - 'references'\n  \n      at TestContext.<anonymous> (file:///private/var/folders/t4/t4f_62f17vq_jjr6k507nhzw0000gn/T/gatekeeper-repair-diagnostic-l94s8sup/app/checks/contract.test.mjs:1:201)\n      at Test.runInAsyncScope (node:async_hooks:226:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.start (node:internal/test_runner/test:1262:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'calls',\n    expected: 'references',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+  },
+  {
+    "case": "flow-direction",
+    "repeat": 0,
+    "arm": "ollama-gatekeeper",
+    "status": "complete",
+    "category": "accepted_audit_correct"
+  },
+  {
+    "case": "event-order",
+    "repeat": 1,
+    "arm": "ollama-docs",
+    "status": "complete",
+    "category": "unapplicable_exact_edit",
+    "mismatches": [
+      {
+        "file": "src/component.mjs",
+        "matches": 0
+      }
+    ]
+  },
+  {
+    "case": "optional-base",
+    "repeat": 0,
+    "arm": "ollama-gatekeeper",
+    "status": "complete",
+    "category": "unapplicable_exact_edit",
+    "mismatches": [
+      {
+        "file": "src/component.mjs",
+        "matches": 0
+      }
+    ]
+  },
+  {
+    "case": "receiver-reference",
+    "repeat": 0,
+    "arm": "ollama-docs",
+    "status": "complete",
+    "category": "public_or_linked_check_failure",
+    "test_exit": 1,
+    "output": "\u2716 stated behavior (0.911208ms)\n\u2714 loads (0.365875ms)\n\u2139 tests 2\n\u2139 suites 0\n\u2139 pass 1\n\u2139 fail 1\n\u2139 cancelled 0\n\u2139 skipped 0\n\u2139 todo 0\n\u2139 duration_ms 61.082125\n\n\u2716 failing tests:\n\ntest at checks/contract.test.mjs:1:161\n\u2716 stated behavior (0.911208ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + 'calls'\n  - 'references'\n  \n      at TestContext.<anonymous> (file:///private/var/folders/t4/t4f_62f17vq_jjr6k507nhzw0000gn/T/gatekeeper-repair-diagnostic-wl1xguob/app/checks/contract.test.mjs:1:201)\n      at Test.runInAsyncScope (node:async_hooks:226:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.start (node:internal/test_runner/test:1262:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'calls',\n    expected: 'references',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+  },
+  {
+    "case": "receiver-reference",
+    "repeat": 0,
+    "arm": "ollama-gatekeeper",
+    "status": "complete",
+    "category": "public_or_linked_check_failure",
+    "test_exit": 1,
+    "output": "\u2716 stated behavior (0.965041ms)\n\u2714 loads (0.398333ms)\n\u2139 tests 2\n\u2139 suites 0\n\u2139 pass 1\n\u2139 fail 1\n\u2139 cancelled 0\n\u2139 skipped 0\n\u2139 todo 0\n\u2139 duration_ms 67.241791\n\n\u2716 failing tests:\n\ntest at checks/contract.test.mjs:1:161\n\u2716 stated behavior (0.965041ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + 'calls'\n  - 'references'\n  \n      at TestContext.<anonymous> (file:///private/var/folders/t4/t4f_62f17vq_jjr6k507nhzw0000gn/T/gatekeeper-repair-diagnostic-jeu7riyl/app/checks/contract.test.mjs:1:201)\n      at Test.runInAsyncScope (node:async_hooks:226:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.start (node:internal/test_runner/test:1262:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'calls',\n    expected: 'references',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+  },
+  {
+    "case": "queue-settlement",
+    "repeat": 1,
+    "arm": "ollama-gatekeeper",
+    "status": "complete",
+    "category": "public_or_linked_check_failure",
+    "test_exit": 1,
+    "output": "\u2716 stated behavior (0.635125ms)\n\u2714 loads (0.417167ms)\n\u2139 tests 2\n\u2139 suites 0\n\u2139 pass 1\n\u2139 fail 1\n\u2139 cancelled 0\n\u2139 skipped 0\n\u2139 todo 0\n\u2139 duration_ms 79.843292\n\n\u2716 failing tests:\n\ntest at checks/contract.test.mjs:1:159\n\u2716 stated behavior (0.635125ms)\n  TypeError: this.reject is not a function\n      at Object.clear (file:///private/var/folders/t4/t4f_62f17vq_jjr6k507nhzw0000gn/T/gatekeeper-repair-diagnostic-piis2zjt/app/src/component.mjs:1:159)\n      at TestContext.<anonymous> (file:///private/var/folders/t4/t4f_62f17vq_jjr6k507nhzw0000gn/T/gatekeeper-repair-diagnostic-piis2zjt/app/checks/contract.test.mjs:1:253)\n      at Test.runInAsyncScope (node:async_hooks:226:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.start (node:internal/test_runner/test:1262:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)\n"
+  },
+  {
+    "case": "optional-base",
+    "repeat": 1,
+    "arm": "ollama-gatekeeper",
+    "status": "complete",
+    "category": "unapplicable_exact_edit",
+    "mismatches": [
+      {
+        "file": "src/component.mjs",
+        "matches": 0
+      }
+    ]
+  },
+  {
+    "case": "queue-settlement",
+    "repeat": 1,
+    "arm": "ollama-docs",
+    "status": "error",
+    "category": "infrastructure_error",
+    "error_type": "LLMUnavailable"
+  }
+]

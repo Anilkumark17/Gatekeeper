@@ -94,6 +94,9 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument(
+        "--resume", action="store_true", help="append unrecorded slots; retain errors"
+    )
     args = parser.parse_args()
     protocol = json.loads((HERE / "ollama-protocol.json").read_text())
     assert [c["id"] for c in shared.CASES] == protocol["cases"]
@@ -102,8 +105,11 @@ def main():
         return 0
     args.out = args.out.resolve()
     args.out.mkdir(parents=True, exist_ok=True)
-    if (args.out / "config.json").exists():
+    config_path = args.out / "config.json"
+    if config_path.exists() and not args.resume:
         raise ValueError("Choose a new output directory; observations are preserved")
+    if args.resume and not config_path.exists():
+        raise ValueError("No saved experiment to resume")
     config = LLMConfig(
         provider="ollama_http",
         model=protocol["model"],
@@ -136,12 +142,45 @@ def main():
         ).hexdigest(),
         "node": subprocess.check_output(["node", "--version"], text=True).strip(),
     }
-    _write_report(args.out / "config.json", json.dumps(setup, indent=2) + "\n")
-    warmup = RecordedClient(config, args.out / "warmup", "warmup")
+    rows = json.loads((args.out / "trials.json").read_text()) if args.resume else []
+    session = 0
+    if args.resume:
+        previous = json.loads(config_path.read_text())
+        for key in (
+            "protocol",
+            "implementation_sha256",
+            "protocol_sha256",
+            "cases_sha256",
+            "audit_sha256",
+            "node",
+        ):
+            if previous[key] != setup[key]:
+                raise ValueError("Cannot resume a changed experiment: " + key)
+        session = len(list(args.out.glob("resume-*.json"))) + 1
+        _write_report(
+            args.out / f"resume-{session}.json",
+            json.dumps(
+                {
+                    "reason": "Manual continuation after restoring the SSH inference endpoint",
+                    "recorded_slots_retained": len(rows),
+                    "failed_slots_retried": False,
+                    "remaining_slots_only": True,
+                    "source_commit": setup["source_commit"],
+                    "settings_and_engine_unchanged": True,
+                },
+                indent=2,
+            )
+            + "\n",
+        )
+    else:
+        _write_report(config_path, json.dumps(setup, indent=2) + "\n")
+    warmup_name = "warmup" if session == 0 else f"warmup-resume-{session}"
+    warmup = RecordedClient(config, args.out / warmup_name, "warmup")
     warmup.generate_structured("Return JSON: ok is true.", "Check readiness.", Warmup)
     with httpx.Client(base_url=protocol["base_url"], timeout=10) as http:
         placement = http.get("/api/ps").raise_for_status().json()
-    _write_report(args.out / "placement.json", json.dumps(placement, indent=2) + "\n")
+    placement_name = "placement.json" if session == 0 else f"placement-resume-{session}.json"
+    _write_report(args.out / placement_name, json.dumps(placement, indent=2) + "\n")
     jobs = [
         (c, r, a)
         for c in shared.CASES
@@ -149,8 +188,10 @@ def main():
         for a in protocol["arms"]
     ]
     random.Random(protocol["seed"]).shuffle(jobs)
-    rows = []
+    recorded = {(r["case"], r["repeat"], r["arm"]) for r in rows}
     for case, repeat, arm in jobs:
+        if (case["id"], repeat, arm) in recorded:
+            continue
         work = args.out / "runs" / case["id"] / str(repeat) / arm
         repair_client = RecordedClient(config, work / "repair-requests", "repair")
         intent_client = RecordedClient(config, work / "intent-requests", "intent")
@@ -168,6 +209,7 @@ def main():
             seconds=0,
             model_calls=0,
             repair_model_calls=0,
+            session=session,
         )
         with TemporaryDirectory(prefix="gatekeeper-ollama-repair-") as temporary:
             root, baseline = shared.prepare(Path(temporary), case)

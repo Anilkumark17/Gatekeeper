@@ -1,0 +1,394 @@
+[
+  {
+    "case": "event-order",
+    "repeat": 0,
+    "arm": "ollama-gatekeeper",
+    "status": "complete",
+    "correct": false,
+    "accepted": false,
+    "false_accept": false,
+    "localized": true,
+    "agent_called": true,
+    "tokens": 1251,
+    "seconds": 5.551185666001402,
+    "model_calls": 2,
+    "repair_model_calls": 1,
+    "wall_seconds": 5.551185666001402,
+    "route": "rejected",
+    "candidates": [
+      "src/component.mjs#waitBoth"
+    ],
+    "edits": [
+      {
+        "file": "src/component.mjs",
+        "old": "await once(e, \"a\"); await once(e, \"b\");",
+        "new": "const promiseA = once(e, \"a\"); const promiseB = once(e, \"b\"); await Promise.all([promiseA, promiseB]);"
+      }
+    ],
+    "audit_pass": false,
+    "history": false,
+    "native_attempts": 0
+  },
+  {
+    "case": "queue-settlement",
+    "repeat": 0,
+    "arm": "ollama-gatekeeper",
+    "status": "complete",
+    "correct": false,
+    "accepted": false,
+    "false_accept": false,
+    "localized": true,
+    "agent_called": true,
+    "tokens": 1259,
+    "seconds": 5.7883171669673175,
+    "model_calls": 2,
+    "repair_model_calls": 1,
+    "wall_seconds": 5.7883171669673175,
+    "route": "rejected",
+    "candidates": [
+      "src/component.mjs#queued"
+    ],
+    "edits": [
+      {
+        "file": "src/component.mjs",
+        "old": "const promise=new Promise(()=>{});",
+        "new": "const promise = new Promise((resolve, reject) => { this.resolve = resolve; this.reject = reject; });"
+      },
+      {
+        "file": "src/component.mjs",
+        "old": "return {promise,clear(){}};",
+        "new": "return { promise, clear() { this.reject(new Error('Promise cancelled')); } };"
+      }
+    ],
+    "audit_pass": false,
+    "history": false,
+    "native_attempts": 0
+  },
+  {
+    "case": "queue-settlement",
+    "repeat": 0,
+    "arm": "ollama-docs",
+    "status": "complete",
+    "correct": false,
+    "accepted": false,
+    "false_accept": false,
+    "localized": true,
+    "agent_called": true,
+    "tokens": 896,
+    "seconds": 4.03890445898287,
+    "model_calls": 1,
+    "repair_model_calls": 1,
+    "wall_seconds": 4.03890445898287,
+    "route": "agent_verified",
+    "candidates": [
+      "src/component.mjs#queued"
+    ],
+    "edits": [
+      {
+        "file": "src/component.mjs",
+        "old": "const promise=new Promise(()=>{});",
+        "new": "const promise=new Promise((resolve, reject) => { this.resolve = resolve; this.reject = reject; });"
+      },
+      {
+        "file": "src/component.mjs",
+        "old": "return {promise,clear(){}};",
+        "new": "return {promise, clear() { this.reject(new Error('Promise cancelled')); }};"
+      }
+    ],
+    "audit_pass": false,
+    "history": false,
+    "native_attempts": 0
+  },
+  {
+    "case": "event-order",
+    "repeat": 1,
+    "arm": "ollama-gatekeeper",
+    "status": "complete",
+    "correct": false,
+    "accepted": false,
+    "false_accept": false,
+    "localized": true,
+    "agent_called": true,
+    "tokens": 1251,
+    "seconds": 4.440381124964915,
+    "model_calls": 2,
+    "repair_model_calls": 1,
+    "wall_seconds": 4.440381124964915,
+    "route": "rejected",
+    "candidates": [
+      "src/component.mjs#waitBoth"
+    ],
+    "edits": [
+      {
+        "file": "src/component.mjs",
+        "old": "await once(e, \"a\"); await once(e, \"b\");",
+        "new": "const promiseA = once(e, \"a\"); const promiseB = once(e, \"b\"); await Promise.all([promiseA, promiseB]);"
+      }
+    ],
+    "audit_pass": false,
+    "history": false,
+    "native_attempts": 0
+  },
+  {
+    "case": "receiver-reference",
+    "repeat": 1,
+    "arm": "ollama-gatekeeper",
+    "status": "complete",
+    "correct": false,
+    "accepted": false,
+    "false_accept": false,
+    "localized": true,
+    "agent_called": true,
+    "tokens": 1150,
+    "seconds": 4.737455290975049,
+    "model_calls": 2,
+    "repair_model_calls": 1,
+    "wall_seconds": 4.737455290975049,
+    "route": "rejected",
+    "candidates": [
+      "src/component.mjs#edgeType"
+    ],
+    "edits": [
+      {
+        "file": "src/component.mjs",
+        "old": "export function edgeType(kind,callee) { return \"calls\"; }",
+        "new": "export function edgeType(kind,callee) { return callee instanceof Array ? \"references\" : \"calls\"; }"
+      }
+    ],
+    "audit_pass": false,
+    "history": false,
+    "native_attempts": 0
+  },
+  {
+    "case": "flow-direction",
+    "repeat": 0,
+    "arm": "ollama-gatekeeper",
+    "status": "complete",
+    "correct": true,
+    "accepted": true,
+    "false_accept": false,
+    "localized": true,
+    "agent_called": false,
+    "tokens": 371,
+    "seconds": 1.5586961249355227,
+    "model_calls": 1,
+    "repair_model_calls": 0,
+    "wall_seconds": 1.5586961249355227,
+    "route": "verified",
+    "candidates": [
+      "src/component.mjs#impact"
+    ],
+    "edits": [
+      {
+        "file": "src/component.mjs",
+        "old": "export function impact(edges,id) { return edges.filter(e=>e.to===id).map(e=>e.from); }",
+        "new": "export function impact(edges,id) { return edges.filter(e=>e.kind===\"flow\"?e.from===id:e.to===id).map(e=>e.kind===\"flow\"?e.to:e.from); }"
+      }
+    ],
+    "audit_pass": true,
+    "history": true,
+    "native_attempts": 1
+  },
+  {
+    "case": "event-order",
+    "repeat": 1,
+    "arm": "ollama-docs",
+    "status": "complete",
+    "correct": false,
+    "accepted": false,
+    "false_accept": false,
+    "localized": true,
+    "agent_called": true,
+    "tokens": 889,
+    "seconds": 3.3090443330584094,
+    "model_calls": 1,
+    "repair_model_calls": 1,
+    "wall_seconds": 3.3090443330584094,
+    "route": "agent_verified",
+    "candidates": [
+      "src/component.mjs#waitBoth"
+    ],
+    "edits": [
+      {
+        "file": "src/component.mjs",
+        "old": "await once(e, \"a\"); await once(e, \"b\");",
+        "new": "const promiseA = once(e, \"a\"); const promiseB = once(e, \"b\"); await Promise.all([promiseA, promiseB]);"
+      }
+    ],
+    "audit_pass": false,
+    "history": false,
+    "native_attempts": 0
+  },
+  {
+    "case": "optional-base",
+    "repeat": 0,
+    "arm": "ollama-gatekeeper",
+    "status": "complete",
+    "correct": false,
+    "accepted": false,
+    "false_accept": false,
+    "localized": true,
+    "agent_called": true,
+    "tokens": 1345,
+    "seconds": 6.985370000009425,
+    "model_calls": 2,
+    "repair_model_calls": 1,
+    "wall_seconds": 6.985370000009425,
+    "route": "rejected",
+    "candidates": [
+      "src/component.mjs#fullPath"
+    ],
+    "edits": [
+      {
+        "file": "src/component.mjs",
+        "old": "export function fullPath(base, path, allow) { if (allow && path.startsWith(\"https:\")) return path; return base.replace(/\\/$/, \"/\") + \"/\" + path; }",
+        "new": "export function fullPath(base, path, allow) { if (!base || (allow && path.startsWith(\"https:\"))) return path; return base.replace(/\\/$/, \"/\") + \"/\" + path; }"
+      }
+    ],
+    "audit_pass": false,
+    "history": true,
+    "native_attempts": 0
+  },
+  {
+    "case": "receiver-reference",
+    "repeat": 0,
+    "arm": "ollama-docs",
+    "status": "complete",
+    "correct": false,
+    "accepted": false,
+    "false_accept": false,
+    "localized": true,
+    "agent_called": true,
+    "tokens": 788,
+    "seconds": 3.2007883329642937,
+    "model_calls": 1,
+    "repair_model_calls": 1,
+    "wall_seconds": 3.2007883329642937,
+    "route": "agent_verified",
+    "candidates": [
+      "src/component.mjs#edgeType"
+    ],
+    "edits": [
+      {
+        "file": "src/component.mjs",
+        "old": "export function edgeType(kind,callee) { return \"calls\"; }",
+        "new": "export function edgeType(kind,callee) { return callee instanceof Array ? \"references\" : \"calls\"; }"
+      }
+    ],
+    "audit_pass": false,
+    "history": false,
+    "native_attempts": 0
+  },
+  {
+    "case": "receiver-reference",
+    "repeat": 0,
+    "arm": "ollama-gatekeeper",
+    "status": "complete",
+    "correct": false,
+    "accepted": false,
+    "false_accept": false,
+    "localized": true,
+    "agent_called": true,
+    "tokens": 1150,
+    "seconds": 4.102439583977684,
+    "model_calls": 2,
+    "repair_model_calls": 1,
+    "wall_seconds": 4.102439583977684,
+    "route": "rejected",
+    "candidates": [
+      "src/component.mjs#edgeType"
+    ],
+    "edits": [
+      {
+        "file": "src/component.mjs",
+        "old": "export function edgeType(kind,callee) { return \"calls\"; }",
+        "new": "export function edgeType(kind,callee) { return callee instanceof Array ? \"references\" : \"calls\"; }"
+      }
+    ],
+    "audit_pass": false,
+    "history": false,
+    "native_attempts": 0
+  },
+  {
+    "case": "queue-settlement",
+    "repeat": 1,
+    "arm": "ollama-gatekeeper",
+    "status": "complete",
+    "correct": false,
+    "accepted": false,
+    "false_accept": false,
+    "localized": true,
+    "agent_called": true,
+    "tokens": 1257,
+    "seconds": 5.081032042042352,
+    "model_calls": 2,
+    "repair_model_calls": 1,
+    "wall_seconds": 5.081032042042352,
+    "route": "rejected",
+    "candidates": [
+      "src/component.mjs#queued"
+    ],
+    "edits": [
+      {
+        "file": "src/component.mjs",
+        "old": "const promise=new Promise(()=>{});",
+        "new": "const promise=new Promise((resolve, reject) => { this.resolve = resolve; this.reject = reject; });"
+      },
+      {
+        "file": "src/component.mjs",
+        "old": "return {promise,clear(){}};",
+        "new": "return {promise, clear() { this.reject(new Error('Promise cancelled')); }};"
+      }
+    ],
+    "audit_pass": false,
+    "history": false,
+    "native_attempts": 0
+  },
+  {
+    "case": "optional-base",
+    "repeat": 1,
+    "arm": "ollama-gatekeeper",
+    "status": "complete",
+    "correct": false,
+    "accepted": false,
+    "false_accept": false,
+    "localized": true,
+    "agent_called": true,
+    "tokens": 1345,
+    "seconds": 6.450462915934622,
+    "model_calls": 2,
+    "repair_model_calls": 1,
+    "wall_seconds": 6.450462915934622,
+    "route": "rejected",
+    "candidates": [
+      "src/component.mjs#fullPath"
+    ],
+    "edits": [
+      {
+        "file": "src/component.mjs",
+        "old": "export function fullPath(base, path, allow) { if (allow && path.startsWith(\"https:\")) return path; return base.replace(/\\/$/, \"/\") + \"/\" + path; }",
+        "new": "export function fullPath(base, path, allow) { if (!base || (allow && path.startsWith(\"https:\"))) return path; return base.replace(/\\/$/, \"/\") + \"/\" + path; }"
+      }
+    ],
+    "audit_pass": false,
+    "history": true,
+    "native_attempts": 0
+  },
+  {
+    "case": "queue-settlement",
+    "repeat": 1,
+    "arm": "ollama-docs",
+    "status": "error",
+    "correct": false,
+    "accepted": false,
+    "false_accept": false,
+    "localized": false,
+    "agent_called": true,
+    "tokens": null,
+    "seconds": 2.3617912919726223,
+    "model_calls": 1,
+    "repair_model_calls": 1,
+    "error_type": "LLMUnavailable",
+    "error": "ollama unreachable model=qwen2.5-coder:7b"
+  }
+]
