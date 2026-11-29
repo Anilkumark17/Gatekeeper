@@ -77,7 +77,13 @@ def main(argv: list[str] | None = None) -> int:
     repair.add_argument("--runner", choices=["node", "vitest"], default="node")
     repair.add_argument("--out", type=Path, default=Path("repair.json"))
     repair.add_argument("--agent-model")
-    repair.add_argument("--agent-provider", choices=["codex", "groq"], default="codex")
+    repair.add_argument("--agent-provider", choices=["codex", "groq", "ollama"], default="codex")
+    repair.add_argument(
+        "--agent-base-url", help="Ollama proposer URL; defaults to LLM configuration"
+    )
+    repair.add_argument(
+        "--agent-context", type=int, default=8192, help="Ollama proposer context size"
+    )
     repair.add_argument("--effort", default="medium")
     repair.add_argument("--timeout", type=int, default=180)
     challenge = commands.add_parser("challenge", help="repeat frozen repair challenges")

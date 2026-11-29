@@ -1,4 +1,4 @@
-"""Groq proposals receive equal source access and preserve reported usage."""
+"""Text-only proposals receive equal source access and preserve reported usage."""
 
 from argparse import Namespace
 from pathlib import Path
@@ -11,8 +11,9 @@ from gatekeeper_graph.llm.stats import CallStats
 
 
 @pytest.mark.parametrize("injected", [False, True])
+@pytest.mark.parametrize("provider", ["groq", "ollama"])
 def test_groq_proposer_snapshot_and_usage(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, injected: bool
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, injected: bool, provider: str
 ) -> None:
     root, baseline, work = tmp_path / "app", tmp_path / "healthy", tmp_path / "work"
     (root / "src/nested").mkdir(parents=True)
@@ -32,7 +33,7 @@ def test_groq_proposer_snapshot_and_usage(
                 explanation="Restore value",
                 edits=(Edit(file="src/nested/calc.mjs", old="2", new="1"),),
             ), CallStats(
-                backend="langchain_groq",
+                backend="ollama_http" if provider == "ollama" else "langchain_groq",
                 model="qwen/example",
                 prompt_tokens=13,
                 output_tokens=7,
@@ -43,6 +44,9 @@ def test_groq_proposer_snapshot_and_usage(
 
     def factory(config: LLMConfig):
         assert not injected
+        assert config.provider == ("ollama_http" if provider == "ollama" else "langchain_groq")
+        assert config.base_url == "http://127.0.0.1:11435"
+        assert config.num_ctx == (6144 if provider == "ollama" else 2048)
         assert config.model == "qwen/example"
         assert config.num_predict == 512 and config.timeout_s == 20 and config.retries == 0
         return Client()
@@ -53,8 +57,10 @@ def test_groq_proposer_snapshot_and_usage(
         "Fix value",
         work,
         Namespace(
-            agent_provider="groq",
+            agent_provider=provider,
             agent_model="qwen/example",
+            agent_base_url="http://127.0.0.1:11435",
+            agent_context=6144,
             max_output_tokens=512,
             timeout=20,
             baseline=baseline,
@@ -62,8 +68,17 @@ def test_groq_proposer_snapshot_and_usage(
         ),
     )
     assert response.usage == {"input_tokens": 13, "output_tokens": 7}
+    assert response.command == (
+        "ollama-generate" if provider == "ollama" else "groq-chat",
+        "qwen/example",
+    )
     assert "src/nested/calc.mjs" in calls[0]
     assert "export const value = 1;" in calls[0]
     assert "The value must be one." in calls[0]
     assert "not-for-the-prompt" not in calls[0]
     assert (work / "answer.json").is_file() and (work / "usage.json").is_file()
+
+
+def test_unknown_provider_cannot_fall_through_to_codex(tmp_path: Path) -> None:
+    with pytest.raises(ValueError, match="unsupported coding agent provider"):
+        _agent(tmp_path, "fix", tmp_path, Namespace(agent_provider="unknown"))

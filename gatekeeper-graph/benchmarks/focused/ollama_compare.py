@@ -1,0 +1,266 @@
+"""Bounded cluster-Ollama repair comparison using the existing five-case controls."""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import random
+import subprocess
+import time
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+import groq_compare as shared
+import httpx
+from pydantic import BaseModel
+
+from gatekeeper_graph.benchmark import _agent
+from gatekeeper_graph.diagnosis import _write_report
+from gatekeeper_graph.llm.config import LLMConfig
+from gatekeeper_graph.llm.errors import LLMOutputInvalid
+from gatekeeper_graph.llm.factory import make_client
+from gatekeeper_graph.repair import Outcome, check_patch, conditional_repair, repair_prompt
+
+HERE = Path(__file__).resolve().parent
+PACKAGE = HERE.parents[1]
+
+
+class Warmup(BaseModel):
+    ok: bool
+
+
+class RecordedClient:
+    def __init__(self, config, directory, purpose):
+        self.client = make_client(config)
+        self.directory, self.purpose = directory, purpose
+        self.records = []
+
+    def _generate(self, system, user, schema=None):
+        record = {
+            "purpose": self.purpose,
+            "system": system,
+            "user": user,
+            "schema": schema.model_json_schema() if schema else None,
+        }
+        started = time.perf_counter()
+        try:
+            result, stats = (
+                self.client.generate_structured(system, user, schema)
+                if schema
+                else self.client.generate_text(system, user)
+            )
+            record.update(
+                answer=result.model_dump(mode="json") if schema else result,
+                stats=stats.model_dump(mode="json"),
+            )
+            return result, stats
+        except Exception as error:
+            record.update(error_type=type(error).__name__, error=str(error)[:2000])
+            raise
+        finally:
+            record["wall_seconds"] = time.perf_counter() - started
+            self.records.append(record)
+            _write_report(
+                self.directory / f"request-{len(self.records)}.json",
+                json.dumps(record, indent=2) + "\n",
+            )
+
+    def generate_structured(self, system, user, schema):
+        return self._generate(system, user, schema)
+
+    def generate_text(self, system, user):
+        return self._generate(system, user)
+
+    def is_available(self):
+        return self.client.is_available()
+
+
+def summary(rows, protocol):
+    previous = shared.ARMS
+    try:
+        shared.ARMS = tuple(protocol["arms"])
+        result = shared.summarize(rows)
+    finally:
+        shared.ARMS = previous
+    for arm in protocol["arms"]:
+        selected = [r for r in rows if r["arm"] == arm]
+        result[arm]["model_calls"] = sum(r["model_calls"] for r in selected)
+        result[arm]["repair_model_calls"] = sum(r["repair_model_calls"] for r in selected)
+    return result
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--dry-run", action="store_true")
+    args = parser.parse_args()
+    protocol = json.loads((HERE / "ollama-protocol.json").read_text())
+    assert [c["id"] for c in shared.CASES] == protocol["cases"]
+    shared.validate_cases()
+    if args.dry_run:
+        return 0
+    args.out = args.out.resolve()
+    args.out.mkdir(parents=True, exist_ok=True)
+    if (args.out / "config.json").exists():
+        raise ValueError("Choose a new output directory; observations are preserved")
+    config = LLMConfig(
+        provider="ollama_http",
+        model=protocol["model"],
+        base_url=protocol["base_url"],
+        num_ctx=protocol["num_ctx"],
+        num_predict=protocol["num_predict"],
+        timeout_s=protocol["timeout_seconds"],
+        retries=protocol["retries"],
+        temperature=protocol["temperature"],
+        keep_alive=protocol["keep_alive"],
+    )
+    with httpx.Client(base_url=protocol["base_url"], timeout=10) as http:
+        tags = http.get("/api/tags").raise_for_status().json()
+    model = next(m for m in tags["models"] if m["name"] == protocol["model"])
+    assert model["digest"] == protocol["expected_model_digest"]
+    engine = hashlib.sha256()
+    for path in sorted((PACKAGE / "src").rglob("*")):
+        if path.is_file() and path.suffix in {".py", ".mjs"}:
+            engine.update(path.relative_to(PACKAGE).as_posix().encode())
+            engine.update(path.read_bytes())
+    setup = {
+        "protocol": protocol,
+        "model_metadata": model,
+        "source_commit": subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip(),
+        "implementation_sha256": engine.hexdigest(),
+        "protocol_sha256": hashlib.sha256((HERE / "ollama-protocol.json").read_bytes()).hexdigest(),
+        "cases_sha256": hashlib.sha256((HERE / "cases.json").read_bytes()).hexdigest(),
+        "audit_sha256": hashlib.sha256(
+            json.dumps(shared.AUDITS, sort_keys=True).encode()
+        ).hexdigest(),
+        "node": subprocess.check_output(["node", "--version"], text=True).strip(),
+    }
+    _write_report(args.out / "config.json", json.dumps(setup, indent=2) + "\n")
+    warmup = RecordedClient(config, args.out / "warmup", "warmup")
+    warmup.generate_structured("Return JSON: ok is true.", "Check readiness.", Warmup)
+    with httpx.Client(base_url=protocol["base_url"], timeout=10) as http:
+        placement = http.get("/api/ps").raise_for_status().json()
+    _write_report(args.out / "placement.json", json.dumps(placement, indent=2) + "\n")
+    jobs = [
+        (c, r, a)
+        for c in shared.CASES
+        for r in range(protocol["repeats"])
+        for a in protocol["arms"]
+    ]
+    random.Random(protocol["seed"]).shuffle(jobs)
+    rows = []
+    for case, repeat, arm in jobs:
+        work = args.out / "runs" / case["id"] / str(repeat) / arm
+        repair_client = RecordedClient(config, work / "repair-requests", "repair")
+        intent_client = RecordedClient(config, work / "intent-requests", "intent")
+        row = dict(
+            case=case["id"],
+            repeat=repeat,
+            arm=arm,
+            status="error",
+            correct=False,
+            accepted=False,
+            false_accept=False,
+            localized=False,
+            agent_called=False,
+            tokens=None,
+            seconds=0,
+            model_calls=0,
+            repair_model_calls=0,
+        )
+        with TemporaryDirectory(prefix="gatekeeper-ollama-repair-") as temporary:
+            root, baseline = shared.prepare(Path(temporary), case)
+            agent_args = argparse.Namespace(
+                agent_provider="ollama",
+                agent_model=protocol["model"],
+                agent_base_url=protocol["base_url"],
+                agent_context=protocol["num_ctx"],
+                timeout=protocol["timeout_seconds"],
+                max_output_tokens=protocol["num_predict"],
+                baseline=baseline,
+                api_client=repair_client,
+            )
+            question = "This behavior regressed: " + case["statement"]
+            started = time.perf_counter()
+            try:
+                if arm == "ollama-gatekeeper":
+                    outcome = conditional_repair(
+                        root,
+                        question,
+                        baseline,
+                        "graph",
+                        work,
+                        agent_args,
+                        intent_client=intent_client,
+                    )
+                else:
+                    row["agent_called"] = True
+                    response = _agent(root, repair_prompt(root, question, []), work, agent_args)
+                    outcome = Outcome(
+                        accepted=check_patch(root, response.answer.edits),
+                        agent_called=True,
+                        candidates=response.answer.candidates,
+                        edits=response.answer.edits,
+                        route="agent_verified",
+                        tokens=sum(response.usage.values()) if response.usage else None,
+                    )
+                seconds = time.perf_counter() - started
+                # Frozen evaluator-only checks: never supplied to either proposer.
+                truth = check_patch(root, outcome.edits, oracle=shared.audit(case))
+                row.update(
+                    status="complete",
+                    seconds=seconds,
+                    wall_seconds=seconds,
+                    accepted=outcome.accepted,
+                    correct=outcome.accepted and truth,
+                    false_accept=outcome.accepted and not truth,
+                    localized=f"src/component.mjs#{case['symbol']}" in outcome.candidates[:3],
+                    agent_called=outcome.agent_called,
+                    route=outcome.route,
+                    candidates=list(outcome.candidates),
+                    edits=[e.model_dump() for e in outcome.edits],
+                    audit_pass=truth,
+                    history=baseline is not None,
+                    native_attempts=outcome.attempts,
+                )
+            except Exception as error:
+                row.update(
+                    seconds=time.perf_counter() - started,
+                    error_type=type(error).__name__,
+                    error=str(error)[:2000],
+                )
+        records = repair_client.records + intent_client.records
+        row["model_calls"] = len(records)
+        row["repair_model_calls"] = len(repair_client.records)
+        known = all(
+            "stats" in r
+            and r["stats"]["prompt_tokens"] is not None
+            and r["stats"]["output_tokens"] is not None
+            for r in records
+        )
+        row["tokens"] = (
+            sum(r["stats"]["prompt_tokens"] + r["stats"]["output_tokens"] for r in records)
+            if known
+            else None
+        )
+        rows.append(row)
+        _write_report(args.out / "trials.json", json.dumps(rows, indent=2) + "\n")
+        _write_report(
+            args.out / "summary.json", json.dumps(summary(rows, protocol), indent=2) + "\n"
+        )
+        print(
+            f"{len(rows)}/20 {case['id']} r{repeat} {arm}: {row['status']} "
+            f"correct={row['correct']} accepted={row['accepted']} tokens={row['tokens']} "
+            f"seconds={row['seconds']:.2f}",
+            flush=True,
+        )
+        if row["status"] == "error" and row.get("error_type") != LLMOutputInvalid.__name__:
+            print("Stopped on an execution error; observations retained.", flush=True)
+            return 1
+    print(json.dumps(summary(rows, protocol), indent=2))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
