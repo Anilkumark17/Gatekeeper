@@ -1,0 +1,590 @@
+{
+  "timestamp": "2026-11-29T11:00:00Z",
+  "total_repositories": 3,
+  "total_stages": 30,
+  "seed_tests_passed": true,
+  "all_stages_passed": true,
+  "negative_tests_passed": true,
+  "repositories": {
+    "cafe-management": {
+      "seed_commit": "a6395e690c19b7998c1c3e1b95549d6bab1b7f04",
+      "metrics": {
+        "production_files": 40,
+        "nonblank_loc": 639,
+        "subsystems": [
+          "billing_tax",
+          "checkout",
+          "configuration",
+          "core",
+          "customers",
+          "inventory",
+          "menu",
+          "notifications",
+          "orders",
+          "reporting",
+          "reservations",
+          "shifts",
+          "staff",
+          "suppliers",
+          "tables"
+        ]
+      },
+      "stages": {
+        "stage_01": {
+          "status": "PASS",
+          "negative_check": "PASS (properly rejected by previous stage)",
+          "active_requirements": [
+            "CAFE-REQ-001",
+            "CAFE-REQ-002"
+          ],
+          "touched_files_count": 3,
+          "touched_files": [
+            "src/cafe/checkout/service.py",
+            "src/cafe/discounts/__init__.py",
+            "src/cafe/discounts/models.py"
+          ]
+        },
+        "stage_02": {
+          "status": "PASS",
+          "negative_check": "PASS (properly rejected by previous stage)",
+          "active_requirements": [
+            "CAFE-REQ-001",
+            "CAFE-REQ-002",
+            "CAFE-REQ-003",
+            "CAFE-REQ-004"
+          ],
+          "touched_files_count": 2,
+          "touched_files": [
+            "src/cafe/checkout/service.py",
+            "src/cafe/discounts/service.py"
+          ]
+        },
+        "stage_03": {
+          "status": "PASS",
+          "negative_check": "PASS (properly rejected by previous stage)",
+          "active_requirements": [
+            "CAFE-REQ-001",
+            "CAFE-REQ-002",
+            "CAFE-REQ-003",
+            "CAFE-REQ-004",
+            "CAFE-REQ-005",
+            "CAFE-REQ-006"
+          ],
+          "touched_files_count": 2,
+          "touched_files": [
+            "src/cafe/discounts/models.py",
+            "src/cafe/discounts/service.py"
+          ]
+        },
+        "stage_04": {
+          "status": "PASS",
+          "negative_check": "PASS (properly rejected by previous stage)",
+          "active_requirements": [
+            "CAFE-REQ-001",
+            "CAFE-REQ-002",
+            "CAFE-REQ-003",
+            "CAFE-REQ-004",
+            "CAFE-REQ-005",
+            "CAFE-REQ-006",
+            "CAFE-REQ-007",
+            "CAFE-REQ-008"
+          ],
+          "touched_files_count": 1,
+          "touched_files": [
+            "src/cafe/discounts/service.py"
+          ]
+        },
+        "stage_05": {
+          "status": "PASS",
+          "negative_check": "PASS (properly rejected by previous stage)",
+          "active_requirements": [
+            "CAFE-REQ-001",
+            "CAFE-REQ-002",
+            "CAFE-REQ-003",
+            "CAFE-REQ-004",
+            "CAFE-REQ-005",
+            "CAFE-REQ-006",
+            "CAFE-REQ-007",
+            "CAFE-REQ-008",
+            "CAFE-REQ-009",
+            "CAFE-REQ-010"
+          ],
+          "touched_files_count": 3,
+          "touched_files": [
+            "src/cafe/checkout/service.py",
+            "src/cafe/refunds/__init__.py",
+            "src/cafe/refunds/service.py"
+          ]
+        }
+      }
+    },
+    "ecommerce-platform": {
+      "seed_commit": "35a3d002bc2d944bf84f0e741caa6e00c183f691",
+      "metrics": {
+        "production_files": 30,
+        "nonblank_loc": 551,
+        "subsystems": [
+          "admin",
+          "catalog",
+          "core",
+          "customer_accounts",
+          "inventory",
+          "orders",
+          "payment",
+          "promotions",
+          "reviews",
+          "search",
+          "shipment",
+          "support"
+        ]
+      },
+      "stages": {
+        "stage_01": {
+          "status": "PASS",
+          "negative_check": "PASS (properly rejected by previous stage)",
+          "active_requirements": [
+            "ECOM-REQ-001"
+          ],
+          "touched_files_count": 2,
+          "touched_files": [
+            "src/ecommerce/returns/__init__.py",
+            "src/ecommerce/returns/service.py"
+          ]
+        },
+        "stage_02": {
+          "status": "PASS",
+          "negative_check": "PASS (properly rejected by previous stage)",
+          "active_requirements": [
+            "ECOM-REQ-001",
+            "ECOM-REQ-002"
+          ],
+          "touched_files_count": 1,
+          "touched_files": [
+            "src/ecommerce/returns/service.py"
+          ]
+        },
+        "stage_03": {
+          "status": "PASS",
+          "negative_check": "PASS (properly rejected by previous stage)",
+          "active_requirements": [
+            "ECOM-REQ-001",
+            "ECOM-REQ-002",
+            "ECOM-REQ-003"
+          ],
+          "touched_files_count": 1,
+          "touched_files": [
+            "src/ecommerce/returns/service.py"
+          ]
+        },
+        "stage_04": {
+          "status": "PASS",
+          "negative_check": "PASS (properly rejected by previous stage)",
+          "active_requirements": [
+            "ECOM-REQ-001",
+            "ECOM-REQ-002",
+            "ECOM-REQ-003",
+            "ECOM-REQ-004"
+          ],
+          "touched_files_count": 1,
+          "touched_files": [
+            "src/ecommerce/returns/service.py"
+          ]
+        },
+        "stage_05": {
+          "status": "PASS",
+          "negative_check": "PASS (properly rejected by previous stage)",
+          "active_requirements": [
+            "ECOM-REQ-001",
+            "ECOM-REQ-002",
+            "ECOM-REQ-003",
+            "ECOM-REQ-004",
+            "ECOM-REQ-005"
+          ],
+          "touched_files_count": 1,
+          "touched_files": [
+            "src/ecommerce/returns/service.py"
+          ]
+        },
+        "stage_06": {
+          "status": "PASS",
+          "negative_check": "PASS (properly rejected by previous stage)",
+          "active_requirements": [
+            "ECOM-REQ-001",
+            "ECOM-REQ-002",
+            "ECOM-REQ-003",
+            "ECOM-REQ-004",
+            "ECOM-REQ-005",
+            "ECOM-REQ-006"
+          ],
+          "touched_files_count": 1,
+          "touched_files": [
+            "src/ecommerce/returns/service.py"
+          ]
+        },
+        "stage_07": {
+          "status": "PASS",
+          "negative_check": "PASS (properly rejected by previous stage)",
+          "active_requirements": [
+            "ECOM-REQ-001",
+            "ECOM-REQ-002",
+            "ECOM-REQ-003",
+            "ECOM-REQ-004",
+            "ECOM-REQ-005",
+            "ECOM-REQ-006",
+            "ECOM-REQ-007"
+          ],
+          "touched_files_count": 1,
+          "touched_files": [
+            "src/ecommerce/returns/service.py"
+          ]
+        },
+        "stage_08": {
+          "status": "PASS",
+          "negative_check": "PASS (properly rejected by previous stage)",
+          "active_requirements": [
+            "ECOM-REQ-001",
+            "ECOM-REQ-002",
+            "ECOM-REQ-003",
+            "ECOM-REQ-004",
+            "ECOM-REQ-005",
+            "ECOM-REQ-006",
+            "ECOM-REQ-007",
+            "ECOM-REQ-008"
+          ],
+          "touched_files_count": 1,
+          "touched_files": [
+            "src/ecommerce/returns/service.py"
+          ]
+        },
+        "stage_09": {
+          "status": "PASS",
+          "negative_check": "PASS (properly rejected by previous stage)",
+          "active_requirements": [
+            "ECOM-REQ-001",
+            "ECOM-REQ-002",
+            "ECOM-REQ-003",
+            "ECOM-REQ-004",
+            "ECOM-REQ-005",
+            "ECOM-REQ-006",
+            "ECOM-REQ-007",
+            "ECOM-REQ-008",
+            "ECOM-REQ-009"
+          ],
+          "touched_files_count": 1,
+          "touched_files": [
+            "src/ecommerce/returns/service.py"
+          ]
+        },
+        "stage_10": {
+          "status": "PASS",
+          "negative_check": "PASS (properly rejected by previous stage)",
+          "active_requirements": [
+            "ECOM-REQ-001",
+            "ECOM-REQ-002",
+            "ECOM-REQ-003",
+            "ECOM-REQ-004",
+            "ECOM-REQ-005",
+            "ECOM-REQ-006",
+            "ECOM-REQ-007",
+            "ECOM-REQ-008",
+            "ECOM-REQ-009",
+            "ECOM-REQ-010"
+          ],
+          "touched_files_count": 1,
+          "touched_files": [
+            "src/ecommerce/returns/service.py"
+          ]
+        }
+      }
+    },
+    "banking-system": {
+      "seed_commit": "0d014af2465d88d8b48e693c555b869d97db1f9d",
+      "metrics": {
+        "production_files": 18,
+        "nonblank_loc": 286,
+        "subsystems": [
+          "accounts",
+          "audit",
+          "cards",
+          "configuration",
+          "core",
+          "ledger",
+          "loans"
+        ]
+      },
+      "stages": {
+        "stage_01": {
+          "status": "PASS",
+          "negative_check": "PASS (properly rejected by previous stage)",
+          "active_requirements": [
+            "BANK-REQ-001"
+          ],
+          "touched_files_count": 2,
+          "touched_files": [
+            "src/banking/transactions/__init__.py",
+            "src/banking/transactions/service.py"
+          ]
+        },
+        "stage_02": {
+          "status": "PASS",
+          "negative_check": "PASS (properly rejected by previous stage)",
+          "active_requirements": [
+            "BANK-REQ-001",
+            "BANK-REQ-002"
+          ],
+          "touched_files_count": 1,
+          "touched_files": [
+            "src/banking/transactions/service.py"
+          ]
+        },
+        "stage_03": {
+          "status": "PASS",
+          "negative_check": "PASS (properly rejected by previous stage)",
+          "active_requirements": [
+            "BANK-REQ-001",
+            "BANK-REQ-002",
+            "BANK-REQ-003"
+          ],
+          "touched_files_count": 1,
+          "touched_files": [
+            "src/banking/transactions/service.py"
+          ]
+        },
+        "stage_04": {
+          "status": "PASS",
+          "negative_check": "PASS (properly rejected by previous stage)",
+          "active_requirements": [
+            "BANK-REQ-001",
+            "BANK-REQ-002",
+            "BANK-REQ-003",
+            "BANK-REQ-004"
+          ],
+          "touched_files_count": 1,
+          "touched_files": [
+            "src/banking/transactions/service.py"
+          ]
+        },
+        "stage_05": {
+          "status": "PASS",
+          "negative_check": "PASS (properly rejected by previous stage)",
+          "active_requirements": [
+            "BANK-REQ-001",
+            "BANK-REQ-002",
+            "BANK-REQ-003",
+            "BANK-REQ-004",
+            "BANK-REQ-005"
+          ],
+          "touched_files_count": 1,
+          "touched_files": [
+            "src/banking/transactions/service.py"
+          ]
+        },
+        "stage_06": {
+          "status": "PASS",
+          "negative_check": "PASS (properly rejected by previous stage)",
+          "active_requirements": [
+            "BANK-REQ-001",
+            "BANK-REQ-002",
+            "BANK-REQ-003",
+            "BANK-REQ-004",
+            "BANK-REQ-005",
+            "BANK-REQ-006"
+          ],
+          "touched_files_count": 1,
+          "touched_files": [
+            "src/banking/transactions/service.py"
+          ]
+        },
+        "stage_07": {
+          "status": "PASS",
+          "negative_check": "PASS (properly rejected by previous stage)",
+          "active_requirements": [
+            "BANK-REQ-001",
+            "BANK-REQ-002",
+            "BANK-REQ-003",
+            "BANK-REQ-004",
+            "BANK-REQ-005",
+            "BANK-REQ-006",
+            "BANK-REQ-007"
+          ],
+          "touched_files_count": 1,
+          "touched_files": [
+            "src/banking/transactions/service.py"
+          ]
+        },
+        "stage_08": {
+          "status": "PASS",
+          "negative_check": "PASS (properly rejected by previous stage)",
+          "active_requirements": [
+            "BANK-REQ-001",
+            "BANK-REQ-002",
+            "BANK-REQ-003",
+            "BANK-REQ-004",
+            "BANK-REQ-005",
+            "BANK-REQ-006",
+            "BANK-REQ-007",
+            "BANK-REQ-008"
+          ],
+          "touched_files_count": 1,
+          "touched_files": [
+            "src/banking/transactions/service.py"
+          ]
+        },
+        "stage_09": {
+          "status": "PASS",
+          "negative_check": "PASS (properly rejected by previous stage)",
+          "active_requirements": [
+            "BANK-REQ-001",
+            "BANK-REQ-002",
+            "BANK-REQ-003",
+            "BANK-REQ-004",
+            "BANK-REQ-005",
+            "BANK-REQ-006",
+            "BANK-REQ-007",
+            "BANK-REQ-008",
+            "BANK-REQ-009"
+          ],
+          "touched_files_count": 1,
+          "touched_files": [
+            "src/banking/transactions/service.py"
+          ]
+        },
+        "stage_10": {
+          "status": "PASS",
+          "negative_check": "PASS (properly rejected by previous stage)",
+          "active_requirements": [
+            "BANK-REQ-001",
+            "BANK-REQ-002",
+            "BANK-REQ-003",
+            "BANK-REQ-004",
+            "BANK-REQ-005",
+            "BANK-REQ-006",
+            "BANK-REQ-007",
+            "BANK-REQ-008",
+            "BANK-REQ-009",
+            "BANK-REQ-010"
+          ],
+          "touched_files_count": 1,
+          "touched_files": [
+            "src/banking/transactions/service.py"
+          ]
+        },
+        "stage_11": {
+          "status": "PASS",
+          "negative_check": "PASS (properly rejected by previous stage)",
+          "active_requirements": [
+            "BANK-REQ-001",
+            "BANK-REQ-002",
+            "BANK-REQ-003",
+            "BANK-REQ-004",
+            "BANK-REQ-005",
+            "BANK-REQ-006",
+            "BANK-REQ-007",
+            "BANK-REQ-008",
+            "BANK-REQ-009",
+            "BANK-REQ-010",
+            "BANK-REQ-011"
+          ],
+          "touched_files_count": 1,
+          "touched_files": [
+            "src/banking/transactions/service.py"
+          ]
+        },
+        "stage_12": {
+          "status": "PASS",
+          "negative_check": "PASS (properly rejected by previous stage)",
+          "active_requirements": [
+            "BANK-REQ-001",
+            "BANK-REQ-002",
+            "BANK-REQ-003",
+            "BANK-REQ-004",
+            "BANK-REQ-005",
+            "BANK-REQ-006",
+            "BANK-REQ-007",
+            "BANK-REQ-008",
+            "BANK-REQ-009",
+            "BANK-REQ-010",
+            "BANK-REQ-011",
+            "BANK-REQ-012"
+          ],
+          "touched_files_count": 1,
+          "touched_files": [
+            "src/banking/transactions/service.py"
+          ]
+        },
+        "stage_13": {
+          "status": "PASS",
+          "negative_check": "PASS (properly rejected by previous stage)",
+          "active_requirements": [
+            "BANK-REQ-001",
+            "BANK-REQ-002",
+            "BANK-REQ-003",
+            "BANK-REQ-004",
+            "BANK-REQ-005",
+            "BANK-REQ-006",
+            "BANK-REQ-007",
+            "BANK-REQ-008",
+            "BANK-REQ-009",
+            "BANK-REQ-010",
+            "BANK-REQ-011",
+            "BANK-REQ-012",
+            "BANK-REQ-013"
+          ],
+          "touched_files_count": 1,
+          "touched_files": [
+            "src/banking/transactions/service.py"
+          ]
+        },
+        "stage_14": {
+          "status": "PASS",
+          "negative_check": "PASS (properly rejected by previous stage)",
+          "active_requirements": [
+            "BANK-REQ-001",
+            "BANK-REQ-002",
+            "BANK-REQ-003",
+            "BANK-REQ-004",
+            "BANK-REQ-005",
+            "BANK-REQ-006",
+            "BANK-REQ-007",
+            "BANK-REQ-008",
+            "BANK-REQ-009",
+            "BANK-REQ-010",
+            "BANK-REQ-011",
+            "BANK-REQ-012",
+            "BANK-REQ-013",
+            "BANK-REQ-014"
+          ],
+          "touched_files_count": 1,
+          "touched_files": [
+            "src/banking/transactions/service.py"
+          ]
+        },
+        "stage_15": {
+          "status": "PASS",
+          "negative_check": "PASS (properly rejected by previous stage)",
+          "active_requirements": [
+            "BANK-REQ-001",
+            "BANK-REQ-002",
+            "BANK-REQ-003",
+            "BANK-REQ-004",
+            "BANK-REQ-005",
+            "BANK-REQ-006",
+            "BANK-REQ-007",
+            "BANK-REQ-008",
+            "BANK-REQ-009",
+            "BANK-REQ-010",
+            "BANK-REQ-011",
+            "BANK-REQ-012",
+            "BANK-REQ-013",
+            "BANK-REQ-014",
+            "BANK-REQ-015"
+          ],
+          "touched_files_count": 1,
+          "touched_files": [
+            "src/banking/transactions/service.py"
+          ]
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,85 @@
+{
+  "benchmark_id": "cafe-management",
+  "stages": {
+    "stage_01": {
+      "active_requirements": [
+        "CAFE-REQ-001",
+        "CAFE-REQ-002"
+      ],
+      "superseded_requirements": [],
+      "expected_relevant_modules": [
+        "cafe.discounts",
+        "cafe.checkout",
+        "cafe.orders"
+      ]
+    },
+    "stage_02": {
+      "active_requirements": [
+        "CAFE-REQ-001",
+        "CAFE-REQ-002",
+        "CAFE-REQ-003",
+        "CAFE-REQ-004"
+      ],
+      "superseded_requirements": [],
+      "expected_relevant_modules": [
+        "cafe.discounts",
+        "cafe.staff",
+        "cafe.checkout"
+      ]
+    },
+    "stage_03": {
+      "active_requirements": [
+        "CAFE-REQ-001",
+        "CAFE-REQ-002",
+        "CAFE-REQ-003",
+        "CAFE-REQ-004",
+        "CAFE-REQ-005",
+        "CAFE-REQ-006"
+      ],
+      "superseded_requirements": [],
+      "expected_relevant_modules": [
+        "cafe.discounts",
+        "cafe.configuration",
+        "cafe.checkout"
+      ]
+    },
+    "stage_04": {
+      "active_requirements": [
+        "CAFE-REQ-001",
+        "CAFE-REQ-002",
+        "CAFE-REQ-003",
+        "CAFE-REQ-004",
+        "CAFE-REQ-005",
+        "CAFE-REQ-006",
+        "CAFE-REQ-007",
+        "CAFE-REQ-008"
+      ],
+      "superseded_requirements": [],
+      "expected_relevant_modules": [
+        "cafe.discounts",
+        "cafe.customers",
+        "cafe.checkout"
+      ]
+    },
+    "stage_05": {
+      "active_requirements": [
+        "CAFE-REQ-001",
+        "CAFE-REQ-002",
+        "CAFE-REQ-003",
+        "CAFE-REQ-004",
+        "CAFE-REQ-005",
+        "CAFE-REQ-006",
+        "CAFE-REQ-007",
+        "CAFE-REQ-008",
+        "CAFE-REQ-009",
+        "CAFE-REQ-010"
+      ],
+      "superseded_requirements": [],
+      "expected_relevant_modules": [
+        "cafe.checkout",
+        "cafe.orders",
+        "cafe.reporting"
+      ]
+    }
+  }
+}

@@ -1,0 +1,15 @@
+[project]
+name = "ecommerce-platform"
+version = "0.1.0"
+description = "Comprehensive modular offline ecommerce backend system"
+authors = [{ name = "Benchmark Team" }]
+requires-python = ">=3.10"
+dependencies = []
+
+[build-system]
+requires = ["setuptools"]
+build-backend = "setuptools.build_meta"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

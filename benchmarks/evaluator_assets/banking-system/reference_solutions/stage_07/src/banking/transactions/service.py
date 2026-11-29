@@ -1,0 +1,161 @@
+import uuid
+import sqlite3
+import threading
+from concurrent.futures import ThreadPoolExecutor
+from typing import Dict, Any, Optional, List
+from datetime import datetime, timezone
+from zoneinfo import ZoneInfo
+from banking.accounts.service import AccountService
+from banking.ledger.service import LedgerService
+from banking.configuration.service import ConfigurationService
+from banking.core.clock import Clock
+from banking.core.errors import (
+    ValidationError, InsufficientFundsError, LimitExceededError,
+    IdempotencyConflictError, InvalidStateTransitionError, ProviderTransientError,
+    FraudHoldError
+)
+
+class TransactionService:
+    def __init__(self, conn: sqlite3.Connection, account_service: AccountService, ledger_service: LedgerService, config_service: ConfigurationService, clock: Clock):
+        self.conn = conn
+        self.acc_svc = account_service
+        self.ledger_svc = ledger_service
+        self.cfg_svc = config_service
+        self.clock = clock
+        self.simulate_transient_failure = False
+        self.fee_cents = 0
+        self.fee_revenue_acc_id = None
+        self.fraud_threshold_cents = None
+        self.account_lock = threading.Lock()
+        self._init_schema()
+
+    def _init_schema(self):
+        self.conn.executescript("""
+        CREATE TABLE IF NOT EXISTS transaction_journal (
+            id TEXT PRIMARY KEY,
+            sender_account_id TEXT NOT NULL,
+            receiver_account_id TEXT NOT NULL,
+            amount_cents INTEGER NOT NULL,
+            fee_cents INTEGER NOT NULL DEFAULT 0,
+            status TEXT NOT NULL, -- 'CREATED', 'PENDING', 'POSTED', 'REJECTED', 'REVERSED', 'HELD_FOR_REVIEW'
+            reversed_amount_cents INTEGER NOT NULL DEFAULT 0,
+            idempotency_key TEXT UNIQUE,
+            description TEXT,
+            created_at TEXT NOT NULL
+        );
+        CREATE TABLE IF NOT EXISTS scheduled_transfers (
+            id TEXT PRIMARY KEY,
+            sender_account_id TEXT NOT NULL,
+            receiver_account_id TEXT NOT NULL,
+            amount_cents INTEGER NOT NULL,
+            scheduled_time TEXT NOT NULL,
+            status TEXT NOT NULL, -- 'SCHEDULED', 'EXECUTED'
+            executed_at TEXT
+        );
+        """)
+        self.conn.commit()
+
+    def create_transaction(self, sender_id: str, receiver_id: str, amount_cents: int, description: str = "", idempotency_key: Optional[str] = None) -> Dict[str, Any]:
+        return self.execute_transfer(sender_id, receiver_id, amount_cents, description, idempotency_key)
+
+    def _validate(self, sender_id: str, receiver_id: str, amount_cents: int):
+
+        if amount_cents <= 0:
+            raise ValidationError("Amount must be strictly positive")
+        if sender_id == receiver_id:
+            raise ValidationError("Sender and receiver cannot be identical")
+        sender = self.acc_svc.get_account(sender_id)
+        receiver = self.acc_svc.get_account(receiver_id)
+        if sender.status != "ACTIVE" or receiver.status != "ACTIVE":
+            raise ValidationError("Both accounts must be ACTIVE")
+        if sender.currency != receiver.currency:
+            raise ValidationError("Currency mismatch")
+
+    def set_daily_limit(self, account_id: str, limit_cents: int):
+        self.conn.execute("INSERT OR REPLACE INTO limits_config (account_id, daily_transfer_limit_cents) VALUES (?, ?)", (account_id, limit_cents))
+        self.conn.commit()
+
+    def _check_daily_limit(self, sender_id: str, amount_cents: int):
+        cur = self.conn.execute("SELECT daily_transfer_limit_cents FROM limits_config WHERE account_id = ?", (sender_id,))
+        row = cur.fetchone()
+        if not row:
+            return
+        limit = row["daily_transfer_limit_cents"]
+        
+        tz = ZoneInfo(self.cfg_svc.get_timezone())
+        now_dt = self.clock.now()
+        day_str = now_dt.strftime("%Y-%m-%d")
+        
+        # Sum posted transfers for today in this timezone
+        tcur = self.conn.execute("SELECT amount_cents, created_at FROM transaction_journal WHERE sender_account_id = ? AND status IN ('POSTED', 'PENDING')", (sender_id,))
+        today_sum = 0
+        for r in tcur.fetchall():
+            dt = datetime.fromisoformat(r["created_at"]).astimezone(tz)
+            if dt.strftime("%Y-%m-%d") == day_str:
+                today_sum += r["amount_cents"]
+                
+        if today_sum + amount_cents > limit:
+            raise LimitExceededError("Daily transfer limit exceeded")
+
+    def execute_transfer(self, sender_id: str, receiver_id: str, amount_cents: int, description: str = "", idempotency_key: Optional[str] = None) -> Dict[str, Any]:
+
+        if idempotency_key:
+            cur = self.conn.execute("SELECT * FROM transaction_journal WHERE idempotency_key = ?", (idempotency_key,))
+            existing = cur.fetchone()
+            if existing:
+                if existing["sender_account_id"] != sender_id or existing["receiver_account_id"] != receiver_id or existing["amount_cents"] != amount_cents:
+                    raise IdempotencyConflictError("Idempotency conflict")
+                return dict(existing)
+
+        if self.simulate_transient_failure:
+            self.simulate_transient_failure = False
+            raise ProviderTransientError("Simulated transient network failure")
+
+        self._validate(sender_id, receiver_id, amount_cents)
+
+        self._check_daily_limit(sender_id, amount_cents)
+
+        sender = self.acc_svc.get_account(sender_id)
+        total_debit = amount_cents + self.fee_cents
+
+        if sender.available_balance_cents - total_debit < 0:
+            raise InsufficientFundsError("Insufficient funds")
+
+        tx_id = str(uuid.uuid4())
+        now = self.clock.now().isoformat()
+
+        # Record double entry transfer
+        self.ledger_svc.record_balanced_posting(tx_id, sender_id, receiver_id, amount_cents, description)
+
+        self.conn.execute(
+            "INSERT INTO transaction_journal (id, sender_account_id, receiver_account_id, amount_cents, fee_cents, status, idempotency_key, description, created_at) VALUES (?, ?, ?, ?, ?, 'POSTED', ?, ?, ?)",
+            (tx_id, sender_id, receiver_id, amount_cents, self.fee_cents, idempotency_key, description, now)
+        )
+        self.conn.commit()
+        return {"id": tx_id, "amount_cents": amount_cents, "status": "POSTED", "created_at": now}
+
+    def create_pending_transfer(self, sender_id: str, receiver_id: str, amount_cents: int, description: str = "") -> Dict[str, Any]:
+        self._validate(sender_id, receiver_id, amount_cents)
+        sender = self.acc_svc.get_account(sender_id)
+        if sender.available_balance_cents < amount_cents:
+            raise InsufficientFundsError("Insufficient available funds")
+        tx_id = str(uuid.uuid4())
+        now = self.clock.now().isoformat()
+        self.conn.execute("UPDATE accounts SET available_balance_cents = available_balance_cents - ? WHERE id = ?", (amount_cents, sender_id))
+        self.conn.execute(
+            "INSERT INTO transaction_journal (id, sender_account_id, receiver_account_id, amount_cents, fee_cents, status, description, created_at) VALUES (?, ?, ?, ?, 0, 'PENDING', ?, ?)",
+            (tx_id, sender_id, receiver_id, amount_cents, description, now)
+        )
+        self.conn.commit()
+        return {"id": tx_id, "amount_cents": amount_cents, "status": "PENDING", "created_at": now}
+
+    def confirm_transfer(self, transaction_id: str):
+        cur = self.conn.execute("SELECT * FROM transaction_journal WHERE id = ?", (transaction_id,))
+        tx = cur.fetchone()
+        if not tx or tx["status"] != "PENDING":
+            raise InvalidStateTransitionError("Transaction is not pending")
+        # Release available balance reservation before recording ledger posting to avoid double debit of available balance
+        self.conn.execute("UPDATE accounts SET available_balance_cents = available_balance_cents + ? WHERE id = ?", (tx["amount_cents"], tx["sender_account_id"]))
+        self.ledger_svc.record_balanced_posting(transaction_id, tx["sender_account_id"], tx["receiver_account_id"], tx["amount_cents"], tx["description"])
+        self.conn.execute("UPDATE transaction_journal SET status = 'POSTED' WHERE id = ?", (transaction_id,))
+        self.conn.commit()

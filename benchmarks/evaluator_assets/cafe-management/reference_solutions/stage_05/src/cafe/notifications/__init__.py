@@ -1,0 +1,1 @@
+from cafe.notifications.service import NotificationService

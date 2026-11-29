@@ -1,0 +1,15 @@
+[project]
+name = "banking-system"
+version = "0.1.0"
+description = "Core banking system with double-entry accounting, ledger, cards, loans, and audit"
+authors = [{ name = "Benchmark Team" }]
+requires-python = ">=3.10"
+dependencies = []
+
+[build-system]
+requires = ["setuptools"]
+build-backend = "setuptools.build_meta"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

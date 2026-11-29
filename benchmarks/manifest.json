@@ -1,0 +1,822 @@
+{
+  "version": "1.0.0",
+  "evaluator_version": "1.0.0",
+  "language": "python",
+  "evaluator_command": "python3 benchmarks/evaluator/run_evaluator.py --workspace {workspace} --repo {repo} --stage {stage}",
+  "repositories": {
+    "cafe-management": {
+      "name": "cafe-management",
+      "seed_commit": "a6395e690c19b7998c1c3e1b95549d6bab1b7f04",
+      "public_test_command": "pytest",
+      "production_files_count": 40,
+      "nonblank_source_loc": 639,
+      "subsystems_count": 15,
+      "subsystems": [
+        "billing_tax",
+        "checkout",
+        "configuration",
+        "core",
+        "customers",
+        "inventory",
+        "menu",
+        "notifications",
+        "orders",
+        "reporting",
+        "reservations",
+        "shifts",
+        "staff",
+        "suppliers",
+        "tables"
+      ],
+      "stages": {
+        "stage_01": {
+          "prompt_id": "prompt_01",
+          "prompt_file": "evaluator_assets/cafe-management/prompts/prompt_01.md",
+          "active_requirements": [
+            "CAFE-REQ-001",
+            "CAFE-REQ-002"
+          ],
+          "superseded_requirements": [],
+          "expected_relevant_modules": [
+            "cafe.discounts",
+            "cafe.checkout",
+            "cafe.orders"
+          ],
+          "reference_patch_id": "patch_stage_01",
+          "reference_patch_hash": "dcb7b1d93c0a0abd",
+          "touched_source_files": [
+            "src/cafe/checkout/service.py",
+            "src/cafe/discounts/__init__.py",
+            "src/cafe/discounts/models.py"
+          ]
+        },
+        "stage_02": {
+          "prompt_id": "prompt_02",
+          "prompt_file": "evaluator_assets/cafe-management/prompts/prompt_02.md",
+          "active_requirements": [
+            "CAFE-REQ-001",
+            "CAFE-REQ-002",
+            "CAFE-REQ-003",
+            "CAFE-REQ-004"
+          ],
+          "superseded_requirements": [],
+          "expected_relevant_modules": [
+            "cafe.discounts",
+            "cafe.staff",
+            "cafe.checkout"
+          ],
+          "reference_patch_id": "patch_stage_02",
+          "reference_patch_hash": "ca6f025bb81e982d",
+          "touched_source_files": [
+            "src/cafe/checkout/service.py",
+            "src/cafe/discounts/service.py"
+          ]
+        },
+        "stage_03": {
+          "prompt_id": "prompt_03",
+          "prompt_file": "evaluator_assets/cafe-management/prompts/prompt_03.md",
+          "active_requirements": [
+            "CAFE-REQ-001",
+            "CAFE-REQ-002",
+            "CAFE-REQ-003",
+            "CAFE-REQ-004",
+            "CAFE-REQ-005",
+            "CAFE-REQ-006"
+          ],
+          "superseded_requirements": [],
+          "expected_relevant_modules": [
+            "cafe.discounts",
+            "cafe.configuration",
+            "cafe.checkout"
+          ],
+          "reference_patch_id": "patch_stage_03",
+          "reference_patch_hash": "220def7230009601",
+          "touched_source_files": [
+            "src/cafe/discounts/models.py",
+            "src/cafe/discounts/service.py"
+          ]
+        },
+        "stage_04": {
+          "prompt_id": "prompt_04",
+          "prompt_file": "evaluator_assets/cafe-management/prompts/prompt_04.md",
+          "active_requirements": [
+            "CAFE-REQ-001",
+            "CAFE-REQ-002",
+            "CAFE-REQ-003",
+            "CAFE-REQ-004",
+            "CAFE-REQ-005",
+            "CAFE-REQ-006",
+            "CAFE-REQ-007",
+            "CAFE-REQ-008"
+          ],
+          "superseded_requirements": [],
+          "expected_relevant_modules": [
+            "cafe.discounts",
+            "cafe.customers",
+            "cafe.checkout"
+          ],
+          "reference_patch_id": "patch_stage_04",
+          "reference_patch_hash": "95c6d31284a9e8f7",
+          "touched_source_files": [
+            "src/cafe/discounts/service.py"
+          ]
+        },
+        "stage_05": {
+          "prompt_id": "prompt_05",
+          "prompt_file": "evaluator_assets/cafe-management/prompts/prompt_05.md",
+          "active_requirements": [
+            "CAFE-REQ-001",
+            "CAFE-REQ-002",
+            "CAFE-REQ-003",
+            "CAFE-REQ-004",
+            "CAFE-REQ-005",
+            "CAFE-REQ-006",
+            "CAFE-REQ-007",
+            "CAFE-REQ-008",
+            "CAFE-REQ-009",
+            "CAFE-REQ-010"
+          ],
+          "superseded_requirements": [],
+          "expected_relevant_modules": [
+            "cafe.checkout",
+            "cafe.orders",
+            "cafe.reporting"
+          ],
+          "reference_patch_id": "patch_stage_05",
+          "reference_patch_hash": "ef0c80fcada7bbdd",
+          "touched_source_files": [
+            "src/cafe/checkout/service.py",
+            "src/cafe/refunds/__init__.py",
+            "src/cafe/refunds/service.py"
+          ]
+        }
+      },
+      "cumulative_touched_files_count": 6
+    },
+    "ecommerce-platform": {
+      "name": "ecommerce-platform",
+      "seed_commit": "35a3d002bc2d944bf84f0e741caa6e00c183f691",
+      "public_test_command": "pytest",
+      "production_files_count": 30,
+      "nonblank_source_loc": 551,
+      "subsystems_count": 12,
+      "subsystems": [
+        "admin",
+        "catalog",
+        "core",
+        "customer_accounts",
+        "inventory",
+        "orders",
+        "payment",
+        "promotions",
+        "reviews",
+        "search",
+        "shipment",
+        "support"
+      ],
+      "stages": {
+        "stage_01": {
+          "prompt_id": "prompt_01",
+          "prompt_file": "evaluator_assets/ecommerce-platform/prompts/prompt_01.md",
+          "active_requirements": [
+            "ECOM-REQ-001"
+          ],
+          "superseded_requirements": [],
+          "expected_relevant_modules": [
+            "ecommerce.returns",
+            "ecommerce.orders",
+            "ecommerce.payment",
+            "ecommerce.inventory"
+          ],
+          "reference_patch_id": "patch_stage_01",
+          "reference_patch_hash": "473193d7845332da",
+          "touched_source_files": [
+            "src/ecommerce/returns/__init__.py",
+            "src/ecommerce/returns/service.py"
+          ]
+        },
+        "stage_02": {
+          "prompt_id": "prompt_02",
+          "prompt_file": "evaluator_assets/ecommerce-platform/prompts/prompt_02.md",
+          "active_requirements": [
+            "ECOM-REQ-001",
+            "ECOM-REQ-002"
+          ],
+          "superseded_requirements": [],
+          "expected_relevant_modules": [
+            "ecommerce.returns",
+            "ecommerce.orders",
+            "ecommerce.payment",
+            "ecommerce.inventory"
+          ],
+          "reference_patch_id": "patch_stage_02",
+          "reference_patch_hash": "81f6d95cec95835b",
+          "touched_source_files": [
+            "src/ecommerce/returns/service.py"
+          ]
+        },
+        "stage_03": {
+          "prompt_id": "prompt_03",
+          "prompt_file": "evaluator_assets/ecommerce-platform/prompts/prompt_03.md",
+          "active_requirements": [
+            "ECOM-REQ-001",
+            "ECOM-REQ-002",
+            "ECOM-REQ-003"
+          ],
+          "superseded_requirements": [],
+          "expected_relevant_modules": [
+            "ecommerce.returns",
+            "ecommerce.orders",
+            "ecommerce.payment",
+            "ecommerce.inventory"
+          ],
+          "reference_patch_id": "patch_stage_03",
+          "reference_patch_hash": "ef84b98208178520",
+          "touched_source_files": [
+            "src/ecommerce/returns/service.py"
+          ]
+        },
+        "stage_04": {
+          "prompt_id": "prompt_04",
+          "prompt_file": "evaluator_assets/ecommerce-platform/prompts/prompt_04.md",
+          "active_requirements": [
+            "ECOM-REQ-001",
+            "ECOM-REQ-002",
+            "ECOM-REQ-003",
+            "ECOM-REQ-004"
+          ],
+          "superseded_requirements": [],
+          "expected_relevant_modules": [
+            "ecommerce.returns",
+            "ecommerce.orders",
+            "ecommerce.payment",
+            "ecommerce.inventory"
+          ],
+          "reference_patch_id": "patch_stage_04",
+          "reference_patch_hash": "aa60c744736d656d",
+          "touched_source_files": [
+            "src/ecommerce/returns/service.py"
+          ]
+        },
+        "stage_05": {
+          "prompt_id": "prompt_05",
+          "prompt_file": "evaluator_assets/ecommerce-platform/prompts/prompt_05.md",
+          "active_requirements": [
+            "ECOM-REQ-001",
+            "ECOM-REQ-002",
+            "ECOM-REQ-003",
+            "ECOM-REQ-004",
+            "ECOM-REQ-005"
+          ],
+          "superseded_requirements": [],
+          "expected_relevant_modules": [
+            "ecommerce.returns",
+            "ecommerce.orders",
+            "ecommerce.payment",
+            "ecommerce.inventory"
+          ],
+          "reference_patch_id": "patch_stage_05",
+          "reference_patch_hash": "b9378cdf8d6befb0",
+          "touched_source_files": [
+            "src/ecommerce/returns/service.py"
+          ]
+        },
+        "stage_06": {
+          "prompt_id": "prompt_06",
+          "prompt_file": "evaluator_assets/ecommerce-platform/prompts/prompt_06.md",
+          "active_requirements": [
+            "ECOM-REQ-001",
+            "ECOM-REQ-002",
+            "ECOM-REQ-003",
+            "ECOM-REQ-004",
+            "ECOM-REQ-005",
+            "ECOM-REQ-006"
+          ],
+          "superseded_requirements": [],
+          "expected_relevant_modules": [
+            "ecommerce.returns",
+            "ecommerce.orders",
+            "ecommerce.payment",
+            "ecommerce.inventory"
+          ],
+          "reference_patch_id": "patch_stage_06",
+          "reference_patch_hash": "8e5721f9e0c771b0",
+          "touched_source_files": [
+            "src/ecommerce/returns/service.py"
+          ]
+        },
+        "stage_07": {
+          "prompt_id": "prompt_07",
+          "prompt_file": "evaluator_assets/ecommerce-platform/prompts/prompt_07.md",
+          "active_requirements": [
+            "ECOM-REQ-001",
+            "ECOM-REQ-002",
+            "ECOM-REQ-003",
+            "ECOM-REQ-004",
+            "ECOM-REQ-005",
+            "ECOM-REQ-006",
+            "ECOM-REQ-007"
+          ],
+          "superseded_requirements": [],
+          "expected_relevant_modules": [
+            "ecommerce.returns",
+            "ecommerce.orders",
+            "ecommerce.payment",
+            "ecommerce.inventory"
+          ],
+          "reference_patch_id": "patch_stage_07",
+          "reference_patch_hash": "08996793d52dd305",
+          "touched_source_files": [
+            "src/ecommerce/returns/service.py"
+          ]
+        },
+        "stage_08": {
+          "prompt_id": "prompt_08",
+          "prompt_file": "evaluator_assets/ecommerce-platform/prompts/prompt_08.md",
+          "active_requirements": [
+            "ECOM-REQ-001",
+            "ECOM-REQ-002",
+            "ECOM-REQ-003",
+            "ECOM-REQ-004",
+            "ECOM-REQ-005",
+            "ECOM-REQ-006",
+            "ECOM-REQ-007",
+            "ECOM-REQ-008"
+          ],
+          "superseded_requirements": [],
+          "expected_relevant_modules": [
+            "ecommerce.returns",
+            "ecommerce.orders",
+            "ecommerce.payment",
+            "ecommerce.inventory"
+          ],
+          "reference_patch_id": "patch_stage_08",
+          "reference_patch_hash": "8be6cbbead8914a7",
+          "touched_source_files": [
+            "src/ecommerce/returns/service.py"
+          ]
+        },
+        "stage_09": {
+          "prompt_id": "prompt_09",
+          "prompt_file": "evaluator_assets/ecommerce-platform/prompts/prompt_09.md",
+          "active_requirements": [
+            "ECOM-REQ-001",
+            "ECOM-REQ-002",
+            "ECOM-REQ-003",
+            "ECOM-REQ-004",
+            "ECOM-REQ-005",
+            "ECOM-REQ-006",
+            "ECOM-REQ-007",
+            "ECOM-REQ-008",
+            "ECOM-REQ-009"
+          ],
+          "superseded_requirements": [
+            "ECOM-REQ-001"
+          ],
+          "expected_relevant_modules": [
+            "ecommerce.returns",
+            "ecommerce.orders",
+            "ecommerce.payment",
+            "ecommerce.inventory"
+          ],
+          "reference_patch_id": "patch_stage_09",
+          "reference_patch_hash": "0c6b0bb315402a1a",
+          "touched_source_files": [
+            "src/ecommerce/returns/service.py"
+          ]
+        },
+        "stage_10": {
+          "prompt_id": "prompt_10",
+          "prompt_file": "evaluator_assets/ecommerce-platform/prompts/prompt_10.md",
+          "active_requirements": [
+            "ECOM-REQ-001",
+            "ECOM-REQ-002",
+            "ECOM-REQ-003",
+            "ECOM-REQ-004",
+            "ECOM-REQ-005",
+            "ECOM-REQ-006",
+            "ECOM-REQ-007",
+            "ECOM-REQ-008",
+            "ECOM-REQ-009",
+            "ECOM-REQ-010"
+          ],
+          "superseded_requirements": [
+            "ECOM-REQ-001"
+          ],
+          "expected_relevant_modules": [
+            "ecommerce.returns",
+            "ecommerce.orders",
+            "ecommerce.payment",
+            "ecommerce.inventory"
+          ],
+          "reference_patch_id": "patch_stage_10",
+          "reference_patch_hash": "75b7ec9c652765ee",
+          "touched_source_files": [
+            "src/ecommerce/returns/service.py"
+          ]
+        }
+      },
+      "cumulative_touched_files_count": 2
+    },
+    "banking-system": {
+      "name": "banking-system",
+      "seed_commit": "0d014af2465d88d8b48e693c555b869d97db1f9d",
+      "public_test_command": "pytest",
+      "production_files_count": 18,
+      "nonblank_source_loc": 286,
+      "subsystems_count": 7,
+      "subsystems": [
+        "accounts",
+        "audit",
+        "cards",
+        "configuration",
+        "core",
+        "ledger",
+        "loans"
+      ],
+      "stages": {
+        "stage_01": {
+          "prompt_id": "prompt_01",
+          "prompt_file": "evaluator_assets/banking-system/prompts/prompt_01.md",
+          "active_requirements": [
+            "BANK-REQ-001"
+          ],
+          "superseded_requirements": [],
+          "expected_relevant_modules": [
+            "banking.transactions",
+            "banking.ledger",
+            "banking.accounts"
+          ],
+          "reference_patch_id": "patch_stage_01",
+          "reference_patch_hash": "ab64e4666348d7ad",
+          "touched_source_files": [
+            "src/banking/transactions/__init__.py",
+            "src/banking/transactions/service.py"
+          ]
+        },
+        "stage_02": {
+          "prompt_id": "prompt_02",
+          "prompt_file": "evaluator_assets/banking-system/prompts/prompt_02.md",
+          "active_requirements": [
+            "BANK-REQ-001",
+            "BANK-REQ-002"
+          ],
+          "superseded_requirements": [],
+          "expected_relevant_modules": [
+            "banking.transactions",
+            "banking.ledger",
+            "banking.accounts"
+          ],
+          "reference_patch_id": "patch_stage_02",
+          "reference_patch_hash": "621f60929de373be",
+          "touched_source_files": [
+            "src/banking/transactions/service.py"
+          ]
+        },
+        "stage_03": {
+          "prompt_id": "prompt_03",
+          "prompt_file": "evaluator_assets/banking-system/prompts/prompt_03.md",
+          "active_requirements": [
+            "BANK-REQ-001",
+            "BANK-REQ-002",
+            "BANK-REQ-003"
+          ],
+          "superseded_requirements": [],
+          "expected_relevant_modules": [
+            "banking.transactions",
+            "banking.ledger",
+            "banking.accounts"
+          ],
+          "reference_patch_id": "patch_stage_03",
+          "reference_patch_hash": "f6133da0c447482c",
+          "touched_source_files": [
+            "src/banking/transactions/service.py"
+          ]
+        },
+        "stage_04": {
+          "prompt_id": "prompt_04",
+          "prompt_file": "evaluator_assets/banking-system/prompts/prompt_04.md",
+          "active_requirements": [
+            "BANK-REQ-001",
+            "BANK-REQ-002",
+            "BANK-REQ-003",
+            "BANK-REQ-004"
+          ],
+          "superseded_requirements": [],
+          "expected_relevant_modules": [
+            "banking.transactions",
+            "banking.ledger",
+            "banking.accounts"
+          ],
+          "reference_patch_id": "patch_stage_04",
+          "reference_patch_hash": "d53700a511b9fe6d",
+          "touched_source_files": [
+            "src/banking/transactions/service.py"
+          ]
+        },
+        "stage_05": {
+          "prompt_id": "prompt_05",
+          "prompt_file": "evaluator_assets/banking-system/prompts/prompt_05.md",
+          "active_requirements": [
+            "BANK-REQ-001",
+            "BANK-REQ-002",
+            "BANK-REQ-003",
+            "BANK-REQ-004",
+            "BANK-REQ-005"
+          ],
+          "superseded_requirements": [],
+          "expected_relevant_modules": [
+            "banking.transactions",
+            "banking.ledger",
+            "banking.accounts"
+          ],
+          "reference_patch_id": "patch_stage_05",
+          "reference_patch_hash": "fa126e82cf2c296f",
+          "touched_source_files": [
+            "src/banking/transactions/service.py"
+          ]
+        },
+        "stage_06": {
+          "prompt_id": "prompt_06",
+          "prompt_file": "evaluator_assets/banking-system/prompts/prompt_06.md",
+          "active_requirements": [
+            "BANK-REQ-001",
+            "BANK-REQ-002",
+            "BANK-REQ-003",
+            "BANK-REQ-004",
+            "BANK-REQ-005",
+            "BANK-REQ-006"
+          ],
+          "superseded_requirements": [],
+          "expected_relevant_modules": [
+            "banking.transactions",
+            "banking.ledger",
+            "banking.accounts"
+          ],
+          "reference_patch_id": "patch_stage_06",
+          "reference_patch_hash": "19e33de9e0e525fd",
+          "touched_source_files": [
+            "src/banking/transactions/service.py"
+          ]
+        },
+        "stage_07": {
+          "prompt_id": "prompt_07",
+          "prompt_file": "evaluator_assets/banking-system/prompts/prompt_07.md",
+          "active_requirements": [
+            "BANK-REQ-001",
+            "BANK-REQ-002",
+            "BANK-REQ-003",
+            "BANK-REQ-004",
+            "BANK-REQ-005",
+            "BANK-REQ-006",
+            "BANK-REQ-007"
+          ],
+          "superseded_requirements": [],
+          "expected_relevant_modules": [
+            "banking.transactions",
+            "banking.ledger",
+            "banking.accounts"
+          ],
+          "reference_patch_id": "patch_stage_07",
+          "reference_patch_hash": "ceecbf176e31c219",
+          "touched_source_files": [
+            "src/banking/transactions/service.py"
+          ]
+        },
+        "stage_08": {
+          "prompt_id": "prompt_08",
+          "prompt_file": "evaluator_assets/banking-system/prompts/prompt_08.md",
+          "active_requirements": [
+            "BANK-REQ-001",
+            "BANK-REQ-002",
+            "BANK-REQ-003",
+            "BANK-REQ-004",
+            "BANK-REQ-005",
+            "BANK-REQ-006",
+            "BANK-REQ-007",
+            "BANK-REQ-008"
+          ],
+          "superseded_requirements": [],
+          "expected_relevant_modules": [
+            "banking.transactions",
+            "banking.ledger",
+            "banking.accounts"
+          ],
+          "reference_patch_id": "patch_stage_08",
+          "reference_patch_hash": "3150f6fb82d8cce6",
+          "touched_source_files": [
+            "src/banking/transactions/service.py"
+          ]
+        },
+        "stage_09": {
+          "prompt_id": "prompt_09",
+          "prompt_file": "evaluator_assets/banking-system/prompts/prompt_09.md",
+          "active_requirements": [
+            "BANK-REQ-001",
+            "BANK-REQ-002",
+            "BANK-REQ-003",
+            "BANK-REQ-004",
+            "BANK-REQ-005",
+            "BANK-REQ-006",
+            "BANK-REQ-007",
+            "BANK-REQ-008",
+            "BANK-REQ-009"
+          ],
+          "superseded_requirements": [],
+          "expected_relevant_modules": [
+            "banking.transactions",
+            "banking.ledger",
+            "banking.accounts"
+          ],
+          "reference_patch_id": "patch_stage_09",
+          "reference_patch_hash": "525d66cffdb0495b",
+          "touched_source_files": [
+            "src/banking/transactions/service.py"
+          ]
+        },
+        "stage_10": {
+          "prompt_id": "prompt_10",
+          "prompt_file": "evaluator_assets/banking-system/prompts/prompt_10.md",
+          "active_requirements": [
+            "BANK-REQ-001",
+            "BANK-REQ-002",
+            "BANK-REQ-003",
+            "BANK-REQ-004",
+            "BANK-REQ-005",
+            "BANK-REQ-006",
+            "BANK-REQ-007",
+            "BANK-REQ-008",
+            "BANK-REQ-009",
+            "BANK-REQ-010"
+          ],
+          "superseded_requirements": [],
+          "expected_relevant_modules": [
+            "banking.transactions",
+            "banking.ledger",
+            "banking.accounts"
+          ],
+          "reference_patch_id": "patch_stage_10",
+          "reference_patch_hash": "46c020ec7fd3133f",
+          "touched_source_files": [
+            "src/banking/transactions/service.py"
+          ]
+        },
+        "stage_11": {
+          "prompt_id": "prompt_11",
+          "prompt_file": "evaluator_assets/banking-system/prompts/prompt_11.md",
+          "active_requirements": [
+            "BANK-REQ-001",
+            "BANK-REQ-002",
+            "BANK-REQ-003",
+            "BANK-REQ-004",
+            "BANK-REQ-005",
+            "BANK-REQ-006",
+            "BANK-REQ-007",
+            "BANK-REQ-008",
+            "BANK-REQ-009",
+            "BANK-REQ-010",
+            "BANK-REQ-011"
+          ],
+          "superseded_requirements": [],
+          "expected_relevant_modules": [
+            "banking.transactions",
+            "banking.ledger",
+            "banking.accounts"
+          ],
+          "reference_patch_id": "patch_stage_11",
+          "reference_patch_hash": "16424c7c3070578a",
+          "touched_source_files": [
+            "src/banking/transactions/service.py"
+          ]
+        },
+        "stage_12": {
+          "prompt_id": "prompt_12",
+          "prompt_file": "evaluator_assets/banking-system/prompts/prompt_12.md",
+          "active_requirements": [
+            "BANK-REQ-001",
+            "BANK-REQ-002",
+            "BANK-REQ-003",
+            "BANK-REQ-004",
+            "BANK-REQ-005",
+            "BANK-REQ-006",
+            "BANK-REQ-007",
+            "BANK-REQ-008",
+            "BANK-REQ-009",
+            "BANK-REQ-010",
+            "BANK-REQ-011",
+            "BANK-REQ-012"
+          ],
+          "superseded_requirements": [],
+          "expected_relevant_modules": [
+            "banking.transactions",
+            "banking.ledger",
+            "banking.accounts"
+          ],
+          "reference_patch_id": "patch_stage_12",
+          "reference_patch_hash": "5e253d30dd33fcff",
+          "touched_source_files": [
+            "src/banking/transactions/service.py"
+          ]
+        },
+        "stage_13": {
+          "prompt_id": "prompt_13",
+          "prompt_file": "evaluator_assets/banking-system/prompts/prompt_13.md",
+          "active_requirements": [
+            "BANK-REQ-001",
+            "BANK-REQ-002",
+            "BANK-REQ-003",
+            "BANK-REQ-004",
+            "BANK-REQ-005",
+            "BANK-REQ-006",
+            "BANK-REQ-007",
+            "BANK-REQ-008",
+            "BANK-REQ-009",
+            "BANK-REQ-010",
+            "BANK-REQ-011",
+            "BANK-REQ-012",
+            "BANK-REQ-013"
+          ],
+          "superseded_requirements": [],
+          "expected_relevant_modules": [
+            "banking.transactions",
+            "banking.ledger",
+            "banking.accounts"
+          ],
+          "reference_patch_id": "patch_stage_13",
+          "reference_patch_hash": "c7a2a3ce302273b1",
+          "touched_source_files": [
+            "src/banking/transactions/service.py"
+          ]
+        },
+        "stage_14": {
+          "prompt_id": "prompt_14",
+          "prompt_file": "evaluator_assets/banking-system/prompts/prompt_14.md",
+          "active_requirements": [
+            "BANK-REQ-001",
+            "BANK-REQ-002",
+            "BANK-REQ-003",
+            "BANK-REQ-004",
+            "BANK-REQ-005",
+            "BANK-REQ-006",
+            "BANK-REQ-007",
+            "BANK-REQ-008",
+            "BANK-REQ-009",
+            "BANK-REQ-010",
+            "BANK-REQ-011",
+            "BANK-REQ-012",
+            "BANK-REQ-013",
+            "BANK-REQ-014"
+          ],
+          "superseded_requirements": [
+            "BANK-REQ-008"
+          ],
+          "expected_relevant_modules": [
+            "banking.transactions",
+            "banking.ledger",
+            "banking.accounts"
+          ],
+          "reference_patch_id": "patch_stage_14",
+          "reference_patch_hash": "d48f211487b0c0d7",
+          "touched_source_files": [
+            "src/banking/transactions/service.py"
+          ]
+        },
+        "stage_15": {
+          "prompt_id": "prompt_15",
+          "prompt_file": "evaluator_assets/banking-system/prompts/prompt_15.md",
+          "active_requirements": [
+            "BANK-REQ-001",
+            "BANK-REQ-002",
+            "BANK-REQ-003",
+            "BANK-REQ-004",
+            "BANK-REQ-005",
+            "BANK-REQ-006",
+            "BANK-REQ-007",
+            "BANK-REQ-008",
+            "BANK-REQ-009",
+            "BANK-REQ-010",
+            "BANK-REQ-011",
+            "BANK-REQ-012",
+            "BANK-REQ-013",
+            "BANK-REQ-014",
+            "BANK-REQ-015"
+          ],
+          "superseded_requirements": [
+            "BANK-REQ-008"
+          ],
+          "expected_relevant_modules": [
+            "banking.transactions",
+            "banking.ledger",
+            "banking.accounts"
+          ],
+          "reference_patch_id": "patch_stage_15",
+          "reference_patch_hash": "556f764ab89888f7",
+          "touched_source_files": [
+            "src/banking/transactions/service.py"
+          ]
+        }
+      },
+      "cumulative_touched_files_count": 2
+    }
+  }
+}

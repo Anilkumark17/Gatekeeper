@@ -1,0 +1,174 @@
+{
+  "benchmark_id": "ecommerce-platform",
+  "stages": {
+    "stage_01": {
+      "active_requirements": [
+        "ECOM-REQ-001"
+      ],
+      "superseded_requirements": [],
+      "expected_relevant_modules": [
+        "ecommerce.returns",
+        "ecommerce.orders",
+        "ecommerce.payment",
+        "ecommerce.inventory"
+      ]
+    },
+    "stage_02": {
+      "active_requirements": [
+        "ECOM-REQ-001",
+        "ECOM-REQ-002"
+      ],
+      "superseded_requirements": [],
+      "expected_relevant_modules": [
+        "ecommerce.returns",
+        "ecommerce.orders",
+        "ecommerce.payment",
+        "ecommerce.inventory"
+      ]
+    },
+    "stage_03": {
+      "active_requirements": [
+        "ECOM-REQ-001",
+        "ECOM-REQ-002",
+        "ECOM-REQ-003"
+      ],
+      "superseded_requirements": [],
+      "expected_relevant_modules": [
+        "ecommerce.returns",
+        "ecommerce.orders",
+        "ecommerce.payment",
+        "ecommerce.inventory"
+      ]
+    },
+    "stage_04": {
+      "active_requirements": [
+        "ECOM-REQ-001",
+        "ECOM-REQ-002",
+        "ECOM-REQ-003",
+        "ECOM-REQ-004"
+      ],
+      "superseded_requirements": [],
+      "expected_relevant_modules": [
+        "ecommerce.returns",
+        "ecommerce.orders",
+        "ecommerce.payment",
+        "ecommerce.inventory"
+      ]
+    },
+    "stage_05": {
+      "active_requirements": [
+        "ECOM-REQ-001",
+        "ECOM-REQ-002",
+        "ECOM-REQ-003",
+        "ECOM-REQ-004",
+        "ECOM-REQ-005"
+      ],
+      "superseded_requirements": [],
+      "expected_relevant_modules": [
+        "ecommerce.returns",
+        "ecommerce.orders",
+        "ecommerce.payment",
+        "ecommerce.inventory"
+      ]
+    },
+    "stage_06": {
+      "active_requirements": [
+        "ECOM-REQ-001",
+        "ECOM-REQ-002",
+        "ECOM-REQ-003",
+        "ECOM-REQ-004",
+        "ECOM-REQ-005",
+        "ECOM-REQ-006"
+      ],
+      "superseded_requirements": [],
+      "expected_relevant_modules": [
+        "ecommerce.returns",
+        "ecommerce.orders",
+        "ecommerce.payment",
+        "ecommerce.inventory"
+      ]
+    },
+    "stage_07": {
+      "active_requirements": [
+        "ECOM-REQ-001",
+        "ECOM-REQ-002",
+        "ECOM-REQ-003",
+        "ECOM-REQ-004",
+        "ECOM-REQ-005",
+        "ECOM-REQ-006",
+        "ECOM-REQ-007"
+      ],
+      "superseded_requirements": [],
+      "expected_relevant_modules": [
+        "ecommerce.returns",
+        "ecommerce.orders",
+        "ecommerce.payment",
+        "ecommerce.inventory"
+      ]
+    },
+    "stage_08": {
+      "active_requirements": [
+        "ECOM-REQ-001",
+        "ECOM-REQ-002",
+        "ECOM-REQ-003",
+        "ECOM-REQ-004",
+        "ECOM-REQ-005",
+        "ECOM-REQ-006",
+        "ECOM-REQ-007",
+        "ECOM-REQ-008"
+      ],
+      "superseded_requirements": [],
+      "expected_relevant_modules": [
+        "ecommerce.returns",
+        "ecommerce.orders",
+        "ecommerce.payment",
+        "ecommerce.inventory"
+      ]
+    },
+    "stage_09": {
+      "active_requirements": [
+        "ECOM-REQ-001",
+        "ECOM-REQ-002",
+        "ECOM-REQ-003",
+        "ECOM-REQ-004",
+        "ECOM-REQ-005",
+        "ECOM-REQ-006",
+        "ECOM-REQ-007",
+        "ECOM-REQ-008",
+        "ECOM-REQ-009"
+      ],
+      "superseded_requirements": [
+        "ECOM-REQ-001"
+      ],
+      "expected_relevant_modules": [
+        "ecommerce.returns",
+        "ecommerce.orders",
+        "ecommerce.payment",
+        "ecommerce.inventory"
+      ]
+    },
+    "stage_10": {
+      "active_requirements": [
+        "ECOM-REQ-001",
+        "ECOM-REQ-002",
+        "ECOM-REQ-003",
+        "ECOM-REQ-004",
+        "ECOM-REQ-005",
+        "ECOM-REQ-006",
+        "ECOM-REQ-007",
+        "ECOM-REQ-008",
+        "ECOM-REQ-009",
+        "ECOM-REQ-010"
+      ],
+      "superseded_requirements": [
+        "ECOM-REQ-001"
+      ],
+      "expected_relevant_modules": [
+        "ecommerce.returns",
+        "ecommerce.orders",
+        "ecommerce.payment",
+        "ecommerce.inventory"
+      ]
+    }
+  }
+}
