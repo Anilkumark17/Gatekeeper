@@ -1,0 +1,9 @@
+{
+  "model": "qwen2.5-coder:7b",
+  "provider": "ollama_http",
+  "endpoint": "http://127.0.0.1:11435",
+  "cases": 4,
+  "recalled": 4,
+  "model_calls": 4,
+  "model_tokens": 1331
+}
