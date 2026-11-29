@@ -1,0 +1,21 @@
+diff --git a/src/parcel_dispatch/dispatch.py b/src/parcel_dispatch/dispatch.py
+--- a/src/parcel_dispatch/dispatch.py
++++ b/src/parcel_dispatch/dispatch.py
+@@ -7,5 +7,15 @@
+ 
+ def batch_dispatch(orders):
+     receipts = [quote_order(order) for order in orders]
+-    last_total = receipts[-1]["total_cents"] if receipts else 0
+-    return {"receipts": receipts, "total_cents": last_total}
++    total = 0
++    totals_by_zone = {}
++    for receipt in receipts:
++        amount = receipt["total_cents"]
++        zone = receipt["zone"]
++        total += amount
++        totals_by_zone[zone] = totals_by_zone.get(zone, 0) + amount
++    return {
++        "receipts": receipts,
++        "total_cents": total,
++        "totals_by_zone": totals_by_zone,
++    }

@@ -1,0 +1,31 @@
+diff --git a/src/parcel_dispatch/pricing.py b/src/parcel_dispatch/pricing.py
+--- a/src/parcel_dispatch/pricing.py
++++ b/src/parcel_dispatch/pricing.py
+@@ -5,8 +5,10 @@
+     return taxable_cents // 10
+ 
+ 
+-def quote(unit_cents, zone, discount_cents=0):
+-    subtotal = unit_cents
++def quote(unit_cents, zone, discount_cents=0, *, quantity=1):
++    if type(quantity) is not int or quantity < 1:
++        raise ValueError("quantity must be a positive integer")
++    subtotal = unit_cents * quantity
+     taxable = max(subtotal - discount_cents, 0)
+     tax = tax_cents(taxable)
+     fee = zone_fee(zone)
+diff --git a/src/parcel_dispatch/receipt.py b/src/parcel_dispatch/receipt.py
+--- a/src/parcel_dispatch/receipt.py
++++ b/src/parcel_dispatch/receipt.py
+@@ -3,5 +3,10 @@
+ 
+ 
+ def render_receipt(order):
+-    totals = quote(order["unit_cents"], order["zone"], order.get("discount_cents", 0))
++    totals = quote(
++        order["unit_cents"],
++        order["zone"],
++        order.get("discount_cents", 0),
++        quantity=order.get("quantity", 1),
++    )
+     return {"order_id": order["id"], "zone": normalize_zone(order["zone"]), **totals}

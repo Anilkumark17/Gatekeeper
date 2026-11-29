@@ -1,0 +1,1 @@
+Fix `dispatch.batch_dispatch` so it sums all receipt totals, adds a `totals_by_zone` mapping keyed by receipt zone, and preserves input receipt order. An empty batch has a zero total and empty mapping. Use the existing receipt calculations.

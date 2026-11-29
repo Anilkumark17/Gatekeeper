@@ -1,0 +1,1 @@
+Batch retries can contain the same order ID more than once. In `dispatch.batch_dispatch`, keep the first order for each ID. Return `duplicate_ids` listing each repeated ID once, in order of first repetition. Excluded orders contribute no receipt or totals. Separate the ID handling into `tracking.py` and preserve earlier batch behavior.

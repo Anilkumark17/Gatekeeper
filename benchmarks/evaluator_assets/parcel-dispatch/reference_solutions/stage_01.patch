@@ -1,0 +1,12 @@
+diff --git a/src/parcel_dispatch/pricing.py b/src/parcel_dispatch/pricing.py
+--- a/src/parcel_dispatch/pricing.py
++++ b/src/parcel_dispatch/pricing.py
+@@ -2,7 +2,7 @@
+ 
+ 
+ def tax_cents(taxable_cents):
+-    return (taxable_cents + 9) // 10
++    return taxable_cents // 10
+ 
+ 
+ def quote(unit_cents, zone, discount_cents=0):

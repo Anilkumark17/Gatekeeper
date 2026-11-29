@@ -1,0 +1,21 @@
+diff --git a/src/parcel_dispatch/pricing.py b/src/parcel_dispatch/pricing.py
+--- a/src/parcel_dispatch/pricing.py
++++ b/src/parcel_dispatch/pricing.py
+@@ -7,12 +7,14 @@
+ 
+ def quote(unit_cents, zone, discount_cents=0):
+     subtotal = unit_cents
+-    tax = tax_cents(subtotal)
++    taxable = max(subtotal - discount_cents, 0)
++    tax = tax_cents(taxable)
+     fee = zone_fee(zone)
++    total = taxable + tax + fee
+     return {
+         "subtotal_cents": subtotal,
+-        "taxable_cents": subtotal,
++        "taxable_cents": taxable,
+         "tax_cents": tax,
+         "fee_cents": fee,
+-        "total_cents": subtotal + tax + fee - discount_cents,
++        "total_cents": total,
+     }

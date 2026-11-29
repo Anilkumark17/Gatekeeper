@@ -1,0 +1,32 @@
+diff --git a/src/parcel_dispatch/labels.py b/src/parcel_dispatch/labels.py
+--- a/src/parcel_dispatch/labels.py
++++ b/src/parcel_dispatch/labels.py
+@@ -1,2 +1,5 @@
++from .policy import normalize_zone
++
++
+ def print_label(order):
+-    return f"PKG {order['id']} [{order['zone']}]"
++    return f"PKG {order['id']} [{normalize_zone(order['zone'])}]"
+diff --git a/src/parcel_dispatch/receipt.py b/src/parcel_dispatch/receipt.py
+--- a/src/parcel_dispatch/receipt.py
++++ b/src/parcel_dispatch/receipt.py
+@@ -1,6 +1,7 @@
++from .policy import normalize_zone
+ from .pricing import quote
+ 
+ 
+ def render_receipt(order):
+     totals = quote(order["unit_cents"], order["zone"], order.get("discount_cents", 0))
+-    return {"order_id": order["id"], "zone": order["zone"], **totals}
++    return {"order_id": order["id"], "zone": normalize_zone(order["zone"]), **totals}
+diff --git a/src/parcel_dispatch/routes.py b/src/parcel_dispatch/routes.py
+--- a/src/parcel_dispatch/routes.py
++++ b/src/parcel_dispatch/routes.py
+@@ -1,2 +1,5 @@
++from .policy import normalize_zone
++
++
+ def route_code(zone):
+-    return f"route/{zone}"
++    return f"route/{normalize_zone(zone)}"

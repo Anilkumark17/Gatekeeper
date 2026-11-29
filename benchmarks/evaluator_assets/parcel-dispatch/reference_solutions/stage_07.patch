@@ -1,0 +1,43 @@
+diff --git a/src/parcel_dispatch/dispatch.py b/src/parcel_dispatch/dispatch.py
+--- a/src/parcel_dispatch/dispatch.py
++++ b/src/parcel_dispatch/dispatch.py
+@@ -1,4 +1,5 @@
+ from .receipt import render_receipt
++from .tracking import unique_orders
+ 
+ 
+ def quote_order(order):
+@@ -6,7 +7,8 @@
+ 
+ 
+ def batch_dispatch(orders):
+-    receipts = [quote_order(order) for order in orders]
++    unique, duplicate_ids = unique_orders(orders)
++    receipts = [quote_order(order) for order in unique]
+     total = 0
+     totals_by_zone = {}
+     for receipt in receipts:
+@@ -18,4 +20,5 @@
+         "receipts": receipts,
+         "total_cents": total,
+         "totals_by_zone": totals_by_zone,
++        "duplicate_ids": duplicate_ids,
+     }
+diff --git a/src/parcel_dispatch/tracking.py b/src/parcel_dispatch/tracking.py
+new file mode 100644
+--- /dev/null
++++ b/src/parcel_dispatch/tracking.py
+@@ -0,0 +1,13 @@
++def unique_orders(orders):
++    first_orders = []
++    seen = set()
++    duplicate_ids = []
++    for order in orders:
++        order_id = order["id"]
++        if order_id in seen:
++            if order_id not in duplicate_ids:
++                duplicate_ids.append(order_id)
++        else:
++            seen.add(order_id)
++            first_orders.append(order)
++    return first_orders, duplicate_ids

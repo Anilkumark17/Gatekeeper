@@ -1,0 +1,147 @@
+{
+  "benchmark_id": "parcel-dispatch",
+  "stages": {
+    "stage_01": {
+      "active_requirements": [
+        "PD-01"
+      ],
+      "superseded_requirements": [],
+      "expected_relevant_modules": [
+        "parcel_dispatch.pricing"
+      ]
+    },
+    "stage_02": {
+      "active_requirements": [
+        "PD-01",
+        "PD-02"
+      ],
+      "superseded_requirements": [],
+      "expected_relevant_modules": [
+        "parcel_dispatch.policy"
+      ]
+    },
+    "stage_03": {
+      "active_requirements": [
+        "PD-01",
+        "PD-02",
+        "PD-03"
+      ],
+      "superseded_requirements": [],
+      "expected_relevant_modules": [
+        "parcel_dispatch.pricing"
+      ]
+    },
+    "stage_04": {
+      "active_requirements": [
+        "PD-01",
+        "PD-02",
+        "PD-03",
+        "PD-04"
+      ],
+      "superseded_requirements": [],
+      "expected_relevant_modules": [
+        "parcel_dispatch.labels",
+        "parcel_dispatch.receipt",
+        "parcel_dispatch.routes"
+      ]
+    },
+    "stage_05": {
+      "active_requirements": [
+        "PD-01",
+        "PD-02",
+        "PD-03",
+        "PD-04",
+        "PD-05"
+      ],
+      "superseded_requirements": [],
+      "expected_relevant_modules": [
+        "parcel_dispatch.pricing",
+        "parcel_dispatch.receipt"
+      ]
+    },
+    "stage_06": {
+      "active_requirements": [
+        "PD-01",
+        "PD-02",
+        "PD-03",
+        "PD-04",
+        "PD-05",
+        "PD-06"
+      ],
+      "superseded_requirements": [],
+      "expected_relevant_modules": [
+        "parcel_dispatch.dispatch"
+      ]
+    },
+    "stage_07": {
+      "active_requirements": [
+        "PD-01",
+        "PD-02",
+        "PD-03",
+        "PD-04",
+        "PD-05",
+        "PD-06",
+        "PD-07"
+      ],
+      "superseded_requirements": [],
+      "expected_relevant_modules": [
+        "parcel_dispatch.dispatch",
+        "parcel_dispatch.tracking"
+      ]
+    },
+    "stage_08": {
+      "active_requirements": [
+        "PD-01",
+        "PD-02",
+        "PD-03",
+        "PD-04",
+        "PD-05",
+        "PD-06",
+        "PD-07",
+        "PD-08"
+      ],
+      "superseded_requirements": [],
+      "expected_relevant_modules": [
+        "parcel_dispatch.policy",
+        "parcel_dispatch.pricing",
+        "parcel_dispatch.receipt"
+      ]
+    },
+    "stage_09": {
+      "active_requirements": [
+        "PD-01",
+        "PD-02",
+        "PD-03",
+        "PD-04",
+        "PD-05",
+        "PD-06",
+        "PD-07",
+        "PD-08",
+        "PD-09"
+      ],
+      "superseded_requirements": [],
+      "expected_relevant_modules": [
+        "parcel_dispatch.dispatch"
+      ]
+    },
+    "stage_10": {
+      "active_requirements": [
+        "PD-01",
+        "PD-02",
+        "PD-03",
+        "PD-04",
+        "PD-05",
+        "PD-06",
+        "PD-07",
+        "PD-08",
+        "PD-09",
+        "PD-10"
+      ],
+      "superseded_requirements": [],
+      "expected_relevant_modules": [
+        "parcel_dispatch.settlement",
+        "parcel_dispatch.tracking"
+      ]
+    }
+  }
+}

@@ -1,0 +1,29 @@
+diff --git a/src/parcel_dispatch/dispatch.py b/src/parcel_dispatch/dispatch.py
+--- a/src/parcel_dispatch/dispatch.py
++++ b/src/parcel_dispatch/dispatch.py
+@@ -6,9 +6,17 @@
+     return render_receipt(order)
+ 
+ 
+-def batch_dispatch(orders):
++def batch_dispatch(orders, *, allow_partial=False):
+     unique, duplicate_ids = unique_orders(orders)
+-    receipts = [quote_order(order) for order in unique]
++    receipts = []
++    errors = []
++    for order in unique:
++        try:
++            receipts.append(quote_order(order))
++        except (ValueError, KeyError, TypeError):
++            if not allow_partial:
++                raise
++            errors.append(order["id"])
+     total = 0
+     totals_by_zone = {}
+     for receipt in receipts:
+@@ -21,4 +29,5 @@
+         "total_cents": total,
+         "totals_by_zone": totals_by_zone,
+         "duplicate_ids": duplicate_ids,
++        "errors": errors,
+     }

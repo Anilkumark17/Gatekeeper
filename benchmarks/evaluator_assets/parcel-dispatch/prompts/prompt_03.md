@@ -1,0 +1,1 @@
+Fix the order of operations in `pricing.quote`. The discount reduces the merchandise subtotal before tax. Clamp the discounted subtotal to zero. Add shipping after tax. Preserve the existing tax rule and the receipt fields.

@@ -1,0 +1,1 @@
+Receipts ignore the optional order `quantity`. Pass it from `receipt.render_receipt` to `pricing.quote` as a keyword argument with default 1. Multiply the unit price by quantity and apply the order's discount once. Reject non-positive integers and non-integers, including booleans. Preserve the existing pricing rules.
