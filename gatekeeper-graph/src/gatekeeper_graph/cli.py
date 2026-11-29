@@ -22,6 +22,7 @@ from gatekeeper_graph.diagnosis import diagnose
 from gatekeeper_graph.incremental import IncrementalBuilder
 from gatekeeper_graph.llm import LLMClient, load_config, make_client
 from gatekeeper_graph.llm.errors import LLMOutputInvalid, LLMUnavailable
+from gatekeeper_graph.memory import commands as memory_commands
 from gatekeeper_graph.models import Edge, EdgeType, Graph
 from gatekeeper_graph.reverse_index import dependents
 from gatekeeper_graph.search import search
@@ -57,6 +58,7 @@ def main(argv: list[str] | None = None) -> int:
     show.add_argument("--kind")
     show.add_argument("--node")
     add_commands(commands)
+    memory_commands.add_commands(commands)
     add_diagnosis_command(commands)
     add_benchmark_command(commands)
 
@@ -98,6 +100,8 @@ def main(argv: list[str] | None = None) -> int:
     )
     verify.add_argument("--out", type=Path)
     args = parser.parse_args(argv)
+    if args.command in {"memory", "opencode"}:
+        return memory_commands.dispatch(args)
     if args.command == "verify":
         from gatekeeper_graph.diagnosis import _write_report
         from gatekeeper_graph.regression import Verifier
