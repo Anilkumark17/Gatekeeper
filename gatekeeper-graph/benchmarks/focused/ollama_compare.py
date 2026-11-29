@@ -30,6 +30,22 @@ class Warmup(BaseModel):
     ok: bool
 
 
+def require_gpu(placement, protocol):
+    """Reject CPU/partial offload before collecting a GPU-labelled observation."""
+    model = next(
+        (m for m in placement.get("models", []) if m.get("name") == protocol["model"]), None
+    )
+    if model is None:
+        raise ValueError("GPU comparison requires the warmed model to remain loaded")
+    size, vram = model.get("size"), model.get("size_vram")
+    if not (type(size) is int and type(vram) is int and size > 0 and vram >= size):
+        raise ValueError("GPU comparison stopped: model is on CPU or only partly on GPU")
+    if model.get("digest") != protocol["expected_model_digest"]:
+        raise ValueError("GPU comparison stopped: loaded model digest changed")
+    if model.get("context_length") != protocol["num_ctx"]:
+        raise ValueError("GPU comparison stopped: loaded model context changed")
+
+
 class RecordedClient:
     def __init__(self, config, directory, purpose):
         self.client = make_client(config)
@@ -181,6 +197,7 @@ def main():
         placement = http.get("/api/ps").raise_for_status().json()
     placement_name = "placement.json" if session == 0 else f"placement-resume-{session}.json"
     _write_report(args.out / placement_name, json.dumps(placement, indent=2) + "\n")
+    require_gpu(placement, protocol)
     jobs = [
         (c, r, a)
         for c in shared.CASES
@@ -192,6 +209,9 @@ def main():
     for case, repeat, arm in jobs:
         if (case["id"], repeat, arm) in recorded:
             continue
+        with httpx.Client(base_url=protocol["base_url"], timeout=10) as http:
+            placement = http.get("/api/ps").raise_for_status().json()
+        require_gpu(placement, protocol)
         work = args.out / "runs" / case["id"] / str(repeat) / arm
         repair_client = RecordedClient(config, work / "repair-requests", "repair")
         intent_client = RecordedClient(config, work / "intent-requests", "intent")
