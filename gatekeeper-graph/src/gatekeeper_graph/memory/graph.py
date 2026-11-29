@@ -403,6 +403,12 @@ class Graph:
             "lookup_reads": self.lookup_reads,
             "lookup_bytes_read": self.lookup_bytes,
             "parsed_paths": self.parsed,
+            "materialized_paths": [
+                row[0].removeprefix("code:")
+                for row in self.db.execute(
+                    "SELECT id FROM nodes WHERE kind='Code' AND status!='stale' ORDER BY id"
+                )
+            ],
             "nodes": dict(self.db.execute("SELECT kind,count(*) FROM nodes GROUP BY kind")),
             "edges": self.db.execute("SELECT count(*) FROM edges").fetchone()[0],
         }

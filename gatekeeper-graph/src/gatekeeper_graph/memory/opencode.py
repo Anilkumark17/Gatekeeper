@@ -43,11 +43,21 @@ class OpenCodeConfig:
     seed: int | None = None
     turn_tokens: int = 0
     retries: int = 2
+    free_model: bool = False
+    normalize_text_tools: bool = False
 
     def __post_init__(self) -> None:
         url = urlsplit(self.base_url)
         host = url.hostname
-        if host != "localhost":
+        if self.free_model:
+            provider, _, model = self.model.partition("/")
+            if (
+                self.base_url != "https://opencode.ai"
+                or provider != "opencode"
+                or not (model.endswith("-free") or model == "big-pickle")
+            ):
+                raise ValueError("Choose a free OpenCode catalog model at https://opencode.ai")
+        elif host != "localhost":
             try:
                 ip = ipaddress.ip_address(host or "")
             except ValueError as exc:
@@ -73,7 +83,7 @@ class OpenCodeConfig:
 
     def native_config(self, plugin: Path) -> dict[str, Any]:
         provider, model = self.model.split("/", 1)
-        return {
+        config: dict[str, Any] = {
             "model": self.model,
             "small_model": self.model,
             "update": "disable",
@@ -99,6 +109,13 @@ class OpenCodeConfig:
                 },
             },
         }
+        if self.free_model:
+            del config["providers"]
+            config["policies"].extend(
+                {"action": "tool.use", "resource": resource, "effect": "deny"}
+                for resource in ("external_directory:*", "webfetch:*", "websearch:*", "subagent:*")
+            )
+        return config
 
 
 def default_store() -> Path:
@@ -111,6 +128,7 @@ def add_options(parser: argparse.ArgumentParser) -> None:
         "--base-url", default=os.environ.get("GATEKEEPER_PROVIDER_URL", DEFAULT_URL)
     )
     parser.add_argument("--model", default=os.environ.get("GATEKEEPER_MODEL", DEFAULT_MODEL))
+    parser.add_argument("--free-model", action="store_true", help="use a signed-out OpenCode model")
     parser.add_argument("--context-limit", type=int, default=8192)
     parser.add_argument("--output-limit", type=int, default=2048)
     parser.add_argument("--timeout", type=float, default=360)
@@ -128,7 +146,9 @@ def add_options(parser: argparse.ArgumentParser) -> None:
 def options(args: argparse.Namespace) -> tuple[OpenCodeConfig, Budget]:
     config = OpenCodeConfig(
         args.opencode_bin,
-        args.base_url,
+        "https://opencode.ai"
+        if args.free_model and args.base_url == DEFAULT_URL
+        else args.base_url,
         args.model,
         args.context_limit,
         args.output_limit,
@@ -137,6 +157,7 @@ def options(args: argparse.Namespace) -> tuple[OpenCodeConfig, Budget]:
         args.seed,
         args.turn_tokens,
         args.retries,
+        args.free_model,
     )
     token_limit = min(args.memory_tokens, config.context_limit - config.output_limit)
     return config, Budget(
@@ -155,6 +176,7 @@ class OpenCode:
         budget: Budget,
         *,
         auto: bool = False,
+        trace_context: bool = False,
     ) -> None:
         if mode not in {"independent", "continued", "graph-only", "hybrid"}:
             raise ValueError(f"unknown OpenCode mode {mode}")
@@ -163,6 +185,7 @@ class OpenCode:
         self.config = config
         self.budget = budget
         self.auto = auto
+        self.trace_context = trace_context
         self.run = f"{mode}:{run}"
         self.store_path = memory_path(store.resolve(), self.root, self.run)
         self.directory = self.store_path.parent
@@ -182,6 +205,8 @@ class OpenCode:
         provider, model = self.config.model.split("/", 1)
         context_settings = {
             "context": context,
+            "traceContext": self.trace_context,
+            "normalizeTextTools": self.config.normalize_text_tools,
             "logPath": str(folder / "hooks.ndjson"),
             "provider": provider,
             "model": model,
@@ -215,6 +240,21 @@ class OpenCode:
             OPENCODE_CONFIG_CONTENT=json.dumps(self.config.native_config(plugin)),
             GATEKEEPER_TURN_CONFIG=json.dumps(context_settings),
         )
+        if self.trace_context and not self.config.free_model:
+            native = json.loads(env["OPENCODE_CONFIG_CONTENT"])
+            native["policies"].extend(
+                {"action": "tool.use", "resource": resource, "effect": "deny"}
+                for resource in ("external_directory:*", "webfetch:*", "websearch:*", "subagent:*")
+            )
+            env["OPENCODE_CONFIG_CONTENT"] = json.dumps(native)
+        if self.config.free_model:
+            for name in (
+                "OPENCODE_API_KEY",
+                "OPENCODE_ZEN_API_KEY",
+                "OPENCODE_DISABLE_FREE_MODELS",
+                "OPENCODE_DISABLE_MODELS_FETCH",
+            ):
+                env.pop(name, None)
         return env
 
     def metadata(self) -> dict[str, Any]:
@@ -337,6 +377,8 @@ class OpenCode:
                 else:
                     graph["status"] = "empty_context"
                 graph.update(context_request_count=len(observed), context_hook_observed=hook_ran)
+                if self.trace_context:
+                    graph["rendered_context"] = prepared.context
                 before = sample()
                 try:
                     graph["update"] = record(self.memory, prepared, prompt, result, self.budget)

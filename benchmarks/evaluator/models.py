@@ -32,6 +32,7 @@ class EvaluationReport:
     requirements: Dict[str, Any]
     baseline_regressions: List[str]
     failures: List[Dict[str, Any]] = field(default_factory=list)
+    suites: List[Dict[str, Any]] = field(default_factory=list)
 
     def to_dict(self) -> Dict[str, Any]:
         return asdict(self)
