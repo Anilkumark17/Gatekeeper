@@ -233,8 +233,11 @@ def _gatekeeper(root: Path, good: Path, question: str, work: Path) -> RetrievalM
 
 
 def _agent(root: Path, prompt: str, work: Path, args: argparse.Namespace) -> AgentResponse:
-    if getattr(args, "agent_provider", "codex") == "groq":
-        return _groq_agent(root, prompt, work, args)
+    provider = getattr(args, "agent_provider", "codex")
+    if provider in {"groq", "ollama"}:
+        return _text_agent(root, prompt, work, args)
+    if provider != "codex":
+        raise ValueError(f"unsupported coding agent provider: {provider}")
     schema = work / "answer.schema.json"
     schema.write_text(json.dumps(Answer.model_json_schema()), encoding="utf-8")
     answer_path = work / "answer.json"
@@ -280,7 +283,7 @@ def _agent(root: Path, prompt: str, work: Path, args: argparse.Namespace) -> Age
     return AgentResponse(answer=answer, usage=usage, command=tuple(command))
 
 
-def _groq_agent(root: Path, prompt: str, work: Path, args: argparse.Namespace) -> AgentResponse:
+def _text_agent(root: Path, prompt: str, work: Path, args: argparse.Namespace) -> AgentResponse:
     """One bounded source-edit proposal; source inspection is supplied as text, not tools."""
     from gatekeeper_graph.builder import discover_files
     from gatekeeper_graph.llm.config import LLMConfig
@@ -313,10 +316,13 @@ def _groq_agent(root: Path, prompt: str, work: Path, args: argparse.Namespace) -
     )
     work.mkdir(parents=True, exist_ok=True)
     (work / "prompt.txt").write_text(user)
+    ollama = args.agent_provider == "ollama"
     client = getattr(args, "api_client", None) or make_client(
         LLMConfig(
-            provider="langchain_groq",
+            provider="ollama_http" if ollama else "langchain_groq",
             model=args.agent_model,
+            base_url=getattr(args, "agent_base_url", None) or load_config().base_url,
+            num_ctx=getattr(args, "agent_context", 8192) if ollama else 2048,
             num_predict=getattr(args, "max_output_tokens", 2048),
             timeout_s=args.timeout,
             retries=0,
@@ -334,7 +340,8 @@ def _groq_agent(root: Path, prompt: str, work: Path, args: argparse.Namespace) -
     usage = {}
     if stats.prompt_tokens is not None and stats.output_tokens is not None:
         usage = {"input_tokens": stats.prompt_tokens, "output_tokens": stats.output_tokens}
-    return AgentResponse(answer=answer, usage=usage, command=("groq-chat", args.agent_model))
+    label = "ollama-generate" if ollama else "groq-chat"
+    return AgentResponse(answer=answer, usage=usage, command=(label, args.agent_model))
 
 
 def _median(values: list[float]) -> float | None:
