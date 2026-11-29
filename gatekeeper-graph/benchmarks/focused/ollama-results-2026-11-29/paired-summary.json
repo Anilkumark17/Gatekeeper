@@ -1,0 +1,41 @@
+{
+  "method": "Only case/repeat slots where both configurations completed; infrastructure error and its unmatched partner excluded. All original observations retained in trials.json.",
+  "pairs": 9,
+  "metrics": {
+    "ollama-docs": {
+      "paired_trials": 9,
+      "correct": 2,
+      "accepted": 2,
+      "false_accepts": 0,
+      "top_three": 9,
+      "median_seconds": 4.03890445898287,
+      "total_tokens": 7992,
+      "median_tokens": 896,
+      "model_calls": 9,
+      "repair_model_calls": 9,
+      "sessions": {
+        "0": 3,
+        "1": 6
+      }
+    },
+    "ollama-gatekeeper": {
+      "paired_trials": 9,
+      "correct": 2,
+      "accepted": 2,
+      "false_accepts": 0,
+      "top_three": 9,
+      "median_seconds": 4.737455290975049,
+      "total_tokens": 9493,
+      "median_tokens": 1251,
+      "model_calls": 16,
+      "repair_model_calls": 7,
+      "sessions": {
+        "0": 8,
+        "1": 1
+      }
+    }
+  },
+  "latency_change_percent": 17.295552273798954,
+  "token_change_percent": 18.78128128128129,
+  "timing_caveat": "Comparison spans interrupted and resumed sessions; node identity may differ and timings are descriptive, not a stable GPU speed benchmark."
+}

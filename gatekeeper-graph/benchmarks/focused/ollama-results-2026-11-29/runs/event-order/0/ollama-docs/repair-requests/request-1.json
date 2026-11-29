@@ -1,0 +1,86 @@
+{
+  "purpose": "repair",
+  "system": "You repair JavaScript/TypeScript from supplied repository text. Return JSON with ranked path#symbol candidates, explanation, and exact source edits. Do not edit tests or documentation. You have no shell tools. Preserve all stated requirements.",
+  "user": "Repair this repository. Use only this working directory. Return JSON with ranked path#symbol candidates and exact source edits. Each old text must match once. Do not change tests. All source, public tests and Git history are available. The source snapshot below should suffice without extra tool calls.\nSymptom: This behavior regressed: Register all event promises before awaiting events delivered in the same synchronous turn.\nRetrieved ids: \nFILE src/component.mjs\nimport {once} from \"node:events\"; export async function waitBoth(e) { await once(e,\"a\"); await once(e,\"b\"); return true; }\nPublic tests:\nimport {test} from \"node:test\";import assert from \"node:assert/strict\";import {EventEmitter} from \"node:events\";import { waitBoth } from \"../src/component.mjs\";test(\"stated behavior\",async()=>{const e=new EventEmitter(); const work=waitBoth(e); setImmediate(()=>{e.emit(\"a\");e.emit(\"b\");}); assert.equal(await Promise.race([work,new Promise(r=>setTimeout(()=>r(false),40))]),true);});\nimport {test} from \"node:test\";test(\"loads\",()=>{});\nRepository snapshot (all available code, tests and documentation):\nFILE .gatekeeper/reasoning.json\n{\n  \"version\": 1,\n  \"items\": [\n    {\n      \"id\": \"event-order\",\n      \"kind\": \"decision\",\n      \"statement\": \"Register all event promises before awaiting events delivered in the same synchronous turn.\",\n      \"rationale\": \"A second synchronous event can occur before continuation after the first await.\",\n      \"symbols\": [\n        \"src/component.mjs#waitBoth\"\n      ],\n      \"tests\": [\n        \"checks/contract.test.mjs\"\n      ],\n      \"runner\": \"node\"\n    }\n  ]\n}\n\nFILE DESIGN.md\n# Behavior and design\n\n{\n  \"id\": \"event-order\",\n  \"kind\": \"decision\",\n  \"statement\": \"Register all event promises before awaiting events delivered in the same synchronous turn.\",\n  \"rationale\": \"A second synchronous event can occur before continuation after the first await.\",\n  \"symbols\": [\n    \"src/component.mjs#waitBoth\"\n  ],\n  \"tests\": [\n    \"checks/contract.test.mjs\"\n  ],\n  \"runner\": \"node\"\n}\n\nFILE checks/contract.test.mjs\nimport {test} from \"node:test\";import assert from \"node:assert/strict\";import {EventEmitter} from \"node:events\";import { waitBoth } from \"../src/component.mjs\";test(\"stated behavior\",async()=>{const e=new EventEmitter(); const work=waitBoth(e); setImmediate(()=>{e.emit(\"a\");e.emit(\"b\");}); assert.equal(await Promise.race([work,new Promise(r=>setTimeout(()=>r(false),40))]),true);});\nFILE public.test.mjs\nimport {test} from \"node:test\";test(\"loads\",()=>{});\nFILE src/component.mjs\nimport {once} from \"node:events\"; export async function waitBoth(e) { await once(e,\"a\"); await once(e,\"b\"); return true; }\nNo healthy reference revision is available.\n",
+  "schema": {
+    "$defs": {
+      "Edit": {
+        "additionalProperties": false,
+        "properties": {
+          "file": {
+            "title": "File",
+            "type": "string"
+          },
+          "old": {
+            "title": "Old",
+            "type": "string"
+          },
+          "new": {
+            "title": "New",
+            "type": "string"
+          }
+        },
+        "required": [
+          "file",
+          "old",
+          "new"
+        ],
+        "title": "Edit",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "candidates": {
+        "items": {
+          "type": "string"
+        },
+        "maxItems": 3,
+        "minItems": 1,
+        "title": "Candidates",
+        "type": "array"
+      },
+      "explanation": {
+        "title": "Explanation",
+        "type": "string"
+      },
+      "edits": {
+        "items": {
+          "$ref": "#/$defs/Edit"
+        },
+        "title": "Edits",
+        "type": "array"
+      }
+    },
+    "required": [
+      "candidates",
+      "explanation",
+      "edits"
+    ],
+    "title": "Answer",
+    "type": "object"
+  },
+  "answer": {
+    "candidates": [
+      "src/component.mjs#waitBoth"
+    ],
+    "explanation": "The function `waitBoth` is not following the requirement to register all event promises before awaiting events delivered in the same synchronous turn. This can lead to a second synchronous event occurring before the first await, which is not allowed.",
+    "edits": [
+      {
+        "file": "src/component.mjs",
+        "old": "await once(e, \"a\"); await once(e, \"b\");",
+        "new": "const promiseA = once(e, \"a\"); const promiseB = once(e, \"b\"); await Promise.all([promiseA, promiseB]);"
+      }
+    ]
+  },
+  "stats": {
+    "backend": "ollama_http",
+    "model": "qwen2.5-coder:7b",
+    "prompt_tokens": 736,
+    "output_tokens": 153,
+    "total_ms": 3789.325144,
+    "load_ms": 1.697888,
+    "retries": 0
+  },
+  "wall_seconds": 3.8102755000581965
+}

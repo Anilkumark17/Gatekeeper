@@ -1,0 +1,86 @@
+{
+  "purpose": "repair",
+  "system": "You repair JavaScript/TypeScript from supplied repository text. Return JSON with ranked path#symbol candidates, explanation, and exact source edits. Do not edit tests or documentation. You have no shell tools. Preserve all stated requirements.",
+  "user": "Repair this repository. Use only this working directory. Return JSON with ranked path#symbol candidates and exact source edits. Each old text must match once. Do not change tests. All source, public tests and Git history are available. The source snapshot below should suffice without extra tool calls.\nSymptom: This behavior regressed: Value flows point from provider to consumer. An impact query returns consumers of the provider.\nRetrieved ids: \nFILE src/component.mjs\nexport function impact(edges,id) { return edges.filter(e=>e.to===id).map(e=>e.from); }\nPublic tests:\nimport {test} from \"node:test\";import assert from \"node:assert/strict\";import {EventEmitter} from \"node:events\";import { impact } from \"../src/component.mjs\";test(\"stated behavior\",async()=>{assert.deepEqual(impact([{kind:\"flow\",from:\"rate\",to:\"discount\"}],\"rate\"),[\"discount\"]);});\nimport {test} from \"node:test\";test(\"loads\",()=>{});\nRepository snapshot (all available code, tests and documentation):\nFILE .gatekeeper/reasoning.json\n{\n  \"version\": 1,\n  \"items\": [\n    {\n      \"id\": \"flow-direction\",\n      \"kind\": \"assumption\",\n      \"statement\": \"Value flows point from provider to consumer. An impact query returns consumers of the provider.\",\n      \"rationale\": \"Calls and value flows have different stored directions.\",\n      \"symbols\": [\n        \"src/component.mjs#impact\"\n      ],\n      \"tests\": [\n        \"checks/contract.test.mjs\"\n      ],\n      \"runner\": \"node\"\n    }\n  ]\n}\n\nFILE DESIGN.md\n# Behavior and design\n\n{\n  \"id\": \"flow-direction\",\n  \"kind\": \"assumption\",\n  \"statement\": \"Value flows point from provider to consumer. An impact query returns consumers of the provider.\",\n  \"rationale\": \"Calls and value flows have different stored directions.\",\n  \"symbols\": [\n    \"src/component.mjs#impact\"\n  ],\n  \"tests\": [\n    \"checks/contract.test.mjs\"\n  ],\n  \"runner\": \"node\"\n}\n\nFILE checks/contract.test.mjs\nimport {test} from \"node:test\";import assert from \"node:assert/strict\";import {EventEmitter} from \"node:events\";import { impact } from \"../src/component.mjs\";test(\"stated behavior\",async()=>{assert.deepEqual(impact([{kind:\"flow\",from:\"rate\",to:\"discount\"}],\"rate\"),[\"discount\"]);});\nFILE public.test.mjs\nimport {test} from \"node:test\";test(\"loads\",()=>{});\nFILE src/component.mjs\nexport function impact(edges,id) { return edges.filter(e=>e.to===id).map(e=>e.from); }\nHealthy reference source:\nREFERENCE src/component.mjs\nexport function impact(edges,id) { return edges.filter(e=>e.kind===\"flow\"?e.from===id:e.to===id).map(e=>e.kind===\"flow\"?e.to:e.from); }",
+  "schema": {
+    "$defs": {
+      "Edit": {
+        "additionalProperties": false,
+        "properties": {
+          "file": {
+            "title": "File",
+            "type": "string"
+          },
+          "old": {
+            "title": "Old",
+            "type": "string"
+          },
+          "new": {
+            "title": "New",
+            "type": "string"
+          }
+        },
+        "required": [
+          "file",
+          "old",
+          "new"
+        ],
+        "title": "Edit",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "candidates": {
+        "items": {
+          "type": "string"
+        },
+        "maxItems": 3,
+        "minItems": 1,
+        "title": "Candidates",
+        "type": "array"
+      },
+      "explanation": {
+        "title": "Explanation",
+        "type": "string"
+      },
+      "edits": {
+        "items": {
+          "$ref": "#/$defs/Edit"
+        },
+        "title": "Edits",
+        "type": "array"
+      }
+    },
+    "required": [
+      "candidates",
+      "explanation",
+      "edits"
+    ],
+    "title": "Answer",
+    "type": "object"
+  },
+  "answer": {
+    "candidates": [
+      "src/component.mjs#impact"
+    ],
+    "explanation": "The current implementation of the `impact` function filters edges based on the `to` property and maps to the `from` property. This does not align with the stated behavior that value flows point from provider to consumer and that an impact query should return consumers of the provider. The reference source correctly handles both `kind` and `to/from` properties to accurately determine the impact.",
+    "edits": [
+      {
+        "file": "src/component.mjs",
+        "old": "export function impact(edges,id) { return edges.filter(e=>e.to===id).map(e=>e.from); }",
+        "new": "export function impact(edges,id) { return edges.filter(e=>e.kind==='flow'?e.from===id:e.to===id).map(e=>e.kind==='flow'?e.to:e.from); }"
+      }
+    ]
+  },
+  "stats": {
+    "backend": "ollama_http",
+    "model": "qwen2.5-coder:7b",
+    "prompt_tokens": 704,
+    "output_tokens": 199,
+    "total_ms": 4642.91894,
+    "load_ms": 1.710554,
+    "retries": 0
+  },
+  "wall_seconds": 4.6700928340433165
+}

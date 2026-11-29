@@ -1,0 +1,13 @@
+{
+  "candidates": [
+    "src/component.mjs#fullPath"
+  ],
+  "explanation": "The issue arises because the current implementation of `fullPath` does not handle the case where `base` is `undefined` correctly. When `base` is `undefined`, the function should return the `path` as is, without attempting to join it with a base URL. The reference source correctly handles this case by checking if `base` is falsy (i.e., `undefined` or `null`) before attempting to join it with the `path`.",
+  "edits": [
+    {
+      "file": "src/component.mjs",
+      "old": "export function fullPath(base, path, allow) { if (allow && path.startsWith(\"https:\")) return path; return base.replace(/\\/$/, \"/\") + \"/\" + path; }",
+      "new": "export function fullPath(base, path, allow) { if (!base || (allow && path.startsWith(\"https:\"))) return path; return base.replace(/\\/$/, \"/\") + \"/\" + path; }"
+    }
+  ]
+}

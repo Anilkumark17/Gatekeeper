@@ -44,3 +44,20 @@ promise deterministic model responses. This is a small text-only proposal compar
 repeat of the earlier Codex tool-agent experiment or evidence on full production repositories.
 
 [Saved Groq study](../benchmarks/focused/groq-results-2026-11-25/README.md).
+
+## Cluster Ollama proposals
+
+The repair CLI also accepts `--agent-provider ollama`, with `--agent-model`,
+`--agent-base-url` and `--agent-context` for the text-only proposer. Set the existing
+`GATEKEEPER_LLM_PROVIDER=ollama_http`, `GATEKEEPER_LLM_MODEL` and
+`GATEKEEPER_LLM_BASE_URL` environment variables for intent analysis. The proposer receives
+the same source snapshot and passes through the same acceptance gate as the Groq route.
+No Codex fallback is invoked when `ollama` is explicitly selected.
+
+The [cluster comparison](../benchmarks/focused/ollama-results-2026-11-29/README.md) uses the
+same model and 8,192 context for intent and proposal calls. On nine matched completed
+attempts, both direct and GateKeeper-assisted approaches repaired 2/9. GateKeeper used
+18.8% more tokens; timing is qualified by an interruption and resumed session. All 20 planned
+slots, including the retained connection error, are preserved. The script
+`benchmarks/focused/ollama_compare.py` and its fixed protocol reproduce this small study;
+it is separate from the older benchmark and the four-case context-only smoke test.

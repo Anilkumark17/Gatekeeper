@@ -1,0 +1,8 @@
+{
+  "reason": "Manual continuation after restoring the SSH inference endpoint",
+  "recorded_slots_retained": 13,
+  "failed_slots_retried": false,
+  "remaining_slots_only": true,
+  "source_commit": "9847385fb5c1106a7d9a13e11311bcf67840d48e",
+  "settings_and_engine_unchanged": true
+}
