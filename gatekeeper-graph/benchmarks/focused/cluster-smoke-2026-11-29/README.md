@@ -24,6 +24,9 @@ Actual scores are in [context.json](context.json) and [summary.json](summary.jso
 The initial CLI failure was local: macOS marked the editable-install `.pth` file hidden,
 causing Python to ignore the source import path. Clearing that file's flag restored imports
 and normal `uv run` execution across independent checks. See [troubleshooting](../../../docs/llm.md).
+The hidden flag was later observed to reappear. The verified command-level workaround is
+`PYTHONPATH=src uv run gatekeeper ...` from `gatekeeper-graph`; the one-time flag change is
+not a permanent environment repair.
 
 Evaluation ran in an isolated copy of the shop fixture with the four existing mutations;
 the project fixtures and prior results were unchanged. Only the remote model performed
