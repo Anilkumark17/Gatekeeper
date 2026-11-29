@@ -8,6 +8,8 @@ import json
 import argparse
 import subprocess
 import time
+import tempfile
+import xml.etree.ElementTree as ET
 from pathlib import Path
 from typing import Dict, Any, List
 
@@ -20,7 +22,11 @@ def run_evaluation(
     repo_name: str,
     stage_id: str,
     assets_dir: Path,
-    run_regressions: bool = True
+    run_regressions: bool = True,
+    *,
+    detailed: bool = False,
+    timeout: float | None = None,
+    baseline_dir: Path | None = None,
 ) -> EvaluationReport:
     start_time = time.time()
     workspace_path = workspace_path.resolve()
@@ -75,6 +81,8 @@ def run_evaluation(
     src_dir = workspace_path / "src"
     env = os.environ.copy()
     env["PYTHONPATH"] = str(src_dir)
+    if detailed:
+        env["PYTHONDONTWRITEBYTECODE"] = "1"
 
     passed_count = 0
     failed_count = 0
@@ -82,10 +90,48 @@ def run_evaluation(
     regressions = []
     req_results = {}
 
+    suites = []
+    if baseline_dir is not None:
+        tests_to_run.append((0, baseline_dir.resolve()))
+
     for s_num, t_file in tests_to_run:
-        cmd = [sys.executable, "-m", "pytest", str(t_file), "-q", "--tb=short"]
-        proc = subprocess.run(cmd, env=env, cwd=str(workspace_path), capture_output=True, text=True)
-        is_pass = (proc.returncode == 0)
+        with tempfile.TemporaryDirectory(prefix="gatekeeper-eval-") as scratch:
+            xml = Path(scratch) / "cases.xml"
+            cmd = [sys.executable, "-m", "pytest", str(t_file), "-q", "--tb=short"]
+            if detailed:
+                cmd.extend(["-p", "no:cacheprovider", "-o", "junit_family=xunit1",
+                            f"--junitxml={xml}"])
+                if s_num == 0:
+                    # The seed's pytest config can otherwise put its src ahead of PYTHONPATH.
+                    cmd.extend(["--rootdir", str(workspace_path), "-o", "pythonpath="])
+            suite_started = time.monotonic()
+            try:
+                proc = subprocess.run(
+                    cmd, env=env, cwd=workspace_path, capture_output=True, text=True,
+                    timeout=timeout,
+                )
+                is_pass = proc.returncode == 0
+                timed_out = False
+                output = proc.stdout + "\n" + proc.stderr
+            except subprocess.TimeoutExpired:
+                is_pass, timed_out, output = False, True, "Evaluator timed out"
+            cases = []
+            if detailed and xml.is_file():
+                for case in ET.parse(xml).iter("testcase"):
+                    file = Path(case.get("file", t_file.name)).name
+                    classname = case.get("classname", "").partition(Path(file).stem)[2]
+                    scope = classname.strip(".").replace(".", "::")
+                    path = "::".join(p for p in (file, scope, case.get("name", "")) if p)
+                    status = "PASS"
+                    if any(case.find(kind) is not None for kind in ("failure", "error")):
+                        status = "FAIL"
+                    elif case.find("skipped") is not None:
+                        status = "SKIP"
+                    cases.append({"id": path, "status": status,
+                                  "seconds": float(case.get("time", "0"))})
+            suites.append({"stage": f"stage_{s_num:02d}" if s_num else "baseline",
+                           "passed": is_pass, "timed_out": timed_out, "cases": cases,
+                           "seconds": time.monotonic() - suite_started})
 
         # Record pass/fail
         if is_pass:
@@ -99,7 +145,7 @@ def run_evaluation(
             f_detail = {
                 "test_file": t_file.name,
                 "stage": f"stage_{s_num:02d}",
-                "output": proc.stdout + "\n" + proc.stderr
+                "output": output
             }
             failures.append(f_detail)
             if s_num < stage_num:
@@ -129,7 +175,8 @@ def run_evaluation(
             "results": req_results
         },
         baseline_regressions=regressions,
-        failures=failures
+        failures=failures,
+        suites=suites,
     )
 
 

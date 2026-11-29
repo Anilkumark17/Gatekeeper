@@ -7,3 +7,4 @@ random/
 **/.gatekeeper/regression.json
 **/.gatekeeper/last-verification.json
 submission/
+gatekeeper-graph/out/

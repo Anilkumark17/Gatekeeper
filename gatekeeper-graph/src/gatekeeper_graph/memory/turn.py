@@ -48,6 +48,7 @@ class Prepared:
 def retrieve(
     graph: Graph, prompt: str, paths: list[str], budget: Budget
 ) -> tuple[str, dict[str, Any]]:
+    started = time.monotonic()
     words = terms(prompt)
     nodes = {
         row[0]: row[1:]
@@ -100,11 +101,13 @@ def retrieve(
         recency = 0 if kind == "Requirement" and status in {"declared", "verified"} else -last
         return -(best[node_id][0] + priority + _STATES.get(status, 0)), recency, node_id
 
+    ranked = sorted(best, key=rank)
+    render_started = time.monotonic()
     rendered: list[str] = []
     selected: dict[str, str] = {}
     mentions: set[str] = set()
     header = "Gatekeeper workspace memory. Entries carry evidence status.\n"
-    for node_id in sorted(best, key=rank):
+    for node_id in ranked:
         if len(selected) >= budget.nodes:
             break
         kind, statement, status, source, first, _ = nodes[node_id]
@@ -132,6 +135,8 @@ def retrieve(
         "selected_nodes": selected,
         "selected_edges": included_edges,
         "context_tokens_estimated": estimate_tokens(context),
+        "retrieval_seconds": render_started - started,
+        "rendering_seconds": time.monotonic() - render_started,
     }
 
 
@@ -139,9 +144,11 @@ def prepare(memory: Memory, prompt: str, budget: Budget) -> Prepared:
     started = time.monotonic()
     task = f"task:{uuid.uuid4().hex}"
     with memory.graph(budget, task=task) as graph:
+        opened = time.monotonic()
         matches = graph.matches(prompt)
         seeds = [path for path, _ in matches[: max(1, budget.files // 3)]]
         paths = graph.expand(seeds, budget)
+        expanded = time.monotonic()
         context, metrics = retrieve(graph, prompt, paths, budget)
         graph.node(
             task,
@@ -153,6 +160,8 @@ def prepare(memory: Memory, prompt: str, budget: Budget) -> Prepared:
         )
         hashes = {path: entry.hash for path, entry in graph.files.items()}
         metrics.update(graph.metrics())
+        metrics["lookup_refresh_seconds"] = opened - started
+        metrics["expansion_seconds"] = expanded - opened
     metrics["seconds"] = time.monotonic() - started
     return Prepared(task, context, paths, seeds, hashes, metrics)
 
@@ -343,7 +352,9 @@ def record(
         tools = result.get("tools", [])
         accessed, tests, last_write = _observations(graph.root, set(hashes), tools)
         seeds = [*changed, *accessed, *prepared.seeds]
+        expand_started = time.monotonic()
         scope = graph.expand(seeds, budget)
+        expanded = time.monotonic()
         # Preserve the complete observed change set even when parsing is budgeted.
         if changed:
             change_id = graph.node(
@@ -361,9 +372,11 @@ def record(
                 if graph.db.execute("SELECT 1 FROM nodes WHERE id=?", (code,)).fetchone():
                     graph.edge(code, change_id, "changed_by", "verified", path)
         success = result.get("returncode") == 0 and result.get("stop_reason") == "stop"
+        extract_started = time.monotonic()
         _record_facts(
             graph, prepared, prompt, result.get("final_text", "") if success else "", scope
         )
+        extracted = time.monotonic()
         activity = dict(sorted(accessed.items())[: budget.files])
         graph.node(
             prepared.task,
@@ -384,5 +397,7 @@ def record(
         seconds=time.monotonic() - started,
         changed_paths=sorted(changed),
         test_observations=len(tests),
+        expansion_seconds=expanded - expand_started,
+        extraction_seconds=extracted - extract_started,
     )
     return metrics

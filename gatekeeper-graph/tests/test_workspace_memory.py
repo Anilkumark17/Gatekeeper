@@ -158,16 +158,17 @@ def test_graph_failure_falls_back_to_original_prompt(
     reason="requires OpenCode and a loopback listener",
 )
 @pytest.mark.parametrize(
-    ("mode", "reuse"),
+    ("mode", "reuse", "text_tools"),
     [
-        ("independent", False),
-        ("continued", True),
-        ("graph-only", False),
-        ("hybrid", True),
+        ("independent", False, False),
+        ("continued", True, False),
+        ("graph-only", False, False),
+        ("hybrid", True, False),
+        ("graph-only", False, True),
     ],
 )
 def test_native_sessions_and_context(
-    tmp_path: Path, workspace: Path, mode: str, reuse: bool
+    tmp_path: Path, workspace: Path, mode: str, reuse: bool, text_tools: bool
 ) -> None:
     """A scripted SSE endpoint exercises the installed CLI and triggers a real tool edit."""
     seen: list[dict] = []
@@ -210,6 +211,16 @@ def test_native_sessions_and_context(
                     ]
                 }
                 reason = "tool_calls"
+                if text_tools:
+                    delta = {
+                        "content": json.dumps(
+                            {
+                                "name": write["name"],
+                                "arguments": json.loads(args),
+                            }
+                        )
+                    }
+                    reason = "stop"
             else:
                 delta, reason = {"content": "Recorded."}, "stop"
             self.send_response(200)
@@ -246,6 +257,7 @@ def test_native_sessions_and_context(
                 timeout=18,
                 temperature=0.2,
                 seed=7,
+                normalize_text_tools=text_tools,
             )
             settings = (workspace, tmp_path / "store", "demo", mode, config, Budget())
             prompt = "Requirement: Apply the historical checkout rule called mango discount."
@@ -260,7 +272,7 @@ def test_native_sessions_and_context(
             assert artifact.is_file(), json.dumps([diagnostics, names])
             assert artifact.read_text() == "OBSERVED = True\n"
             seen.clear()
-            later = OpenCode(*settings, auto=True).turn(
+            later = OpenCode(*settings, auto=True, trace_context=True).turn(
                 "Review checkout/service.py.", verbose=False
             )
             assert later["stop_reason"] == "stop", later
@@ -287,6 +299,18 @@ def test_native_sessions_and_context(
                     if msg["role"] == "system"
                 )
             assert later["model_telemetry"]["usage_events"] >= 1
+            recorded = [
+                event["messages"]
+                for event in later["model_telemetry"]["events"]
+                if event["type"] == "request" and event["kind"] == "primary"
+            ]
+            assert recorded and any(
+                "Review checkout/service.py." in message["text"]
+                for message in recorded[0]
+                if message["role"] == "user"
+            )
+            if enabled:
+                assert "mango discount" in later["graph"]["rendered_context"]
         finally:
             server.shutdown()
             thread.join()
