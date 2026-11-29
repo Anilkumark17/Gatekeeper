@@ -1,0 +1,9 @@
+{
+  "backend": "ollama_http",
+  "model": "qwen2.5-coder:7b",
+  "prompt_tokens": 736,
+  "output_tokens": 153,
+  "total_ms": 3789.325144,
+  "load_ms": 1.697888,
+  "retries": 0
+}

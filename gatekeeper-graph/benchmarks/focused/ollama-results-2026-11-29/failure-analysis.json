@@ -57,7 +57,7 @@
     "repeat": 0,
     "arm": "ollama-gatekeeper",
     "status": "complete",
-    "category": "accepted_audit_correct"
+    "category": "accepted_verified_native"
   },
   {
     "case": "event-order",
@@ -132,5 +132,72 @@
     "status": "error",
     "category": "infrastructure_error",
     "error_type": "LLMUnavailable"
+  },
+  {
+    "case": "receiver-reference",
+    "repeat": 1,
+    "arm": "ollama-docs",
+    "status": "complete",
+    "category": "public_or_linked_check_failure"
+  },
+  {
+    "case": "optional-base",
+    "repeat": 0,
+    "arm": "ollama-docs",
+    "status": "complete",
+    "category": "unapplicable_exact_edit",
+    "mismatches": [
+      {
+        "file": "src/component.mjs",
+        "matches": 0
+      }
+    ]
+  },
+  {
+    "case": "flow-direction",
+    "repeat": 0,
+    "arm": "ollama-docs",
+    "status": "complete",
+    "category": "accepted_verified_agent"
+  },
+  {
+    "case": "event-order",
+    "repeat": 0,
+    "arm": "ollama-docs",
+    "status": "complete",
+    "category": "unapplicable_exact_edit",
+    "mismatches": [
+      {
+        "file": "src/component.mjs",
+        "matches": 0
+      }
+    ]
+  },
+  {
+    "case": "optional-base",
+    "repeat": 1,
+    "arm": "ollama-docs",
+    "status": "complete",
+    "category": "unapplicable_exact_edit",
+    "mismatches": [
+      {
+        "file": "src/component.mjs",
+        "matches": 0
+      }
+    ]
+  },
+  {
+    "case": "flow-direction",
+    "repeat": 1,
+    "arm": "ollama-docs",
+    "status": "complete",
+    "category": "accepted_verified_agent"
+  },
+  {
+    "case": "flow-direction",
+    "repeat": 1,
+    "arm": "ollama-gatekeeper",
+    "status": "complete",
+    "category": "accepted_verified_native"
   }
 ]

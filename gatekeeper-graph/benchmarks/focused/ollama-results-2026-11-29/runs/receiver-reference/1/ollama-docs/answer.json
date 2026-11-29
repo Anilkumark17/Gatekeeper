@@ -1,0 +1,13 @@
+{
+  "candidates": [
+    "src/component.mjs#edgeType"
+  ],
+  "explanation": "The function `edgeType` is currently returning 'calls' for both 'constant' and 'function' inputs. To fix the behavior, we need to differentiate between array receivers and function invocations.",
+  "edits": [
+    {
+      "file": "src/component.mjs",
+      "old": "export function edgeType(kind,callee) { return \"calls\"; }",
+      "new": "export function edgeType(kind,callee) { return callee instanceof Array ? \"references\" : \"calls\"; }"
+    }
+  ]
+}

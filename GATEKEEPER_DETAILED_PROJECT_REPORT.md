@@ -602,6 +602,14 @@ This supports the engineering contribution of maintaining the existing code-and-
 
 All 15 existing incremental-builder tests and evaluator/demo lint/format checks passed. The demo now accepts an upstream repository and source file; its UFO run parsed 22 files initially, zero after no change and one after an edit, with full-rebuild graph equivalence. Source/engine/protocol hashes and all observations were audited. No model calls, engine fixes or old repair benchmark reruns occurred. See the [contribution statement](gatekeeper-graph/docs/contribution.md), [report and raw evidence](gatekeeper-graph/benchmarks/incremental/lifecycle/results/2026-11-26/README.md) and [demo instructions](gatekeeper-graph/docs/incremental.md).
 
+### 13.11 Cluster-hosted 7B repair comparison
+
+The local harness now supports Ollama text-only repair proposals through an SSH-forwarded GPU endpoint. A five-case, two-repeat comparison with the documented direct proposer recorded all 20 planned slots: 19 completed and one retains an earlier connection failure. The continuation appended only seven previously unrun slots, preserving the initial thirteen observations, failed slot, engine, prompts, cases and generation settings. Both runs used pinned Qwen2.5-Coder 7B Q4_K_M, 8,192 context, temperature zero and zero retries. Full-GPU placement is checked after warmup and before each new trial; a prior CPU fallback was excluded before scoring.
+
+On the **nine fully paired completed attempts**, both configurations produced **2/9 accepted, evaluator-correct repairs**, with zero observed false accepts and 9/9 top-three localization. GateKeeper used **9,493 vs 7,992 model tokens (+18.8%)**, 16 vs 9 total model requests, and 7 vs 9 repair-proposal requests. Descriptive median workflow time was **4.737 vs 4.039 seconds (+17.3%)**. The sessions are unevenly represented across arms and resumed node identity may differ, so these timings are not a stable GPU efficiency result.
+
+Both approaches fixed only the value-flow case in both repeats. GateKeeper used tested native restoration from healthy source; the direct model proposed passing edits with the same healthy-source access. Eight proposals failed exact-edit application and seven applied but failed the common public/linked-check gate. This pilot therefore shows neither improved repair correctness nor a graph-specific advantage; it also reflects a strict text-edit interface and the retained queue prose/test ambiguity. These are five previously used development reductions, not independent real-repository bugs. Eleven proposer/GPU-guard tests, deterministic preflight and saved-row/hash audits passed. No Codex, paid API or original 144-trial rerun was used. See [results and all evidence](gatekeeper-graph/benchmarks/focused/ollama-results-2026-11-29/README.md).
+
 ## 14. Status against the original scope
 
 | Original objective / milestone | Current state | What remains |

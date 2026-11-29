@@ -1,0 +1,21 @@
+{
+  "date": "2026-11-29",
+  "continuation_source_commit": "9847385fb5c1106a7d9a13e11311bcf67840d48e",
+  "original_rows_retained_unchanged": 13,
+  "appended_rows": 7,
+  "slots": 20,
+  "completed": 19,
+  "infrastructure_errors_retained": 1,
+  "matched_completed_pairs": 9,
+  "failed_slots_retried": false,
+  "engine_protocol_cases_audits_unchanged": true,
+  "original_and_resumed_placement": "Full GPU; same pinned digest; context 8192",
+  "successful_case": "flow-direction in both repeats/arms",
+  "false_accepts_observed": 0,
+  "paired_correct_per_arm": 2,
+  "checks": "11 proposer/GPU-guard tests passed; deterministic five-case preflight passed; saved-row and hash audits passed",
+  "interpretation": "Equal correctness; extra GateKeeper model cost. Native restorations use healthy source also available to baseline. Timing descriptive because sessions/node may differ. Five development reductions and text-only proposals; no general repair claim.",
+  "codex_calls": 0,
+  "paid_api_calls": 0,
+  "old_144_trial_benchmark_reruns": 0
+}

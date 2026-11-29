@@ -1,0 +1,13 @@
+{
+  "candidates": [
+    "src/component.mjs#impact"
+  ],
+  "explanation": "The current implementation of the `impact` function filters edges based on the `to` property and maps to the `from` property. This does not align with the stated behavior that value flows point from provider to consumer and that an impact query should return consumers of the provider. The reference source correctly handles both `kind` and `to/from` properties to accurately determine the impact.",
+  "edits": [
+    {
+      "file": "src/component.mjs",
+      "old": "export function impact(edges,id) { return edges.filter(e=>e.to===id).map(e=>e.from); }",
+      "new": "export function impact(edges,id) { return edges.filter(e=>e.kind===\"flow\"?e.from===id:e.to===id).map(e=>e.kind===\"flow\"?e.to:e.from); }"
+    }
+  ]
+}

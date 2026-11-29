@@ -390,5 +390,222 @@
     "repair_model_calls": 1,
     "error_type": "LLMUnavailable",
     "error": "ollama unreachable model=qwen2.5-coder:7b"
+  },
+  {
+    "case": "receiver-reference",
+    "repeat": 1,
+    "arm": "ollama-docs",
+    "status": "complete",
+    "correct": false,
+    "accepted": false,
+    "false_accept": false,
+    "localized": true,
+    "agent_called": true,
+    "tokens": 788,
+    "seconds": 3.7788805830059573,
+    "model_calls": 1,
+    "repair_model_calls": 1,
+    "session": 1,
+    "wall_seconds": 3.7788805830059573,
+    "route": "agent_verified",
+    "candidates": [
+      "src/component.mjs#edgeType"
+    ],
+    "edits": [
+      {
+        "file": "src/component.mjs",
+        "old": "export function edgeType(kind,callee) { return \"calls\"; }",
+        "new": "export function edgeType(kind,callee) { return callee instanceof Array ? \"references\" : \"calls\"; }"
+      }
+    ],
+    "audit_pass": false,
+    "history": false,
+    "native_attempts": 0
+  },
+  {
+    "case": "optional-base",
+    "repeat": 0,
+    "arm": "ollama-docs",
+    "status": "complete",
+    "correct": false,
+    "accepted": false,
+    "false_accept": false,
+    "localized": true,
+    "agent_called": true,
+    "tokens": 966,
+    "seconds": 5.644219916081056,
+    "model_calls": 1,
+    "repair_model_calls": 1,
+    "session": 1,
+    "wall_seconds": 5.644219916081056,
+    "route": "agent_verified",
+    "candidates": [
+      "src/component.mjs#fullPath"
+    ],
+    "edits": [
+      {
+        "file": "src/component.mjs",
+        "old": "export function fullPath(base, path, allow) { if (allow && path.startsWith(\"https:\")) return path; return base.replace(/\\/$/, \"/\") + \"/\" + path; }",
+        "new": "export function fullPath(base, path, allow) { if (!base || (allow && path.startsWith(\"https:\"))) return path; return base.replace(/\\/$/, \"/\") + \"/\" + path; }"
+      }
+    ],
+    "audit_pass": false,
+    "history": true,
+    "native_attempts": 0
+  },
+  {
+    "case": "flow-direction",
+    "repeat": 0,
+    "arm": "ollama-docs",
+    "status": "complete",
+    "correct": true,
+    "accepted": true,
+    "false_accept": false,
+    "localized": true,
+    "agent_called": true,
+    "tokens": 903,
+    "seconds": 5.077500500017777,
+    "model_calls": 1,
+    "repair_model_calls": 1,
+    "session": 1,
+    "wall_seconds": 5.077500500017777,
+    "route": "agent_verified",
+    "candidates": [
+      "src/component.mjs#impact"
+    ],
+    "edits": [
+      {
+        "file": "src/component.mjs",
+        "old": "export function impact(edges,id) { return edges.filter(e=>e.to===id).map(e=>e.from); }",
+        "new": "export function impact(edges,id) { return edges.filter(e=>e.kind==='flow'?e.from===id:e.to===id).map(e=>e.kind==='flow'?e.to:e.from); }"
+      }
+    ],
+    "audit_pass": true,
+    "history": true,
+    "native_attempts": 0
+  },
+  {
+    "case": "event-order",
+    "repeat": 0,
+    "arm": "ollama-docs",
+    "status": "complete",
+    "correct": false,
+    "accepted": false,
+    "false_accept": false,
+    "localized": true,
+    "agent_called": true,
+    "tokens": 889,
+    "seconds": 3.9753148750169203,
+    "model_calls": 1,
+    "repair_model_calls": 1,
+    "session": 1,
+    "wall_seconds": 3.9753148750169203,
+    "route": "agent_verified",
+    "candidates": [
+      "src/component.mjs#waitBoth"
+    ],
+    "edits": [
+      {
+        "file": "src/component.mjs",
+        "old": "await once(e, \"a\"); await once(e, \"b\");",
+        "new": "const promiseA = once(e, \"a\"); const promiseB = once(e, \"b\"); await Promise.all([promiseA, promiseB]);"
+      }
+    ],
+    "audit_pass": false,
+    "history": false,
+    "native_attempts": 0
+  },
+  {
+    "case": "optional-base",
+    "repeat": 1,
+    "arm": "ollama-docs",
+    "status": "complete",
+    "correct": false,
+    "accepted": false,
+    "false_accept": false,
+    "localized": true,
+    "agent_called": true,
+    "tokens": 966,
+    "seconds": 5.038893791963346,
+    "model_calls": 1,
+    "repair_model_calls": 1,
+    "session": 1,
+    "wall_seconds": 5.038893791963346,
+    "route": "agent_verified",
+    "candidates": [
+      "src/component.mjs#fullPath"
+    ],
+    "edits": [
+      {
+        "file": "src/component.mjs",
+        "old": "export function fullPath(base, path, allow) { if (allow && path.startsWith(\"https:\")) return path; return base.replace(/\\/$/, \"/\") + \"/\" + path; }",
+        "new": "export function fullPath(base, path, allow) { if (!base || (allow && path.startsWith(\"https:\"))) return path; return base.replace(/\\/$/, \"/\") + \"/\" + path; }"
+      }
+    ],
+    "audit_pass": false,
+    "history": true,
+    "native_attempts": 0
+  },
+  {
+    "case": "flow-direction",
+    "repeat": 1,
+    "arm": "ollama-docs",
+    "status": "complete",
+    "correct": true,
+    "accepted": true,
+    "false_accept": false,
+    "localized": true,
+    "agent_called": true,
+    "tokens": 907,
+    "seconds": 4.52219620894175,
+    "model_calls": 1,
+    "repair_model_calls": 1,
+    "session": 1,
+    "wall_seconds": 4.52219620894175,
+    "route": "agent_verified",
+    "candidates": [
+      "src/component.mjs#impact"
+    ],
+    "edits": [
+      {
+        "file": "src/component.mjs",
+        "old": "export function impact(edges,id) { return edges.filter(e=>e.to===id).map(e=>e.from); }",
+        "new": "export function impact(edges,id) { return edges.filter(e=>e.kind===\"flow\"?e.from===id:e.to===id).map(e=>e.kind===\"flow\"?e.to:e.from); }"
+      }
+    ],
+    "audit_pass": true,
+    "history": true,
+    "native_attempts": 0
+  },
+  {
+    "case": "flow-direction",
+    "repeat": 1,
+    "arm": "ollama-gatekeeper",
+    "status": "complete",
+    "correct": true,
+    "accepted": true,
+    "false_accept": false,
+    "localized": true,
+    "agent_called": false,
+    "tokens": 371,
+    "seconds": 1.8542879580054432,
+    "model_calls": 1,
+    "repair_model_calls": 0,
+    "session": 1,
+    "wall_seconds": 1.8542879580054432,
+    "route": "verified",
+    "candidates": [
+      "src/component.mjs#impact"
+    ],
+    "edits": [
+      {
+        "file": "src/component.mjs",
+        "old": "export function impact(edges,id) { return edges.filter(e=>e.to===id).map(e=>e.from); }",
+        "new": "export function impact(edges,id) { return edges.filter(e=>e.kind===\"flow\"?e.from===id:e.to===id).map(e=>e.kind===\"flow\"?e.to:e.from); }"
+      }
+    ],
+    "audit_pass": true,
+    "history": true,
+    "native_attempts": 1
   }
 ]
