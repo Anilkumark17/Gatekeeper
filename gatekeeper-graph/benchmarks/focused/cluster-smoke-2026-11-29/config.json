@@ -1,0 +1,21 @@
+{
+  "date": "2026-11-29",
+  "source_commit": "9962e743c11b81cc84d17ee06e81e03f5ce62baa",
+  "provider": "ollama_http",
+  "model": "qwen2.5-coder:7b",
+  "endpoint": "http://127.0.0.1:11435",
+  "model_digest": "dae161e27b0e90dd1856c8bb3209201fd6736d8eb66298e75ed87571486f4364",
+  "model_quantization": "Q4_K_M",
+  "num_ctx": 2048,
+  "num_predict": 256,
+  "temperature": 0.0,
+  "hardware_reported_by_user": "gnode035, NVIDIA GeForce GTX 1080 Ti, 11264 MiB, ollama ps reports 100% GPU",
+  "execution": "Local CLI; SSH-forwarded Ollama inference; fixture and generated outputs in isolated temporary directory",
+  "fixture": "tests/fixtures/shop",
+  "comparison": false,
+  "repeats": 1,
+  "repair_evaluation": false,
+  "coding_agent_calls": 0,
+  "scope": "Four seeded context-retrieval smoke cases; prior benchmark corpora and private oracles not replayed",
+  "import_fix": "Cleared macOS UF_HIDDEN on the editable-install gatekeeper_graph.pth file; package import and uv CLI checked in independent invocations"
+}

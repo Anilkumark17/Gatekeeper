@@ -1,0 +1,44 @@
+{
+  "scenarios": [
+    {
+      "name": "wrong-case",
+      "recall": true,
+      "detail": "titleCase=symptom",
+      "pack_nodes": 22,
+      "tokens": 679,
+      "qwen_calls": 2,
+      "model_tokens": 663,
+      "latency_ms": 3540.0289579993114
+    },
+    {
+      "name": "total-too-high",
+      "recall": true,
+      "detail": "applyDiscount",
+      "pack_nodes": 24,
+      "tokens": 706,
+      "qwen_calls": 1,
+      "model_tokens": 336,
+      "latency_ms": 799.2543749278411
+    },
+    {
+      "name": "discount-too-small",
+      "recall": true,
+      "detail": "DISCOUNT_RATE in pack",
+      "pack_nodes": 14,
+      "tokens": 474,
+      "qwen_calls": 1,
+      "model_tokens": 332,
+      "latency_ms": 726.798832998611
+    },
+    {
+      "name": "line-for-throws",
+      "recall": true,
+      "detail": "lineFor=symptom titleCase=upstream",
+      "pack_nodes": 27,
+      "tokens": 824,
+      "qwen_calls": 0,
+      "model_tokens": 0,
+      "latency_ms": 5.286999978125095
+    }
+  ]
+}

@@ -2,6 +2,28 @@
 
 Summaries, and later the prompt analyser and diagnosis agent, call a model only through `LLMClient`. They use `make_client()` and do not open their own HTTP clients.
 
+## macOS: local package cannot be imported
+
+If `uv run gatekeeper` raises `ModuleNotFoundError: No module named 'gatekeeper_graph'`
+despite an installed editable package, check its path file from `gatekeeper-graph`:
+
+```sh
+ls -lO .venv/lib/python*/site-packages/gatekeeper_graph.pth
+```
+
+If the listing shows `hidden`, Python skips that file and never adds `src` to its import
+path. Clear that file's macOS flag, then check the CLI:
+
+```sh
+chflags nohidden .venv/lib/python*/site-packages/gatekeeper_graph.pth
+uv run gatekeeper --help
+```
+
+This changes local environment metadata; it does not require a dependency reinstall or
+changes to the GPU server. If another process reapplies the flag, an immediate source-tree
+workaround is `PYTHONPATH=src uv run gatekeeper ...` from this directory. See the
+[upstream report](https://github.com/astral-sh/uv/issues/16977) for the same macOS failure mode.
+
 ## Interface
 
 `generate_structured(system, user, schema)` returns a pydantic model and `CallStats`. `generate_text(system, user)` returns plain text and `CallStats`. `is_available()` is true only when a call can be attempted.
