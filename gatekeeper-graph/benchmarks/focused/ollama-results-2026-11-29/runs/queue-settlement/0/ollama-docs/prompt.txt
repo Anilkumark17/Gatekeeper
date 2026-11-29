@@ -1,0 +1,53 @@
+Repair this repository. Use only this working directory. Return JSON with ranked path#symbol candidates and exact source edits. Each old text must match once. Do not change tests. All source, public tests and Git history are available. The source snapshot below should suffice without extra tool calls.
+Symptom: This behavior regressed: This queue adapter must settle cancelled pending promises, so callers awaiting completion can finish.
+Retrieved ids: 
+FILE src/component.mjs
+export function queued() { const promise=new Promise(()=>{}); return {promise,clear(){}}; }
+Public tests:
+import {test} from "node:test";import assert from "node:assert/strict";import {EventEmitter} from "node:events";import { queued } from "../src/component.mjs";test("stated behavior",async()=>{const q=queued(); const settled=q.promise.catch(()=>true); q.clear(); assert.equal(await Promise.race([settled,new Promise(r=>setTimeout(()=>r(false),40))]),true);});
+import {test} from "node:test";test("loads",()=>{});
+Repository snapshot (all available code, tests and documentation):
+FILE .gatekeeper/reasoning.json
+{
+  "version": 1,
+  "items": [
+    {
+      "id": "queue-settlement",
+      "kind": "requirement",
+      "statement": "This queue adapter must settle cancelled pending promises, so callers awaiting completion can finish.",
+      "rationale": "Discarding a queued task without settling its promise can leave shutdown waiting forever. This is an adapter policy.",
+      "symbols": [
+        "src/component.mjs#queued"
+      ],
+      "tests": [
+        "checks/contract.test.mjs"
+      ],
+      "runner": "node"
+    }
+  ]
+}
+
+FILE DESIGN.md
+# Behavior and design
+
+{
+  "id": "queue-settlement",
+  "kind": "requirement",
+  "statement": "This queue adapter must settle cancelled pending promises, so callers awaiting completion can finish.",
+  "rationale": "Discarding a queued task without settling its promise can leave shutdown waiting forever. This is an adapter policy.",
+  "symbols": [
+    "src/component.mjs#queued"
+  ],
+  "tests": [
+    "checks/contract.test.mjs"
+  ],
+  "runner": "node"
+}
+
+FILE checks/contract.test.mjs
+import {test} from "node:test";import assert from "node:assert/strict";import {EventEmitter} from "node:events";import { queued } from "../src/component.mjs";test("stated behavior",async()=>{const q=queued(); const settled=q.promise.catch(()=>true); q.clear(); assert.equal(await Promise.race([settled,new Promise(r=>setTimeout(()=>r(false),40))]),true);});
+FILE public.test.mjs
+import {test} from "node:test";test("loads",()=>{});
+FILE src/component.mjs
+export function queued() { const promise=new Promise(()=>{}); return {promise,clear(){}}; }
+No healthy reference revision is available.

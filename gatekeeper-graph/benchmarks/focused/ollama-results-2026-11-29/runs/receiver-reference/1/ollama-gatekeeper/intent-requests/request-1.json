@@ -1,0 +1,85 @@
+{
+  "purpose": "intent",
+  "system": "You classify a software question. Reply with JSON only.\nproblem_type is one of bug, impact, change, explain, unknown.\nbug: the program does the wrong thing or throws.\nimpact: the user asks what a change would affect or what depends on something.\nchange: the user wants code added, removed, renamed, or updated.\nexplain: the user wants to understand existing code.\nunknown: none of the above.\nkey_phrases name the affected area in the user's own words,\nsuch as \"invoice\", \"city name\", or \"letter case\".\nUse 1 to 4 words per phrase, at most 6 phrases. Do not invent function names or file names.\nobserved and expected are short phrases, or null when the user did not say.\nconfidence is low, medium, or high.\n\nExample question: the invoice prints the city in the wrong order\n{\"problem_type\":\"bug\",\"observed\":\"city in the wrong order\",\"expected\":null,\n\"key_phrases\":[\"invoice\",\"city\"],\"confidence\":\"medium\"}\n\nExample question: how does the helper join the labels\n{\"problem_type\":\"explain\",\"observed\":null,\"expected\":null,\"key_phrases\":[\"helper\",\"labels\"],\"confidence\":\"low\"}\n",
+  "user": "quoted: none\nfiles: none\nframes: none\nerror_types: none\n\nQuestion:\nThis behavior regressed: An array receiver is referenced when calling its method, while a function invocation remains a call.",
+  "schema": {
+    "additionalProperties": false,
+    "description": "Schema sent to the model. Node ids are not fields.",
+    "properties": {
+      "problem_type": {
+        "enum": [
+          "bug",
+          "impact",
+          "change",
+          "explain",
+          "unknown"
+        ],
+        "title": "Problem Type",
+        "type": "string"
+      },
+      "observed": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Observed"
+      },
+      "expected": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Expected"
+      },
+      "key_phrases": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Key Phrases",
+        "type": "array"
+      },
+      "confidence": {
+        "enum": [
+          "low",
+          "medium",
+          "high"
+        ],
+        "title": "Confidence",
+        "type": "string"
+      }
+    },
+    "required": [
+      "problem_type",
+      "confidence"
+    ],
+    "title": "LlmIntentOut",
+    "type": "object"
+  },
+  "answer": {
+    "problem_type": "bug",
+    "observed": "array receiver referenced",
+    "expected": "function invocation remains a call",
+    "key_phrases": [],
+    "confidence": "medium"
+  },
+  "stats": {
+    "backend": "ollama_http",
+    "model": "qwen2.5-coder:7b",
+    "prompt_tokens": 320,
+    "output_tokens": 42,
+    "total_ms": 939.188507,
+    "load_ms": 1.488024,
+    "retries": 0
+  },
+  "wall_seconds": 0.9506682080682367
+}

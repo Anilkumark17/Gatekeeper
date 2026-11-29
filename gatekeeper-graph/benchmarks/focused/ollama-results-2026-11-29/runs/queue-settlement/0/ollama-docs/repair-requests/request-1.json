@@ -1,0 +1,91 @@
+{
+  "purpose": "repair",
+  "system": "You repair JavaScript/TypeScript from supplied repository text. Return JSON with ranked path#symbol candidates, explanation, and exact source edits. Do not edit tests or documentation. You have no shell tools. Preserve all stated requirements.",
+  "user": "Repair this repository. Use only this working directory. Return JSON with ranked path#symbol candidates and exact source edits. Each old text must match once. Do not change tests. All source, public tests and Git history are available. The source snapshot below should suffice without extra tool calls.\nSymptom: This behavior regressed: This queue adapter must settle cancelled pending promises, so callers awaiting completion can finish.\nRetrieved ids: \nFILE src/component.mjs\nexport function queued() { const promise=new Promise(()=>{}); return {promise,clear(){}}; }\nPublic tests:\nimport {test} from \"node:test\";import assert from \"node:assert/strict\";import {EventEmitter} from \"node:events\";import { queued } from \"../src/component.mjs\";test(\"stated behavior\",async()=>{const q=queued(); const settled=q.promise.catch(()=>true); q.clear(); assert.equal(await Promise.race([settled,new Promise(r=>setTimeout(()=>r(false),40))]),true);});\nimport {test} from \"node:test\";test(\"loads\",()=>{});\nRepository snapshot (all available code, tests and documentation):\nFILE .gatekeeper/reasoning.json\n{\n  \"version\": 1,\n  \"items\": [\n    {\n      \"id\": \"queue-settlement\",\n      \"kind\": \"requirement\",\n      \"statement\": \"This queue adapter must settle cancelled pending promises, so callers awaiting completion can finish.\",\n      \"rationale\": \"Discarding a queued task without settling its promise can leave shutdown waiting forever. This is an adapter policy.\",\n      \"symbols\": [\n        \"src/component.mjs#queued\"\n      ],\n      \"tests\": [\n        \"checks/contract.test.mjs\"\n      ],\n      \"runner\": \"node\"\n    }\n  ]\n}\n\nFILE DESIGN.md\n# Behavior and design\n\n{\n  \"id\": \"queue-settlement\",\n  \"kind\": \"requirement\",\n  \"statement\": \"This queue adapter must settle cancelled pending promises, so callers awaiting completion can finish.\",\n  \"rationale\": \"Discarding a queued task without settling its promise can leave shutdown waiting forever. This is an adapter policy.\",\n  \"symbols\": [\n    \"src/component.mjs#queued\"\n  ],\n  \"tests\": [\n    \"checks/contract.test.mjs\"\n  ],\n  \"runner\": \"node\"\n}\n\nFILE checks/contract.test.mjs\nimport {test} from \"node:test\";import assert from \"node:assert/strict\";import {EventEmitter} from \"node:events\";import { queued } from \"../src/component.mjs\";test(\"stated behavior\",async()=>{const q=queued(); const settled=q.promise.catch(()=>true); q.clear(); assert.equal(await Promise.race([settled,new Promise(r=>setTimeout(()=>r(false),40))]),true);});\nFILE public.test.mjs\nimport {test} from \"node:test\";test(\"loads\",()=>{});\nFILE src/component.mjs\nexport function queued() { const promise=new Promise(()=>{}); return {promise,clear(){}}; }\nNo healthy reference revision is available.\n",
+  "schema": {
+    "$defs": {
+      "Edit": {
+        "additionalProperties": false,
+        "properties": {
+          "file": {
+            "title": "File",
+            "type": "string"
+          },
+          "old": {
+            "title": "Old",
+            "type": "string"
+          },
+          "new": {
+            "title": "New",
+            "type": "string"
+          }
+        },
+        "required": [
+          "file",
+          "old",
+          "new"
+        ],
+        "title": "Edit",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "candidates": {
+        "items": {
+          "type": "string"
+        },
+        "maxItems": 3,
+        "minItems": 1,
+        "title": "Candidates",
+        "type": "array"
+      },
+      "explanation": {
+        "title": "Explanation",
+        "type": "string"
+      },
+      "edits": {
+        "items": {
+          "$ref": "#/$defs/Edit"
+        },
+        "title": "Edits",
+        "type": "array"
+      }
+    },
+    "required": [
+      "candidates",
+      "explanation",
+      "edits"
+    ],
+    "title": "Answer",
+    "type": "object"
+  },
+  "answer": {
+    "candidates": [
+      "src/component.mjs#queued"
+    ],
+    "explanation": "The `queued` function currently returns a promise that never resolves or rejects, which means it does not settle when `clear` is called. To fix this, we need to resolve or reject the promise when `clear` is called.",
+    "edits": [
+      {
+        "file": "src/component.mjs",
+        "old": "const promise=new Promise(()=>{});",
+        "new": "const promise=new Promise((resolve, reject) => { this.resolve = resolve; this.reject = reject; });"
+      },
+      {
+        "file": "src/component.mjs",
+        "old": "return {promise,clear(){}};",
+        "new": "return {promise, clear() { this.reject(new Error('Promise cancelled')); }};"
+      }
+    ]
+  },
+  "stats": {
+    "backend": "ollama_http",
+    "model": "qwen2.5-coder:7b",
+    "prompt_tokens": 712,
+    "output_tokens": 184,
+    "total_ms": 3703.695223,
+    "load_ms": 1.516457,
+    "retries": 0
+  },
+  "wall_seconds": 3.727368333027698
+}
