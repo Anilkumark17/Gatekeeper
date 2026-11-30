@@ -1,0 +1,146 @@
+{
+  "benchmark_id": "clinic-billing",
+  "stages": {
+    "stage_01": {
+      "active_requirements": [
+        "CB-01"
+      ],
+      "superseded_requirements": [],
+      "expected_relevant_modules": [
+        "clinic_billing.pricing"
+      ]
+    },
+    "stage_02": {
+      "active_requirements": [
+        "CB-01",
+        "CB-02"
+      ],
+      "superseded_requirements": [],
+      "expected_relevant_modules": [
+        "clinic_billing.policy"
+      ]
+    },
+    "stage_03": {
+      "active_requirements": [
+        "CB-01",
+        "CB-02",
+        "CB-03"
+      ],
+      "superseded_requirements": [],
+      "expected_relevant_modules": [
+        "clinic_billing.pricing"
+      ]
+    },
+    "stage_04": {
+      "active_requirements": [
+        "CB-01",
+        "CB-02",
+        "CB-03",
+        "CB-04"
+      ],
+      "superseded_requirements": [],
+      "expected_relevant_modules": [
+        "clinic_billing.labels",
+        "clinic_billing.receipt"
+      ]
+    },
+    "stage_05": {
+      "active_requirements": [
+        "CB-01",
+        "CB-02",
+        "CB-03",
+        "CB-04",
+        "CB-05"
+      ],
+      "superseded_requirements": [],
+      "expected_relevant_modules": [
+        "clinic_billing.pricing",
+        "clinic_billing.receipt"
+      ]
+    },
+    "stage_06": {
+      "active_requirements": [
+        "CB-01",
+        "CB-02",
+        "CB-03",
+        "CB-04",
+        "CB-05",
+        "CB-06"
+      ],
+      "superseded_requirements": [],
+      "expected_relevant_modules": [
+        "clinic_billing.encounters"
+      ]
+    },
+    "stage_07": {
+      "active_requirements": [
+        "CB-01",
+        "CB-02",
+        "CB-03",
+        "CB-04",
+        "CB-05",
+        "CB-06",
+        "CB-07"
+      ],
+      "superseded_requirements": [],
+      "expected_relevant_modules": [
+        "clinic_billing.encounters",
+        "clinic_billing.tracking"
+      ]
+    },
+    "stage_08": {
+      "active_requirements": [
+        "CB-01",
+        "CB-02",
+        "CB-03",
+        "CB-04",
+        "CB-05",
+        "CB-06",
+        "CB-07",
+        "CB-08"
+      ],
+      "superseded_requirements": [],
+      "expected_relevant_modules": [
+        "clinic_billing.policy",
+        "clinic_billing.pricing",
+        "clinic_billing.receipt"
+      ]
+    },
+    "stage_09": {
+      "active_requirements": [
+        "CB-01",
+        "CB-02",
+        "CB-03",
+        "CB-04",
+        "CB-05",
+        "CB-06",
+        "CB-07",
+        "CB-08",
+        "CB-09"
+      ],
+      "superseded_requirements": [],
+      "expected_relevant_modules": [
+        "clinic_billing.encounters"
+      ]
+    },
+    "stage_10": {
+      "active_requirements": [
+        "CB-01",
+        "CB-02",
+        "CB-03",
+        "CB-04",
+        "CB-05",
+        "CB-06",
+        "CB-07",
+        "CB-08",
+        "CB-09",
+        "CB-10"
+      ],
+      "superseded_requirements": [],
+      "expected_relevant_modules": [
+        "clinic_billing.settlement",
+        "clinic_billing.tracking"
+      ]
+    }
+  }
+}

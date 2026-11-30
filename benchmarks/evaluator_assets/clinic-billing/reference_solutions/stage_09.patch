@@ -1,0 +1,30 @@
+diff --git a/src/clinic_billing/encounters.py b/src/clinic_billing/encounters.py
+index bf7a3df..3068a75 100644
+--- a/src/clinic_billing/encounters.py
++++ b/src/clinic_billing/encounters.py
+@@ -6,9 +6,17 @@ def quote_claim(claim):
+     return render_receipt(claim)
+ 
+ 
+-def batch_claims(claims):
++def batch_claims(claims, *, allow_partial=False):
+     unique, duplicate_ids = unique_claims(claims)
+-    receipts = [quote_claim(claim) for claim in unique]
++    receipts = []
++    errors = []
++    for claim in unique:
++        try:
++            receipts.append(quote_claim(claim))
++        except (ValueError, KeyError, TypeError):
++            if not allow_partial:
++                raise
++            errors.append(claim["id"])
+     total = 0
+     totals_by_tier = {}
+     for receipt in receipts:
+@@ -20,4 +28,5 @@ def batch_claims(claims):
+         "total_cents": total,
+         "totals_by_tier": totals_by_tier,
+         "duplicate_ids": duplicate_ids,
++        "errors": errors,
+     }

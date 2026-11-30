@@ -1,0 +1,25 @@
+diff --git a/src/clinic_billing/pricing.py b/src/clinic_billing/pricing.py
+index d1410c9..4ccba1e 100644
+--- a/src/clinic_billing/pricing.py
++++ b/src/clinic_billing/pricing.py
+@@ -6,13 +6,17 @@ def surcharge_cents(taxable_cents):
+ 
+ 
+ def quote(unit_cents, tier, discount_cents=0):
++    if discount_cents < 0:
++        raise ValueError("discount cannot be negative")
+     subtotal = unit_cents
+-    surcharge = surcharge_cents(subtotal)
++    taxable = max(subtotal - discount_cents, 0)
++    surcharge = surcharge_cents(taxable)
+     fee = tier_fee(tier)
++    total = taxable + surcharge + fee
+     return {
+         "subtotal_cents": subtotal,
+-        "taxable_cents": subtotal,
++        "taxable_cents": taxable,
+         "surcharge_cents": surcharge,
+         "fee_cents": fee,
+-        "total_cents": subtotal + surcharge + fee - discount_cents,
++        "total_cents": total,
+     }

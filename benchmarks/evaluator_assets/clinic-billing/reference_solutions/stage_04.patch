@@ -1,0 +1,24 @@
+diff --git a/src/clinic_billing/labels.py b/src/clinic_billing/labels.py
+index 3bef086..c08f4b0 100644
+--- a/src/clinic_billing/labels.py
++++ b/src/clinic_billing/labels.py
+@@ -1,2 +1,5 @@
++from .policy import normalize_tier
++
++
+ def print_label(claim):
+-    return f"CLAIM {claim['id']} [{claim['tier']}]"
++    return f"CLAIM {claim['id']} [{normalize_tier(claim['tier'])}]"
+diff --git a/src/clinic_billing/receipt.py b/src/clinic_billing/receipt.py
+index 90418ba..69af05d 100644
+--- a/src/clinic_billing/receipt.py
++++ b/src/clinic_billing/receipt.py
+@@ -1,6 +1,7 @@
++from .policy import normalize_tier
+ from .pricing import quote
+ 
+ 
+ def render_receipt(claim):
+     totals = quote(claim["unit_cents"], claim["tier"], claim.get("discount_cents", 0))
+-    return {"claim_id": claim["id"], "tier": claim["tier"], **totals}
++    return {"claim_id": claim["id"], "tier": normalize_tier(claim["tier"]), **totals}

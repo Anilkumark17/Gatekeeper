@@ -1,0 +1,1 @@
+Printed labels and receipts currently echo raw tier input. Make each output use the canonical tier from `policy.normalize_tier`. Keep existing string formats and receipt fields. The affected functions are `labels.print_label` and `receipt.render_receipt`.

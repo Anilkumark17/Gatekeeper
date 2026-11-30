@@ -1,0 +1,73 @@
+{
+  "tests": {
+    "test_stage_01.py::test_surcharge_rounds_down": [
+      "CB-01"
+    ],
+    "test_stage_02.py::test_tier_alias_and_fee": [
+      "CB-02"
+    ],
+    "test_stage_02.py::test_unknown_tier_is_rejected": [
+      "CB-02"
+    ],
+    "test_stage_03.py::test_discount_before_surcharge_and_fee_after": [
+      "CB-03"
+    ],
+    "test_stage_03.py::test_discount_cannot_be_negative": [
+      "CB-03"
+    ],
+    "test_stage_03.py::test_discount_caps_at_zero_taxable": [
+      "CB-03"
+    ],
+    "test_stage_04.py::test_labels_use_canonical_tier": [
+      "CB-04"
+    ],
+    "test_stage_04.py::test_receipt_uses_canonical_tier": [
+      "CB-04"
+    ],
+    "test_stage_05.py::test_claim_count_multiplies_subtotal": [
+      "CB-05"
+    ],
+    "test_stage_05.py::test_invalid_counts[0]": [
+      "CB-05"
+    ],
+    "test_stage_05.py::test_invalid_counts[-2]": [
+      "CB-05"
+    ],
+    "test_stage_05.py::test_invalid_counts[1.5]": [
+      "CB-05"
+    ],
+    "test_stage_05.py::test_invalid_counts[True]": [
+      "CB-05"
+    ],
+    "test_stage_05.py::test_invalid_counts[False]": [
+      "CB-05"
+    ],
+    "test_stage_05.py::test_invalid_counts[2]": [
+      "CB-05"
+    ],
+    "test_stage_06.py::test_batch_sums_all_receipts": [
+      "CB-06"
+    ],
+    "test_stage_06.py::test_empty_batch": [
+      "CB-06"
+    ],
+    "test_stage_07.py::test_first_claim_wins_and_duplicates_reported": [
+      "CB-07"
+    ],
+    "test_stage_08.py::test_priority_fee_calculation": [
+      "CB-08"
+    ],
+    "test_stage_08.py::test_priority_fee_minimum_and_default": [
+      "CB-08"
+    ],
+    "test_stage_09.py::test_partial_batch_collects_errors_and_continues": [
+      "CB-09"
+    ],
+    "test_stage_09.py::test_strict_batch_still_raises": [
+      "CB-09"
+    ],
+    "test_stage_10.py::test_settlement_filters_posted_and_settles": [
+      "CB-10"
+    ]
+  }
+}

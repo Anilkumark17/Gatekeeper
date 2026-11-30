@@ -1,0 +1,1 @@
+"""Sterilization autoclave operational tracking."""

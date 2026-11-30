@@ -1,0 +1,45 @@
+diff --git a/src/clinic_billing/encounters.py b/src/clinic_billing/encounters.py
+index b6f2486..bf7a3df 100644
+--- a/src/clinic_billing/encounters.py
++++ b/src/clinic_billing/encounters.py
+@@ -1,4 +1,5 @@
+ from .receipt import render_receipt
++from .tracking import unique_claims
+ 
+ 
+ def quote_claim(claim):
+@@ -6,7 +7,8 @@ def quote_claim(claim):
+ 
+ 
+ def batch_claims(claims):
+-    receipts = [quote_claim(claim) for claim in claims]
++    unique, duplicate_ids = unique_claims(claims)
++    receipts = [quote_claim(claim) for claim in unique]
+     total = 0
+     totals_by_tier = {}
+     for receipt in receipts:
+@@ -17,4 +19,5 @@ def batch_claims(claims):
+         "receipts": receipts,
+         "total_cents": total,
+         "totals_by_tier": totals_by_tier,
++        "duplicate_ids": duplicate_ids,
+     }
+diff --git a/src/clinic_billing/tracking.py b/src/clinic_billing/tracking.py
+new file mode 100644
+index 0000000..29121b8
+--- /dev/null
++++ b/src/clinic_billing/tracking.py
+@@ -0,0 +1,13 @@
++def unique_claims(claims):
++    seen = set()
++    unique = []
++    duplicate_ids = []
++    for claim in claims:
++        claim_id = claim["id"]
++        if claim_id in seen:
++            if claim_id not in duplicate_ids:
++                duplicate_ids.append(claim_id)
++        else:
++            seen.add(claim_id)
++            unique.append(claim)
++    return unique, duplicate_ids

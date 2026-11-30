@@ -1,0 +1,1 @@
+"""Refrigeration monitoring operational tracking."""

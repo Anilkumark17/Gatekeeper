@@ -1,0 +1,21 @@
+diff --git a/src/clinic_billing/encounters.py b/src/clinic_billing/encounters.py
+index ae98436..b6f2486 100644
+--- a/src/clinic_billing/encounters.py
++++ b/src/clinic_billing/encounters.py
+@@ -7,5 +7,14 @@ def quote_claim(claim):
+ 
+ def batch_claims(claims):
+     receipts = [quote_claim(claim) for claim in claims]
+-    last_total = receipts[-1]["total_cents"] if receipts else 0
+-    return {"receipts": receipts, "total_cents": last_total}
++    total = 0
++    totals_by_tier = {}
++    for receipt in receipts:
++        total += receipt["total_cents"]
++        tier = receipt["tier"]
++        totals_by_tier[tier] = totals_by_tier.get(tier, 0) + receipt["total_cents"]
++    return {
++        "receipts": receipts,
++        "total_cents": total,
++        "totals_by_tier": totals_by_tier,
++    }
