@@ -517,8 +517,14 @@ def test_model_forward_rejects_local_server_and_non_ssh_listener(monkeypatch) ->
 
     assert model.tunnel_port("http://127.0.0.1:11435/v1") == 11435
     assert model.tunnel_port("http://127.0.0.1:11436") == 11436
+    assert model.tunnel_port("http://127.0.0.1:11437/v1", allowed_port=11437) == 11437
+    with pytest.raises(ValueError, match="SSH forward"):
+        model.tunnel_port("http://127.0.0.1:11438/v1", allowed_port=11437)
+    with pytest.raises(ValueError, match="SSH forward"):
+        model.tunnel_port("http://10.0.0.1:11437/v1", allowed_port=11437)
     for url in (
         "http://127.0.0.1:11434",
+        "http://127.0.0.1:11437",
         "http://10.0.0.1:11435",
         "http://127.0.0.1:11435/private",
     ):
@@ -546,7 +552,7 @@ def test_repair_proposer_uses_configured_output_budget_and_retry_feedback(
     from gatekeeper_graph.failure.runner import Execution
     from gatekeeper_graph.llm.config import LLMConfig
 
-    config = LLMConfig(base_url="http://127.0.0.1:11435", num_ctx=32768, num_predict=2048)
+    config = LLMConfig(base_url="http://127.0.0.1:11437/v1", num_ctx=32768, num_predict=2048)
     requests = []
 
     def execute(*args, stdin: bytes, **kwargs) -> Execution:
@@ -586,8 +592,12 @@ def test_repair_proposer_uses_configured_output_budget_and_retry_feedback(
             ]
         },
     }
-    attempt = model.propose(tmp_path, report, 30, 60_000)
-    model.propose(tmp_path, {**report, "model_attempts": [attempt]}, 30, 59_488)
+    attempt = model.propose(tmp_path, report, 30, 60_000, thinking=True, ssh_port=11437)
+    model.propose(tmp_path, {**report, "model_attempts": [attempt]}, 30, 59_488, ssh_port=11437)
+    assert all(req["ssh_port"] == 11437 for req in requests)
+    assert all(req["config"]["base_url"] == "http://127.0.0.1:11437" for req in requests)
+    assert requests[0]["thinking"] is True
+    assert requests[1]["thinking"] is None
     assert requests[0]["config"]["num_predict"] == 2048
     assert requests[1]["config"]["num_predict"] == 2048
     prompt = requests[0]["prompt"]
@@ -657,23 +667,29 @@ def test_missing_name_retry_shows_runtime_import_context(tmp_path: Path) -> None
     assert "def combine(value):" in prompt
 
 
-def test_repair_worker_records_invalid_json(monkeypatch, capsys) -> None:
+@pytest.mark.parametrize(
+    ("name", "thinking", "expected"),
+    [
+        ("qwen3:14b", None, False),
+        ("qwen2.5-coder:3b", None, None),
+        ("bonsai-2:27b", True, True),
+        ("qwen3:14b", False, False),
+    ],
+)
+def test_repair_worker_records_invalid_json(monkeypatch, capsys, name, thinking, expected) -> None:
     from gatekeeper_graph.failure import model
     from gatekeeper_graph.llm.config import LLMConfig
     from gatekeeper_graph.llm.ollama_http import OllamaHttpClient
-    from gatekeeper_graph.llm.stats import CallStats
 
-    config = LLMConfig(base_url="http://127.0.0.1:11435", num_predict=2048)
+    config = LLMConfig(base_url="http://127.0.0.1:11437", model=name, num_predict=2048)
     raw = '{"edits":['
-    stats = CallStats(
-        backend="ollama_http",
-        model=config.model,
-        prompt_tokens=10,
-        output_tokens=2048,
-        total_ms=1000,
-        load_ms=0,
-        retries=0,
-    )
+    requests = []
+    listeners = []
+
+    def post(self, body):
+        requests.append(body)
+        return {"response": raw, "prompt_eval_count": 10, "eval_count": 2048}
+
     monkeypatch.setattr(
         sys,
         "stdin",
@@ -682,12 +698,14 @@ def test_repair_worker_records_invalid_json(monkeypatch, capsys) -> None:
                 {
                     "config": config.model_dump(),
                     "prompt": "Fix the source.",
+                    "thinking": thinking,
+                    "ssh_port": 11437,
                 }
             )
         ),
     )
-    monkeypatch.setattr(model, "_require_ssh_listener", lambda port: None)
-    monkeypatch.setattr(OllamaHttpClient, "generate_text", lambda *args, **kwargs: (raw, stats))
+    monkeypatch.setattr(model, "_require_ssh_listener", listeners.append)
+    monkeypatch.setattr(OllamaHttpClient, "_post", post)
     model._worker()
 
     result = json.loads(capsys.readouterr().out)
@@ -696,6 +714,10 @@ def test_repair_worker_records_invalid_json(monkeypatch, capsys) -> None:
     assert result["validation_errors"][0]["type"] == "json_invalid"
     assert result["output_token_limit"] == 2048
     assert result["usage"]["output_tokens"] == 2048
+    assert listeners == [11437]
+    assert len(requests) == 1
+    assert ("think" in requests[0]) is (expected is not None)
+    assert requests[0].get("think") is expected
 
 
 def test_known_good_revision_replays_the_current_public_test(tmp_path: Path) -> None:

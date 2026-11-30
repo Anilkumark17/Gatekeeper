@@ -41,18 +41,22 @@ _MARKDOWN_FENCE = re.compile(r"^ {0,3}(`{3,}|~{3,})(.*)$")
 _MARKDOWN_HEADING = re.compile(r"^ {0,3}(#{1,6})\s+(.+?)\s*#*\s*$")
 
 
-def tunnel_port(base_url: str) -> int:
+def tunnel_port(base_url: str, *, allowed_port: int | None = None) -> int:
     endpoint = urlsplit(base_url)
     port = endpoint.port
+    allowed = (11435, 11436) if allowed_port is None else (allowed_port,)
     if (
         endpoint.scheme != "http"
-        or endpoint.netloc not in {"127.0.0.1:11435", "127.0.0.1:11436"}
         or port is None
+        or port == 0
+        or port not in allowed
+        or endpoint.netloc != f"127.0.0.1:{port}"
         or endpoint.path not in {"", "/", "/v1", "/v1/"}
         or endpoint.query
         or endpoint.fragment
     ):
-        raise ValueError("select the Ollama SSH forward at 127.0.0.1:11435 or :11436")
+        endpoints = " or ".join(f"127.0.0.1:{item}" for item in allowed)
+        raise ValueError(f"select the Ollama SSH forward at {endpoints}")
     return port
 
 
@@ -237,6 +241,9 @@ def propose(
     evidence: dict[str, Any],
     timeout: float,
     tokens: int,
+    *,
+    thinking: bool | None = None,
+    ssh_port: int | None = None,
 ) -> dict[str, Any]:
     config = load_config()
     if config.provider not in {"ollama_http", "langchain_ollama"}:
@@ -248,7 +255,7 @@ def propose(
         or os.environ.get("OLLAMA_HOST")
         or (config.base_url if config.base_url != defaults.base_url else DEFAULT_URL)
     )
-    port = tunnel_port(base_url)
+    port = tunnel_port(base_url, allowed_port=ssh_port)
     config.base_url = f"http://127.0.0.1:{port}"
     name = (
         os.environ.get("GATEKEEPER_LLM_MODEL")
@@ -317,7 +324,12 @@ def propose(
     prompt = _add_ranked_source(workspace, paths, evidence, prompt, limit)
     if "\nFILE " not in prompt:
         raise ValueError("no ranked public source fits the model input budget")
-    payload = {"config": config.model_dump(), "prompt": prompt}
+    payload = {
+        "config": config.model_dump(),
+        "prompt": prompt,
+        "thinking": thinking,
+        "ssh_port": ssh_port,
+    }
     process = execute(
         [sys.executable, "-I", "-B", str(Path(__file__).resolve()), "--worker"],
         workspace,
@@ -350,7 +362,8 @@ def _worker() -> None:
     payload = json.load(sys.stdin)
     config = LLMConfig.model_validate(payload["config"])
     try:
-        _require_ssh_listener(tunnel_port(config.base_url))
+        port = tunnel_port(config.base_url, allowed_port=payload.get("ssh_port"))
+        _require_ssh_listener(port)
     except (OSError, ValueError, subprocess.TimeoutExpired) as exc:
         print(
             json.dumps(
@@ -358,11 +371,11 @@ def _worker() -> None:
             )
         )
         return
-    thinking_model = config.model.partition(":")[0] in {"qwen3", "bonsai-2"}
+    thinking = payload.get("thinking")
+    if thinking is None and config.model.partition(":")[0] in {"qwen3", "bonsai-2"}:
+        thinking = False
     try:
-        raw, stats = OllamaHttpClient(
-            config, think=False if thinking_model else None
-        ).generate_text(
+        raw, stats = OllamaHttpClient(config, think=thinking).generate_text(
             "You repair public application failures. Output one JSON object.",
             payload["prompt"],
             schema=Proposal,

@@ -83,6 +83,9 @@ export default {
     const config = JSON.parse(process.env.GATEKEEPER_TURN_CONFIG)
     const { context, logPath, traceContext, model, provider, endpoint, temperature, seed, retries, turnTokens } =
       config
+    const reasoningEffort = typeof config.thinking === "boolean"
+      ? (config.thinking ? "medium" : "none")
+      : undefined
     const requests = new Map()
     let nextRequest = 0
     let spent = 0
@@ -140,6 +143,14 @@ export default {
       let allowedTools = null
       try {
         const body = await event.request.clone().json()
+        if (reasoningEffort !== undefined) {
+          body.reasoning_effort = reasoningEffort
+          // Ollama gives nested reasoning.effort precedence over reasoning_effort.
+          if (body.reasoning != null) body.reasoning.effort = reasoningEffort
+          const headers = new Headers(event.request.headers)
+          headers.delete("content-length")
+          event.request = new Request(event.request, { headers, body: JSON.stringify(body) })
+        }
         if (config.normalizeTextTools && event.kind === "primary" && Array.isArray(body.tools)) {
           allowedTools = new Set(body.tools.map(tool => tool.function?.name))
         }
@@ -152,7 +163,10 @@ export default {
                 .map(part => part.text).join("\n") : "",
           }))
         }
-      } catch {
+      } catch (error) {
+        if (reasoningEffort !== undefined) {
+          throw new Error("Could not set Ollama thinking mode on the OpenCode request", { cause: error })
+        }
         // The model request is still usable if the transport body is opaque.
       }
       const id = ++nextRequest
@@ -161,6 +175,7 @@ export default {
       requests.set(key(event), queue)
       log("request", {
         id, kind: event.kind, session: event.sessionID, context_present: present,
+        ...(reasoningEffort !== undefined ? { reasoning_effort: reasoningEffort } : {}),
         ...(traceContext ? { messages } : {}),
       })
     })

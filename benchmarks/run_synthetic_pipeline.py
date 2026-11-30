@@ -345,8 +345,8 @@ def gatekeeper_stage(
         "probes": len(report["probes"]),
         "stop": attempts[-1]["status"] if attempts else None,
         **(
-            {"opencode_stop": attempts[-1].get("opencode_stop")}
-            if attempts and proposer is not model.propose
+            {"opencode_stop": attempts[-1]["opencode_stop"]}
+            if attempts and "opencode_stop" in attempts[-1]
             else {}
         ),
         "reported_tokens": report["metrics"]["reported_model_tokens"],
@@ -367,6 +367,8 @@ def run_arm(
     limits: workflow.Limits,
     *,
     shared_deadline: bool = False,
+    thinking: bool | None = None,
+    ssh_port: int | None = None,
 ) -> None:
     root = setup_workspace(SEEDS / repo, folder / "workspace")
     if stages >= 7:
@@ -390,6 +392,7 @@ def run_arm(
             temperature=0.0,
             turn_tokens=limits.model_tokens,
             retries=0,
+            thinking=thinking,
         )
         adapter = OpenCode(
             candidate,
@@ -433,7 +436,7 @@ def run_arm(
                 proposer = (
                     partial(opencode_proposer, stage, adapter, limits.test_seconds)
                     if adapter is not None
-                    else model.propose
+                    else partial(model.propose, thinking=thinking, ssh_port=ssh_port)
                 )
                 with patch.dict(os.environ, model_env):
                     result = gatekeeper_stage(
@@ -472,6 +475,7 @@ def run_arm(
             "arm": arm,
             "stage": stage_id,
             "endpoint": identity["endpoint"],
+            **({"thinking": thinking} if thinking is not None else {}),
             **result,
             "wall_seconds": wall,
             "stage_hidden_passed": bool(current and current["passed"]),
