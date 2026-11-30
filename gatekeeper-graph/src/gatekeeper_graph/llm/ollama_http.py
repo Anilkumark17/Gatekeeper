@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+from collections.abc import Callable
 from typing import Any
 
 import httpx
@@ -23,11 +24,13 @@ class OllamaHttpClient:
         config: LLMConfig,
         transport: httpx.BaseTransport | None = None,
         *,
-        think: bool | None = None,
+        think: bool | str | None = None,
+        observe: Callable[[str, dict[str, Any]], None] | None = None,
     ) -> None:
         self._config = config
         self._transport = transport
         self._think = think
+        self._observe = observe
 
     def generate_structured[T: BaseModel](
         self,
@@ -100,6 +103,11 @@ class OllamaHttpClient:
         return body
 
     def _post(self, body: dict[str, Any]) -> dict[str, Any]:
+        if self._observe is not None:
+            self._observe("request", {
+                "path": "/api/generate",
+                **{key: body[key] for key in ("model", "options", "think") if key in body},
+            })
         with httpx.Client(
             base_url=self._config.base_url.rstrip("/"),
             timeout=self._config.timeout_s,
@@ -110,6 +118,17 @@ class OllamaHttpClient:
             payload = response.json()
         if not isinstance(payload, dict):
             raise ValueError("ollama response was not an object")
+        if self._observe is not None:
+            self._observe("usage", {
+                "usage": {
+                    key: payload[key]
+                    for key in ("prompt_eval_count", "eval_count", "prompt_eval_cached_count",
+                                "reasoning_eval_count", "reasoning_tokens", "total_tokens")
+                    if key in payload
+                },
+                "thinking_observed": bool(payload.get("thinking")),
+                "finish_reason": payload.get("done_reason"),
+            })
         return payload
 
 

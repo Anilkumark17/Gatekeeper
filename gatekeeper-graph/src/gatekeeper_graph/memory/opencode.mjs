@@ -86,6 +86,7 @@ export default {
     const reasoningEffort = typeof config.thinking === "boolean"
       ? (config.thinking ? "medium" : "none")
       : undefined
+    const enforceOllama = config.ollamaOutputLimit != null
     const requests = new Map()
     let nextRequest = 0
     let spent = 0
@@ -141,8 +142,19 @@ export default {
       let present = null
       let messages = null
       let allowedTools = null
+      let settings = null
       try {
         const body = await event.request.clone().json()
+        if (enforceOllama) {
+          if (url.pathname !== base.pathname.replace(/\/$/, "") + "/chat/completions" ||
+              body.model !== model) {
+            throw new Error("Expected an Ollama chat completion for the configured model")
+          }
+          body.temperature = temperature
+          body.max_tokens = config.ollamaOutputLimit
+          delete body.max_completion_tokens
+          if (body.stream) body.stream_options = { ...body.stream_options, include_usage: true }
+        }
         if (reasoningEffort !== undefined) {
           body.reasoning_effort = reasoningEffort
           // Ollama gives nested reasoning.effort precedence over reasoning_effort.
@@ -152,10 +164,18 @@ export default {
           delete body.max_tokens
           delete body.max_completion_tokens
         }
-        if (reasoningEffort !== undefined || config.omitRequestTokenLimit) {
+        if (enforceOllama || reasoningEffort !== undefined || config.omitRequestTokenLimit) {
           const headers = new Headers(event.request.headers)
           headers.delete("content-length")
           event.request = new Request(event.request, { headers, body: JSON.stringify(body) })
+        }
+        if (enforceOllama) {
+          settings = {
+            path: url.pathname, model: body.model, temperature: body.temperature,
+            max_tokens: body.max_tokens, reasoning_effort: body.reasoning_effort,
+            nested_reasoning_effort: body.reasoning?.effort,
+            stream: body.stream, include_usage: body.stream_options?.include_usage,
+          }
         }
         if (config.normalizeTextTools && event.kind === "primary" && Array.isArray(body.tools)) {
           allowedTools = new Set(body.tools.map(tool => tool.function?.name))
@@ -170,7 +190,7 @@ export default {
           }))
         }
       } catch (error) {
-        if (reasoningEffort !== undefined || config.omitRequestTokenLimit) {
+        if (enforceOllama || reasoningEffort !== undefined || config.omitRequestTokenLimit) {
           throw new Error("Could not configure the OpenCode model request", { cause: error })
         }
         // The model request is still usable if the transport body is opaque.
@@ -182,6 +202,7 @@ export default {
       log("request", {
         id, kind: event.kind, session: event.sessionID, context_present: present,
         ...(reasoningEffort !== undefined ? { reasoning_effort: reasoningEffort } : {}),
+        ...(settings ?? {}),
         ...(traceContext ? { messages } : {}),
       })
     })
@@ -198,16 +219,35 @@ export default {
       const decoder = new TextDecoder()
       let pending = ""
       let recordedTokens = null
+      let recordedUsage = null
+      let thinkingObserved = false
       function observe(line) {
         try {
           const body = JSON.parse(sse ? line.slice(5).trim() : line)
+          for (const choice of body.choices ?? []) {
+            const message = choice.delta ?? choice.message
+            if (enforceOllama && !thinkingObserved &&
+                (message?.reasoning_content || message?.reasoning)) {
+              thinkingObserved = true
+              log("thinking", { id: request?.id, kind: event.kind })
+            }
+            if (enforceOllama && choice.finish_reason != null) {
+              log("finish", { id: request?.id, kind: event.kind, reason: choice.finish_reason })
+            }
+          }
           const usage = body.usage
-          if (!usage || (usage.prompt_tokens == null && usage.total_tokens == null)) return
-          const tokens = usage.total_tokens ??
-            ((usage.prompt_tokens ?? 0) + (usage.completion_tokens ?? 0))
-          if (tokens === recordedTokens) return
-          spent += tokens - (recordedTokens ?? 0)
-          recordedTokens = tokens
+          if (!usage || !Object.values(usage).some(value => value != null)) return
+          const snapshot = JSON.stringify(usage)
+          if (snapshot === recordedUsage) return
+          recordedUsage = snapshot
+          const tokens = usage.total_tokens ?? (
+            Number.isInteger(usage.prompt_tokens) && Number.isInteger(usage.completion_tokens)
+              ? usage.prompt_tokens + usage.completion_tokens : null
+          )
+          if (tokens !== null) {
+            spent += tokens - (recordedTokens ?? 0)
+            recordedTokens = tokens
+          }
           log("usage", {
             id: request?.id, kind: event.kind, usage, accounted_tokens: tokens,
             milliseconds: request ? Date.now() - request.started : null,
@@ -239,7 +279,7 @@ export default {
         flush() {
           lines(decoder.decode())
           if (pending && (!sse || pending.startsWith("data:"))) observe(pending)
-          if (recordedTokens === null) {
+          if (recordedUsage === null) {
             log("usage_unavailable", {
               id: request?.id, kind: event.kind,
               milliseconds: request ? Date.now() - request.started : null,

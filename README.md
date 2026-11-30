@@ -133,6 +133,20 @@ uv run --project gatekeeper-graph python -m pytest -q "$demo_dir/case/workspace/
 
 The diagnosis directory holds `report.json`, `summary.md`, and `proposed.diff`. Use `failure verify` to recheck a saved or supplied diff. Standalone Gatekeeper also supports model-generated repairs through an Ollama SSH forward. [Failure diagnosis and repair guide](gatekeeper-graph/docs/failure-diagnosis.md) · [Optional model setup](gatekeeper-graph/docs/failure-diagnosis.md#optional-model)
 
+## Parallel repair benchmark
+
+From the repository root on macOS, compare Full Gatekeeper, OpenCode, and Gatekeeper wrapped around OpenCode on the first four stages of Clinic Billing and Parcel Dispatch. Use the same Ollama tag configured for 32K context on each forward. Set `GK_GPU_11435` and `GK_GPU_11436` to the actual GPU descriptions on the inference hosts.
+
+```sh
+uv run --project gatekeeper-graph python -u benchmarks/run_synthetic_parallel.py \
+  --out gatekeeper-graph/out/synthetic-three-workflows \
+  --model bonsai-2:27b-32k --ports 11435 11436 --trials 2 \
+  --gpu "11435=${GK_GPU_11435:?set remote GPU model, count, and VRAM}" \
+  --gpu "11436=${GK_GPU_11436:?set remote GPU model, count, and VRAM}"
+```
+
+Each stage has a shared 600-second repair deadline and a 2,048-token maximum per provider request. The runner tracks token usage across requests without an aggregate cap. Use `--thinking` to enable thinking in every workflow, or `--stages 1` for a smoke test. [Benchmark setup and results](gatekeeper-graph/docs/failure-diagnosis.md#compare-three-workflows-with-two-ollama-forwards)
+
 ## Development and benchmarks
 
 Run the package tests from `gatekeeper-graph`. Install Node.js to exercise the JavaScript test workflows.
