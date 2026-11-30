@@ -264,9 +264,9 @@ def propose(
     )
     config.model = name.removeprefix("ollama/")
     # Reserve generation tokens independently of the input and wall-clock cap.
-    output = min(config.num_predict, tokens // 3)
-    context = min(config.num_ctx, tokens - output)
-    if output < 32 or context < 128:
+    output = min(config.num_predict, tokens // 3) if tokens else config.num_predict
+    context = min(config.num_ctx, tokens - output) if tokens else config.num_ctx
+    if (output < 32 and (tokens or output != -1)) or context < 128:
         raise ValueError("model token budget is too small")
     config = config.model_copy(
         update={
@@ -336,7 +336,7 @@ def propose(
         {"PATH": os.defpath},
         timeout,
         stdin=json.dumps(payload).encode(),
-        output_limit=max(OUTPUT_BYTES, output * 32),
+        output_limit=max(OUTPUT_BYTES, (context if output == -1 else output) * 32),
     )
     if process.error or process.returncode:
         return {
