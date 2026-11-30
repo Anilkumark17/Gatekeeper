@@ -10,8 +10,10 @@ import shutil
 import subprocess
 import sys
 import time
+from collections.abc import Callable
 from concurrent.futures import FIRST_COMPLETED, ProcessPoolExecutor, wait
-from dataclasses import asdict
+from dataclasses import asdict, replace
+from functools import partial
 from multiprocessing import get_context
 from pathlib import Path
 from unittest.mock import patch
@@ -22,7 +24,7 @@ from run_opencode_baseline import REPO_ROOT, setup_workspace
 from synthetic_reproductions import DATASETS, Dataset, checks, write_check
 
 # isort: split
-from gatekeeper_graph.failure import workflow, workspace
+from gatekeeper_graph.failure import model, workflow, workspace
 from gatekeeper_graph.failure.runner import all_passed, check
 from gatekeeper_graph.memory.graph import Memory
 from gatekeeper_graph.memory.opencode import OpenCode, OpenCodeConfig
@@ -33,6 +35,7 @@ from benchmarks.evaluator.run_evaluator import run_evaluation
 
 MODELS = ("bonsai-2:27b", "qwen3:14b")
 ARMS = ("opencode", "full-gatekeeper")
+WRAPPED_ARM = "gatekeeper-opencode"
 ASSETS = REPO_ROOT / "benchmarks/evaluator_assets"
 SEEDS = REPO_ROOT / "benchmarks/seed_repos"
 PUBLIC_PATHS = ["src", "tests", "pyproject.toml"]
@@ -105,6 +108,8 @@ def native_stage(
     selectors: list[str],
     adapter: OpenCode,
     limits: workflow.Limits,
+    *,
+    shared_deadline: bool = False,
 ) -> dict:
     target = selectors[-1]
     clock = workflow.Clock(limits)
@@ -117,9 +122,6 @@ def native_stage(
     if before["status"] != "failed" or "failed" not in before["tests"].get(target, {}).values():
         return {"status": "public_check_failed_to_reproduce", "public_passed": False}
 
-    candidate = adapter.root
-    shutil.rmtree(candidate)
-    shutil.copytree(root, candidate)
     request = (
         f"{prompt}\n\nRead the relevant production source and apply the smallest safe edit. "
         f"Preserve public tests and working behavior. Check your edit with `python -m pytest -q "
@@ -127,6 +129,59 @@ def native_stage(
         "The benchmark runs the regression suite after your turn.\n\n"
         f"Observed public check\n{before['output'][-2500:]}"
     )
+    turn = opencode_turn(
+        root,
+        stage,
+        request,
+        adapter,
+        "opencode.json",
+        remaining=clock.remaining if shared_deadline else None,
+        verification_seconds=limits.test_seconds,
+    )
+    tokens = provider_tokens(turn)
+    stop = turn["stop_reason"]
+    result = {
+        "status": stop
+        if stop in {"timeout", "error", "unknown", "turn_token_budget"}
+        else "no_patch",
+        "public_passed": False,
+        "stop": stop,
+        "reported_tokens": tokens,
+    }
+    verification = clock if shared_deadline else workflow.Clock(limits)
+    try:
+        edits = candidate_changes(adapter.root, initial, verification.remaining)
+        if not edits:
+            return result
+        diff = workspace.make_diff(root, edits, verification.remaining)
+        (stage / "proposed.diff").write_text(diff, encoding="utf-8")
+        workspace.apply_diff(patched, diff, verification.remaining)
+        public = check(patched, verification.remaining, limits.test_seconds, selectors_=selectors)
+        write_json(stage / "public-after.json", public)
+        if all_passed(public) and sorted(public["collected"]) == sorted(before["collected"]):
+            workspace.apply_diff(root, diff, verification.remaining)
+            return {**result, "status": "verified", "public_passed": True}
+        return {**result, "status": "rejected_patch"}
+    except workflow.Exhausted as exc:
+        return {**result, "status": "budget_exhausted", "detail": str(exc)}
+    except (OSError, ValueError, subprocess.SubprocessError) as exc:
+        return {**result, "status": "verification_error", "detail": str(exc)}
+
+
+def opencode_turn(
+    source: Path,
+    stage: Path,
+    prompt: str,
+    adapter: OpenCode,
+    artifact: str,
+    *,
+    remaining: Callable[[], float] | None,
+    verification_seconds: float,
+    tokens: int | None = None,
+) -> dict:
+    candidate = adapter.root
+    shutil.rmtree(candidate)
+    setup_workspace(source, candidate)
     temporary = str(candidate.parent / "tmp")
     path = os.pathsep.join(
         [
@@ -136,48 +191,101 @@ def native_stage(
             os.defpath,
         ]
     )
-    with patch.dict(os.environ, {"HOME": temporary, "TMPDIR": temporary, "PATH": path}, clear=True):
-        turn = adapter.turn(request, verbose=False)
-    write_json(stage / "opencode.json", turn)
+    config = adapter.config
+    if remaining is not None:
+        seconds = remaining()
+        # Leave part of the stage budget for the verifier after the agent exits.
+        timeout = seconds - min(verification_seconds, seconds / 2)
+        config = replace(config, timeout=min(timeout, config.timeout))
+    if tokens is not None:
+        config = replace(config, turn_tokens=tokens)
+    environment = {"HOME": temporary, "TMPDIR": temporary, "PATH": path}
+    with patch.dict(os.environ, environment, clear=True), patch.object(adapter, "config", config):
+        turn = adapter.turn(prompt, verbose=False)
+    write_json(stage / artifact, turn)
+    return turn
+
+
+def provider_tokens(turn: dict) -> int | None:
     usage = model_measurement(turn, {})["usage_by_request_kind"]
     totals = [kind["total_tokens"] for kind in usage.values()]
-    stop = turn["stop_reason"]
-    result = {
-        "status": stop
-        if stop in {"timeout", "error", "unknown", "turn_token_budget"}
-        else "no_patch",
-        "public_passed": False,
-        "stop": stop,
-        "reported_tokens": sum(totals) if totals and all(t is not None for t in totals) else None,
-    }
-    verification = workflow.Clock(limits)
-    try:
-        after = workspace.snapshot(candidate, PUBLIC_PATHS, verification.remaining)
-        if initial.keys() != after.keys():
-            raise ValueError("the patch must edit existing production files")
-        paths = [name for name in initial if initial[name] != after[name]]
-        if not all(
-            name.startswith("src/")
-            and workspace.source_path(name, initial, set())
-            and initial[name][1] == after[name][1]
-            for name in paths
-        ):
-            raise ValueError("the patch edited a protected file or changed file permissions")
-        if not paths:
-            return result
-        diff = workspace.make_diff(
-            root, {name: (candidate / name).read_bytes() for name in paths}, verification.remaining
+    return sum(totals) if totals and all(t is not None for t in totals) else None
+
+
+def candidate_changes(
+    candidate: Path, initial: workspace.FileState, remaining: Callable[[], float]
+) -> dict[str, bytes]:
+    after = workspace.snapshot(candidate, PUBLIC_PATHS, remaining)
+    if initial.keys() != after.keys():
+        raise ValueError("the patch must edit existing production files")
+    paths = [name for name in initial if initial[name] != after[name]]
+    if not all(
+        name.startswith("src/")
+        and workspace.source_path(name, initial, set())
+        and initial[name][1] == after[name][1]
+        for name in paths
+    ):
+        raise ValueError("the patch edited a protected file or changed file permissions")
+    return {name: (candidate / name).read_bytes() for name in paths}
+
+
+def opencode_proposer(
+    stage: Path,
+    adapter: OpenCode,
+    test_seconds: float,
+    source: Path,
+    report: dict,
+    timeout: float,
+    tokens: int,
+) -> dict:
+    clock = workflow.Clock(workflow.Limits(total_seconds=timeout))
+    failure = report["failure"]
+    paths = list(dict.fromkeys(path for item in report["ranking"] for path in item["paths"]))
+    ranked_paths = "\n".join(paths[:12])
+    probes = "\n".join(f"{probe['path']}: {probe['outcome']}" for probe in report["probes"])
+    prompt = (
+        f"{report['task_prompt']}\n\n"
+        "Apply the repair to production source. Preserve existing public tests. "
+        "Gatekeeper will verify your edit in a clean workspace.\n\n"
+        f"Public reproduction {failure['test']}\n{failure['reproduction']['output'][-2500:]}\n"
+        f"\nGraph-ranked source files\n{ranked_paths}\n"
+    )
+    if probes:
+        prompt += f"\nPublic probe outcomes\n{probes}\n"
+    if report["model_attempts"]:
+        prompt += (
+            "\nThe previous candidate was discarded. This checkout contains the original source.\n"
         )
-        (stage / "proposed.diff").write_text(diff, encoding="utf-8")
-        workspace.apply_diff(patched, diff, verification.remaining)
-        public = check(patched, verification.remaining, limits.test_seconds, selectors_=selectors)
-        write_json(stage / "public-after.json", public)
-        if all_passed(public) and sorted(public["collected"]) == sorted(before["collected"]):
-            workspace.apply_diff(root, diff, verification.remaining)
-            return {**result, "status": "verified", "public_passed": True}
-        return {**result, "status": "rejected_patch"}
-    except (OSError, ValueError, subprocess.SubprocessError) as exc:
-        return {**result, "status": "verification_error", "detail": str(exc)}
+        prompt += model._retry_feedback(report)
+    attempt = len(report["model_attempts"]) + 1
+    turn = opencode_turn(
+        source,
+        stage,
+        prompt,
+        adapter,
+        f"opencode-attempt-{attempt:02d}.json",
+        remaining=clock.remaining,
+        verification_seconds=test_seconds,
+        tokens=tokens,
+    )
+    stop = turn["stop_reason"]
+    result = {"status": "no_patch", "tokens": provider_tokens(turn), "opencode_stop": stop}
+    initial = workspace.file_state(report["snapshot"]["files"])
+    try:
+        changes = candidate_changes(adapter.root, initial, clock.remaining)
+        edits = [
+            {"file": name, "old": (source / name).read_bytes().decode(), "new": content.decode()}
+            for name, content in changes.items()
+        ]
+    except workflow.Exhausted:
+        raise
+    except (OSError, ValueError) as exc:
+        return {**result, "status": "invalid_model_edit", "detail": str(exc)}
+    if edits:
+        return {**result, "status": "proposed", "edits": edits}
+    if stop in {"timeout", "error", "unknown", "turn_token_budget"}:
+        result["status"] = stop
+    return result
 
 
 def gatekeeper_stage(
@@ -187,7 +295,11 @@ def gatekeeper_stage(
     selectors: list[str],
     memory: Memory,
     limits: workflow.Limits,
+    *,
+    proposer: workflow.Proposer = model.propose,
+    shared_deadline: bool = False,
 ) -> dict:
+    clock = workflow.Clock(limits)
     with memory.graph(BUDGET):
         pass
     report = workflow.diagnose(
@@ -205,18 +317,21 @@ def gatekeeper_stage(
         revision=None,
         controls=[],
         budget=BUDGET,
-        limits=limits,
+        limits=replace(limits, total_seconds=clock.remaining()) if shared_deadline else limits,
         use_model=True,
+        proposer=proposer,
         model_after_probes=True,
         prompt=prompt,
     )
     status = report["status"]
     public_passed = False
     if status == "verified":
-        workflow.apply(stage / "diagnosis", report)
+        timeout = clock.remaining() if shared_deadline else None
+        workflow.apply(stage / "diagnosis", report, timeout=timeout)
         public_passed = True
     elif status == "not_reproduced" and all_passed(report["failure"]["reproduction"]):
-        clock = workflow.Clock(limits)
+        if not shared_deadline:
+            clock = workflow.Clock(limits)
         public = check(
             stage / "diagnosis/snapshot", clock.remaining, limits.test_seconds, selectors_=selectors
         )
@@ -229,6 +344,11 @@ def gatekeeper_stage(
         "public_passed": public_passed,
         "probes": len(report["probes"]),
         "stop": attempts[-1]["status"] if attempts else None,
+        **(
+            {"opencode_stop": attempts[-1].get("opencode_stop")}
+            if attempts and proposer is not model.propose
+            else {}
+        ),
         "reported_tokens": report["metrics"]["reported_model_tokens"],
     }
 
@@ -245,11 +365,14 @@ def run_arm(
     opencode_context: int,
     stages: int,
     limits: workflow.Limits,
+    *,
+    shared_deadline: bool = False,
 ) -> None:
     root = setup_workspace(SEEDS / repo, folder / "workspace")
     if stages >= 7:
         (root / "src" / dataset.package / "tracking.py").touch()
-    if arm == "opencode":
+    adapter = None
+    if arm in {"opencode", WRAPPED_ARM}:
         sandbox = folder / "agent"
         candidate = sandbox / "workspace"
         candidate.mkdir(parents=True)
@@ -279,8 +402,7 @@ def run_arm(
             trace_context=True,
         )
         write_json(folder / "opencode-config.json", adapter.metadata())
-    else:
-        adapter = None
+    if arm != "opencode":
         memory = Memory(folder / "workspace.sqlite3", root, repo)
         model_env = {
             "GATEKEEPER_LLM_BASE_URL": identity["endpoint"],
@@ -302,11 +424,30 @@ def run_arm(
         started = time.monotonic()
         try:
             verify_ssh_listener(identity["endpoint"])
-            if adapter is not None:
-                result = native_stage(root, stage, prompt, selectors, adapter, limits)
+            if arm == "opencode":
+                assert adapter is not None
+                result = native_stage(
+                    root, stage, prompt, selectors, adapter, limits, shared_deadline=shared_deadline
+                )
             else:
+                proposer = (
+                    partial(opencode_proposer, stage, adapter, limits.test_seconds)
+                    if adapter is not None
+                    else model.propose
+                )
                 with patch.dict(os.environ, model_env):
-                    result = gatekeeper_stage(root, stage, prompt, selectors, memory, limits)
+                    result = gatekeeper_stage(
+                        root,
+                        stage,
+                        prompt,
+                        selectors,
+                        memory,
+                        limits,
+                        proposer=proposer,
+                        shared_deadline=shared_deadline,
+                    )
+        except workflow.Exhausted as exc:
+            result = {"status": "budget_exhausted", "public_passed": False, "detail": str(exc)}
         except (OSError, ValueError, RuntimeError, subprocess.SubprocessError) as exc:
             result = {"status": "execution_error", "public_passed": False, "detail": str(exc)}
         wall = round(time.monotonic() - started, 3)
@@ -343,7 +484,14 @@ def run_arm(
         )
 
 
-def checkpoint(out: Path, seen: set[Path], rows: list[dict]) -> None:
+def checkpoint(
+    out: Path,
+    seen: set[Path],
+    rows: list[dict],
+    *,
+    models: tuple[str, ...] = MODELS,
+    arms: tuple[str, ...] = ARMS,
+) -> None:
     # Workers publish to separate stage paths. Only the parent writes the merged reports.
     new = set(out.glob("*/*/*/stage_*/result.json")) - seen
     if not new:
@@ -352,17 +500,23 @@ def checkpoint(out: Path, seen: set[Path], rows: list[dict]) -> None:
     seen.update(new)
     rows.sort(
         key=lambda row: (
-            MODELS.index(row["model"]),
+            models.index(row["model"]),
             list(DATASETS).index(row["dataset"]),
-            ARMS.index(row["arm"]),
+            arms.index(row["arm"]),
             row["stage"],
         )
     )
     write_json(out / "results.json", rows)
-    summarize(out, rows)
+    summarize(out, rows, models=models, arms=arms)
 
 
-def summarize(out: Path, rows: list[dict]) -> None:
+def summarize(
+    out: Path,
+    rows: list[dict],
+    *,
+    models: tuple[str, ...] = MODELS,
+    arms: tuple[str, ...] = ARMS,
+) -> None:
     lines = [
         "# Synthetic pipeline comparison",
         "",
@@ -372,9 +526,9 @@ def summarize(out: Path, rows: list[dict]) -> None:
         "| Model | Dataset | Arm | Attempts | Public passes | Hidden passes | All suites pass |",
         "| --- | --- | --- | ---: | ---: | ---: | ---: |",
     ]
-    for name in MODELS:
+    for name in models:
         for repo in DATASETS:
-            for arm in ARMS:
+            for arm in arms:
                 trials = [
                     r for r in rows if (r["model"], r["dataset"], r["arm"]) == (name, repo, arm)
                 ]

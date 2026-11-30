@@ -9,7 +9,7 @@ import sqlite3
 import subprocess
 import time
 from collections.abc import Callable, Iterator
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from typing import Any
@@ -767,8 +767,11 @@ def verify(run: Path, report: dict[str, Any], patch: str | None) -> None:
     record(run, report, clock, phase="verification")
 
 
-def apply(run: Path, report: dict[str, Any]) -> None:
-    clock = Clock(Limits(**report["limits"]))
+def apply(run: Path, report: dict[str, Any], *, timeout: float | None = None) -> None:
+    limits = Limits(**report["limits"])
+    if timeout is not None:
+        limits = replace(limits, total_seconds=min(limits.total_seconds, timeout))
+    clock = Clock(limits)
     saved_snapshot(run, report, clock)
     verdict, proposal = report["verification"], report["proposal"]
     if (
