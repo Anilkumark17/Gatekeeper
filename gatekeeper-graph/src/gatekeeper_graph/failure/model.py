@@ -2,11 +2,14 @@
 
 from __future__ import annotations
 
+import ast
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
+from collections import defaultdict
 from pathlib import Path
 from typing import Any
 from urllib.parse import urlsplit
@@ -15,9 +18,27 @@ if __name__ == "__main__":
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from gatekeeper_graph.benchmark import Edit
-from gatekeeper_graph.failure.runner import execute
+from gatekeeper_graph.context.budget import source_snippet
+from gatekeeper_graph.failure.evidence import UNDEFINED_NAME
+from gatekeeper_graph.failure.runner import OUTPUT_BYTES, execute
 from gatekeeper_graph.llm.config import LLMConfig, load_config
 from gatekeeper_graph.memory.opencode import DEFAULT_MODEL, DEFAULT_URL
+
+_TRACE_PROMPT_BYTES = 12_000
+_FULL_SOURCE_BYTES = 4_096
+_ISSUE_METADATA = {
+    "environment",
+    "environment details",
+    "environment information",
+    "installed versions",
+    "relevant environment information",
+    "system information",
+    "version information",
+    "versions",
+}
+_ISSUE_LOGS = {"log output", "relevant log output", "stack trace", "traceback"}
+_MARKDOWN_FENCE = re.compile(r"^ {0,3}(`{3,}|~{3,})(.*)$")
+_MARKDOWN_HEADING = re.compile(r"^ {0,3}(#{1,6})\s+(.+?)\s*#*\s*$")
 
 
 def tunnel_port(base_url: str) -> int:
@@ -57,6 +78,160 @@ def _require_ssh_listener(port: int) -> None:
         raise ValueError(f"port {port} has no dedicated SSH listener")
 
 
+def task_context(text: str, *, max_bytes: int | None = None, local_trace: bool = False) -> str:
+    """Keep issue sections intact and give local traces priority over reported logs."""
+    sections: list[tuple[str, list[str]]] = [("", [])]
+    skipped_level = None
+    fence = ""
+    for line in text.splitlines():
+        if marker := _MARKDOWN_FENCE.match(line):
+            delimiter, suffix = marker.groups()
+            if not fence:
+                fence = delimiter
+            elif delimiter.startswith(fence) and not suffix.strip():
+                fence = ""
+        elif not fence and (heading := _MARKDOWN_HEADING.match(line)):
+            level = len(heading[1])
+            if skipped_level is not None and level <= skipped_level:
+                skipped_level = None
+            if skipped_level is None:
+                name = heading[2].strip(" ?:").casefold()
+                if name in _ISSUE_METADATA:
+                    skipped_level = level
+                else:
+                    sections.append((name, []))
+        if skipped_level is None and (fence or line.strip() != "_No response_"):
+            sections[-1][1].append(line)
+    if max_bytes is None:
+        return "\n".join(line for _, lines in sections for line in lines).strip()
+
+    if local_trace:
+        sections.sort(key=lambda section: section[0] in _ISSUE_LOGS)
+    selected = []
+    for name, lines in sections:
+        section = "\n".join(lines).strip()
+        if not name and len(section.encode()) > max_bytes:
+            # Free-form prompts often put the request before a multi-paragraph explanation.
+            opening = section.split("\n\n", 1)[0]
+            if not any(_MARKDOWN_FENCE.match(line) for line in opening.splitlines()):
+                section = opening
+        cost = len(section.encode()) + (2 if selected else 0)
+        if section and cost <= max_bytes:
+            selected.append(section)
+            max_bytes -= cost
+    return "\n\n".join(selected)
+
+
+def _retry_feedback(evidence: dict[str, Any]) -> str:
+    attempts = evidence.get("model_attempts") or []
+    if not attempts:
+        return ""
+    last = attempts[-1]
+    if last.get("status") == "invalid_model_output":
+        return (
+            "The previous response failed JSON validation. Return one complete JSON object "
+            "with short, unique source snippets and their replacements.\n"
+        )
+    if last.get("status") == "invalid_model_edit":
+        return (
+            "The previous edit did not apply. Copy each old snippet exactly from the "
+            "original source and make sure it occurs only once in the file.\n"
+        )
+    verification = evidence.get("verification") or {}
+    if last.get("verification_status") == "rejected":
+        failure = (verification.get("original") or {}).get("status")
+        checks = "regressions" if failure == "passed" else "original"
+        output = (verification.get(checks) or {}).get("output", "")
+        missing = UNDEFINED_NAME.search(output)
+        guidance = (
+            f"{missing[0]} in the prior patch. Preserve the working parts "
+            "of the prior edit and return the complete repair, including a valid import or "
+            "binding in scope for any new name. Follow the file's runtime import patterns.\n"
+            if missing
+            else ""
+        )
+        diff = (evidence.get("proposal") or {}).get("diff", "")
+        changed_lines = "\n".join(
+            line
+            for line in diff.splitlines()
+            if line.startswith(("+", "-")) and not line.startswith(("+++", "---"))
+        )
+        return (
+            f"The previous proposal failed verification at {checks}. "
+            "Use the original FILE excerpts for every old snippet. Preserve unaffected behavior.\n"
+            f"{guidance}"
+            f"Verification output\n{output[-950:]}\n"
+            f"Rejected changes\n{changed_lines[:360]}\n"
+        )
+    return ""
+
+
+def _runtime_imports(path: str, source: str) -> str:
+    try:
+        tree = ast.parse(source)
+    except (SyntaxError, ValueError):
+        return ""
+    lines = source.splitlines()
+    imports = []
+    for node in tree.body:
+        if isinstance(node, (ast.Import, ast.ImportFrom)):
+            statement = "\n".join(lines[node.lineno - 1 : node.end_lineno])
+            if len(("\n".join(imports) + statement).encode()) > 1_200:
+                break
+            imports.append(statement)
+    return f"\nFILE {path} (module imports)\n" + "\n".join(imports) + "\n" if imports else ""
+
+
+def _add_ranked_source(
+    workspace: Path, paths: list[str], evidence: dict[str, Any], prompt: str, limit: int
+) -> str:
+    locations: dict[str, list[int]] = defaultdict(list)
+    for frame in [*evidence["failure"].get("frames", []), *evidence.get("retry_frames", [])]:
+        if frame["line"] > 0 and frame["line"] not in locations[frame["path"]]:
+            locations[frame["path"]].append(frame["line"])
+    sites: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    graph = evidence.get("diagnosis_graph") or {}
+    if paths:
+        for site in graph.get("callable_sites", []):
+            sites[site["path"]].append(site)
+    traced = [path for path in paths if path in locations]
+    if traced:
+        limit = min(limit, _TRACE_PROMPT_BYTES)
+
+    focused = {*traced, *sites, *graph.get("prompt_seeds", [])}
+    focused.update(
+        probe["path"] for probe in evidence.get("probes", []) if probe["outcome"] == "positive"
+    )
+    has_source = False
+    retry_paths = {frame["path"] for frame in evidence.get("retry_frames", [])}
+    include_imports = bool(UNDEFINED_NAME.search(prompt))
+    for path in dict.fromkeys([*traced, *sites, *paths]):
+        if traced and sites and has_source and path not in focused:
+            continue
+        source = (workspace / path).read_text(errors="replace")
+        parts = [f"\nFILE {path}\n{source}\n"]
+        if (path in locations or path in sites) and len(source.encode()) > _FULL_SOURCE_BYTES:
+            excerpts = []
+            ranges = [(max(1, line - 24), line + 15) for line in reversed(locations[path][-3:])]
+            ranges.extend((site["start"], site["end"]) for site in sites[path])
+            for start, end in dict.fromkeys(ranges):
+                span = source_snippet(workspace, path, start, end)
+                if span is not None:
+                    excerpts.append(f"\nFILE {path} (lines {span.start}-{span.end})\n{span.text}\n")
+            parts = excerpts or parts
+            if (
+                include_imports
+                and path in retry_paths
+                and (imports := _runtime_imports(path, source))
+            ):
+                parts.append(imports)
+        for part in parts:
+            if len((prompt + part).encode()) <= limit:
+                prompt += part
+                has_source = True
+    return prompt
+
+
 def propose(
     workspace: Path,
     evidence: dict[str, Any],
@@ -82,7 +257,7 @@ def propose(
     )
     config.model = name.removeprefix("ollama/")
     # Reserve generation tokens independently of the input and wall-clock cap.
-    output = min(config.num_predict, 512, tokens // 3)
+    output = min(config.num_predict, tokens // 3)
     context = min(config.num_ctx, tokens - output)
     if output < 32 or context < 128:
         raise ValueError("model token budget is too small")
@@ -100,13 +275,25 @@ def propose(
     header = (
         "Repair this public failure in production Python source. Return JSON only with "
         'this shape: {"edits":[{"file":"relative.py","old":"unique exact snippet",'
-        '"new":"replacement"}]}. Use the smallest source edit. Keep public tests intact.\n'
+        '"new":"replacement"}]}. Keep public tests intact. '
+        "Check that every newly referenced name is bound where it is used. Include any required "
+        "runtime imports in the same edit set.\n"
     )
-    capacity = max(0, context * 2 - len(header.encode()) - 64)
+    limit = context * 2 - 64
+    frames = evidence["failure"].get("frames", [])
+    if frames or evidence.get("retry_frames"):
+        limit = min(limit, _TRACE_PROMPT_BYTES)
+    capacity = max(0, limit - len(header.encode()))
+    detail_bytes = min(1800, capacity // 5)
     symptom_bytes = min(capacity // 4, 1500)
     output_text = evidence["failure"]["reproduction"]["output"].encode()
     symptom = output_text[-symptom_bytes:] if symptom_bytes else b""
     prompt = header + symptom.decode(errors="ignore") + "\n"
+    issue = task_context(
+        evidence.get("task_prompt", ""), max_bytes=detail_bytes, local_trace=bool(frames)
+    )
+    if issue:
+        prompt += f"\nTask description\n{issue}\n"
     for probe in evidence.get("probes", []):
         outcome = {"positive": "passed", "negative": "same failure"}.get(
             probe["outcome"],
@@ -115,11 +302,19 @@ def propose(
         line = f"Public failure check after changing only {probe['path']}: {outcome}.\n"
         if len((prompt + line).encode()) <= context - 64:
             prompt += line
-    for path in paths:
-        source = (workspace / path).read_text(errors="replace")
-        part = f"\nFILE {path}\n{source}\n"
-        if len((prompt + part).encode()) <= context * 2 - 64:
-            prompt += part
+    feedback = _retry_feedback(evidence)
+    # Leave space for source even when a retry carries verification output.
+    prompt += feedback[: min(1500, capacity // 5)]
+    signatures = ""
+    for site in (evidence.get("diagnosis_graph") or {}).get("callable_sites", []):
+        if signature := site.get("signature"):
+            label = f"{site['receiver']}.{site['method']}"
+            line = f"{label}{signature} [{site['path']}:{site['start']}]\n"
+            if len((signatures + line).encode()) <= detail_bytes:
+                signatures += line
+    if signatures:
+        prompt += f"\nRelevant callable signatures\n{signatures}"
+    prompt = _add_ranked_source(workspace, paths, evidence, prompt, limit)
     if "\nFILE " not in prompt:
         raise ValueError("no ranked public source fits the model input budget")
     payload = {"config": config.model_dump(), "prompt": prompt}
@@ -129,6 +324,7 @@ def propose(
         {"PATH": os.defpath},
         timeout,
         stdin=json.dumps(payload).encode(),
+        output_limit=max(OUTPUT_BYTES, output * 32),
     )
     if process.error or process.returncode:
         return {
@@ -184,8 +380,16 @@ def _worker() -> None:
             raw.strip().removeprefix("```json").removesuffix("```")
         )
         result: dict[str, Any] = {"status": "proposed", **edits.model_dump()}
-    except ValidationError:
-        result = {"status": "invalid_model_output", "edits": []}
+    except ValidationError as exc:
+        result = {
+            "status": "invalid_model_output",
+            "edits": [],
+            "raw_output": raw,
+            "validation_errors": exc.errors(
+                include_input=False, include_context=False, include_url=False
+            ),
+            "output_token_limit": config.num_predict,
+        }
     print(json.dumps({**result, "tokens": tokens, "usage": stats.model_dump()}))
 
 

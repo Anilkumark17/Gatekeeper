@@ -129,7 +129,10 @@ def resolve_specifier(
         return _existing(mapped, files)
     if specifier.startswith(".") or specifier.startswith("/"):
         return None
-    return make_external_id(_package_name(specifier))
+    try:
+        return make_external_id(_package_name(specifier))
+    except ValueError:
+        return None
 
 
 def _existing(candidate: str, files: frozenset[str]) -> str | None:

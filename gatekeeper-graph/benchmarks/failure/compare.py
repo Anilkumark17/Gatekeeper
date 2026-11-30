@@ -42,7 +42,7 @@ PUBLIC_PATHS = [
     ".gatekeeper/reasoning.json",
 ]
 BUDGET = Budget(files=20, depth=3, nodes=60)
-TOKEN_LIMIT = 38_000
+TOKEN_LIMIT = 120_000
 CONTEXT_LIMIT = 32_768
 MAC_SANDBOX = Path("/usr/bin/sandbox-exec")
 
@@ -113,14 +113,13 @@ def prepare(
     original = evidence["failure"]["reproduction"]["output"].strip()
     prompt = (
         f"The public pytest check {fixture['test']} is failing. "
-        "Fix the underlying bug in production "
-        "code with the smallest change. Preserve public tests and unrelated workspace edits. "
+        "Fix the underlying bug in production code. Preserve public tests and unrelated "
+        "workspace edits. "
         "The Git tag known-good is a public passing revision you may inspect. You can run "
         "python -m pytest in this workspace. Make the edit in the workspace. In your final "
         "reply, name the cause and changed file.\n\nObserved output\n" + original + "\n"
         "\nReturn the concrete source patch as a unified diff. Use the workspace editing "
-        "tools to apply it if possible. Prioritize producing a minimal patch before running "
-        "several tools or repeated tests. The harness independently runs all public checks.\n"
+        "tools to apply it if possible. The harness independently runs all public checks.\n"
     )
     dependencies = [
         f"- {edge['source'].removeprefix('code:')} imports {edge['target'].removeprefix('code:')}"

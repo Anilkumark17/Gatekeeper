@@ -2,16 +2,22 @@
 
 import argparse
 import csv
+import fcntl
 import hashlib
 import json
 import os
 import platform
 import subprocess
+import sys
 import tempfile
 import time
+from concurrent.futures import ProcessPoolExecutor, as_completed
+from dataclasses import replace
+from multiprocessing import get_context
 from pathlib import Path
 from urllib.parse import urlsplit
 
+import httpx
 from run_opencode_baseline import (
     REPO_ROOT,
     add_options,
@@ -24,7 +30,8 @@ from run_opencode_baseline import (
 from benchmarks.resource_sampling import summarize
 
 MODES = {"A": "independent", "B": "continued", "C": "graph-only", "D": "hybrid"}
-PAIRS = ("A/B", "A/C", "B/C", "B/D", "C/D")
+PAIRS = ("A/B", "A/C", "A/D", "B/C", "B/D", "C/D")
+SECOND_BASE_URL = "http://127.0.0.1:11436/v1"
 
 
 def verify_ssh_listener(url):
@@ -66,10 +73,13 @@ def rows_from(output, arms):
     folders = {p.name: p for p in output.iterdir() if p.is_dir()}
     workers = output / "parallel-workers.json"
     if workers.is_file():
+        root = output.resolve()
         for worker in json.loads(workers.read_text())["workers"]:
             shard = Path(worker["output"]).resolve()
-            if shard.parent != output.resolve().parent:
-                raise ValueError("Parallel campaign output must be a sibling directory")
+            if shard.parent not in {root, root.parent}:
+                raise ValueError(
+                    "Parallel worker output must be a child or sibling directory"
+                )
             for p in shard.glob(f"*-{worker['arm']}"):
                 if p.is_dir():
                     folders.setdefault(p.name, p)
@@ -410,13 +420,13 @@ def report(output, arms, inventories):
                     "repo": repo,
                     "pair": pair,
                     "status": (
-                        "model-matched across SSH nodes"
+                        "model-matched across Ollama endpoints"
                         if across_nodes
                         else "configuration-matched"
                     )
                     if available
                     else "incomplete"
-                    if matched
+                    if matched or across_nodes
                     else "not matched",
                     "deltas": deltas,
                 }
@@ -637,11 +647,11 @@ def report(output, arms, inventories):
         "OpenCode step events. All-call usage is available only with complete provider reports. "
         "Each trajectory used one seed. Domain and length vary together in this suite.\n"
     )
-    if endpoints:
+    observed_endpoints = list(endpoints.values())
+    if len(observed_endpoints) == 2 and observed_endpoints[0] == observed_endpoints[1]:
         intro += (
-            "\nThe two SSH endpoints reported the same model digest and Ollama version. "
-            "Cross-node comparisons omit runtime deltas because the provider hardware was unverified. "
-            "Resume events record the orchestration revision separately.\n"
+            "\nThe two Ollama endpoints reported the same model digest and version. "
+            "Runtime deltas require verified provider hardware.\n"
         )
     report_file = output / "report.md"
     temp = report_file.with_suffix(".tmp")
@@ -650,14 +660,166 @@ def report(output, arms, inventories):
     return payload
 
 
+def endpoint_identities(configs, require_ssh):
+    identities = {}
+    for config in configs:
+        tag = config.model.split("/", 1)[1]
+        if ":" not in tag:
+            tag += ":latest"
+        base_url = config.base_url.rstrip("/").removesuffix("/v1")
+        try:
+            with httpx.Client(base_url=base_url, timeout=5, trust_env=False) as http:
+                version = http.get("/api/version").raise_for_status().json()["version"]
+                models = http.get("/api/tags").raise_for_status().json()["models"]
+            digest = next(
+                (
+                    model.get("digest")
+                    for model in models
+                    if tag in (model.get("name"), model.get("model"))
+                ),
+                None,
+            )
+            if not digest or not version:
+                raise ValueError(f"Missing model identity for {tag}")
+        except (
+            httpx.HTTPError,
+            AttributeError,
+            KeyError,
+            TypeError,
+            ValueError,
+        ) as exc:
+            print(
+                f"Could not verify {tag} at {config.base_url} ({exc})", file=sys.stderr
+            )
+            continue
+        identities[config.base_url] = {
+            "model": config.model,
+            "digest": digest,
+            "ollama_version": version,
+            "ssh_listener_verified": require_ssh,
+        }
+    return identities
+
+
+def run_parallel(args, items, config, budget, settings):
+    configs = (config, replace(config, base_url=args.parallel))
+    if args.require_ssh_tunnel:
+        for worker_config in configs:
+            verify_ssh_listener(worker_config.base_url)
+
+    output = args.output.resolve()
+    if not args.resume:
+        output.mkdir(parents=True, exist_ok=False)
+
+    with (output / ".parallel.lock").open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        return run_parallel_workers(args, items, configs, budget, settings, output)
+
+
+def run_parallel_workers(args, items, configs, budget, settings, output):
+    plan = dict(settings, parallel_endpoints=[item.base_url for item in configs])
+    elapsed = 0
+    if args.resume:
+        if json.loads((output / "experiment.json").read_text()) != plan:
+            raise ValueError(
+                "Resumption must use the original parallel campaign settings"
+            )
+        progress = output / "progress.json"
+        if progress.is_file():
+            elapsed = json.loads(progress.read_text())["campaign_wall_seconds"]
+    else:
+        write_json(output / "experiment.json", plan)
+
+    workers = []
+    for index, config in enumerate(configs):
+        worker = argparse.Namespace(**vars(args))
+        worker.output = output / f"ollama-{index + 1}"
+        worker.arms = args.arms[index :: len(configs)]
+        worker.resume = args.resume and worker.output.is_dir()
+        workers.append((worker, config))
+    write_json(
+        output / "parallel-workers.json",
+        {
+            "workers": [
+                {"arm": arm, "output": str(worker.output), "base_url": config.base_url}
+                for worker, config in workers
+                for arm in worker.arms
+            ]
+        },
+    )
+    identities = endpoint_identities(configs, args.require_ssh_tunnel)
+    identity_path = output / "endpoint-identities.json"
+    if args.resume and identity_path.is_file():
+        previous = json.loads(identity_path.read_text())
+        identities = {
+            url: value
+            for url, value in identities.items()
+            if previous.get(url) == value
+        }
+    write_json(identity_path, identities)
+
+    started = time.monotonic()
+    statuses = {}
+    try:
+        with ProcessPoolExecutor(
+            max_workers=len(workers), mp_context=get_context("spawn")
+        ) as pool:
+            pending = {}
+            for worker, config in workers:
+                print(f"Starting arms {worker.arms} on {config.base_url}", flush=True)
+                future = pool.submit(
+                    run_campaign,
+                    worker,
+                    items,
+                    config,
+                    budget,
+                    dict(settings, arms=list(worker.arms)),
+                )
+                pending[future] = worker.arms
+            for future in as_completed(pending):
+                arms = pending[future]
+                if (exc := future.exception()) is not None:
+                    print(f"Arms {arms} failed ({exc})", file=sys.stderr)
+                    statuses[arms] = 2
+                else:
+                    statuses[arms] = future.result()
+    finally:
+        result = report(output, args.arms, settings["repositories"])
+        write_json(
+            output / "progress.json",
+            {
+                "planned": result["planned"],
+                "attempted": result["attempted"],
+                "scored": result["scored"],
+                "campaign_wall_seconds": elapsed + time.monotonic() - started,
+                "worker_exit_codes": statuses,
+            },
+        )
+        print(f"Comparison report {output / 'report.md'}", flush=True)
+    return max(statuses.values(), default=0)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--report-existing", action="store_true")
     parser.add_argument("--resume", action="store_true")
     parser.add_argument("--require-ssh-tunnel", action="store_true")
+    parser.add_argument(
+        "--parallel",
+        nargs="?",
+        const=SECOND_BASE_URL,
+        metavar="SECOND_URL",
+        help=f"Run arms on two Ollama endpoints. The second defaults to {SECOND_BASE_URL}.",
+    )
     parser.add_argument("--arms", default="CDAB", help="A/B/C/D in execution order")
     parser.add_argument("--repo", action="append")
+    parser.add_argument(
+        "--max-stages",
+        type=int,
+        metavar="N",
+        help="Run at most the first N stages per arm",
+    )
     parser.add_argument(
         "--smoke", action="store_true", help="run the first stage in each selected arm"
     )
@@ -682,21 +844,25 @@ def main():
         parser.error("use unique benchmark repositories from the manifest")
     if min(args.sample_interval, args.test_timeout) <= 0:
         parser.error("sampling interval and test timeout must be positive")
+    if args.max_stages is not None and args.max_stages < 1:
+        parser.error("--max-stages must be positive")
     config, budget = options(args)
-    before_turn = None
-    if args.require_ssh_tunnel:
-
-        def check_tunnel():
-            verify_ssh_listener(config.base_url)
-
-        check_tunnel()
-        before_turn = check_tunnel
-    output = args.output.resolve()
-    assets = REPO_ROOT / "benchmarks/evaluator_assets"
-    seeds = REPO_ROOT / "benchmarks/seed_repos"
-    inventories = {
-        repo: 1 if args.smoke else len(items[repo]["stages"]) for repo in repos
-    }
+    if args.resume and args.parallel is None:
+        plan = json.loads((args.output / "experiment.json").read_text())
+        if "parallel_endpoints" in plan:
+            args.parallel = plan["parallel_endpoints"][1]
+    if args.parallel is not None:
+        if len(args.arms) < 2 or config.free_model:
+            parser.error("parallel mode requires at least two arms and a local model")
+        primary, secondary = map(urlsplit, (config.base_url, args.parallel))
+        if (primary.hostname, primary.port) == (secondary.hostname, secondary.port):
+            parser.error("parallel mode requires two distinct Ollama endpoints")
+    inventories = {repo: len(items[repo]["stages"]) for repo in repos}
+    stage_limit = 1 if args.smoke else args.max_stages
+    if stage_limit is not None:
+        inventories = {
+            repo: min(total, stage_limit) for repo, total in inventories.items()
+        }
     settings = {
         "arms": list(args.arms),
         "repositories": inventories,
@@ -709,6 +875,24 @@ def main():
         "smoke": args.smoke,
         "diagnosis_enabled": False,
     }
+    if args.parallel is not None:
+        return run_parallel(args, items, config, budget, settings)
+    return run_campaign(args, items, config, budget, settings)
+
+
+def run_campaign(args, items, config, budget, settings):
+    before_turn = None
+    if args.require_ssh_tunnel:
+
+        def check_tunnel():
+            verify_ssh_listener(config.base_url)
+
+        check_tunnel()
+        before_turn = check_tunnel
+    output = args.output.resolve()
+    assets = REPO_ROOT / "benchmarks/evaluator_assets"
+    seeds = REPO_ROOT / "benchmarks/seed_repos"
+    inventories = settings["repositories"]
     previous = {}
     if args.resume:
         plan = json.loads((output / "experiment.json").read_text())
@@ -755,7 +939,7 @@ def main():
             },
         )
     try:
-        for repo in repos:
+        for repo in inventories:
             # These inputs are part of the comparison identity. The evaluator data stays local.
             paths = [
                 *sorted((assets / repo / "prompts").glob("*.md")),
@@ -860,8 +1044,10 @@ def main():
                             reference_source_paths=sorted(
                                 {
                                     path
-                                    for stage in items[repo]["stages"].values()
-                                    for path in stage["touched_source_files"]
+                                    for number in metadata["planned_stages"]
+                                    for path in items[repo]["stages"][
+                                        f"stage_{number:02d}"
+                                    ]["touched_source_files"]
                                 }
                             ),
                         ),
