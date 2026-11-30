@@ -20,6 +20,7 @@ from gatekeeper_graph.context.commands import add_commands, dispatch
 from gatekeeper_graph.daemon import Daemon
 from gatekeeper_graph.diagnosis import add_command as add_diagnosis_command
 from gatekeeper_graph.diagnosis import diagnose
+from gatekeeper_graph.failure import commands as failure_commands
 from gatekeeper_graph.incremental import IncrementalBuilder
 from gatekeeper_graph.llm import LLMClient, load_config, make_client
 from gatekeeper_graph.llm.config import load_dotenv
@@ -68,6 +69,7 @@ def main(argv: list[str] | None = None) -> int:
     show.add_argument("--node")
     add_commands(commands)
     memory_commands.add_commands(commands)
+    failure_commands.add_command(commands)
     add_diagnosis_command(commands)
     add_benchmark_command(commands)
 
@@ -109,6 +111,8 @@ def main(argv: list[str] | None = None) -> int:
     )
     verify.add_argument("--out", type=Path)
     args = parser.parse_args(argv)
+    if args.command == "failure":
+        return failure_commands.dispatch(args)
     if args.command in {"memory", "opencode"}:
         return memory_commands.dispatch(args)
     if args.command == "verify":

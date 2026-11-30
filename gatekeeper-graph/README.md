@@ -27,6 +27,8 @@ Use `--base-url` and `--model` to select a local OpenAI-compatible endpoint and 
 
 The native `context` hook adds a fresh memory block to primary model requests. Native history and compaction stay available in continued and hybrid modes. The hook records when that block reaches the outgoing HTTP request. Title, compaction, and other auxiliary requests use the configured model. [OpenCode server plugin API](https://opencode.ai/docs/build/plugins/server/#sessions)
 
+For opt-in Python failure diagnosis and verified repairs, see the [failure workflow](docs/failure-diagnosis.md).
+
 ## Benchmark runner
 
 From the repository root, with the SSH tunnel active, run the two-stage smoke subset:
