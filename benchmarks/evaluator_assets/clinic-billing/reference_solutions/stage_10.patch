@@ -1,0 +1,44 @@
+diff --git a/src/clinic_billing/settlement.py b/src/clinic_billing/settlement.py
+index b51aca8..fa5578b 100644
+--- a/src/clinic_billing/settlement.py
++++ b/src/clinic_billing/settlement.py
+@@ -1,9 +1,15 @@
+ from .encounters import batch_claims
++from .tracking import partition_posted
+ 
+ 
+ def settle_claims(claims, posted_ids=()):
+-    batch = batch_claims(claims)
++    pending, skipped_ids = partition_posted(claims, posted_ids)
++    batch = batch_claims(pending, allow_partial=True)
+     return {
+         "accepted_ids": [receipt["claim_id"] for receipt in batch["receipts"]],
+         "posted_total_cents": batch["total_cents"],
++        "posted_by_tier": batch["totals_by_tier"],
++        "skipped_ids": skipped_ids,
++        "duplicate_ids": batch["duplicate_ids"],
++        "errors": batch["errors"],
+     }
+diff --git a/src/clinic_billing/tracking.py b/src/clinic_billing/tracking.py
+index 29121b8..360708d 100644
+--- a/src/clinic_billing/tracking.py
++++ b/src/clinic_billing/tracking.py
+@@ -11,3 +11,18 @@ def unique_claims(claims):
+             seen.add(claim_id)
+             unique.append(claim)
+     return unique, duplicate_ids
++
++
++def partition_posted(claims, posted_ids):
++    posted = set(posted_ids)
++    pending = []
++    skipped = []
++    skipped_seen = set()
++    for claim in claims:
++        claim_id = claim["id"]
++        if claim_id not in posted:
++            pending.append(claim)
++        elif claim_id not in skipped_seen:
++            skipped.append(claim_id)
++            skipped_seen.add(claim_id)
++    return pending, skipped

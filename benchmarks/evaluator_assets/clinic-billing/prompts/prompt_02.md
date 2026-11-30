@@ -1,0 +1,1 @@
+Fix `policy.normalize_tier`. Trim whitespace, ignore case, and treat runs of whitespace or hyphens as a single underscore so specialist urgent aliases map to `SPECIALIST_URGENT`. Existing canonical names still work. Raise `ValueError` with `f'Unknown tier: {raw}'` for unknown tiers.

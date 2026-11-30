@@ -1,0 +1,17 @@
+diff --git a/src/clinic_billing/policy.py b/src/clinic_billing/policy.py
+index 996c392..7105f5f 100644
+--- a/src/clinic_billing/policy.py
++++ b/src/clinic_billing/policy.py
+@@ -2,7 +2,11 @@ TIER_FEES = {"STANDARD": 150, "SPECIALIST_URGENT": 400}
+ 
+ 
+ def normalize_tier(raw):
+-    return raw.upper()
++    words = raw.replace("-", " ").split()
++    tier = "_".join(words).upper()
++    if tier not in TIER_FEES:
++        raise ValueError(f"Unknown tier: {raw}")
++    return tier
+ 
+ 
+ def tier_fee(raw):

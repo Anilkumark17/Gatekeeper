@@ -1,0 +1,58 @@
+diff --git a/src/clinic_billing/policy.py b/src/clinic_billing/policy.py
+index 7105f5f..e28acf6 100644
+--- a/src/clinic_billing/policy.py
++++ b/src/clinic_billing/policy.py
+@@ -11,3 +11,9 @@ def normalize_tier(raw):
+ 
+ def tier_fee(raw):
+     return TIER_FEES[normalize_tier(raw)]
++
++
++def priority_fee(subtotal_cents, priority=False):
++    if not priority:
++        return 0
++    return max(50, (subtotal_cents * 5 + 99) // 100)
+diff --git a/src/clinic_billing/pricing.py b/src/clinic_billing/pricing.py
+index 6957274..71f8fcf 100644
+--- a/src/clinic_billing/pricing.py
++++ b/src/clinic_billing/pricing.py
+@@ -1,11 +1,11 @@
+-from .policy import tier_fee
++from .policy import priority_fee, tier_fee
+ 
+ 
+ def surcharge_cents(taxable_cents):
+     return taxable_cents // 10
+ 
+ 
+-def quote(unit_cents, tier, discount_cents=0, *, count=1):
++def quote(unit_cents, tier, discount_cents=0, *, count=1, priority=False):
+     if type(count) is not int or count < 1:
+         raise ValueError("count must be a positive integer")
+     if discount_cents < 0:
+@@ -14,11 +14,13 @@ def quote(unit_cents, tier, discount_cents=0, *, count=1):
+     taxable = max(subtotal - discount_cents, 0)
+     surcharge = surcharge_cents(taxable)
+     fee = tier_fee(tier)
+-    total = taxable + surcharge + fee
++    priority_amt = priority_fee(subtotal, priority)
++    total = taxable + surcharge + fee + priority_amt
+     return {
+         "subtotal_cents": subtotal,
+         "taxable_cents": taxable,
+         "surcharge_cents": surcharge,
+         "fee_cents": fee,
++        "priority_cents": priority_amt,
+         "total_cents": total,
+     }
+diff --git a/src/clinic_billing/receipt.py b/src/clinic_billing/receipt.py
+index b568e15..64eadb1 100644
+--- a/src/clinic_billing/receipt.py
++++ b/src/clinic_billing/receipt.py
+@@ -8,5 +8,6 @@ def render_receipt(claim):
+         claim["tier"],
+         claim.get("discount_cents", 0),
+         count=claim.get("count", 1),
++        priority=claim.get("priority", False),
+     )
+     return {"claim_id": claim["id"], "tier": normalize_tier(claim["tier"]), "count": claim.get("count", 1), **totals}

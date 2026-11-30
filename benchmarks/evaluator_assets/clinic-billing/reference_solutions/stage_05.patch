@@ -1,0 +1,36 @@
+diff --git a/src/clinic_billing/pricing.py b/src/clinic_billing/pricing.py
+index 4ccba1e..6957274 100644
+--- a/src/clinic_billing/pricing.py
++++ b/src/clinic_billing/pricing.py
+@@ -5,10 +5,12 @@ def surcharge_cents(taxable_cents):
+     return taxable_cents // 10
+ 
+ 
+-def quote(unit_cents, tier, discount_cents=0):
++def quote(unit_cents, tier, discount_cents=0, *, count=1):
++    if type(count) is not int or count < 1:
++        raise ValueError("count must be a positive integer")
+     if discount_cents < 0:
+         raise ValueError("discount cannot be negative")
+-    subtotal = unit_cents
++    subtotal = unit_cents * count
+     taxable = max(subtotal - discount_cents, 0)
+     surcharge = surcharge_cents(taxable)
+     fee = tier_fee(tier)
+diff --git a/src/clinic_billing/receipt.py b/src/clinic_billing/receipt.py
+index 69af05d..b568e15 100644
+--- a/src/clinic_billing/receipt.py
++++ b/src/clinic_billing/receipt.py
+@@ -3,5 +3,10 @@ from .pricing import quote
+ 
+ 
+ def render_receipt(claim):
+-    totals = quote(claim["unit_cents"], claim["tier"], claim.get("discount_cents", 0))
+-    return {"claim_id": claim["id"], "tier": normalize_tier(claim["tier"]), **totals}
++    totals = quote(
++        claim["unit_cents"],
++        claim["tier"],
++        claim.get("discount_cents", 0),
++        count=claim.get("count", 1),
++    )
++    return {"claim_id": claim["id"], "tier": normalize_tier(claim["tier"]), "count": claim.get("count", 1), **totals}

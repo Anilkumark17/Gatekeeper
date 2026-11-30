@@ -1,0 +1,13 @@
+diff --git a/src/clinic_billing/pricing.py b/src/clinic_billing/pricing.py
+index c6ea9e4..d1410c9 100644
+--- a/src/clinic_billing/pricing.py
++++ b/src/clinic_billing/pricing.py
+@@ -2,7 +2,7 @@ from .policy import tier_fee
+ 
+ 
+ def surcharge_cents(taxable_cents):
+-    return (taxable_cents + 9) // 10
++    return taxable_cents // 10
+ 
+ 
+ def quote(unit_cents, tier, discount_cents=0):

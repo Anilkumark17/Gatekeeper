@@ -1095,6 +1095,282 @@
         }
       },
       "cumulative_touched_files_count": 8
+    },
+    "clinic-billing": {
+      "name": "clinic-billing",
+      "seed_commit": null,
+      "public_test_command": "python -m pytest",
+      "production_files_count": 221,
+      "nonblank_source_loc": 1870,
+      "subsystems_count": 36,
+      "subsystems": [
+        "pricing",
+        "tier policy",
+        "labels and receipts",
+        "encounters",
+        "settlement",
+        "operations_core",
+        "biohazard_waste",
+        "blood_bank",
+        "pharmacy_vault",
+        "radiation_safety",
+        "ambulance_bay",
+        "scrubs_laundry",
+        "pathology_courier",
+        "oxygen_manifold",
+        "iv_pump_depot",
+        "sharps_disposal",
+        "janitorial_sanitation",
+        "vaccine_storage",
+        "cardiology_ecg",
+        "ultrasound_fleet",
+        "wheelchair_pool",
+        "defibrillator_checks",
+        "medical_gas_lines",
+        "dialysis_filters",
+        "surgical_trays",
+        "staff_dosimeters",
+        "nurse_call_bells",
+        "isolation_rooms",
+        "ventilator_reserves",
+        "patient_transfers",
+        "mri_chillers",
+        "specimen_freezers",
+        "hazardous_chemicals",
+        "crash_cart_audits",
+        "water_filtration",
+        "personal_protective"
+      ],
+      "stages": {
+        "stage_01": {
+          "title": "Surcharge rounding",
+          "prompt_id": "prompt_01",
+          "prompt_file": "evaluator_assets/clinic-billing/prompts/prompt_01.md",
+          "active_requirements": [
+            "CB-01"
+          ],
+          "superseded_requirements": [],
+          "expected_relevant_modules": [
+            "clinic_billing.pricing"
+          ],
+          "reference_patch_id": "patch_stage_01",
+          "reference_patch_hash": "5d1b9ff742a22fb3",
+          "touched_source_files": [
+            "src/clinic_billing/pricing.py"
+          ]
+        },
+        "stage_02": {
+          "title": "Recognize tier aliases",
+          "prompt_id": "prompt_02",
+          "prompt_file": "evaluator_assets/clinic-billing/prompts/prompt_02.md",
+          "active_requirements": [
+            "CB-01",
+            "CB-02"
+          ],
+          "superseded_requirements": [],
+          "expected_relevant_modules": [
+            "clinic_billing.policy"
+          ],
+          "reference_patch_id": "patch_stage_02",
+          "reference_patch_hash": "5adf2bf673b7c89e",
+          "touched_source_files": [
+            "src/clinic_billing/policy.py"
+          ]
+        },
+        "stage_03": {
+          "title": "Discount before surcharge",
+          "prompt_id": "prompt_03",
+          "prompt_file": "evaluator_assets/clinic-billing/prompts/prompt_03.md",
+          "active_requirements": [
+            "CB-01",
+            "CB-02",
+            "CB-03"
+          ],
+          "superseded_requirements": [],
+          "expected_relevant_modules": [
+            "clinic_billing.pricing"
+          ],
+          "reference_patch_id": "patch_stage_03",
+          "reference_patch_hash": "2a1c9b4e417422cb",
+          "touched_source_files": [
+            "src/clinic_billing/pricing.py"
+          ]
+        },
+        "stage_04": {
+          "title": "Canonical tier on outputs",
+          "prompt_id": "prompt_04",
+          "prompt_file": "evaluator_assets/clinic-billing/prompts/prompt_04.md",
+          "active_requirements": [
+            "CB-01",
+            "CB-02",
+            "CB-03",
+            "CB-04"
+          ],
+          "superseded_requirements": [],
+          "expected_relevant_modules": [
+            "clinic_billing.labels",
+            "clinic_billing.receipt"
+          ],
+          "reference_patch_id": "patch_stage_04",
+          "reference_patch_hash": "c08299ee2dab90f5",
+          "touched_source_files": [
+            "src/clinic_billing/labels.py",
+            "src/clinic_billing/receipt.py"
+          ]
+        },
+        "stage_05": {
+          "title": "Count in quotes",
+          "prompt_id": "prompt_05",
+          "prompt_file": "evaluator_assets/clinic-billing/prompts/prompt_05.md",
+          "active_requirements": [
+            "CB-01",
+            "CB-02",
+            "CB-03",
+            "CB-04",
+            "CB-05"
+          ],
+          "superseded_requirements": [],
+          "expected_relevant_modules": [
+            "clinic_billing.pricing",
+            "clinic_billing.receipt"
+          ],
+          "reference_patch_id": "patch_stage_05",
+          "reference_patch_hash": "1445e403384b4c2c",
+          "touched_source_files": [
+            "src/clinic_billing/pricing.py",
+            "src/clinic_billing/receipt.py"
+          ]
+        },
+        "stage_06": {
+          "title": "Batch totals",
+          "prompt_id": "prompt_06",
+          "prompt_file": "evaluator_assets/clinic-billing/prompts/prompt_06.md",
+          "active_requirements": [
+            "CB-01",
+            "CB-02",
+            "CB-03",
+            "CB-04",
+            "CB-05",
+            "CB-06"
+          ],
+          "superseded_requirements": [],
+          "expected_relevant_modules": [
+            "clinic_billing.encounters"
+          ],
+          "reference_patch_id": "patch_stage_06",
+          "reference_patch_hash": "a844f1ca3d0b6dd2",
+          "touched_source_files": [
+            "src/clinic_billing/encounters.py"
+          ]
+        },
+        "stage_07": {
+          "title": "Duplicate claim IDs",
+          "prompt_id": "prompt_07",
+          "prompt_file": "evaluator_assets/clinic-billing/prompts/prompt_07.md",
+          "active_requirements": [
+            "CB-01",
+            "CB-02",
+            "CB-03",
+            "CB-04",
+            "CB-05",
+            "CB-06",
+            "CB-07"
+          ],
+          "superseded_requirements": [],
+          "expected_relevant_modules": [
+            "clinic_billing.encounters",
+            "clinic_billing.tracking"
+          ],
+          "reference_patch_id": "patch_stage_07",
+          "reference_patch_hash": "0cced8b104cac797",
+          "touched_source_files": [
+            "src/clinic_billing/encounters.py",
+            "src/clinic_billing/tracking.py"
+          ]
+        },
+        "stage_08": {
+          "title": "Priority intake fee",
+          "prompt_id": "prompt_08",
+          "prompt_file": "evaluator_assets/clinic-billing/prompts/prompt_08.md",
+          "active_requirements": [
+            "CB-01",
+            "CB-02",
+            "CB-03",
+            "CB-04",
+            "CB-05",
+            "CB-06",
+            "CB-07",
+            "CB-08"
+          ],
+          "superseded_requirements": [],
+          "expected_relevant_modules": [
+            "clinic_billing.policy",
+            "clinic_billing.pricing",
+            "clinic_billing.receipt"
+          ],
+          "reference_patch_id": "patch_stage_08",
+          "reference_patch_hash": "84c867a16d5cc1f2",
+          "touched_source_files": [
+            "src/clinic_billing/policy.py",
+            "src/clinic_billing/pricing.py",
+            "src/clinic_billing/receipt.py"
+          ]
+        },
+        "stage_09": {
+          "title": "Partial claim batches",
+          "prompt_id": "prompt_09",
+          "prompt_file": "evaluator_assets/clinic-billing/prompts/prompt_09.md",
+          "active_requirements": [
+            "CB-01",
+            "CB-02",
+            "CB-03",
+            "CB-04",
+            "CB-05",
+            "CB-06",
+            "CB-07",
+            "CB-08",
+            "CB-09"
+          ],
+          "superseded_requirements": [],
+          "expected_relevant_modules": [
+            "clinic_billing.encounters"
+          ],
+          "reference_patch_id": "patch_stage_09",
+          "reference_patch_hash": "4ff586d4f44da8ba",
+          "touched_source_files": [
+            "src/clinic_billing/encounters.py"
+          ]
+        },
+        "stage_10": {
+          "title": "Settlement preview",
+          "prompt_id": "prompt_10",
+          "prompt_file": "evaluator_assets/clinic-billing/prompts/prompt_10.md",
+          "active_requirements": [
+            "CB-01",
+            "CB-02",
+            "CB-03",
+            "CB-04",
+            "CB-05",
+            "CB-06",
+            "CB-07",
+            "CB-08",
+            "CB-09",
+            "CB-10"
+          ],
+          "superseded_requirements": [],
+          "expected_relevant_modules": [
+            "clinic_billing.settlement",
+            "clinic_billing.tracking"
+          ],
+          "reference_patch_id": "patch_stage_10",
+          "reference_patch_hash": "d4bb124d856b0a6f",
+          "touched_source_files": [
+            "src/clinic_billing/settlement.py",
+            "src/clinic_billing/tracking.py"
+          ]
+        }
+      },
+      "cumulative_touched_files_count": 7
     }
   }
 }

@@ -1,0 +1,1 @@
+Fix `encounters.batch_claims` so it sums all receipt totals as `total_cents`, adds a `totals_by_tier` mapping keyed by receipt canonical tier with total cents per tier, and preserves input receipt order. An empty batch has a zero total and empty mapping.
