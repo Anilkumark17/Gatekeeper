@@ -10,7 +10,9 @@ import signal
 import subprocess
 import sys
 import time
+from collections.abc import Callable
 from contextlib import suppress
+from contextvars import ContextVar
 from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
@@ -80,6 +82,8 @@ def execute(
                         if len(output) > output_limit:
                             del output[:-output_limit]
                 exit_code = proc.wait(timeout=max(0, deadline - time.monotonic()))
+                if exit_code < 0:
+                    error = f"{Path(command[0]).name} stopped by {signal.Signals(-exit_code).name}"
             except subprocess.TimeoutExpired:
                 error = "timeout"
                 exit_code = None
@@ -95,6 +99,9 @@ def execute(
 
 
 _SANDBOX = "/usr/bin/sandbox-exec"
+public_check_sandbox: ContextVar[Callable[[list[str], Path], list[str]] | None] = ContextVar(
+    "public_check_sandbox", default=None
+)
 
 
 @lru_cache(maxsize=1)
@@ -146,6 +153,8 @@ def _command(
     python = [sys.executable, "-I", "-B", str(_BOOTSTRAP)]
     if selectors_:
         check = [*python, "pytest", receipt.as_posix(), *selectors_]
+        if sandbox := public_check_sandbox.get():
+            return sandbox(check, root)
         return _mac_sandbox(check, root) if _mac_sandbox_available() else check
     if Path(argv[0]).name in {"python", "python3", Path(sys.executable).name}:
         args = argv[1:]
@@ -156,6 +165,8 @@ def _command(
         if not (module or script):
             raise ValueError("Python application command needs a public script or a module")
         check = [*python, "application", "-", *args]
+        if sandbox := public_check_sandbox.get():
+            return sandbox(check, root)
         return _mac_sandbox(check, root) if _mac_sandbox_available() else check
     raise ValueError("application commands must use a Python script or module")
 
@@ -224,7 +235,10 @@ def check(
         "collected": identities,
         "seconds": result.seconds,
         "error": result.error,
-        "isolation": "macOS sandbox" if _mac_sandbox_available() else "Python audit hooks",
+        "isolation": (
+            "macOS sandbox" if public_check_sandbox.get() or _mac_sandbox_available()
+            else "Python audit hooks"
+        ),
     }
 
 

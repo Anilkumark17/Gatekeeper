@@ -6,6 +6,7 @@ import sys
 import os
 import json
 import argparse
+import shutil
 import subprocess
 import time
 import tempfile
@@ -14,7 +15,7 @@ from pathlib import Path
 from typing import Dict, Any, List
 
 from benchmarks.evaluator.models import EvaluationReport, TestSummary, TestFailure
-from benchmarks.evaluator.isolation import verify_workspace_isolation, IsolationViolationError
+from benchmarks.evaluator.isolation import sandbox_command, verify_workspace_isolation
 
 
 def run_evaluation(
@@ -27,8 +28,11 @@ def run_evaluation(
     detailed: bool = False,
     timeout: float | None = None,
     baseline_dir: Path | None = None,
+    isolate_suites: bool = False,
 ) -> EvaluationReport:
-    start_time = time.time()
+    if isolate_suites and (not detailed or timeout is None):
+        raise ValueError("isolated evaluation requires detailed results and a suite timeout")
+    start_time = time.monotonic()
     workspace_path = workspace_path.resolve()
     assets_dir = assets_dir.resolve()
     repo_assets = assets_dir / repo_name
@@ -39,7 +43,7 @@ def run_evaluation(
     # 1. Enforce strict isolation
     is_isolated, violations = verify_workspace_isolation(workspace_path, assets_dir)
     if not is_isolated:
-        duration = round(time.time() - start_time, 3)
+        duration = round(time.monotonic() - start_time, 3)
         return EvaluationReport(
             status="FAIL",
             repo=repo_name,
@@ -95,29 +99,76 @@ def run_evaluation(
         tests_to_run.append((0, baseline_dir.resolve()))
 
     for s_num, t_file in tests_to_run:
+        suite_started = time.monotonic()
         with tempfile.TemporaryDirectory(prefix="gatekeeper-eval-") as scratch:
-            xml = Path(scratch) / "cases.xml"
-            cmd = [sys.executable, "-m", "pytest", str(t_file), "-q", "--tb=short"]
+            scratch = Path(scratch).resolve()
+            xml = scratch / "cases.xml"
+            run_root, test_path, run_env = workspace_path, t_file, env
+            if isolate_suites:
+                run_root = scratch / "workspace"
+                run_root.mkdir()
+                shutil.copytree(src_dir, run_root / "src")
+                shutil.copy2(workspace_path / "pyproject.toml", run_root)
+                suite_inputs = scratch / "suite"
+                suite_inputs.mkdir()
+                test_path = suite_inputs / t_file.name
+                if t_file.is_dir():
+                    shutil.copytree(t_file, test_path, ignore=shutil.ignore_patterns("__pycache__"))
+                else:
+                    shutil.copy2(t_file, test_path)
+                runtime = scratch / "runtime"
+                runtime.mkdir()
+                xml = runtime / xml.name
+                run_env = {
+                    "PATH": os.defpath,
+                    "HOME": str(runtime),
+                    "TMPDIR": str(runtime),
+                    "PYTHONPATH": str(run_root / "src"),
+                    "PYTHONDONTWRITEBYTECODE": "1",
+                    "PYTEST_DISABLE_PLUGIN_AUTOLOAD": "1",
+                }
+            cmd = [sys.executable, "-m", "pytest", str(test_path), "-q", "--tb=short"]
             if detailed:
                 cmd.extend(["-p", "no:cacheprovider", "-o", "junit_family=xunit1",
                             f"--junitxml={xml}"])
                 if s_num == 0:
                     # The seed's pytest config can otherwise put its src ahead of PYTHONPATH.
-                    cmd.extend(["--rootdir", str(workspace_path), "-o", "pythonpath="])
-            suite_started = time.monotonic()
+                    cmd.extend(["--rootdir", str(run_root), "-o", "pythonpath="])
+            infrastructure_error = False
             try:
-                proc = subprocess.run(
-                    cmd, env=env, cwd=workspace_path, capture_output=True, text=True,
-                    timeout=timeout,
-                )
-                is_pass = proc.returncode == 0
-                timed_out = False
-                output = proc.stdout + "\n" + proc.stderr
+                if isolate_suites:
+                    from gatekeeper_graph.failure.runner import execute
+
+                    assert timeout is not None
+                    result = execute(
+                        sandbox_command(cmd, readable=(scratch,), writable=(runtime,)),
+                        run_root, run_env, timeout,
+                    )
+                    timed_out = result.error == "timeout"
+                    output = result.output or result.error or ""
+                    infrastructure_error = result.returncode not in (0, 1, 2, 5)
+                    is_pass = result.returncode == 0
+                    if detailed and not xml.is_file():
+                        infrastructure_error = True
+                else:
+                    proc = subprocess.run(
+                        cmd, env=run_env, cwd=run_root, capture_output=True, text=True,
+                        timeout=timeout,
+                    )
+                    is_pass = proc.returncode == 0
+                    timed_out = False
+                    output = proc.stdout + "\n" + proc.stderr
             except subprocess.TimeoutExpired:
                 is_pass, timed_out, output = False, True, "Evaluator timed out"
             cases = []
             if detailed and xml.is_file():
-                for case in ET.parse(xml).iter("testcase"):
+                try:
+                    xml_cases = list(ET.parse(xml).iter("testcase"))
+                except ET.ParseError:
+                    xml_cases = []
+                    infrastructure_error = True
+                    is_pass = False
+                for case in xml_cases:
                     file = Path(case.get("file", t_file.name)).name
                     classname = case.get("classname", "").partition(Path(file).stem)[2]
                     scope = classname.strip(".").replace(".", "::")
@@ -131,6 +182,7 @@ def run_evaluation(
                                   "seconds": float(case.get("time", "0"))})
             suites.append({"stage": f"stage_{s_num:02d}" if s_num else "baseline",
                            "passed": is_pass, "timed_out": timed_out, "cases": cases,
+                           "infrastructure_error": infrastructure_error,
                            "seconds": time.monotonic() - suite_started})
 
         # Record pass/fail
@@ -154,7 +206,7 @@ def run_evaluation(
                 for r in active_reqs:
                     req_results[r] = "FAIL"
 
-    duration = round(time.time() - start_time, 3)
+    duration = round(time.monotonic() - start_time, 3)
     total_tests = passed_count + failed_count
     overall_status = "PASS" if (failed_count == 0 and passed_count > 0) else "FAIL"
 

@@ -47,6 +47,7 @@ class OpenCodeConfig:
     normalize_text_tools: bool = False
     thinking: bool | None = None
     omit_request_token_limit: bool = False
+    enforce_ollama_request: bool = False
 
     def __post_init__(self) -> None:
         url = urlsplit(self.base_url)
@@ -219,6 +220,7 @@ class OpenCode:
             "turnTokens": self.config.turn_tokens,
             "thinking": self.config.thinking,
             "omitRequestTokenLimit": self.config.omit_request_token_limit,
+            "ollamaOutputLimit": self.config.output_limit if self.config.enforce_ollama_request else None,
         }
         env = os.environ.copy()
         for name in (
@@ -281,14 +283,24 @@ class OpenCode:
             "store": str(self.store_path) if self.memory is not None else None,
         }
 
-    def turn(self, prompt: str, *, verbose: bool = True) -> dict[str, Any]:
+    def turn(
+        self, prompt: str, *, verbose: bool = True, deadline: float | None = None
+    ) -> dict[str, Any]:
         if not prompt.strip():
             raise ValueError("OpenCode requires a nonempty prompt")
         with (self.directory / "turn.lock").open("a") as lock:
             fcntl.flock(lock, fcntl.LOCK_EX)
-            return self._turn(prompt, verbose=verbose)
+            return self._turn(prompt, verbose=verbose, deadline=deadline)
 
-    def _turn(self, prompt: str, *, verbose: bool) -> dict[str, Any]:
+    def _turn(self, prompt: str, *, verbose: bool, deadline: float | None = None) -> dict[str, Any]:
+        def remaining() -> float:
+            available = self.config.timeout
+            if deadline is not None:
+                available = min(available, deadline - time.monotonic())
+            if available <= 0:
+                raise subprocess.TimeoutExpired(self.config.binary, self.config.timeout)
+            return available
+
         graph: dict[str, Any] = {"status": "disabled", "extra_model_calls": []}
         with tempfile.TemporaryDirectory(prefix="turn-", dir=self.directory) as scratch:
             folder = Path(scratch)
@@ -300,7 +312,7 @@ class OpenCode:
                     cwd=self.root,
                     env=env,
                     text=True,
-                    timeout=min(15, self.config.timeout),
+                    timeout=min(15, remaining()),
                 ).strip()
                 if version not in {OPENCODE_VERSION, f"opencode v{OPENCODE_VERSION}"}:
                     raise ValueError(f"OpenCode {OPENCODE_VERSION} required (found {version})")
@@ -341,9 +353,10 @@ class OpenCode:
                 prompt,
                 cmd,
                 env,
-                timeout=self.config.timeout,
+                timeout=remaining(),
                 turn_tokens=self.config.turn_tokens,
                 verbose=verbose,
+                **({"cleanup_process_group": True} if deadline is not None else {}),
             )
             if continued and result["session_id"]:
                 new_session = folder / "session"
@@ -366,6 +379,7 @@ class OpenCode:
                 "events": events,
                 "requests": len(calls),
                 "hook_observed": hook_ran,
+                "http_hook_loaded": any(event.get("type") == "setup" for event in events),
                 "usage_events": sum(
                     event.get("type") == "usage" and event.get("usage") is not None
                     for event in events

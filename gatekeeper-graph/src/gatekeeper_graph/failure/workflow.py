@@ -45,15 +45,16 @@ class Limits:
 
 
 class Clock:
-    def __init__(self, limits: Limits) -> None:
+    def __init__(self, limits: Limits, *, deadline: float | None = None) -> None:
         self.started = time.monotonic()
+        self.deadline = self.started + limits.total_seconds if deadline is None else deadline
         self.sample = sample()
         self.limits = limits
         self.test_seconds = 0.0
         self.model_seconds = 0.0
 
     def remaining(self) -> float:
-        left = self.limits.total_seconds - (time.monotonic() - self.started)
+        left = self.deadline - time.monotonic()
         if left <= 0:
             raise Exhausted("total elapsed time limit reached")
         return left
@@ -537,8 +538,9 @@ def diagnose(
     proposer: Proposer = model.propose,
     model_after_probes: bool = False,
     prompt: str = "",
+    deadline: float | None = None,
 ) -> dict[str, Any]:
-    clock = Clock(limits)
+    clock = Clock(limits, deadline=deadline)
     root, run = root.resolve(), run.resolve()
     if not root.is_dir() or run.is_relative_to(root) or run == graph_path.resolve().parent:
         raise ValueError(
@@ -768,11 +770,17 @@ def verify(run: Path, report: dict[str, Any], patch: str | None) -> None:
     record(run, report, clock, phase="verification")
 
 
-def apply(run: Path, report: dict[str, Any], *, timeout: float | None = None) -> None:
+def apply(
+    run: Path,
+    report: dict[str, Any],
+    *,
+    timeout: float | None = None,
+    deadline: float | None = None,
+) -> None:
     limits = Limits(**report["limits"])
     if timeout is not None:
         limits = replace(limits, total_seconds=min(limits.total_seconds, timeout))
-    clock = Clock(limits)
+    clock = Clock(limits, deadline=deadline)
     saved_snapshot(run, report, clock)
     verdict, proposal = report["verification"], report["proposal"]
     if (

@@ -69,6 +69,7 @@ def run_native(
     timeout: float,
     turn_tokens: int = 0,
     verbose: bool = True,
+    cleanup_process_group: bool = False,
 ) -> dict[str, Any]:
     initial = sample()
     started = time.monotonic()
@@ -177,7 +178,7 @@ def run_native(
         except (queue.Empty, subprocess.TimeoutExpired):
             stopped = "timeout"
         finally:
-            if proc.poll() is None or stopped:
+            if proc.poll() is None or stopped or cleanup_process_group:
                 _kill(proc)
             reader.join(timeout=1)
         stderr.seek(0)

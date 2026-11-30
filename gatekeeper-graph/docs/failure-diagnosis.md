@@ -75,3 +75,34 @@ model. Trials on the same forward run in sequence.
 includes the observed stop reason, a diff when source code was proposed, and the verification
 evidence. A verified repair derived from a baseline probe is recorded separately from
 a verified patch produced by the model.
+
+## Compare the Clinic Billing and Parcel Dispatch journeys
+
+Both entry points run `full-gatekeeper`, `opencode`, and `gatekeeper-opencode` with the same controls. `benchmarks/run_synthetic_parallel.py` defaults to four stages and Bonsai. `benchmarks/run_synthetic_pipeline.py` defaults to ten stages on Bonsai followed by Qwen. Pass repeatable `--model` flags to select the exact installed model tags.
+
+## Compare three workflows with two Ollama forwards
+
+On each inference server, create the same 32K model tag if the existing tag does not already declare `num_ctx 32768`. For example:
+
+```text
+FROM bonsai-2:27b
+PARAMETER num_ctx 32768
+```
+
+Save that as a Modelfile on each server and run `ollama create bonsai-2:27b-32k -f Modelfile`. Use Ollama with `/api/show` thinking metadata and OpenCode 2.2.5. Start the local Ollama SSH forwards and run from the repository root on macOS. Set the two shell variables to the actual GPU descriptions of the remote hosts.
+
+```bash
+uv run --project gatekeeper-graph python -u benchmarks/run_synthetic_parallel.py \
+  --out gatekeeper-graph/out/synthetic-three-workflows \
+  --model bonsai-2:27b-32k --ports 11435 11436 --trials 2 \
+  --gpu "11435=${GK_GPU_11435:?set remote GPU model, count, and VRAM}" \
+  --gpu "11436=${GK_GPU_11436:?set remote GPU model, count, and VRAM}"
+```
+
+Each endpoint runs one worker and starts its next assigned journey as soon as it is free. By default, `--trials` equals the number of ports, giving every dataset and workflow one run per endpoint. The runner checks that the model digest and Ollama version match across servers. Optional `--gpu PORT=DESCRIPTION` flags record operator-supplied hardware descriptions. Add `--stages 1` for a smoke test.
+
+Thinking defaults to off. In that mode the native API sends `think: false` and OpenCode sends `reasoning_effort: "none"`. With `--thinking`, OpenCode sends `"medium"`. Native Gatekeeper sends `true` for boolean-only models or `"medium"` for models that advertise that named level. On models with named levels, Ollama can resolve a native `true` request to the model default. Setup checks Ollama metadata. The runner records outgoing settings during repair and checks the loaded context afterward when Ollama reports it. [Ollama compatibility mapping](https://docs.ollama.com/api/openai-compatibility)
+
+The three workflows start from matching seed contents and get the same task descriptions and public test selectors at each stage. Later stages carry forward each workflow's accepted source changes. All three use a 32K context, temperature 0, and up to 2,048 generated tokens per request. Repair time covers diagnosis, retrieval, inference, retries, public verification, and patch application under one 600-second stage deadline. Hidden evaluation runs separately on a fresh copy per suite using the same evaluator inputs.
+
+The manifest records endpoint assignments, hardware labels, software versions, Git revision, and input fingerprints. `comparison.md` and `results.json` report public verification, current and cumulative hidden correctness, false acceptances, both timing measures, usage coverage, and termination. Cache and reasoning counts are subsets of input and output. Missing fields appear as `null` in JSON. Raw model traces and verifier artifacts are under `trial-NNN/<model>/<dataset>/<workflow>/stage_NN/`.

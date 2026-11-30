@@ -1,0 +1,227 @@
+\documentclass[sigconf,nonacm]{acmart}
+\usepackage{booktabs,tabularx,tikz}
+\usetikzlibrary{positioning,arrows.meta}
+\settopmatter{printacmref=false,printfolios=true}
+\title{Gatekeeper}
+\author{}
+\renewcommand{\shortauthors}{}
+\begin{document}
+\begin{abstract}
+System failures in AI-built software often arise when a component's assumptions do not match another component's behavior. Gatekeeper is a reasoning harness that externalizes repository context, ranks potential causes of reproducible failures, and checks proposed resolutions against executable evidence. Its context layer uses a persistent typed graph with lazy materialization and content-hash invalidation; its diagnosis layer supplies bounded failure context to OpenCode; its resolution layer verifies edits in disposable workspaces. Across two trials of two synthetic Python applications with four dependent repair stages each, Gatekeeper passes 16/16 cumulative hidden evaluations versus 10/16 for OpenCode, reduces reported tokens by 23.1\%, and lowers median repair time on both applications. Across the primary campaign, agent tool calls decrease by 27.6\%, and patch inspection reveals two reproducible contract violations avoided by the wrapper. In a separate earlier architectural study, diagnosis expands an average of 16.4 paths per stage (7.2\% of public snapshot files). The evaluation establishes feasibility of the integrated harness, but does not validate the original real-bug cause-ranking hypothesis or isolate the contribution of counterfactual probes.
+\end{abstract}
+\keywords{coding agents, program repair, dependency graphs, regression testing, repository context}
+\maketitle
+\section{Introduction}
+AI coding agents work across prompts and components, but the assumptions behind their edits may remain implicit. When a failure occurs, its throwing line need not identify its cause: the mismatch can be between a consumer's expectations and a provider's contract, or between a requirement and an earlier design decision. Gatekeeper targets this class of system failures rather than improving the underlying model's code-generation capability.
+
+Our initial proposal was motivated by a team survey of 45 developers using AI coding tools. Among respondents who found the cause, 83\% found it away from the throwing line and 52\% in another component or earlier design decision. Among those who had debugged AI code, 86\% needed at least 15 minutes to locate the cause; the proposal reports that 76\% traced their last bug to misunderstood intent, an unreviewed assumption or a plan mismatch. This small convenience survey is not representative; raw responses and subgroup denominators are not available in this report. It motivates the problem rather than establishing population estimates.
+
+Gatekeeper externalizes context as a typed graph, uses observed failures to prioritize relevant dependencies, and separates model-proposed edits from evidence-based acceptance. OpenCode remains responsible for proposing repairs. The graph represents observable code, declarations and test evidence, not private model reasoning.
+\paragraph{Contributions.} This paper presents (1) a two-tier, persistent repository representation that materializes precise dependencies on demand; (2) a failure-driven integration with OpenCode that separates diagnostic context, patch generation and acceptance; and (3) a comparative evaluation with stage-level outcomes and an analysis of observable agent tool use.
+\section{Objectives and Scope}
+The submitted proposal defines three objectives, retained as the organizing structure of the implementation:
+\begin{enumerate}
+\item \textbf{Context layer:} persist requirements, contracts, dependencies and assumptions in a typed graph, updating affected records when code changes.
+\item \textbf{Failure detection and ranking:} locate a failure, rank plausible assumption or contract causes, and use a controlled probe where available to test the hypothesis.
+\item \textbf{Resolution:} suggest a repair for the identified cause and validate it against the failing test.
+\end{enumerate}
+The original scope excludes local syntax and typo fixes, task decomposition, pre-build warnings, production monitoring, replacing the coding agent, improving code generation and architectural drift prevention. The final synthetic workload includes some local arithmetic and normalization repairs, so it is a feasibility workload rather than a pure sample of system failures.
+
+\paragraph{Running example (illustrative).} A checkout workflow saves an order and sends a receipt. The receipt consumer assumes the order has already been saved and the queue never fails. A graph can link the consumer to the order-saved event contract and the unverified assumptions. A failed receipt test motivates inspecting the producer and the ordering contract rather than only the throwing line. A controlled restoration of the suspected behavior in a copy could test the hypothesis; a proposed ordering repair and regression test could then provide evidence. This is the proposal's motivating scenario, not an observed benchmark case.
+
+\section{Architecture and Implementation}
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[>=Latex,node distance=3mm,every node/.style={font=\scriptsize},b/.style={draw,rounded corners,align=center,text width=54mm,minimum height=7mm}]
+\node[b] (a) {Task + public failing test};
+\node[b,below=of a] (b) {Gatekeeper: snapshot, reproduce, rank};
+\node[b,below=of b] (c) {OpenCode: inspect, reason, edit, test};
+\node[b,below=of c] (d) {Gatekeeper: extract candidate and verify};
+\node[b,below=of d] (e) {Apply verified patch / report unresolved};
+\draw[->] (a)--(b);\draw[->] (b)--node[right]{ranked paths} (c);\draw[->] (c)--(d);\draw[->] (d)--(e);
+\draw[->] (d.west)--++(-5mm,0)|-node[pos=.25,left,align=center]{retry\\feedback} (c.west);
+\end{tikzpicture}
+\caption{Evaluated wrapper. OpenCode remains the patch proposer; Gatekeeper owns diagnosis and acceptance.}
+\end{figure}
+\subsection{Objective 1: Context layer and two-tier representation}
+A full semantic graph is not necessary to diagnose every failure. Gatekeeper separates repository discovery from detailed graph construction. The first tier is a lightweight lookup over eligible files, storing paths, content hashes, file stamps, candidate symbols and import hints. The second tier is a persistent typed graph, materialized only where a task requires detail. The initial architecture is inferred from directory layout and project documentation; component-to-component import hints are marked unknown rather than treated as established facts. This separation permits broad discovery without requiring precise parsing of every source file before the agent can begin.
+
+The SQLite schema contains four tables: workspace/run identity, lookup entries, nodes and edges. Nodes carry a stable identifier, kind, text, status, provenance, first and last observed turn, and structured details. Edges are keyed by source, target and relationship type; a reverse index supports lookup of consumers. Transactions protect updates and the identity check prevents accidental reuse across unrelated workspaces. The graph is a representation of observable program structure and evidence, not a transcript of private reasoning.
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[>=Latex,font=\scriptsize,box/.style={draw,rounded corners,align=center,minimum height=8mm,text width=30mm},node distance=4mm]
+\node[box,text width=67mm] (repo) {Repository: paths, source, manifests, documentation};
+\node[box,text width=67mm,below=of repo] (idx) {Tier 1: lightweight lookup\\hashes, symbols, approximate imports};
+\node[box,below left=5mm and -31mm of idx] (seed) {Task / failure seeds};
+\node[box,below right=5mm and -31mm of idx] (coarse) {Coarse components\\and import hints};
+\node[box,text width=67mm,below=20mm of idx] (expand) {Bounded provider / consumer expansion\\precise parsing only for selected files};
+\node[box,text width=67mm,below=of expand] (db) {Tier 2: persistent SQLite graph\\typed edges, provenance, validity state};
+\node[box,text width=67mm,below=of db] (agent) {Ranked paths and public failure evidence $\rightarrow$ OpenCode};
+\draw[->] (repo)--(idx);\draw[->] (idx)--(seed);\draw[->] (idx)--(coarse);\draw[->] (seed)--(expand);\draw[->] (coarse)--(expand);\draw[->] (expand)--(db);\draw[->] (db)--(agent);
+\end{tikzpicture}
+\caption{Two-tier lazy graph architecture. Coarse discovery precedes selective materialization; the agent receives diagnostic context rather than the complete graph.}
+\end{figure}
+\subsection{Lazy materialization and bounded traversal}
+The implementation in \texttt{memory/graph.py} constructs an approximate dependency map and its reverse consumer map from lookup entries. Given seed files, it expands a deduplicated frontier breadth-first. For each selected file, it ensures a code node exists and invokes precise parsing if a reusable verified record is absent. The next frontier contains approximate providers, consumers and newly resolved precise providers. Non-seed test files are not recursively expanded. Expansion stops at the configured file or depth budget. Precise imports outside the selected scope remain represented at the component boundary; detailed file-to-file edges are linked when their endpoints are materialized.
+
+For a file budget $B$ and depth $D$, the selected set $S$ satisfies $|S|\le B$ and expansion proceeds for at most $D+1$ frontier levels. The evaluated diagnosis configures $B=20$, $D=3$ and a separate node retrieval budget of 60. These are bounds on selection and retrieval, not on the total persistent graph size or on OpenCode's independent exploration. The initial lookup still requires repository discovery, and linking and invalidation incur additional work. Thus lazy materialization limits precise parsing, not necessarily total runtime to a function of $B$ alone.
+\begin{table}[t]
+\caption{Representative graph schema and evidence semantics.}\centering\small
+\begin{tabularx}{\columnwidth}{lX}\toprule Element & Meaning \\\midrule
+Component & Inferred architectural boundary \\
+Code & Materialized file with hash and import details \\
+Requirement / Assumption & Declared intent or premise; not proof \\
+Decision & Recorded design choice \\
+Contract & Explicit manifest declaration \\
+Evidence / Test & Recorded observation or check \\
+contains & Component membership \\
+depends\_on & Resolved import or coarse hint \\
+consumes & Dependency on a provider component \\
+relies\_on & Declared contract-to-code relationship \\
+\bottomrule\end{tabularx}
+\end{table}
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[font=\scriptsize,>=Latex,n/.style={draw,rounded corners,align=center,minimum height=7mm,text width=21mm},p/.style={n,fill=black!12}]
+\node[n] (t) at (0,0) {Receipt test\\seed};
+\node[p] (r) at (2.7,0) {Receipt\\consumer};
+\node[p] (o) at (2.7,-1.25) {Order\\provider};
+\node[n,dashed] (q) at (0,-1.25) {Queue\\component};
+\node[n,dashed] (u) at (5.4,-1.25) {Other\\components};
+\draw[->] (t)--(r);
+\draw[->] (r)--node[right]{import} (o);
+\draw[->,dashed] (r)--(q);
+\draw[->,dashed] (o)--(u);
+\end{tikzpicture}
+\caption{Illustrative failure-driven expansion of the checkout example. Shaded files are materialized; dashed boundaries denote coarse context outside the selected scope. This is a conceptual example, not a measured trace.}
+\end{figure}
+\paragraph{Architectural walkthrough.} In the checkout example, the failing receipt test supplies a seed. The lookup identifies the receipt consumer and candidate imports; expansion can materialize the consumer and order provider, resolving their static dependencies. If the queue lies beyond the selected scope, its component boundary can remain in the graph without precise parsing. A declared ordering contract can be attached to the selected code. The ranked source paths then guide the agent toward the producer and consumer. A subsequent edit invalidates affected stored records, allowing the next task to reuse unaffected materialized information. This example explains the intended mechanism, not a claim that the graph automatically infers the ordering assumption or identifies the true cause.
+\paragraph{Design trade-off.} An eager graph pays the cost of precise extraction across eligible files before task relevance is known. A flat lookup avoids that cost but does not explicitly preserve typed dependency and evidence relationships. Gatekeeper combines broad lookup with bounded precise expansion and persistent reuse. The resulting representation may be incomplete, particularly when the relevant dependency is dynamic or outside the expansion budget; the agent retains its normal exploration tools to compensate. The evaluation below measures the integrated design, not a controlled comparison of these three representations.
+\subsection{Persistence and selective invalidation}
+Lazy construction decides what to materialize; incremental reuse decides whether previously materialized information remains usable. On opening the graph, the lookup is synchronized and materialized code hashes are compared against current entries. Missing or changed files are marked stale, as are affected dependency and containment edges. Linked decisions, contracts, assumptions, evidence and tests may be invalidated for the changed file and its materialized direct consumers. When a verified file is revisited, stored import references can be resolved again without reparsing its source. A stale file is reparsed on demand. This is selective invalidation over observed relationships, not a proof of transitive semantic impact.
+
+The graph records provenance and status separately: parser-derived structural relationships can be verified as extraction results, whereas inferred boundaries and unresolved imports remain uncertain. Manifest contracts can be attached to selected files and revised declarations supersede older records. Structural verification must not be confused with behavioral verification. Dynamic imports, reflection and framework-level links can escape static extraction. The separate JavaScript/TypeScript incremental builder is not the subject of the reported Python wrapper experiment.
+\subsection{Objective 2: Failure detection and cause ranking}
+Gatekeeper snapshots the public application paths (\texttt{src}, \texttt{tests}, and \texttt{pyproject.toml}), reproduces the target test, and ranks candidate source locations. The OpenCode proposer receives the original task, the public test identifier, the last 2,500 characters of reproduction output, and up to 12 deduplicated ranked source paths. Probe outcomes are appended when available. The wrapper does not inject the entire graph or hidden tests into the prompt. OpenCode retains its normal file-reading, editing and shell tools. The ranking is a diagnostic hypothesis, not a verified root cause. The diagnosis workflow also supports counterfactual probes using a known-good revision or an explicit control patch in a disposable copy. A changed test outcome supports the specific intervention; it does not prove uniqueness of the cause. Without a usable control, the workflow proceeds to model-assisted repair. In the reported wrapper experiment no controls are supplied, so no probes execute. The evaluated handoff ranks source paths rather than demonstrating assumption-level causal localization.
+\subsection{Objective 3: Resolution and verification}
+The proposer runs in a disposable checkout. The harness extracts changed production files and converts them into explicit old/new edits. It rejects changes outside the supported patch scope and validates the candidate against the target and selected public regressions in a clean workspace. Public test identities are preserved. If validation succeeds, the patch is applied to the evolving workspace; otherwise the candidate is discarded and a subsequent attempt may receive diagnostic feedback within the remaining resource budget. The baseline also receives external public validation; the comparison is not against an unchecked agent.
+
+Let $P_i$ be the public target and accumulated selected regressions at stage $i$, and $w'$ a candidate workspace. Acceptance requires a valid production-only edit and successful execution of $P_i$ on $w'$. This establishes a bounded acceptance property for observed checks. It does not imply success on hidden tests $H_i$, nor does it prove that every prior requirement is represented in $P_i$.
+\subsection{Integration with OpenCode}
+Both evaluated arms use OpenCode 2.2.5 with continued native sessions and a configurable Ollama-compatible endpoint. The wrapper uses the same agent as a proposer, rather than replacing it with a direct model call. The separate native memory-injection mode is not the evaluated wrapper. The benchmark implementation resides in \texttt{benchmarks/run\_synthetic\_pipeline.py} and \texttt{benchmarks/run\_synthetic\_parallel.py}~\cite{repo}. The wrapper records diagnosis reports, candidate edits and per-attempt OpenCode traces; stage verdicts and hidden evaluations are stored separately.
+\section{Evaluation Design}
+We ask: RQ1, can the wrapper preserve correctness while reducing resource consumption? RQ2, how does the wrapper change observable agent behavior? RQ3, how much of the public snapshot is selected for detailed graph expansion? RQ4, what limitations remain in verification and measurement?
+\subsection{Workloads and controls}
+Clinic Billing and Parcel Dispatch are synthetic Python applications with four sequential repair stages. Each arm begins from the same seed for a repository and carries forward only publicly accepted edits. Later tasks therefore depend on earlier accepted changes. The hidden evaluator scores the resulting workspace after each stage, separately from the repair process. The two arms use the same task descriptions, model family and evaluator; the wrapper additionally supplies public diagnostic context and has its own candidate retry path.
+
+The primary campaign reports Bonsai 2:27B and two trials per workflow and dataset. The final runner configures a 32,768-token context, 2,048-token output limit, temperature zero, a 600-second stage deadline and no model-token termination limit. It validates model digest, Ollama version and requested thinking controls across endpoints, rotates endpoint assignments across trials, and records the revision and input identities in a manifest. The supplied aggregate results report verified settings for all stages. The campaign manifest itself was not supplied; exact endpoint hardware, execution order and revision used for the measurements are therefore not independently established. The primary campaign uses disabled model thinking. Its archived agent traces and patches support behavioral analysis; an earlier single-trial campaign supplies graph-expansion measurements.
+\subsection{Metrics}
+Public success denotes acceptance by the repair workflow. Current hidden success denotes passing the latest hidden suite; cumulative hidden success requires all hidden suites through the current stage, and all-suites success additionally requires the seed baseline. False acceptance is counted among public passes with known hidden outcomes. Repair time excludes separate hidden evaluation. Provider tokens include cached input and reasoning within input and output respectively; we also report uncached input and output separately. Stage counts are descriptive because sequential stages within a trajectory are dependent.
+\section{Results}
+\subsection{RQ1: Correctness and efficiency}
+\begin{table}[h]
+\caption{Primary two-trial evaluation, 16 stages per workflow. GK denotes standalone Gatekeeper; Wrapper denotes Gatekeeper with OpenCode.}\centering\small
+\begin{tabular}{lrrr}\toprule Metric & GK & OpenCode & Wrapper\\\midrule Public passes &12/16&16/16&16/16\\Current hidden passes&10/16&14/16&16/16\\Cumulative hidden passes&8/16&10/16&16/16\\All suites pass&8/16&10/16&16/16\\Current false accepts&2/12&2/16&0/16\\Cumulative false accepts&4/12&6/16&0/16\\\bottomrule\end{tabular}
+\end{table}
+The primary comparison is the wrapper against plain OpenCode; standalone Gatekeeper is included as a secondary reference. The wrapper improves current hidden correctness by 12.5 percentage points and cumulative correctness by 37.5 points. Both OpenCode workflows accept all public stages, but the baseline accumulates six public passes with failing cumulative hidden suites. The wrapper has no observed false acceptances. This is evidence of improved tested behavior, not a guarantee of correctness or proof that the verification gate alone caused the difference.
+\begin{table}[h]
+\caption{Primary campaign by dataset. Time is median repair seconds, not total runtime.}\centering\small
+\begin{tabular}{llrrr}\toprule Dataset & Metric & GK & OC & Wrapper\\\midrule
+Clinic & Current hidden &6/8&8/8&8/8\\
+& Cumulative &6/8&8/8&8/8\\
+& Repair time &30.01&75.94&73.98\\
+& Hidden eval time &3.12&4.82&4.71\\\midrule
+Parcel & Current hidden &4/8&6/8&8/8\\
+& Cumulative &2/8&2/8&8/8\\
+& Repair time &32.66&92.21&64.94\\
+& Hidden eval time &3.99&3.72&4.67\\\bottomrule\end{tabular}
+\end{table}
+\begin{table}[h]
+\caption{Aggregate provider usage, both datasets and trials. Uncached input is input minus cached input.}\centering\small
+\begin{tabular}{lrrr}\toprule Metric & GK & OC & Wrapper\\\midrule
+Input &17,622&873,583&672,550\\
+Cached input &911&725,101&629,062\\
+Uncached input &16,711&148,482&43,488\\
+Output &4,644&13,460&9,771\\
+Total &22,266&887,043&682,321\\
+Requests &20&93&78\\\bottomrule\end{tabular}
+\end{table}
+The wrapper reduces reported tokens by 204,722 (23.1\%), uncached input by 70.7\%, and output by 27.4\%. Uncached input plus output falls from 161,942 to 53,259 (67.1\%). Provider requests decrease by 16.1\%. All observed requests have input and output coverage; reasoning counts are unavailable separately. Median repair time decreases by 2.6\% for Clinic and 29.6\% for Parcel. Dataset medians cannot be combined to infer total runtime or an overall median. All OpenCode and wrapper stages terminate as verified; standalone Gatekeeper records four invalid model edits.
+
+\paragraph{Dataset-dependent benefits.} Clinic has a ceiling effect: both agent workflows pass every hidden suite, and the wrapper primarily saves resources. Parcel exposes a reliability difference: the baseline passes six current suites but only two cumulative suites, while the wrapper passes all eight of each. This is consistent with earlier defects propagating across sequential changes. Patch inspection in RQ2 identifies two concrete semantic defects reproduced in both baseline trials; it does not isolate graph ranking as their sole cause.
+\subsection{RQ2: Qualitative analysis of agent behavior}
+We inspect 32 saved OpenCode execution records (16 per arm) and the corresponding proposed patches from the primary two-trial campaign. Tool counts are aggregated from the recorded \texttt{tool\_counts} fields. These observations concern external actions and code changes, not private model reasoning. The archive does not include the final hidden verdict files; correctness counts are taken from the supplied campaign summary.
+\begin{table}[h]
+\caption{Agent activity across sixteen stages per arm.}
+\centering\small
+\begin{tabular}{lrr}\toprule Activity & OpenCode & Wrapper\\\midrule
+File discovery (glob)&12&0\\Content search (grep)&1&0\\File reads&38&34\\Shell calls&32&18\\Edit calls&22&24\\Total tool calls&105&76\\Provider requests&93&78\\\bottomrule\end{tabular}
+\end{table}
+The wrapper eliminates explicit glob and grep calls, reduces shell calls by 43.8\%, and reduces total agent tool calls by 27.6\%. Edit calls increase from 22 to 24. This is consistent with a redistribution of work from discovery to repair: the harness supplies candidate paths and reproduced failure output before the agent acts. It does not eliminate all repository search, since reads and shell commands can also discover information, and the harness itself performs retrieval and testing. These are agent-side counts rather than total system operations.
+
+\paragraph{Case A: preserving the normalization contract.} Parcel stage 2 changes \texttt{normalize\_zone} to canonicalize zone names. In both trials, plain OpenCode returns the normalized string without validating membership in \texttt{ZONE\_FEES}. The wrapper normalizes whitespace and hyphens, collapses repeated separators and explicitly raises \texttt{ValueError} for unknown zones. Both patches address normalization, but only the wrapper's patch enforces the rejection contract at the normalization boundary. The difference is a concrete instance of the proposal's motivating problem: satisfying a local transformation while neglecting a behavioral guarantee expected by callers.
+
+\paragraph{Case B: preserving the meaning of existing fields.} Parcel stage 3 introduces discount-aware taxation. Both baseline trials replace the original subtotal with the discounted amount, causing the returned \texttt{subtotal\_cents} to change meaning. The wrapper preserves the original subtotal and introduces a separate taxable amount, using that amount for tax and total calculations. Table~\ref{tab:patches} summarizes the observed differences. The baseline and wrapper each reproduce their respective patches in both trials. These observations explain plausible sources of the cumulative correctness gap, but without the individual hidden verdicts we cannot assign every failed suite to a specific defect.
+\begin{table}[h]
+\caption{Semantic differences in Parcel Dispatch patches, reproduced in both trials.}\label{tab:patches}
+\centering\small
+\begin{tabularx}{\columnwidth}{lXX}\toprule
+Stage & OpenCode & Wrapper\\\midrule
+2: zone & Returns canonical string without membership check & Rejects unknown canonical zones\\
+3: discount & Overwrites subtotal with discounted value & Preserves subtotal; computes separate taxable value\\\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{Interpretation.} The graph-guided prompt supplies a bounded candidate neighborhood and public failure evidence. This can reduce navigation and make relevant implementation context easier to inspect. Independent verification checks proposed changes before acceptance, but cannot guarantee contracts absent from the public tests. The baseline's public passes despite hidden failures illustrate that limitation. The patch differences are consistent with better preservation of existing semantics under the integrated harness, not proof that a specific graph edge or verification step caused the improvement. No separate ablation of ranking, reproduced output, or retry feedback is available. Cached input and reduced provider requests also help explain why reported token savings need not translate proportionally into elapsed-time savings.
+\subsection{RQ3: Observed lazy graph construction}
+We extract graph expansion telemetry directly from the eight wrapper diagnosis reports of the earlier single-trial campaign. New-campaign expansion logs were not supplied. The denominator is the number of files in the public repair snapshot, including tests and metadata; it is not a count of eligible parser inputs. The numerator is the number of distinct paths recorded in the diagnosis expansion. We also report the number of diagnosis graph edges and prompt-derived seeds.
+\begin{table}[h]
+\caption{Observed task-local graph expansion. Snapshot and expanded columns count files; edges count diagnosis relationships.}\centering\small
+\begin{tabular}{lrrrrr}\toprule Task & Snapshot & Expanded & Seeds & Edges & Share\\\midrule
+Clinic 1 &225&20&6&32&8.9\%\\
+Clinic 2 &226&20&6&38&8.8\%\\
+Clinic 3 &227&10&1&27&4.4\%\\
+Clinic 4 &228&20&6&46&8.8\%\\
+Parcel 1 &225&8&1&15&3.6\%\\
+Parcel 2 &226&20&6&38&8.8\%\\
+Parcel 3 &227&20&5&38&8.8\%\\
+Parcel 4 &228&13&3&37&5.7\%\\\midrule
+Mean &226.5&16.4&4.3&33.9&7.2\%\\\bottomrule\end{tabular}
+\end{table}
+Across the eight stages, 131 path selections are recorded against 1,812 snapshot file instances (7.2\%). These are stage-level counts, not unique files across a trajectory. Five stages reach the 20-file expansion cap; the remaining three terminate with 8, 10 and 13 paths. All eight reports record no unparsed expanded paths, although unresolved imports and unmapped public sources remain. The selected neighborhood is therefore bounded and task-dependent, rather than an exhaustive semantic representation.
+
+\paragraph{Concrete example.} Clinic stage 3 expands ten paths, including the failing journey test, pricing and policy modules, receipt, encounters and settlement, and prior public tests. The diagnosis ranks pricing first. The wrapper passes the current and cumulative hidden suites without expanding the remaining public snapshot into the task-local neighborhood. Parcel stage 1 similarly selects eight paths and records 15 diagnosis edges. These examples demonstrate selective materialization under the configured budget; they do not establish that every relevant dependency is captured.
+
+\paragraph{Interpretation.} The observed expansion fraction supports the design objective of limiting detailed task-local graph construction. It is not a measured reduction in parser invocations, memory, or graph construction latency: lookup synchronization can inspect other files, previously materialized information can be reused, and the snapshot includes non-source files. An eager-graph control and per-phase parse telemetry would be required to quantify those savings independently. The agent-side efficiency results in RQ1 and RQ2 concern the integrated harness, not a causal estimate of lazy construction alone.
+\subsection{RQ4: Verification and evidence}
+No probes are recorded in the earlier trace campaign. The new aggregate results do not expose probe counts, so the observed improvement cannot be attributed to counterfactual diagnosis. The primary campaign shows fewer hidden false acceptances for the wrapper, but both workflows use public verification and the wrapper combines several mechanisms. The incremental benefit of its gate is not isolated. RQ3 establishes bounded expansion in the earlier campaign, not the number of avoided parses or the latency advantage over eager construction.
+\section{Assessment Against the Original Proposal}
+\begin{table}[h]
+\caption{Original objectives and evidence from the final wrapper.}
+\centering\small
+\begin{tabularx}{\columnwidth}{lX}\toprule
+Objective & Status and remaining gap \\\midrule
+Context & Persistent typed graph, lazy parsing and invalidation implemented. Completeness of assumption capture not measured. \\
+Detection & Failure reproduction and source ranking implemented. Assumption-level ranking and probe effectiveness not evaluated here. \\
+Resolution & Isolated candidate verification implemented; 16/16 cumulative hidden successes versus 10/16 for OpenCode. \\
+Trust & Declared and verified states distinguished. Assumption confirmation rate not measured. \\
+Efficiency & 23.1\% fewer reported tokens and lower median repair time on both datasets; no energy measurement. \\\bottomrule
+\end{tabularx}
+\end{table}
+The proposal pre-specified top-three cause accuracy of at least 50\% on 15--20 real system bugs against a documentation and decision-file baseline, with a stop rule for no improvement. The final wrapper comparison uses sixteen dependent synthetic stage observations per arm and a plain OpenCode baseline. It does not supply annotated assumption-level causes or a matched documentation control, so the original hypothesis and stop criterion cannot be assessed from this campaign. The proposal's resource-efficiency goal is addressed by local parsing, selective reuse and the observed resource measurements, but the separate costs of lazy graph construction are not isolated. These deviations narrow the evidence claim to feasibility, observed reliability and conditional efficiency of the integrated harness.
+\section{Threats to Validity}
+\textbf{Internal validity.} The final runner rotates endpoints across trials and removes model-token termination, addressing two earlier sources of asymmetry. The supplied summary confirms complete provider usage coverage and verified settings, but the campaign manifest and individual hidden verdicts were not supplied; agent traces and proposed patches were inspected. GPU equivalence, cache initialization, all retry accounting and timing outside the stage timer remain unaudited. Both compared arms use the same agent and API. Hidden tests are evaluated separately; a comprehensive filesystem isolation audit remains necessary.
+
+\textbf{Construct validity.} Test success establishes only tested behavior. Cached input is included in reported token totals; uncached input plus output is a useful complementary measure, not a direct measure of compute or energy. The wrapper combines graph ranking, diagnostic context and retry feedback, so the comparison does not isolate any one component. Expansion observations are from a separate earlier campaign; tool counts and patch comparisons are from the primary campaign.
+
+\textbf{External validity.} Two synthetic applications, four dependent stages each, two trials and one model do not establish generalization or statistical significance. Trial-level results are not available in the supplied aggregate. Future work should examine larger repositories, real system bugs, and matched eager-graph and diagnostic-context controls.
+\section{Related Work}
+The proposal contrasted advisory memory and decision files (e.g., CLAUDE.md and ADRs), plan/spec tools, session capture, AI debuggers and code maps. Its intended distinction is a typed link between failure evidence, dependencies and declared assumptions, rather than a flat record or structural visualization alone. These categories are the proposal's design framing, not an exhaustive or independently updated competitor audit. Gatekeeper is situated in repository-level automated program repair and tool-using coding agents. SWE-bench~\cite{swebench} evaluates real repository issues, while SWE-agent~\cite{sweagent} studies agent-computer interfaces for software engineering. Gatekeeper differs in emphasis: it augments an existing agent with explicit failure-driven context and independent candidate acceptance. These works provide context rather than direct numerical baselines; the current synthetic workload is not SWE-bench. No claim of first-of-kind graph-guided repair is made.
+\section{Conclusion}
+Gatekeeper realizes the original reasoning-harness direction through a persistent lazy context layer, failure-driven source ranking and verified resolution with OpenCode. Across the primary two-trial evaluation it achieves 16/16 cumulative hidden passes versus 10/16 for OpenCode, consumes 23.1\% fewer reported tokens, and lowers median repair time on both datasets. Primary-campaign traces show 27.6\% fewer agent tool calls and reproducible preservation of two behavioral contracts; the separate architectural study shows selective graph expansion. The results support the integrated harness as a practical tool for sequential repair; assumption-level causal ranking, real-bug generalization and the isolated contribution of lazy construction remain open.
+\begin{thebibliography}{3}
+\bibitem{repo} Gatekeeper Project Team. 2026. Gatekeeper implementation, wrapper branch. \url{https://github.com/khush2520/project/tree/wrapper}.
+\bibitem{swebench} Carlos E. Jimenez et al. 2024. SWE-bench: Can Language Models Resolve Real-World GitHub Issues? In ICLR.
+\bibitem{sweagent} John Yang et al. 2024. SWE-agent: Agent-Computer Interfaces Enable Automated Software Engineering. In NeurIPS.
+\end{thebibliography}
+\end{document}
