@@ -45,6 +45,7 @@ class OpenCodeConfig:
     retries: int = 2
     free_model: bool = False
     normalize_text_tools: bool = False
+    thinking: bool | None = None
 
     def __post_init__(self) -> None:
         url = urlsplit(self.base_url)
@@ -215,6 +216,7 @@ class OpenCode:
             "seed": self.config.seed,
             "retries": self.config.retries,
             "turnTokens": self.config.turn_tokens,
+            "thinking": self.config.thinking,
         }
         env = os.environ.copy()
         for name in (

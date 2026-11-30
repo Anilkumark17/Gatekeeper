@@ -64,30 +64,76 @@ uv run gatekeeper watch ../sample-js --out out/quickstart/sample-js.graph.json -
 
 Test workflows require Node.js. For Vitest, install the target project's dependencies first.
 
-## Diagnose a Python failure
+## Demos
 
-`failure diagnose` takes an existing workspace SQLite graph and a failing pytest test or Python command. It reproduces the symptom, ranks candidate causes, and runs probes in fresh copies. A repair earns a verified verdict when the original check and selected regressions pass with the expected tests still present.
-
-Try the bundled Parcel Dispatch fixture from `gatekeeper-graph` with Git installed. This example runs without a model.
+Run either demo from the Gatekeeper repository root after installing the dependencies in [Quickstart](#quickstart). Both demos use disposable workspaces and require Git.
 
 ```sh
-mkdir -p out/failure-runs
-demo_dir=$(mktemp -d "$PWD/out/failure-runs/parcel.XXXXXX")
-uv run python benchmarks/failure/parcel.py "$demo_dir/case" --case units
+export PYTHONPATH="$PWD/gatekeeper-graph/src:$PWD${PYTHONPATH:+:$PYTHONPATH}"
+```
 
-uv run gatekeeper failure diagnose \
+### With OpenCode
+
+Use Gatekeeper's OpenCode wrapper to change surcharge rounding in Clinic Billing. Install OpenCode 2.2.5 and start a tool-capable model on an OpenAI-compatible endpoint. The command below uses `bonsai-2:27b` on port `11435`. Set `--base-url` and `--model` for your setup.
+
+```sh
+demo_dir=$(mktemp -d "${TMPDIR:-/tmp}/gatekeeper-clinic.XXXXXX")
+workspace="$demo_dir/workspace"
+cp -R benchmarks/seed_repos/clinic-billing "$workspace"
+git -C "$workspace" init -q
+git -C "$workspace" add .
+git -C "$workspace" -c user.name="Gatekeeper Demo" \
+  -c user.email="demo@example.invalid" -c commit.gpgsign=false \
+  commit -qm "Clinic Billing seed"
+
+uv run --project gatekeeper-graph gatekeeper opencode \
+  --workspace "$workspace" --store "$demo_dir/memory" \
+  --run clinic-demo --mode graph-only --auto \
+  --base-url http://127.0.0.1:11435/v1 --model ollama/bonsai-2:27b
+```
+
+At the `gatekeeper>` prompt, enter the following request.
+
+```text
+Edit Clinic Billing so the 10% surcharge rounds down to a whole cent. Keep the function signature and run the public tests.
+```
+
+After the turn, enter `/quit`, review the changes, and score the repair. The evaluator prints JSON with `"status": "PASS"` when the surcharge check passes. [Two-stage Clinic Billing walkthrough](gatekeeper-graph/docs/clinic-billing-demo/README.md)
+
+```sh
+git -C "$workspace" diff
+uv run --project gatekeeper-graph python benchmarks/evaluator/run_evaluator.py \
+  --workspace "$workspace" --repo clinic-billing --stage stage_01
+```
+
+### Without OpenCode
+
+Use standalone Gatekeeper to diagnose and repair a pricing failure in Parcel Dispatch. This offline demo uses a SQLite workspace graph, a failing public test, and a known-good Git revision. Gatekeeper reproduces the failure, probes candidate causes, and verifies a repair in a fresh copy.
+
+```sh
+mkdir -p gatekeeper-graph/out/failure-runs
+demo_dir=$(mktemp -d "$PWD/gatekeeper-graph/out/failure-runs/parcel.XXXXXX")
+uv run --project gatekeeper-graph python \
+  gatekeeper-graph/benchmarks/failure/parcel.py "$demo_dir/case" --case units
+
+uv run --project gatekeeper-graph gatekeeper failure diagnose \
   --root "$demo_dir/case/workspace" --graph "$demo_dir/case/workspace.sqlite3" \
   --known-good known-good --test 'tests/test_contracts.py::test_units' \
   --out "$demo_dir/diagnosis"
 
-uv run gatekeeper failure preview --run "$demo_dir/diagnosis"
+uv run --project gatekeeper-graph gatekeeper failure preview --run "$demo_dir/diagnosis"
 ```
 
-The run directory holds `report.json`, `summary.md`, and the candidate diff when one is available. Use `failure verify` to recheck a saved or supplied diff. Applying a verified patch to the target workspace requires `failure apply --yes`. [Failure diagnosis and repair guide](gatekeeper-graph/docs/failure-diagnosis.md)
+After reviewing the verified diff, apply it to the demo copy and rerun the public tests.
+
+```sh
+uv run --project gatekeeper-graph gatekeeper failure apply --run "$demo_dir/diagnosis" --yes
+uv run --project gatekeeper-graph python -m pytest -q "$demo_dir/case/workspace/tests"
+```
+
+The diagnosis directory holds `report.json`, `summary.md`, and `proposed.diff`. Use `failure verify` to recheck a saved or supplied diff. Standalone Gatekeeper also supports model-generated repairs through an Ollama SSH forward. [Failure diagnosis and repair guide](gatekeeper-graph/docs/failure-diagnosis.md) · [Optional model setup](gatekeeper-graph/docs/failure-diagnosis.md#optional-model)
 
 ## Development and benchmarks
-
-Use the terminal walkthrough to make and verify edits in Clinic Billing or another repository. [Clinic Billing demo](gatekeeper-graph/docs/clinic-billing-demo/README.md)
 
 Run the package tests from `gatekeeper-graph`. Install Node.js to exercise the JavaScript test workflows.
 
@@ -104,4 +150,4 @@ uv run pytest -m 'not ollama'
 
 The incremental graph study found byte-identical output in all 60 successful comparisons with full rebuilds across two TypeScript projects. Its warm body-edit runs were faster on both projects. The report includes cold-start costs and scope. [Incremental graph study](gatekeeper-graph/benchmarks/incremental/lifecycle/results/2026-11-26/README.md)
 
-For the benchmark setups and evaluation limits, see the [OpenCode context comparison](benchmarks/CONTEXT_COMPARISON.md), the [seeded JavaScript repair pilot](gatekeeper-graph/benchmarks/results/2026-11-24/README.md), and the [Python failure diagnosis guide](gatekeeper-graph/docs/failure-diagnosis.md).
+For the benchmark setups and evaluation limits, see the [OpenCode context comparison](benchmarks/CONTEXT_COMPARISON.md), the [seeded JavaScript repair pilot](gatekeeper-graph/benchmarks/results/2026-11-24/README.md), and the [Python failure diagnosis study](gatekeeper-graph/docs/failure-diagnosis-report.md).

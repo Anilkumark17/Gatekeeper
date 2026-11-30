@@ -158,17 +158,23 @@ def test_graph_failure_falls_back_to_original_prompt(
     reason="requires OpenCode and a loopback listener",
 )
 @pytest.mark.parametrize(
-    ("mode", "reuse", "text_tools"),
+    ("mode", "reuse", "text_tools", "thinking", "effort"),
     [
-        ("independent", False, False),
-        ("continued", True, False),
-        ("graph-only", False, False),
-        ("hybrid", True, False),
-        ("graph-only", False, True),
+        ("independent", False, False, False, "none"),
+        ("continued", True, False, True, "medium"),
+        ("graph-only", False, False, None, None),
+        ("hybrid", True, False, None, None),
+        ("graph-only", False, True, None, None),
     ],
 )
 def test_native_sessions_and_context(
-    tmp_path: Path, workspace: Path, mode: str, reuse: bool, text_tools: bool
+    tmp_path: Path,
+    workspace: Path,
+    mode: str,
+    reuse: bool,
+    text_tools: bool,
+    thinking: bool | None,
+    effort: str | None,
 ) -> None:
     """A scripted SSE endpoint exercises the installed CLI and triggers a real tool edit."""
     seen: list[dict] = []
@@ -258,6 +264,7 @@ def test_native_sessions_and_context(
                 temperature=0.2,
                 seed=7,
                 normalize_text_tools=text_tools,
+                thinking=thinking,
             )
             settings = (workspace, tmp_path / "store", "demo", mode, config, Budget())
             prompt = "Requirement: Apply the historical checkout rule called mango discount."
@@ -271,6 +278,8 @@ def test_native_sessions_and_context(
             ]
             assert artifact.is_file(), json.dumps([diagnostics, names])
             assert artifact.read_text() == "OBSERVED = True\n"
+            if effort is not None:
+                assert seen and all(request.get("reasoning_effort") == effort for request in seen)
             seen.clear()
             later = OpenCode(*settings, auto=True, trace_context=True).turn(
                 "Review checkout/service.py.", verbose=False
@@ -279,6 +288,8 @@ def test_native_sessions_and_context(
             assert (later["session_id"] == first["session_id"]) is reuse
             primary = [req for req in seen if req.get("tools")]
             assert primary
+            if effort is not None:
+                assert all(request.get("reasoning_effort") == effort for request in seen)
             assert primary[-1]["temperature"] == 0.2
             assert primary[-1]["seed"] == 7
             previous_in_user = any(
@@ -299,6 +310,8 @@ def test_native_sessions_and_context(
                     if msg["role"] == "system"
                 )
             assert later["model_telemetry"]["usage_events"] >= 1
+            requests = [e for e in later["model_telemetry"]["events"] if e["type"] == "request"]
+            assert requests and all(e.get("reasoning_effort") == effort for e in requests)
             recorded = [
                 event["messages"]
                 for event in later["model_telemetry"]["events"]

@@ -33,7 +33,7 @@ from gatekeeper_graph.failure.workflow import Limits
 
 DEFAULT_MODEL = "bonsai-2:27b"
 ARMS = ("full-gatekeeper", "opencode", WRAPPED_ARM)
-PORTS = (11435, 11436)
+DEFAULT_PORTS = (11435, 11436)
 CONTEXT = OPENCODE_CONTEXT
 TIMEOUT = 600
 
@@ -47,11 +47,12 @@ def run_model(
     ripgrep: Path,
     stages: int,
     limits: Limits,
+    thinking: bool | None,
     update,
     record_error,
 ) -> None:
     jobs = deque((repo, arm) for arm in ARMS for repo in DATASETS)
-    free = deque(PORTS)
+    free = deque(identities)
     running = {}
     model_dir = out / quote(name, safe="").replace("%3A", "-")
     while jobs or running:
@@ -72,6 +73,8 @@ def run_model(
                 stages,
                 limits,
                 shared_deadline=True,
+                thinking=thinking,
+                ssh_port=port,
             )
             running[future] = (port, repo, arm)
         done, _ = wait(running, timeout=1, return_when=FIRST_COMPLETED)
@@ -102,10 +105,27 @@ def main() -> int:
     )
     parser.add_argument("--opencode-bin", default="opencode")
     parser.add_argument("--rg-bin", type=Path, help="ripgrep executable for sandboxed OpenCode")
+    parser.add_argument(
+        "--ports",
+        nargs="+",
+        type=int,
+        default=DEFAULT_PORTS,
+        metavar="PORT",
+        help="local Ollama SSH-forward ports, one worker per port (default: 11435 11436)",
+    )
+    parser.add_argument(
+        "--thinking",
+        action=argparse.BooleanOptionalAction,
+        default=None,
+        help="enable or disable model thinking in all workflows (omit to use their defaults)",
+    )
     parser.add_argument("--tokens", type=int, default=60_000, help="per-stage model token budget")
     args = parser.parse_args()
     if args.tokens < 192:
         parser.error("--tokens must be at least 192")
+    ports = tuple(args.ports)
+    if any(not 1 <= port <= 65535 for port in ports) or len(set(ports)) != len(ports):
+        parser.error("--ports requires distinct port numbers from 1 to 65535")
     executable = shutil.which(args.opencode_bin)
     if executable is None or sys.platform != "darwin" or not SANDBOX.is_file():
         parser.error("this comparison requires OpenCode and macOS sandbox-exec")
@@ -129,8 +149,9 @@ def main() -> int:
         "arms": list(ARMS),
         "stages": args.stages,
         "limits": asdict(limits),
-        "ports": list(PORTS),
+        "ports": list(ports),
         "context_limits": dict.fromkeys(ARMS, CONTEXT),
+        "thinking": args.thinking,
         "model_identity": {},
         "errors": {},
     }
@@ -150,7 +171,7 @@ def main() -> int:
     summarize(out, rows, models=models, arms=ARMS)
     try:
         with ProcessPoolExecutor(
-            max_workers=len(PORTS),
+            max_workers=len(ports),
             mp_context=get_context("spawn"),
             initializer=os.chdir,
             initargs=(out,),
@@ -158,10 +179,12 @@ def main() -> int:
             for name in models:
                 try:
                     identities = {
-                        port: model_identity(name, f"http://127.0.0.1:{port}") for port in PORTS
+                        port: model_identity(name, f"http://127.0.0.1:{port}") for port in ports
                     }
                     if len({identity["digest"] for identity in identities.values()}) != 1:
-                        raise ValueError(f"the two SSH forwards serve different digests for {name}")
+                        raise ValueError(
+                            f"the selected SSH forwards serve different digests for {name}"
+                        )
                 except (OSError, ValueError, RuntimeError, httpx.HTTPError) as exc:
                     record_error(f"{name} | setup failed", exc)
                     continue
@@ -176,6 +199,7 @@ def main() -> int:
                     ripgrep,
                     args.stages,
                     limits,
+                    args.thinking,
                     update,
                     record_error,
                 )
