@@ -15,7 +15,7 @@ from tempfile import TemporaryDirectory
 from typing import Any
 
 from gatekeeper_graph.diagnosis import _write_report
-from gatekeeper_graph.failure import evidence, model, workspace
+from gatekeeper_graph.failure import completion, evidence, model, workspace
 from gatekeeper_graph.failure.runner import Exhausted, all_passed, application_paths, check
 from gatekeeper_graph.memory.graph import Memory
 from gatekeeper_graph.memory.index import digest
@@ -207,6 +207,31 @@ def _verify(
             "verification-regressions",
             regression=True,
         )
+        frames = []
+        for check in (result["original"], result["regressions"]):
+            if check["status"] != "passed":
+                frames.extend(
+                    evidence.frames(
+                        check["output"], files, patched, provenance=evidence.VERIFICATION_TRACE
+                    )
+                )
+        for path in set(paths) & {frame["path"] for frame in frames}:
+            clock.remaining()
+            mapper = difflib.SequenceMatcher(
+                None,
+                (original / path).read_bytes().splitlines(),
+                (patched / path).read_bytes().splitlines(),
+            )
+            for frame in frames:
+                if frame["path"] != path:
+                    continue
+                patched_line = frame["line"]
+                for _, old_start, old_end, new_start, new_end in mapper.get_opcodes():
+                    if new_start < patched_line <= new_end:
+                        offset = min(patched_line - new_start - 1, max(0, old_end - old_start - 1))
+                        frame.update(line=old_start + offset + 1, patched_line=patched_line)
+                        break
+        result["frames"] = frames
     result["original_passed"] = _original_passed(report["failure"], result["original"])
     result["regressions_passed"] = all_passed(result["regressions"])
     result["coverage_retained"] = sorted(result["regressions"]["collected"]) == sorted(
@@ -363,18 +388,55 @@ def _probes(
         report["gaps"].append("probe count limit reached")
 
 
+def _complete_proposal(
+    report: dict[str, Any],
+    original: Path,
+    files: workspace.FileState,
+    edits: dict[str, bytes],
+    clock: Clock,
+) -> None:
+    follow_up = completion.missing_import(original, edits, files, report["verification"])
+    if follow_up is None:
+        return
+    path, statement, source = follow_up
+    patch = workspace.make_diff(original, {**edits, path: source}, clock.remaining)
+    trial = report.copy()
+    origin = f"{report['proposal']['origin']} with import completion"
+    _evaluate(trial, original, patch, origin, clock)
+    verdict = trial["verification"]
+    report["model_attempts"][-1]["completion"] = {
+        "path": path,
+        "import": statement,
+        "status": verdict["status"],
+        "reason": verdict["reason"],
+    }
+    if trial["status"] == "verified":
+        report.update(trial)
+
+
 def _model_step(
     report: dict[str, Any],
     original: Path,
     clock: Clock,
     proposer: Proposer,
+    expand_graph: Callable[[list[dict[str, Any]]], list[dict[str, Any]]],
 ) -> None:
     left = clock.limits.model_tokens
     files = workspace.file_state(report["snapshot"]["files"])
+    retry_frames: list[dict[str, Any]] = []
     for attempt in range(clock.limits.retries + 1):
         if left < 192:
             report["gaps"].append("model token limit reached")
             break
+        previous = report["model_attempts"][-1] if attempt else {}
+        if previous.get("verification_status") == "rejected":
+            for frame in report["verification"].get("frames", []):
+                if frame not in retry_frames:
+                    retry_frames.append(frame)
+            if retry_frames:
+                report["retry_frames"] = retry_frames
+                ranking = expand_graph([*report["failure"]["frames"], *retry_frames])
+                report["ranking"] = evidence.rerank(ranking, report["probes"])
         started = time.monotonic()
         try:
             with TemporaryDirectory(prefix="model-", dir=original.parent) as tmp:
@@ -417,6 +479,7 @@ def _model_step(
                     f"model attempt {attempt + 1}",
                     clock,
                 )
+                _complete_proposal(report, original, files, edits, clock)
                 entry["verification_status"] = report["verification"]["status"]
                 report["model_attempts"][-1].update(entry)
             except Exhausted:
@@ -472,6 +535,7 @@ def diagnose(
     use_model: bool,
     proposer: Proposer = model.propose,
     model_after_probes: bool = False,
+    prompt: str = "",
 ) -> dict[str, Any]:
     clock = Clock(limits)
     root, run = root.resolve(), run.resolve()
@@ -487,6 +551,7 @@ def diagnose(
         "version": 1,
         "run_id": run.name,
         "root": str(root),
+        "task_prompt": prompt,
         "status": "unresolved",
         "failure": {
             "identity": test or shlex.join(argv or []),
@@ -573,29 +638,34 @@ def diagnose(
                     clock,
                 )
                 memory = Memory(run / "diagnosis.sqlite3", original, run.name)
-                graph_evidence = evidence.expand(
-                    memory,
-                    failure,
-                    failure["frames"],
-                    changes,
-                    imports,
-                    files,
-                    budget,
-                    limits.top_k,
-                    clock.remaining,
-                )
-                report["diagnosis_graph"] = {
-                    "database": str(memory.path),
-                    "run": memory.run,
-                    **graph_evidence,
-                }
-                report["initial_ranking"] = report["ranking"] = graph_evidence["ranking"]
+
+                def expand_graph(frames: list[dict[str, Any]]) -> list[dict[str, Any]]:
+                    graph_evidence = evidence.expand(
+                        memory,
+                        failure,
+                        frames,
+                        changes,
+                        imports,
+                        files,
+                        budget,
+                        limits.top_k,
+                        clock.remaining,
+                        prompt=prompt,
+                    )
+                    report["diagnosis_graph"] = {
+                        "database": str(memory.path),
+                        "run": memory.run,
+                        **graph_evidence,
+                    }
+                    return graph_evidence["ranking"]
+
+                report["initial_ranking"] = report["ranking"] = expand_graph(failure["frames"])
                 prefer_proposer = use_model and model_after_probes
                 _probes(
                     report, original, good, controls, clock, accept_probe_fix=not prefer_proposer
                 )
                 if use_model and report["status"] != "verified":
-                    _model_step(report, original, clock, proposer)
+                    _model_step(report, original, clock, proposer, expand_graph)
                 if prefer_proposer and report["status"] != "verified":
                     for probe in report["probes"]:
                         if probe["outcome"] == "positive" and probe.get("baseline_commit"):

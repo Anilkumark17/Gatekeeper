@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import hashlib
 import importlib.util
+import io
 import json
 import os
 import sqlite3
@@ -14,6 +15,7 @@ import pytest
 
 from gatekeeper_graph.cli import main
 from gatekeeper_graph.failure import workflow, workspace
+from gatekeeper_graph.memory.graph import Memory
 from gatekeeper_graph.memory.settings import Budget
 
 _spec = importlib.util.spec_from_file_location(
@@ -174,10 +176,19 @@ def test_budget_and_unresolved_outcomes(tmp_path: Path) -> None:
 
 def test_model_retry_and_transport(tmp_path: Path) -> None:
     attempts = []
+    prompt_path = PACKAGE + "receipt.py"
 
     def proposer(copy: Path, report: dict, timeout: float, tokens: int) -> dict:
         attempts.append(tokens)
         assert "snapshot" not in copy.parts and tokens > 0 and timeout > 0
+        graph = report["diagnosis_graph"]
+        assert prompt_path in graph["prompt_seeds"]
+        assert any(
+            edge["kind"] == "prompt_match"
+            and edge["target"] == f"code:{prompt_path}"
+            and edge["evidence"] == "inferred"
+            for edge in graph["edges"]
+        )
         assert "* 100" in (copy / PRICING).read_text()
         if len(attempts) == 1:
             (copy / PRICING).write_text("model tools only change disposable files")
@@ -188,7 +199,13 @@ def test_model_retry_and_transport(tmp_path: Path) -> None:
             "edits": [{"file": PRICING, "old": "unit_cents * 100", "new": "unit_cents"}],
         }
 
-    _, _, report = run_case(tmp_path / "repair", revision=None, use_model=True, proposer=proposer)
+    _, _, report = run_case(
+        tmp_path / "repair",
+        revision=None,
+        use_model=True,
+        proposer=proposer,
+        prompt=f"Review {prompt_path} for the receipt total.",
+    )
     assert attempts == [4096, 3796]
     assert report["status"] == "verified"
     assert report["metrics"]["reported_model_tokens"] == 490
@@ -217,6 +234,167 @@ def test_model_retry_and_transport(tmp_path: Path) -> None:
         {"phase": "model", "status": "transport_error"},
     ]
     assert "EVALUATOR_ONLY_LABEL" not in json.dumps(unavailable)
+
+
+def test_retry_expands_verification_trace_and_includes_callable_definitions(tmp_path: Path) -> None:
+    from gatekeeper_graph.failure import model
+
+    root = tmp_path / "checkout"
+    (root / "tests").mkdir(parents=True)
+    (root / "pytest.ini").write_text("[pytest]\n")
+    old = "    return receiver.update(positions=7)"
+    (root / "service.py").write_text(
+        "from first import First\nfrom second import Second\n\n"
+        "def compute(alternate):\n    receiver = First() if alternate else Second()\n"
+        f"{old}\n"
+    )
+    (root / "first.py").write_text(
+        "class First:\n    def update(self, coordinates):\n        return coordinates\n"
+        + "# filler source\n" * 350
+    )
+    (root / "second.py").write_text(
+        "class Second:\n    def update(self, positions):\n        return positions\n"
+        + "# filler source\n" * 350
+    )
+    (root / "retry_helper.py").write_text("def fail():\n    raise KeyError('coordinate')\n")
+    tests = "tests/test_service.py"
+    (root / tests).write_text(
+        "from service import compute\n\n"
+        "def test_alternate():\n    assert compute(True) == 7\n\n"
+        "def test_existing():\n    assert compute(False) == 7\n"
+    )
+    graph = Memory(tmp_path / "workspace.sqlite3", root, "workspace")
+    budget = Budget(files=10, depth=2, nodes=60)
+    with graph.graph(budget):
+        pass
+
+    def proposer(copy: Path, report: dict[str, Any], *_: Any) -> dict[str, Any]:
+        assert old in (copy / "service.py").read_text()
+        graph_paths = report["diagnosis_graph"]["expanded_paths"]
+        prompt = model._add_ranked_source(copy, ["service.py"], report, "", 12000)
+        assert "def update(self, coordinates):" in prompt
+        assert "def update(self, positions):" in prompt
+        if not report["model_attempts"]:
+            assert "retry_helper.py" not in graph_paths
+            replacement = "    from retry_helper import fail\n    return fail()"
+        else:
+            assert "retry_helper.py" in graph_paths
+            frames = report["retry_frames"]
+            assert any(frame["path"] == "retry_helper.py" for frame in frames)
+            assert any(
+                frame["path"] == "service.py" and frame["line"] == 6 and frame["patched_line"] == 7
+                for frame in frames
+            )
+            prompt = model._add_ranked_source(
+                copy, ["retry_helper.py", "service.py"], report, "", 12000
+            )
+            assert "raise KeyError('coordinate')" in prompt
+            replacement = "    return receiver.update(7)"
+        return {
+            "status": "proposed",
+            "tokens": 10,
+            "edits": [{"file": "service.py", "old": old, "new": replacement}],
+        }
+
+    report = workflow.diagnose(
+        root,
+        tmp_path / "run",
+        graph.path,
+        graph.run,
+        test=f"{tests}::test_alternate",
+        command=None,
+        expect=None,
+        trace=None,
+        regressions=[f"{tests}::test_existing"],
+        public_paths=[],
+        recent=[],
+        revision=None,
+        controls=[],
+        budget=budget,
+        limits=workflow.Limits(probes=0),
+        use_model=True,
+        proposer=proposer,
+    )
+    assert report["status"] == "verified", report["gaps"]
+    assert [a["verification_status"] for a in report["model_attempts"]] == ["rejected", "verified"]
+    diagnosis = Memory(tmp_path / "run/diagnosis.sqlite3", tmp_path / "run/snapshot", "run")
+    assert {
+        node["text"]: node["details"]["signature"]
+        for node in diagnosis.export()["nodes"]
+        if node["kind"] == "Callable"
+    } == {"First.update": "(self, coordinates)", "Second.update": "(self, positions)"}
+
+
+@pytest.mark.parametrize("regresses", [False, True])
+def test_complete_source_backed_import_before_model_retry(tmp_path: Path, regresses: bool) -> None:
+    root = tmp_path / "checkout"
+    root.mkdir()
+    (root / "pytest.ini").write_text("[pytest]\n")
+    old = "    return value + 1"
+    service = root / "service.py"
+    service.write_text(
+        "def earlier_use(value):\n"
+        "    from helper import double as transform\n"
+        "    return transform(value)\n\n"
+        "def calculate(value):\n"
+        '    """Calculate a number."""\n'
+        f"{old}\n"
+    )
+    (root / "helper.py").write_text("def double(value):\n    return value * 2\n")
+    stable = "calculate(0) == 1" if regresses else "calculate(1) == 2"
+    (root / "test_service.py").write_text(
+        "from service import calculate\n"
+        "def test_target():\n    assert calculate(3) == 6\n"
+        f"def test_existing():\n    assert {stable}\n"
+    )
+    graph = Memory(tmp_path / "workspace.sqlite3", root, "workspace")
+    budget = Budget()
+    with graph.graph(budget):
+        pass
+
+    def proposer(copy: Path, report: dict[str, Any], *_: Any) -> dict[str, Any]:
+        assert old in (copy / "service.py").read_text()
+        replacement = "    return transform(value)"
+        if report["model_attempts"]:
+            assert regresses
+            assert report["model_attempts"][-1]["completion"]["status"] == "rejected"
+            assert "NameError" in report["verification"]["original"]["output"]
+            replacement = "    return 1 if value == 0 else value * 2"
+        return {
+            "status": "proposed",
+            "tokens": 10,
+            "edits": [{"file": "service.py", "old": old, "new": replacement}],
+        }
+
+    report = workflow.diagnose(
+        root,
+        tmp_path / "run",
+        graph.path,
+        graph.run,
+        test="test_service.py::test_target",
+        command=None,
+        expect=None,
+        trace=None,
+        regressions=["test_service.py::test_existing"],
+        public_paths=[],
+        recent=[],
+        revision=None,
+        controls=[],
+        budget=budget,
+        limits=workflow.Limits(probes=0),
+        use_model=True,
+        proposer=proposer,
+    )
+    assert report["status"] == "verified", report["gaps"]
+    assert len(report["model_attempts"]) == (2 if regresses else 1)
+    assert old in service.read_text()
+    diff = report["proposal"]["diff"]
+    if regresses:
+        assert "+    from helper import double as transform" not in diff
+    else:
+        assert '     """Calculate a number."""\n' in diff
+        assert "+    from helper import double as transform\n+    return transform(value)" in diff
+        assert report["model_attempts"][0]["completion"]["status"] == "verified"
 
 
 def test_application_check_public_snapshot_and_isolation(tmp_path: Path) -> None:
@@ -343,6 +521,166 @@ def test_model_forward_rejects_local_server_and_non_ssh_listener(monkeypatch) ->
     )
     with pytest.raises(ValueError, match="no dedicated SSH listener"):
         model._require_ssh_listener(11435)
+
+
+def test_repair_proposer_uses_configured_output_budget_and_retry_feedback(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from gatekeeper_graph.failure import model
+    from gatekeeper_graph.failure.runner import Execution
+    from gatekeeper_graph.llm.config import LLMConfig
+
+    config = LLMConfig(base_url="http://127.0.0.1:11435", num_ctx=32768, num_predict=2048)
+    requests = []
+
+    def execute(*args, stdin: bytes, **kwargs) -> Execution:
+        requests.append(json.loads(stdin))
+        return Execution(0, '{"status":"invalid_model_output","tokens":512,"edits":[]}', 0)
+
+    monkeypatch.setenv("GATEKEEPER_LLM_BASE_URL", config.base_url)
+    monkeypatch.setattr(model, "load_config", lambda: config.model_copy())
+    monkeypatch.setattr(model, "execute", execute)
+    (tmp_path / "source.py").write_text("def read(record, key):\n    return record.read(key)\n")
+    (tmp_path / "record.py").write_text(
+        "class Record:\n    def read(self, key: str = '', /) -> str:\n        return key\n"
+    )
+    (tmp_path / "unrelated.py").write_text("unrelated = True\n")
+    report = {
+        "task_prompt": (
+            "Keep the result a string.\n\n"
+            "### Relevant log output\n\n" + "log line\n" * 400 + "\n"
+            "### Reproduction\n\n```python\nRecord().read('x')\n```\n\n"
+            "### Environment\n\nPython 3.x and machine details\n"
+        ),
+        "ranking": [{"paths": ["source.py", "unrelated.py"]}],
+        "failure": {
+            "reproduction": {"output": "AssertionError"},
+            "frames": [{"path": "source.py", "line": 2}],
+        },
+        "diagnosis_graph": {
+            "callable_sites": [
+                {
+                    "path": "record.py",
+                    "receiver": "Record",
+                    "method": "read",
+                    "signature": "(self, key: str = '', /) -> str",
+                    "start": 2,
+                    "end": 3,
+                }
+            ]
+        },
+    }
+    attempt = model.propose(tmp_path, report, 30, 60_000)
+    model.propose(tmp_path, {**report, "model_attempts": [attempt]}, 30, 59_488)
+    assert requests[0]["config"]["num_predict"] == 2048
+    assert requests[1]["config"]["num_predict"] == 2048
+    prompt = requests[0]["prompt"]
+    assert "Keep the result a string." in prompt
+    assert "```python\nRecord().read('x')\n```" in prompt
+    assert "Record.read(self, key: str = '', /) -> str [record.py:2]" in prompt
+    assert "return record.read(key)" in prompt
+    assert "return key" in prompt
+    assert "machine details" not in prompt
+    assert "log line" not in prompt
+    assert "unrelated.py" not in prompt
+    assert "previous response failed JSON validation" in requests[1]["prompt"]
+    assert requests[0]["prompt"] != requests[1]["prompt"]
+
+
+def test_repair_prompt_includes_traceback_excerpt_and_failed_regressions(tmp_path: Path) -> None:
+    from gatekeeper_graph.failure import model
+
+    (tmp_path / "large.py").write_text(
+        "# unrelated source\n" * 300 + "return failing_call()\n" + "# distant source\n" * 300
+    )
+    evidence = {
+        "failure": {"frames": [{"path": "large.py", "line": 301}]},
+        "model_attempts": [{"status": "proposed", "verification_status": "rejected"}],
+        "verification": {
+            "original": {"status": "passed"},
+            "regressions": {"output": "TypeError: an unrelated caller failed"},
+        },
+    }
+    prompt = model._add_ranked_source(
+        tmp_path, ["large.py"], evidence, model._retry_feedback(evidence), 64_000
+    )
+    assert "FILE large.py (lines 277-316)" in prompt
+    assert "return failing_call()" in prompt
+    assert "TypeError: an unrelated caller failed" in prompt
+    assert prompt.count("# distant source") == 15
+    assert len(prompt) < 1800
+
+
+def test_missing_name_retry_shows_runtime_import_context(tmp_path: Path) -> None:
+    from gatekeeper_graph.failure import model
+
+    source = (
+        "from typing import TYPE_CHECKING\n"
+        "from .other import RuntimeType\n"
+        "if TYPE_CHECKING:\n"
+        "    from .dataset import Dataset\n"
+        + "# distant source\n" * 300
+        + "def combine(value):\n    return value\n"
+    )
+    (tmp_path / "groupby.py").write_text(source)
+    evidence = {
+        "failure": {},
+        "retry_frames": [{"path": "groupby.py", "line": 306}],
+        "model_attempts": [{"status": "proposed", "verification_status": "rejected"}],
+        "verification": {
+            "original": {"status": "failed", "output": "NameError: name 'Dataset' is not defined"}
+        },
+    }
+    feedback = model._retry_feedback(evidence)
+    prompt = model._add_ranked_source(tmp_path, ["groupby.py"], evidence, feedback, 12000)
+    assert "NameError: name 'Dataset' is not defined in the prior patch" in feedback
+    assert "including a valid import or binding in scope" in feedback
+    assert "FILE groupby.py (module imports)" in prompt
+    assert "from .other import RuntimeType" in prompt
+    assert "from .dataset import Dataset" not in prompt
+    assert "def combine(value):" in prompt
+
+
+def test_repair_worker_records_invalid_json(monkeypatch, capsys) -> None:
+    from gatekeeper_graph.failure import model
+    from gatekeeper_graph.llm.config import LLMConfig
+    from gatekeeper_graph.llm.ollama_http import OllamaHttpClient
+    from gatekeeper_graph.llm.stats import CallStats
+
+    config = LLMConfig(base_url="http://127.0.0.1:11435", num_predict=2048)
+    raw = '{"edits":['
+    stats = CallStats(
+        backend="ollama_http",
+        model=config.model,
+        prompt_tokens=10,
+        output_tokens=2048,
+        total_ms=1000,
+        load_ms=0,
+        retries=0,
+    )
+    monkeypatch.setattr(
+        sys,
+        "stdin",
+        io.StringIO(
+            json.dumps(
+                {
+                    "config": config.model_dump(),
+                    "prompt": "Fix the source.",
+                }
+            )
+        ),
+    )
+    monkeypatch.setattr(model, "_require_ssh_listener", lambda port: None)
+    monkeypatch.setattr(OllamaHttpClient, "generate_text", lambda *args, **kwargs: (raw, stats))
+    model._worker()
+
+    result = json.loads(capsys.readouterr().out)
+    assert result["status"] == "invalid_model_output"
+    assert result["raw_output"] == raw
+    assert result["validation_errors"][0]["type"] == "json_invalid"
+    assert result["output_token_limit"] == 2048
+    assert result["usage"]["output_tokens"] == 2048
 
 
 def test_known_good_revision_replays_the_current_public_test(tmp_path: Path) -> None:

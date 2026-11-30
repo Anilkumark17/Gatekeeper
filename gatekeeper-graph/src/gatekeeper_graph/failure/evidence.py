@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import ast
 import hashlib
 import json
 import re
@@ -17,6 +18,11 @@ from gatekeeper_graph.memory.settings import SCHEMA_VERSION, Budget
 from gatekeeper_graph.reasoning import load_items
 
 _FRAMES = re.compile(r'File "([^"\n]+)", line (\d+)|(?m:^\s*([^\n:]+\.py):(\d+):)')
+_UNEXPECTED_KEYWORD = re.compile(
+    r"TypeError:\s+(?:\w+\.)*(\w+)\.(\w+)\(\) got an unexpected keyword argument"
+)
+VERIFICATION_TRACE = "disposable verification"
+UNDEFINED_NAME = re.compile(r"\bNameError: name ['\"](\w+)['\"] is not defined")
 
 
 def frames(text: str, files: FileState, root: Path, *, provenance: str) -> list[dict[str, Any]]:
@@ -133,7 +139,14 @@ def _paths(
 ) -> tuple[dict[str, list[dict[str, str]]], bool]:
     links: dict[str, list[tuple[str, dict[str, str]]]] = defaultdict(list)
     for edge in edges:
-        if edge["kind"] in {"recent_change", "affects", "contains", "has_frame"}:
+        if edge["kind"] in {
+            "recent_change",
+            "affects",
+            "contains",
+            "has_frame",
+            "prompt_match",
+            "callable_match",
+        }:
             continue
         source, target = edge["source"], edge["target"]
         links[source].append((target, dict(edge, direction="forward")))
@@ -154,6 +167,61 @@ def _paths(
     return paths, limited
 
 
+def _callable_sites(
+    graph: Graph, output: str, files: FileState, protected: set[str], remaining: Remaining
+) -> list[dict[str, Any]]:
+    match = _UNEXPECTED_KEYWORD.search(output)
+    if match is None:
+        return []
+    receiver, method = match.groups()
+    declarations = re.compile(rb"\bdef\s+" + re.escape(method.encode()) + rb"\s*\(")
+    indexed = [
+        path
+        for path, entry in graph.files.items()
+        if method in entry.symbols.split() and source_path(path, files, protected)
+    ]
+    omitted = [
+        path for path in files if path not in graph.files and source_path(path, files, protected)
+    ]
+    paths = sorted(indexed)[:8] + sorted(omitted)
+    paths.sort(key=lambda path: Path(path).stem.replace("_", "").lower() != receiver.lower())
+    sites = []
+    for path in paths:
+        remaining()
+        try:
+            source = (graph.root / path).read_bytes()
+            if declarations.search(source) is None:
+                continue
+            tree = ast.parse(source)
+        except (OSError, SyntaxError, ValueError):
+            continue
+        for cls in ast.walk(tree):
+            if not isinstance(cls, ast.ClassDef):
+                continue
+            for node in cls.body:
+                if (
+                    isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))
+                    and node.name == method
+                ):
+                    signature = f"({ast.unparse(node.args)})"
+                    if node.returns is not None:
+                        signature += f" -> {ast.unparse(node.returns)}"
+                    sites.append(
+                        {
+                            "path": path,
+                            "receiver": cls.name,
+                            "method": method,
+                            "signature": signature,
+                            "start": node.lineno,
+                            "end": min(node.end_lineno or node.lineno, node.lineno + 35),
+                        }
+                    )
+        if len(sites) >= 3:
+            break
+    sites.sort(key=lambda site: site["receiver"] != receiver)
+    return sites[:3]
+
+
 def expand(
     memory: Memory,
     failure: dict[str, Any],
@@ -164,16 +232,40 @@ def expand(
     budget: Budget,
     top_k: int,
     remaining: Remaining,
+    *,
+    prompt: str = "",
 ) -> dict[str, Any]:
     target = (failure["test"] or "").split("::")[0]
     recent = sorted(changes)
     failure_id = "failure:" + memory.run
     check_id = "check:" + memory.run
     command_paths = failure.get("command_paths", [])
-    direct = list(dict.fromkeys([target, *command_paths, *(item["path"] for item in trace)]))
+    protected = {target}
+    retry_paths = [
+        frame["path"]
+        for frame in trace
+        if frame["provenance"] == VERIFICATION_TRACE
+        and source_path(frame["path"], files, protected)
+    ]
+    direct = list(
+        dict.fromkeys([target, *retry_paths, *command_paths, *(item["path"] for item in trace)])
+    )
     seeds = [p for p in [*direct, *recent] if p]
     with memory.graph(budget) as graph:
         remaining()
+        sites = _callable_sites(
+            graph, failure["reproduction"]["output"], files, protected, remaining
+        )
+        seeds.extend(dict.fromkeys(site["path"] for site in sites))
+        matches = graph.matches(prompt) if prompt and budget.files else []
+        prompt_scores = dict(
+            [
+                (path, score)
+                for path, score in matches
+                if path not in seeds and source_path(path, files, protected)
+            ][: max(1, budget.files // 3)]
+        )
+        seeds.extend(prompt_scores)
         chosen = graph.expand(seeds, budget)
         scope = {"code:" + name for name in chosen}
         scope.update((failure_id, check_id))
@@ -199,9 +291,32 @@ def expand(
         for path in command_paths:
             if path in chosen:
                 graph.edge(check_id, f"code:{path}", "executes", "verified", "public command")
+        prompt_seeds = [path for path in chosen if path in prompt_scores]
+        for path in prompt_seeds:
+            graph.edge(failure_id, f"code:{path}", "prompt_match", "unknown", "task prompt")
+        callable_sites = [
+            site for site in sites if site["path"] in chosen or site["path"] not in graph.files
+        ]
+        for site in callable_sites:
+            label = f"{site['receiver']}.{site['method']}"
+            path = site["path"]
+            node = graph.node(
+                f"callable:{path}:{site['start']}",
+                "Callable",
+                label,
+                "verified",
+                "public source definition",
+                **site,
+            )
+            scope.add(node)
+            graph.edge(failure_id, node, "callable_match", "unknown", "method name match")
         for index, item in enumerate(trace):
             path = item["path"]
-            observed = "verified" if item["provenance"] == "disposable reproduction" else "reported"
+            observed = (
+                "verified"
+                if item["provenance"] in {"disposable reproduction", VERIFICATION_TRACE}
+                else "reported"
+            )
             frame = graph.node(
                 f"frame:{index}",
                 "TraceFrame",
@@ -287,15 +402,18 @@ def expand(
                 edge["corroborated_by"] = "hash-matched source workspace graph"
         paths, limited = _paths(edges, failure_id, budget.nodes)
         candidates = []
-        protected = {target}
         for name in chosen:
             if not source_path(name, files, protected):
                 continue
             node = f"code:{name}"
-            if node in paths or name in changes:
+            if node in paths or name in changes or name in prompt_scores:
                 flags = list(dict.fromkeys(changes.get(name, [])))
                 route = paths.get(node, [])
                 score = (30 if flags else 0) + (max(1, 25 - 4 * len(route)) if route else 0)
+                if name in prompt_scores:
+                    flags.append("task prompt matched this source")
+                    if not route and name not in changes:
+                        score = min(8, max(1, prompt_scores[name] // 4))
                 candidates.append(
                     {
                         "id": node,
@@ -330,6 +448,8 @@ def expand(
         inspected = {p for fact in facts.values() for p in fact["paths"]}
         return {
             "expanded_paths": chosen,
+            "prompt_seeds": prompt_seeds,
+            "callable_sites": callable_sites,
             "edges": edges,
             "mapping_gaps": {
                 "unmapped_seeds": [p for p in seeds if p not in chosen],

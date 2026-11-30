@@ -57,12 +57,13 @@ def main():
     seed = ROOT / "seed_repos" / args.repo
     labels = json.loads((assets / "measurement_labels.json").read_text())["tests"]
     rows = []
-    with tempfile.TemporaryDirectory(prefix="gatekeeper-reference-") as work:
+    with tempfile.TemporaryDirectory(prefix="gatekeeper-reference-", dir=ROOT) as work:
         scratch = Path(work)
         workspace = scratch / "workspace"
         shutil.copytree(
             seed, workspace, ignore=shutil.ignore_patterns(".git", "__pycache__")
         )
+        subprocess.run(["git", "init", "-q"], cwd=workspace, check=True)
         xml = scratch / "results.xml"
         matched_cases = set()
         public = [workspace / "tests"]
