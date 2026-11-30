@@ -46,7 +46,10 @@ def public_path(path: str) -> bool:
     if (
         not parts
         or path != "/".join(parts)
-        or any(part in {"/", ".."} or not re.fullmatch(r"[\w. -]+", part) for part in parts)
+        or any(
+            part in {"/", "..", "__pycache__"} or not re.fullmatch(r"[\w. -]+", part)
+            for part in parts
+        )
     ):
         return False
     return path == PUBLIC_REASONING or (

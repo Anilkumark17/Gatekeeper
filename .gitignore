@@ -8,3 +8,4 @@ random/
 **/.gatekeeper/last-verification.json
 submission/
 gatekeeper-graph/out/
+out/

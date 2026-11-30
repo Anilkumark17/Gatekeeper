@@ -30,6 +30,21 @@ PRICING = PACKAGE + "pricing.py"
 DISPATCH = PACKAGE + "dispatch.py"
 
 
+def test_public_snapshot_excludes_python_bytecode_cache(tmp_path: Path) -> None:
+    root = tmp_path / "workspace"
+    workspace.write_file(root, "src/pricing.py", b"amount = 10\n")
+    before = workspace.snapshot(root, ["src"], lambda: 10)
+
+    cache = root / "src/__pycache__"
+    cache.mkdir()
+    (cache / "pricing.cpython-312.pyc").write_bytes(b"compiled")
+    dest = tmp_path / "snapshot"
+
+    assert workspace.snapshot(root, ["src"], lambda: 10, dest) == before
+    assert (dest / "src/pricing.py").is_file()
+    assert not (dest / "src/__pycache__").exists()
+
+
 @pytest.mark.parametrize("entry_point", ["compare.py", "parcel.py"])
 def test_failure_scripts_start_without_pythonpath(tmp_path: Path, entry_point: str) -> None:
     script = Path(__file__).resolve().parents[1] / "benchmarks/failure" / entry_point
