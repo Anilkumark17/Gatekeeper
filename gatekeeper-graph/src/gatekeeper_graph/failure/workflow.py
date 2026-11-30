@@ -422,10 +422,11 @@ def _model_step(
     expand_graph: Callable[[list[dict[str, Any]]], list[dict[str, Any]]],
 ) -> None:
     left = clock.limits.model_tokens
+    limited = left > 0
     files = workspace.file_state(report["snapshot"]["files"])
     retry_frames: list[dict[str, Any]] = []
     for attempt in range(clock.limits.retries + 1):
-        if left < 192:
+        if limited and left < 192:
             report["gaps"].append("model token limit reached")
             break
         previous = report["model_attempts"][-1] if attempt else {}
@@ -452,9 +453,9 @@ def _model_step(
         used = response.get("tokens")
         entry = {key: value for key, value in response.items() if key != "edits"}
         report["model_attempts"].append(dict(entry, attempt=attempt + 1))
-        if type(used) is int and 0 <= used <= left:
+        if limited and type(used) is int and 0 <= used <= left:
             left -= used
-        elif used is not None:
+        elif limited and used is not None:
             report["gaps"].append("reported model usage exceeded remaining token budget")
             break
         if response["status"] in {"transport_error", "timeout"}:
@@ -488,7 +489,7 @@ def _model_step(
                 report["model_attempts"][-1].update(status="invalid_model_edit", detail=str(exc))
             if report["status"] == "verified":
                 break
-        if used is None:
+        if limited and used is None:
             report["gaps"].append("model usage unavailable, so remaining token budget is unknown")
             break
 

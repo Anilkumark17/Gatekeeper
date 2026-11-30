@@ -147,6 +147,12 @@ export default {
           body.reasoning_effort = reasoningEffort
           // Ollama gives nested reasoning.effort precedence over reasoning_effort.
           if (body.reasoning != null) body.reasoning.effort = reasoningEffort
+        }
+        if (config.omitRequestTokenLimit) {
+          delete body.max_tokens
+          delete body.max_completion_tokens
+        }
+        if (reasoningEffort !== undefined || config.omitRequestTokenLimit) {
           const headers = new Headers(event.request.headers)
           headers.delete("content-length")
           event.request = new Request(event.request, { headers, body: JSON.stringify(body) })
@@ -164,8 +170,8 @@ export default {
           }))
         }
       } catch (error) {
-        if (reasoningEffort !== undefined) {
-          throw new Error("Could not set Ollama thinking mode on the OpenCode request", { cause: error })
+        if (reasoningEffort !== undefined || config.omitRequestTokenLimit) {
+          throw new Error("Could not configure the OpenCode model request", { cause: error })
         }
         // The model request is still usable if the transport body is opaque.
       }

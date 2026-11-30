@@ -46,6 +46,7 @@ class OpenCodeConfig:
     free_model: bool = False
     normalize_text_tools: bool = False
     thinking: bool | None = None
+    omit_request_token_limit: bool = False
 
     def __post_init__(self) -> None:
         url = urlsplit(self.base_url)
@@ -217,6 +218,7 @@ class OpenCode:
             "retries": self.config.retries,
             "turnTokens": self.config.turn_tokens,
             "thinking": self.config.thinking,
+            "omitRequestTokenLimit": self.config.omit_request_token_limit,
         }
         env = os.environ.copy()
         for name in (
