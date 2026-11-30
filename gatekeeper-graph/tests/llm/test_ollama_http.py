@@ -97,3 +97,17 @@ def test_is_available_true_and_false() -> None:
 
     assert _client(httpx.MockTransport(listed)).is_available() is True
     assert _client(httpx.MockTransport(missing)).is_available() is False
+
+
+def test_schema_constrained_text_preserves_usage_for_incomplete_output() -> None:
+    def handler(request: httpx.Request) -> httpx.Response:
+        body = json.loads(request.content)
+        assert body["format"] == Ok.model_json_schema()
+        assert body["think"] is False
+        return httpx.Response(200, json=_payload('{"ok":'))
+
+    client = OllamaHttpClient(_config(), transport=httpx.MockTransport(handler), think=False)
+    raw, stats = client.generate_text("system", "user", schema=Ok)
+    assert raw == '{"ok":'
+    assert stats.prompt_tokens == 11
+    assert stats.output_tokens == 4

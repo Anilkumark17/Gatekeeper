@@ -22,9 +22,12 @@ class OllamaHttpClient:
         self,
         config: LLMConfig,
         transport: httpx.BaseTransport | None = None,
+        *,
+        think: bool | None = None,
     ) -> None:
         self._config = config
         self._transport = transport
+        self._think = think
 
     def generate_structured[T: BaseModel](
         self,
@@ -54,10 +57,12 @@ class OllamaHttpClient:
             return parsed, _stats(self._config, payload, attempt)
         raise LLMOutputInvalid(last_raw)
 
-    def generate_text(self, system: str, user: str) -> tuple[str, CallStats]:
+    def generate_text(
+        self, system: str, user: str, *, schema: type[BaseModel] | None = None
+    ) -> tuple[str, CallStats]:
         for attempt in range(self._config.retries + 1):
             try:
-                payload = self._post(self._body(system, user, None))
+                payload = self._post(self._body(system, user, schema))
             except (httpx.HTTPError, TimeoutError, OSError) as exc:
                 if attempt >= self._config.retries:
                     raise LLMUnavailable(f"ollama unreachable model={self._config.model}") from exc
@@ -88,6 +93,8 @@ class OllamaHttpClient:
                 "num_predict": self._config.num_predict,
             },
         }
+        if self._think is not None:
+            body["think"] = self._think
         if schema is not None:
             body["format"] = schema.model_json_schema()
         return body
