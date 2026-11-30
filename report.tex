@@ -7,16 +7,30 @@
 \renewcommand{\shortauthors}{}
 \begin{document}
 \begin{abstract}
-System failures in AI-built software often arise when a component's assumptions do not match another component's behavior. Gatekeeper is a reasoning harness that externalizes repository context, ranks potential causes of reproducible failures, and checks proposed resolutions against executable evidence. Its context layer uses a persistent typed graph with lazy materialization and content-hash invalidation; its diagnosis layer supplies bounded failure context to OpenCode; its resolution layer verifies edits in disposable workspaces. We evaluate Bonsai 2:27B with thinking disabled and enabled on two synthetic Python applications with five dependent repair stages, reporting a two-trial subset (120 stage observations). Without thinking, the wrapper and OpenCode both pass 18/20 cumulative hidden evaluations, while the wrapper consumes 33.3\% fewer observed tokens and 21.1\% less total repair time. With thinking, cumulative passes are 14/20 versus 15/20; observed token use falls by 13.0\% while repair time falls by 19.6\%. Agent tool calls decrease in both conditions. A separate architectural study finds that diagnosis selects 7.2\% of public snapshot files for detailed expansion. The results establish feasibility and conditional efficiency, not a universal correctness advantage or isolated causal effect of graph ranking.
+As AI coding agents increasingly operate across codebases and sequential development tasks, maintaining consistency between requirements, design decisions, and component behavior remains a challenge. We present Gatekeeper, a reasoning harness that augments existing coding agents with persistent repository context, failure-driven diagnosis, and evidence-based repair verification. Gatekeeper employs a two-tier graph architecture with lazy materialization, selective invalidation, and bounded dependency traversal. We evaluate its integration with OpenCode on two synthetic Python applications, each comprising five sequential repair stages. Using Bonsai 2:27B without thinking, the wrapper matches OpenCode's cumulative correctness (18/20), while reducing observed token consumption by 33.3\%, total repair time by 26.5\%, and agent tool calls by 35.5\%. With thinking enabled, cumulative correctness is comparable (14/20 versus 15/20); observed tokens and tool calls decrease by 13.0\% and 25.3\%. On matched successful thinking-enabled repairs, mean latency decreases by 29.3\%, although total time across all attempts is 3.5\% higher. A separate architectural study shows that diagnosis selects 7.2\% of public snapshot files for detailed expansion. A supplementary Qwen3 14B evaluation indicates efficiency gains on successful first-stage repairs, although frequent failures and timeouts limit the strength of these findings. The results establish feasibility and conditional efficiency, with benefits varying across models and workloads.
 \end{abstract}
 \keywords{coding agents, program repair, dependency graphs, regression testing, repository context}
 \maketitle
+
 \section{Introduction}
 AI coding agents work across prompts and components, but the assumptions behind their edits may remain implicit. When a failure occurs, its throwing line need not identify its cause: the mismatch can be between a consumer's expectations and a provider's contract, or between a requirement and an earlier design decision. Gatekeeper targets this class of system failures rather than improving the underlying model's code-generation capability.
 
 Our initial proposal was motivated by a team survey of 45 developers using AI coding tools. Among respondents who found the cause, 83\% found it away from the throwing line and 52\% in another component or earlier design decision. Among those who had debugged AI code, 86\% needed at least 15 minutes to locate the cause; the proposal reports that 76\% traced their last bug to misunderstood intent, an unreviewed assumption or a plan mismatch. This small convenience survey is not representative; raw responses and subgroup denominators are not available in this report. It motivates the problem rather than establishing population estimates.
 
 Gatekeeper externalizes context as a typed graph, uses observed failures to prioritize relevant dependencies, and separates model-proposed edits from evidence-based acceptance. OpenCode remains responsible for proposing repairs. The graph represents observable code, declarations and test evidence, not private model reasoning.
+\begin{figure}[!t]
+\centering
+\begin{tikzpicture}[>=Latex,node distance=3mm,every node/.style={font=\scriptsize},b/.style={draw,rounded corners,align=center,text width=54mm,minimum height=7mm}]
+\node[b] (a) {Task + public failing test};
+\node[b,below=of a] (b) {Gatekeeper: snapshot, reproduce, rank};
+\node[b,below=of b] (c) {OpenCode: inspect, reason, edit, test};
+\node[b,below=of c] (d) {Gatekeeper: extract candidate and verify};
+\node[b,below=of d] (e) {Apply verified patch / report unresolved};
+\draw[->] (a)--(b);\draw[->] (b)--node[right]{ranked paths} (c);\draw[->] (c)--(d);\draw[->] (d)--(e);
+\draw[->] (d.west)--++(-5mm,0)|-node[pos=.25,left,align=center]{retry\\feedback} (c.west);
+\end{tikzpicture}
+\caption{Evaluated wrapper. OpenCode remains the patch proposer; Gatekeeper owns diagnosis and acceptance.}
+\end{figure}
 \paragraph{Contributions.} This paper presents (1) a two-tier, persistent repository representation that materializes precise dependencies on demand; (2) a failure-driven integration with OpenCode that separates diagnostic context, patch generation and acceptance; and (3) a comparative evaluation with stage-level outcomes and an analysis of observable agent tool use.
 \section{Objectives and Scope}
 The submitted proposal defines three objectives, retained as the organizing structure of the implementation:
@@ -30,19 +44,7 @@ The original scope excludes local syntax and typo fixes, task decomposition, pre
 \paragraph{Running example (illustrative).} A checkout workflow saves an order and sends a receipt. The receipt consumer assumes the order has already been saved and the queue never fails. A graph can link the consumer to the order-saved event contract and the unverified assumptions. A failed receipt test motivates inspecting the producer and the ordering contract rather than only the throwing line. A controlled restoration of the suspected behavior in a copy could test the hypothesis; a proposed ordering repair and regression test could then provide evidence. This is the proposal's motivating scenario, not an observed benchmark case.
 
 \section{Architecture and Implementation}
-\begin{figure}[t]
-\centering
-\begin{tikzpicture}[>=Latex,node distance=3mm,every node/.style={font=\scriptsize},b/.style={draw,rounded corners,align=center,text width=54mm,minimum height=7mm}]
-\node[b] (a) {Task + public failing test};
-\node[b,below=of a] (b) {Gatekeeper: snapshot, reproduce, rank};
-\node[b,below=of b] (c) {OpenCode: inspect, reason, edit, test};
-\node[b,below=of c] (d) {Gatekeeper: extract candidate and verify};
-\node[b,below=of d] (e) {Apply verified patch / report unresolved};
-\draw[->] (a)--(b);\draw[->] (b)--node[right]{ranked paths} (c);\draw[->] (c)--(d);\draw[->] (d)--(e);
-\draw[->] (d.west)--++(-5mm,0)|-node[pos=.25,left,align=center]{retry\\feedback} (c.west);
-\end{tikzpicture}
-\caption{Evaluated wrapper. OpenCode remains the patch proposer; Gatekeeper owns diagnosis and acceptance.}
-\end{figure}
+
 \subsection{Objective 1: Context layer and two-tier representation}
 A full semantic graph is not necessary to diagnose every failure. Gatekeeper separates repository discovery from detailed graph construction. The first tier is a lightweight lookup over eligible files, storing paths, content hashes, file stamps, candidate symbols and import hints. The second tier is a persistent typed graph, materialized only where a task requires detail. The initial architecture is inferred from directory layout and project documentation; component-to-component import hints are marked unknown rather than treated as established facts. This separation permits broad discovery without requiring precise parsing of every source file before the agent can begin.
 
@@ -114,9 +116,9 @@ We ask: RQ1, can the wrapper preserve correctness while reducing resource consum
 \subsection{Workloads and controls}
 Clinic Billing and Parcel Dispatch are synthetic Python applications with five sequential repair stages. Each workflow starts from the same repository seed and carries forward publicly accepted edits. The hidden evaluator scores the resulting workspace after each stage, separately from repair. We compare standalone Gatekeeper (GK), plain OpenCode (OC), and Gatekeeper with OpenCode (Wrapper), with the latter two as the primary comparison.
 
-Bonsai 2:27B is evaluated with thinking disabled and enabled. The analysis reports two archived trials per repository, workflow and thinking setting (labeled Trials 1 and 2 in the tables), totaling 120 stage observations. This is a retrospective subset of three available trials, selected for this report after the experiments, not a pre-specified two-trial design. The selected archive runs are IDs 1 and 2; the remaining run is omitted consistently from all comparisons due to it being incomplete. The runner configures a 32,768-token context, 2,048-token output limit, temperature zero, a 600-second stage deadline and no aggregate token termination limit. The manifest records model and software identities, revision and endpoint assignments. GPU equivalence and cache initialization are not independently established. All 120 selected current and cumulative verdicts agree with the individual evaluator files.
+Bonsai 2:27B is evaluated with thinking disabled and enabled. The analysis reports two archived trials per repository, workflow and thinking setting (labeled Trials 1 and 2 in the tables), totaling 120 stage observations. The team reports that a connection interruption affected the results of an omitted run, motivating the selection of two trials after execution rather than a pre-specified two-trial design. For Bonsai, the selected archive runs are IDs 1 and 3. A secondary Qwen3 14B experiment uses archive runs 1 and 2 (120 additional stage observations); the third run is not included. Qwen uses an 8,192-token context under the same stage deadline. The two models therefore differ in both capacity and context configuration. For Bonsai, the runner configures a 32,768-token context, 2,048-token output limit, temperature zero, a 600-second stage deadline and no aggregate token termination limit. The manifest records model and software identities, revision and endpoint assignments. GPU equivalence and cache initialization are not independently established. All 120 selected Bonsai current and cumulative verdicts agree with the individual evaluator files.
 \subsection{Metrics}
-Public success denotes repair acceptance; current hidden success denotes passing the latest hidden suite; cumulative hidden success requires all hidden suites through the current stage. All-suites success additionally requires the seed baseline. Token and request totals retain all reported usage.  Reported tokens include cached input and reasoning within output. We include all selected attempts, including failures and retries. Two non-thinking OC requests have incomplete usage; totals reflect observed tokens, not estimates of missing usage.
+Public success denotes repair acceptance; current hidden success denotes passing the latest hidden suite; cumulative hidden success requires all hidden suites through the current stage. All-suites success additionally requires the seed baseline. Repair time is the elapsed time from the start to the end of a repair stage, including all work within the stage; separate hidden evaluation is excluded. Reported tokens include cached input and reasoning within output. The provider does not report a separate reasoning-token count for either thinking-enabled model; reasoning-only and non-reasoning output counts are therefore unavailable, and reasoning is not added again to the reported total. We include all selected attempts, including failures and retries. Two non-thinking Bonsai OC requests have incomplete usage; totals reflect observed tokens, not estimates of missing usage.
 
 We additionally compare stage means only where both OpenCode-based workflows pass cumulative hidden evaluation in both selected trials. Each eligible row averages the two matching attempts. Savings are the percentage reduction relative to OC. A dash means the criterion is unmet. This conditional analysis complements, but does not replace, the all-attempt results.
 \section{Results}
@@ -152,7 +154,7 @@ On & Parcel & 6/4 & 7/7 & 4/4\\
 \bottomrule\end{tabular}
 \end{table}
 \begin{table}[t]
-\caption{Observed provider usage and repair time, all selected attempts.}\centering\small
+\caption{Observed provider usage and elapsed repair time, all selected attempts.}\centering\small
 \begin{tabular}{lrrr}\toprule
 Metric & GK & OC & Wrapper\\
 \midrule
@@ -163,22 +165,22 @@ Uncached input & 26,016 & 129,051 & 77,605\\
 Output & 8,961 & 29,598 & 21,574\\
 Total & 34,977 & 2,178,311 & 1,452,140\\
 Requests & 28 & 183 & 135\\
-Total repair time (s) & 763 & 2,270 & 1,792\\
-Median repair time (s) & 27.06 & 79.11 & 88.79\\
+Total time (s) & 763 & 2,548 & 1,874\\
+Median time (s) & 27.06 & 79.11 & 88.79\\
 \midrule
 \multicolumn{4}{l}{\textit{Thinking enabled}}\\
 Input & 26,104 & 1,550,346 & 1,342,189\\
 Cached input & 0 & 1,443,689 & 1,221,906\\
 Uncached input & 26,104 & 106,657 & 120,283\\
-Output & 37,695 & 61,401 & 59,349\\
+Output (incl. reasoning) & 37,695 & 61,401 & 59,349\\
+Reasoning only & N/A & N/A & N/A\\
 Total & 63,799 & 1,611,747 & 1,401,538\\
 Requests & 29 & 141 & 116\\
-Total repair time (s) & 2,100 & 3,064 & 2,462\\
-Median repair
- time (s) & 85.76 & 140.58 & 117.01\\
+Total time (s) & 2,100 & 4,047 & 4,186\\
+Median time (s) & 85.76 & 173.85 & 210.34\\
 \bottomrule\end{tabular}
 \end{table}
-Without thinking, the wrapper reduces observed tokens by 33.3\% and repair time by 21.1\%. With thinking, tokens fall by 13.0\% and repair time falls by 19.6\%. Median latency rises by 12.2\% without thinking and falls by 16.8\% with thinking. The all-attempt non-thinking latency includes two baseline deadline failures and does not establish a lower cost on every successful repair.
+Without thinking, the wrapper reduces observed tokens by 33.3\% and total repair time by 26.5\%. With thinking, tokens fall by 13.0\% but total repair time increases by 3.5\%. Median latency is higher in both settings. The lower aggregate non-thinking latency includes two baseline deadline failures and does not establish a lower cost on every successful repair.
 \begin{table*}[t]
 \caption{Trial-level results by repository. Each workflow cell gives cumulative passes, observed tokens, and total repair seconds, in that order.}\centering\small
 \begin{tabular}{llrrr}\toprule
@@ -187,66 +189,17 @@ Repo & Trial & GK & OC & Wrapper\\
 \multicolumn{5}{l}{\textit{Thinking disabled}}\\
 Clinic & 1 & 3/5; 8,913; 191.6 & 5/5; 314,655; 381.8 & 5/5; 280,649; 338.3\\
 Clinic & 2 & 3/5; 9,040; 198.3 & 5/5; 328,203; 399.6 & 5/5; 280,877; 347.7\\
-Parcel & 1 & 1/5; 8,511; 192.2 & 4/5; 692,197; 727.8 & 4/5; 466,423; 574.6\\
-Parcel & 2 & 1/5; 8,513; 181.3 & 4/5; 843,256; 761.0 & 4/5; 424,191; 531.1\\
+Parcel & 1 & 1/5; 8,511; 192.2 & 4/5; 692,197; 884.7 & 4/5; 466,423; 610.9\\
+Parcel & 2 & 1/5; 8,513; 181.3 & 4/5; 843,256; 881.6 & 4/5; 424,191; 576.9\\
 \midrule
 \multicolumn{5}{l}{\textit{Thinking enabled}}\\
-Clinic & 1 & 1/5; 15,619; 528.1 & 4/5; 467,725; 915.8 & 5/5; 368,564; 689.2\\
-Clinic & 2 & 4/5; 18,065; 597.6 & 4/5; 437,817; 861.1 & 5/5; 355,479; 787.0\\
-Parcel & 1 & 1/5; 15,257; 495.9 & 5/5; 435,288; 790.1 & 2/5; 342,237; 456.4\\
-Parcel & 2 & 3/5; 14,858; 478.3 & 2/5; 270,917; 496.8 & 2/5; 335,258; 529.6\\
+Clinic & 1 & 1/5; 15,619; 528.1 & 4/5; 467,725; 1154.3 & 5/5; 368,564; 776.7\\
+Clinic & 2 & 4/5; 18,065; 597.6 & 4/5; 437,817; 1107.5 & 5/5; 355,479; 844.9\\
+Parcel & 1 & 1/5; 15,257; 495.9 & 5/5; 435,288; 900.7 & 2/5; 342,237; 1232.4\\
+Parcel & 2 & 3/5; 14,858; 478.3 & 2/5; 270,917; 884.2 & 2/5; 335,258; 1332.4\\
 \bottomrule\end{tabular}
 \end{table*}
-\paragraph{Paired successful-stage analysis.} Tables~\ref{tab:clinicpaired} and~\ref{tab:parcelpaired} report resource means for stages solved by both workflows in both selected trials. Clinic Billing and Parcel Dispatch show distinct patterns. Comparing the same repeated successes separates repair cost from the cost of unsuccessful attempts, while still conditioning on an outcome.
-\begin{table*}[t]
-\caption{Clinic Billing matched successful stages. Means are across the two selected trials. Savings are relative to OC.}\label{tab:clinicpaired}\centering\small
-\begin{tabular}{lrrrrrr}\toprule
-Stage & \multicolumn{2}{c}{Reported tokens} & Saving & \multicolumn{2}{c}{Time (s)} & Saving\\ & OC & Wrapper & & OC & Wrapper &\\
-\midrule
-\multicolumn{7}{l}{\textit{Thinking disabled}}\\
-1 & 43,039 & 35,317 & 17.9\% & 87.42 & 75.20 & 14.0\%\\
-2 & 59,150 & 49,830 & 15.8\% & 63.26 & 53.76 & 15.0\%\\
-3 & 56,162 & 50,730 & 9.7\% & 64.83 & 62.23 & 4.0\%\\
-4 & 81,338 & 59,701 & 26.6\% & 76.14 & 58.89 & 22.7\%\\
-5 & 81,742 & 85,184 & -4.2\% & 99.04 & 92.87 & 6.2\%\\
-\midrule
-Mean & 64,286 & 56,153 & 12.7\% & 78.14 & 68.59 & 12.2\%\\
-\midrule
-\multicolumn{7}{l}{\textit{Thinking enabled}}\\
-1 & 43,728 & 33,332 & 23.8\% & 92.48 & 100.68 & -8.9\%\\
-2 & 158,416 & 66,626 & 57.9\% & 318.02 & 123.02 & 61.3\%\\
-3 & 116,986 & 78,292 & 33.1\% & 213.53 & 137.81 & 35.5\%\\
-4 & 80,200 & 69,935 & 12.8\% & 127.26 & 125.54 & 1.3\%\\
-5 & -- & -- & -- & -- & -- & --\\
-\midrule
-Mean & 99,833 & 62,046 & 37.8\% & 187.82 & 121.76 & 35.2\%\\
-\bottomrule\end{tabular}
-\end{table*}
-\begin{table*}[t]
-\caption{Parcel Dispatch matched successful stages. Means are across the two selected trials. Savings are relative to OC.}\label{tab:parcelpaired}\centering\small
-\begin{tabular}{lrrrrrr}\toprule
-Stage & \multicolumn{2}{c}{Reported tokens} & Saving & \multicolumn{2}{c}{Time (s)} & Saving\\ & OC & Wrapper & & OC & Wrapper &\\
-\midrule
-\multicolumn{7}{l}{\textit{Thinking disabled}}\\
-1 & 42,810 & 35,863 & 16.2\% & 83.23 & 82.31 & 1.1\%\\
-2 & 43,366 & 76,834 & -77.2\% & 50.65 & 97.28 & -92.1\%\\
-3 & 52,026 & 91,080 & -75.1\% & 63.68 & 126.08 & -98.0\%\\
-4 & 77,905 & 124,855 & -60.3\% & 85.27 & 122.74 & -43.9\%\\
-5 & -- & -- & -- & -- & -- & --\\
-\midrule
-Mean & 54,027 & 82,158 & -52.1\% & 70.71 & 107.10 & -51.5\%\\
-\midrule
-\multicolumn{7}{l}{\textit{Thinking enabled}}\\
-1 & 82,912 & 43,714 & 47.3\% & 158.80 & 112.13 & 29.4\%\\
-2 & 92,457 & 133,634 & -44.5\% & 237.70 & 240.07 & -1.0\%\\
-3 & -- & -- & -- & -- & -- & --\\
-4 & -- & -- & -- & -- & -- & --\\
-5 & -- & -- & -- & -- & -- & --\\
-\midrule
-Mean & 87,684 & 88,674 & -1.1\% & 198.25 & 176.10 & 11.2\%\\
-\bottomrule\end{tabular}
-\end{table*}
-With thinking disabled, 9 repository-stage combinations qualify (18 matched pairs). Pooled means are 59,726 versus 67,711 tokens and 74.84 versus 85.71 seconds (OC versus Wrapper). With thinking enabled, 6 repository-stage combinations qualify (12 matched pairs). Pooled means are 95,783 versus 70,922 tokens and 191.30 versus 139.87 seconds (OC versus Wrapper). The conditional summaries differ from the all-attempt comparison because task mix and failure costs affect the aggregate.
+\paragraph{Paired successful-stage analysis.} We additionally compare the same repository-stage combinations that pass cumulative hidden evaluation in both workflows and both selected trials. Without thinking, nine combinations qualify (18 matched pairs): pooled means are 59,726 versus 67,711 reported tokens and 74.84 versus 90.27 seconds (OC versus Wrapper). With thinking, six combinations qualify (12 matched pairs): pooled means are 95,783 versus 70,922 tokens and 215.02 versus 152.00 seconds, corresponding to reductions of 26.0\% and 29.3\%, respectively. In the thinking-enabled setting, mean successful-stage latency decreases by 35.4\% for Clinic Billing and 16.8\% for Parcel Dispatch. These conditional results distinguish the cost of repeatably successful repairs from the cost of the complete workload, including unsuccessful attempts. They do not estimate performance on tasks excluded by the success criterion.
 \subsection{RQ2: Qualitative analysis of agent behavior}
 We inspect all saved OpenCode execution records for the selected trials, including retries. Tool counts are aggregated from recorded \texttt{tool\_counts} fields and measure agent-side operations rather than all harness work.
 \begin{table}[t]
@@ -275,8 +228,45 @@ Provider requests & 141 & 116\\
 \end{table}
 Without thinking, agent tool calls decrease from 217 to 140 (35.5\%); with thinking they decrease from 154 to 115 (25.3\%). Explicit glob and grep calls fall from 16 to one without thinking and from 22 to seven with thinking. The decrease is consistent with ranked source paths reducing independent navigation. File reads and shell commands can also discover information, and the harness performs retrieval and independent verification; the agent counts do not capture those operations.
 \paragraph{Case A: preserving a cross-component contract.} Parcel stage 5 requires receipts to propagate an optional quantity into pricing, apply the discount once, and reject non-positive or non-integer quantities, including booleans. Both selected non-thinking wrapper patches pass the public verifier and preserve earlier hidden suites. Nevertheless, the hidden quantity tests fail because the patches raise \texttt{TypeError} rather than the expected exception for floats and booleans. The task requires rejection but does not specify the exception class. This is a concrete example of an acceptance boundary: cross-component propagation is implemented, but an underspecified behavioral contract remains unsatisfied.
-\paragraph{Case B: repository-dependent repair costs.} The wrapper reduces reported tokens in the first four matched non-thinking Clinic stages, but increases them in Parcel stages 2--4. In thinking-enabled Clinic stage 4, both selected trials pass cumulative tests. Mean repair time is 127.26 seconds for OC and 125.54 seconds for the wrapper. Context length, cache reuse, different model request workloads and extra verification can influence elapsed time; reported tokens are not a direct latency proxy.
+\paragraph{Case B: repository-dependent repair costs.} The wrapper reduces reported tokens in the first four matched non-thinking Clinic stages, but increases them in Parcel stages 2--4. In thinking-enabled Clinic stage 4, both selected trials pass cumulative tests while the wrapper takes longer than the baseline. Context length, cache reuse, different model request workloads and extra verification can influence elapsed time; reported tokens are not a direct latency proxy. The reported time measures complete stage duration. No ablation isolates the effects of these mechanisms.
 \paragraph{Interpretation.} Ranked paths and reproduced public failure evidence give the agent a bounded starting neighborhood. Reduced discovery calls are consistent with this design, and independent verification checks the proposed changes before acceptance. The quantity-validation case demonstrates that public verification cannot establish all contracts absent from the public tests. The two workflows are comparable in tested correctness overall, with trade-offs across repositories and thinking settings.
+
+\subsection{Secondary evaluation: Qwen3 14B}
+The smaller model is evaluated on the same two applications and five-stage sequences, with thinking disabled and enabled. We report original trials 1 and 2, using the same metrics as the Bonsai experiment. Table~\ref{tab:qwenall} summarizes all attempts, including unsuccessful repairs and retries. The limited number of successful stages makes these estimates exploratory and sensitive to individual outcomes. Resource use varies substantially across attempts, and the small sample precludes a reliable variance estimate or statistical significance claim.
+\begin{table}[t]
+\caption{Qwen3 14B, two trials (20 stages per workflow per setting). Tokens are observed totals in thousands; time is total repair seconds.}\label{tab:qwenall}\centering\small
+\begin{tabular}{lrrr}\toprule
+Metric & GK & OC & Wrapper\\\midrule
+\multicolumn{4}{l}{\textit{Thinking disabled}}\\
+Public passes & 16/20 & 4/20 & 5/20\\
+Current hidden & 10/20 & 4/20 & 4/20\\
+Cumulative hidden & 4/20 & 4/20 & 4/20\\
+Observed tokens (K) & 27.6 & 2,406.5 & 3,633.1\\
+Repair time (s) & 416 & 6,568 & 5,232\\
+Stage deadlines & 0 & 5 & 3\\
+\midrule
+\multicolumn{4}{l}{\textit{Thinking enabled}}\\
+Public passes & 2/20 & 5/20 & 4/20\\
+Current hidden & 2/20 & 5/20 & 4/20\\
+Cumulative hidden & 2/20 & 5/20 & 4/20\\
+Observed tokens (K) & 97.6 & 1,157.7 & 1,283.0\\
+Reasoning only & N/A & N/A & N/A\\
+Repair time (s) & 2,763 & 8,335 & 9,293\\
+Stage deadlines & 0 & 11 & 12\\
+\bottomrule\end{tabular}
+\end{table}
+\paragraph{Successful repair costs.} Requiring both workflows to pass cumulative hidden tests in both trials leaves only Stage 1: both repositories without thinking, and Clinic Billing with thinking. Table~\ref{tab:qwenpaired} shows these means. The wrapper reduces tokens by 49.1\% and repair time by 25.6\% when pooling the two non-thinking repository rows. For thinking-enabled Clinic, tokens decrease by 62.2\% and repair time by 40.1\%. These conditional savings do not generalize to the later tasks: all-attempt token consumption is higher for the wrapper in both settings; total repair time is lower without thinking but higher with thinking. Standalone GK solves ten current stages without thinking but only four cumulatively.
+\begin{table}[t]
+\caption{Qwen matched Stage 1 successes, means over two trials. Tokens and repair seconds are shown as OC / Wrapper.}\label{tab:qwenpaired}\centering\small
+\begin{tabular}{llrr}\toprule
+Thinking & Repo & Tokens & Repair time (s)\\\midrule
+Off & Clinic & 36,143 / 12,546 & 51.35 / 35.20\\
+Off & Parcel & 35,662 / 24,012 & 56.56 / 45.05\\
+On & Clinic & 41,602 / 15,744 & 212.22 / 127.12\\
+\bottomrule\end{tabular}
+\end{table}
+\paragraph{Failure mechanisms and limitations.} Without thinking, OC records five deadline failures, six no-patch outcomes and five public-rejected patches; the wrapper records three deadline failures, eight public-rejected patches and two no-patch outcomes. With thinking enabled, OC and the wrapper reach the 600-second stage deadline on 11 and 12 of 20 attempts, respectively. In particular, every thinking-enabled wrapper attempt at Stages 3--5 reaches the deadline. The 8K context budget is substantially smaller than Bonsai's 32K budget; accumulated session history, tool output, repeated model calls and summarization can leave less room for relevant code and increase the number of requests needed before a valid edit. This is a plausible contributor, not an isolated causal explanation: model capability, context length, tool-call behavior and endpoint performance are confounded. The traces also contain unsuccessful searches and rejected edits. Some requests lack input/output usage, so observed token totals are incomplete. With only two trials and three eligible repository-setting pairs, the successful-repair findings should be interpreted cautiously rather than as robust estimates of efficiency.
+
 \subsection{RQ3: Observed lazy graph construction}
 We extract graph expansion telemetry directly from the eight wrapper diagnosis reports of the earlier single-trial campaign. These measurements come from a separate architectural study; the selected repair archive does not include wrapper diagnosis graph reports. The denominator is the number of files in the public repair snapshot, including tests and metadata; it is not a count of eligible parser inputs. The numerator is the number of distinct paths recorded in the diagnosis expansion. We also report the number of diagnosis graph edges and prompt-derived seeds.
 \begin{table}[h]
@@ -310,19 +300,19 @@ Resolution & Isolated candidate verification implemented; 32/40 cumulative succe
 Trust & Declared and verified states distinguished. Public acceptance does not establish every hidden contract. \\
 Efficiency & Lower observed tokens in both settings; latency benefits depend on repository and thinking. No energy measurement. \\\bottomrule\end{tabularx}
 \end{table}
-The proposal pre-specified top-three cause accuracy of at least 50\% on 15--20 real system bugs against a documentation and decision-file baseline. The present comparison uses 40 dependent synthetic stage observations per workflow and a plain OpenCode baseline. It does not supply annotated assumption-level causes or a matched documentation control; the original hypothesis and stop criterion cannot be assessed. The proposal's resource-efficiency goal is addressed by local parsing, selective reuse and measured repair resources, but the separate costs of lazy construction are not isolated.
+The proposal pre-specified top-three cause accuracy of at least 50\% on 15--20 real system bugs against a documentation and decision-file baseline. The main Bonsai comparison uses 40 dependent synthetic stage observations per workflow and a plain OpenCode baseline. It does not supply annotated assumption-level causes or a matched documentation control; the original hypothesis and stop criterion cannot be assessed. The proposal's resource-efficiency goal is addressed by local parsing, selective reuse and measured repair resources, but the separate costs of lazy construction are not isolated.
 \section{Threats to Validity}
-\textbf{Internal validity.} The final runner rotates endpoints across trials and removes model-token termination, addressing two earlier sources of asymmetry. The supplied summary confirms complete provider usage coverage and verified settings, but the campaign manifest and individual hidden verdicts were not supplied; agent traces and proposed patches were inspected. GPU equivalence, cache initialization, all retry accounting and timing outside the stage timer remain unaudited. Both compared arms use the same agent and API. Hidden tests are evaluated separately; a comprehensive filesystem isolation audit remains necessary.
+\textbf{Internal validity.} Two trials per model were selected after execution because of a reported connection interruption affecting the omitted results. The interruption was reported by the team and not independently established from the archived telemetry. Retrospective exclusion may affect aggregate estimates. All 240 selected stage verdicts were checked against evaluator files. Two Bonsai baseline requests and several Qwen requests have incomplete token telemetry. Hardware equivalence, cache initialization and filesystem isolation are not fully audited. Conditional comparisons select on successful outcomes and do not measure the entire workload.
 
-\textbf{Construct validity.} Tests establish tested behavior only. Cached input is included in token totals; token count is not a direct measure of compute or energy. The wrapper combines graph ranking, diagnostic context and retry feedback, so the comparison does not isolate any one component. Expansion observations are from a separate earlier campaign; tool counts and patch comparisons are from the primary campaign.
+\textbf{Construct validity.} Tests establish tested behavior only. Cached input and generated reasoning are included in reported token totals. Separate reasoning-token telemetry is unavailable; token count is not a direct measure of compute or energy. The wrapper combines graph ranking, diagnostic context, retry feedback and verification. The separate architectural study measures selected paths, not avoided parse operations. Stage time measures elapsed repair duration, excluding separate hidden evaluation.
 
-\textbf{External validity.} Two synthetic applications, five dependent stages, two selected repetitions and one model do not establish generalization or statistical significance. Trial stages are correlated. Future work should examine real system bugs, larger repositories and matched retrieval and verification controls.
+\textbf{External validity.} Two synthetic applications, five dependent stages, two selected repetitions and two model configurations with different context limits do not establish generalization or statistical significance. Trial stages are correlated. Future work should examine real system bugs, larger repositories and matched retrieval and verification controls.
 \section{Related Work}
 The proposal contrasted advisory memory and decision files (e.g., CLAUDE.md and ADRs), plan/spec tools, session capture, AI debuggers and code maps. Its intended distinction is a typed link between failure evidence, dependencies and declared assumptions, rather than a flat record or structural visualization alone. These categories are the proposal's design framing, not an exhaustive or independently updated competitor audit. Gatekeeper is situated in repository-level automated program repair and tool-using coding agents. SWE-bench~\cite{swebench} evaluates real repository issues, while SWE-agent~\cite{sweagent} studies agent-computer interfaces for software engineering. Gatekeeper differs in emphasis: it augments an existing agent with explicit failure-driven context and independent candidate acceptance. These works provide context rather than direct numerical baselines; the current synthetic workload is not SWE-bench. No claim of first-of-kind graph-guided repair is made.
 \section{Conclusion}
-Gatekeeper realizes the reasoning-harness direction through a persistent lazy context layer, failure-driven source ranking and verified resolution with OpenCode. In the two reported trials, it matches OpenCode's cumulative correctness without thinking (18/20) while reducing observed tokens by 33.3\% and repair time by 21.1\%. With thinking, the wrapper passes 14/20 versus 15/20, reduces observed tokens by 13.0\%, and repair time falls by 19.6\%. Agent traces show fewer explicit discovery and shell operations; the separate architectural study shows selective graph expansion. These findings establish feasibility and conditional efficiency rather than universal correctness or latency gains. Assumption-level causal ranking, generalization to real bugs, and the isolated contribution of lazy construction remain open.
+Gatekeeper realizes the reasoning-harness direction through a persistent lazy context layer, failure-driven source ranking and verified resolution with OpenCode. In the two reported Bonsai trials, it matches OpenCode's cumulative correctness without thinking (18/20) while reducing observed tokens by 33.3\% and total repair time by 26.5\%. With thinking, the wrapper passes 14/20 versus 15/20 and reduces observed tokens by 13.0\% across all attempts; on matched successful stages, mean tokens and repair time decrease by 26.0\% and 29.3\%, respectively. The total elapsed time across all attempts is 3.5\% higher, reflecting the cost of the complete workload rather than successful repairs alone. Agent traces show fewer explicit discovery and shell operations; the separate architectural study shows selective graph expansion. The secondary Qwen experiment reinforces this qualification: successful first-stage repairs are cheaper with the wrapper, but later failures and deadlines dominate the overall workload. These findings establish feasibility and conditional efficiency rather than universal correctness or latency gains. Assumption-level causal ranking, generalization to real bugs, and the isolated contribution of lazy construction remain open.
 \begin{thebibliography}{3}
-\bibitem{repo} Gatekeeper Project Team. 2026. Gatekeeper implementation, wrapper branch. \url{https://github.com/khush2520/project/tree/wrapper}.
+\bibitem{repo} Gatekeeper Project Team. 2026. Gatekeeper implementation, wrapper branch. \url{https://github.com/Anilkumark17/Gatekeeper}.
 \bibitem{swebench} Carlos E. Jimenez et al. 2024. SWE-bench: Can Language Models Resolve Real-World GitHub Issues? In ICLR.
 \bibitem{sweagent} John Yang et al. 2024. SWE-agent: Agent-Computer Interfaces Enable Automated Software Engineering. In NeurIPS.
 \end{thebibliography}
