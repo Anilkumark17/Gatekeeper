@@ -13,7 +13,6 @@ import time
 from collections import Counter
 from functools import partial
 from pathlib import Path
-from statistics import median
 from tempfile import TemporaryDirectory
 from urllib.parse import urlsplit
 from unittest.mock import patch
@@ -26,7 +25,7 @@ if not __package__:
 sys.path.insert(0, str(REPO_ROOT / "gatekeeper-graph" / "src"))
 
 from benchmarks.evaluator.isolation import SANDBOX, assert_isolated, sandbox_command, sandbox_profile
-from benchmarks.evaluator.measurement import TOKEN_FIELDS, provider_usage, synthetic_correctness
+from benchmarks.evaluator.measurement import provider_usage, synthetic_correctness
 from benchmarks.evaluator.run_evaluator import run_evaluation
 from benchmarks.synthetic_reproductions import DATASETS, Dataset, write_check
 
@@ -46,16 +45,23 @@ PUBLIC_PATHS = ["src", "tests", "pyproject.toml"]
 SEED_PATHS = [*PUBLIC_PATHS, "README.md"]
 PUBLIC_BASELINE = ("tests/test_operations.py", "tests/test_public.py")
 BUDGET = Budget(files=20, depth=3, nodes=60)
-CONTEXT = 32_768
 OUTPUT = 2048
 TEMPERATURE = 0.0
 TIMEOUT = 600
 
 
-def write_json(path: Path, value) -> None:
+class PortUnavailable(Exception):
+    """An Ollama endpoint stopped serving the benchmark."""
+
+
+def write_text(path: Path, text: str) -> None:
     temp = path.with_suffix(".tmp")
-    temp.write_text(json.dumps(value, indent=2) + "\n", encoding="utf-8")
+    temp.write_text(text, encoding="utf-8")
     temp.replace(path)
+
+
+def write_json(path: Path, value) -> None:
+    write_text(path, json.dumps(value, indent=2) + "\n")
 
 
 def launcher(binary: Path, sandbox: Path) -> Path:
@@ -286,6 +292,9 @@ def opencode_turn(
             write_json(stage / artifact, {"model_telemetry": {"events": []}})
             raise
     write_json(stage / artifact, turn)
+    for error in turn["errors"]:
+        if isinstance(error, dict) and error.get("type") == "provider.transport":
+            raise PortUnavailable(error.get("message") or "OpenCode lost its Ollama connection")
     return turn
 
 
@@ -368,6 +377,13 @@ def opencode_proposer(
         return {**result, "status": "proposed", "edits": edits}
     if stop in {"timeout", "error", "unknown"}:
         result["status"] = stop
+    return result
+
+
+def native_proposer(*args, **kwargs) -> dict:
+    result = model.propose(*args, **kwargs)
+    if result["status"] == "transport_error":
+        raise PortUnavailable(result.get("detail") or "Gatekeeper lost its Ollama connection")
     return result
 
 
@@ -478,7 +494,9 @@ def stage_usage(stage: Path, identity: dict, arm: str) -> dict:
                 request.get("path") == "/api/generate"
                 and request.get("think") == identity["native_think"]
                 and request.get("options") == {
-                    "num_ctx": CONTEXT, "num_predict": OUTPUT, "temperature": TEMPERATURE,
+                    "num_ctx": identity["model_context"],
+                    "num_predict": OUTPUT,
+                    "temperature": TEMPERATURE,
                 }
             )
         return (
@@ -560,7 +578,7 @@ def run_arm(
             binary=str(launcher(binary, sandbox)),
             base_url=identity["endpoint"] + "/v1",
             model=f"ollama/{identity['name']}",
-            context_limit=CONTEXT,
+            context_limit=identity["model_context"],
             output_limit=OUTPUT,
             timeout=limits.total_seconds,
             temperature=TEMPERATURE,
@@ -596,7 +614,9 @@ def run_arm(
                 or sha256(ASSETS / repo / "requirements.json") != expected["requirements"]):
             raise ValueError(f"{repo}/{stage_id} inputs changed after campaign setup")
         (stage / "prompt.txt").write_text(prompt + "\n", encoding="utf-8")
-        label = f"{identity['name']} | {repo} | {arm} | trial {trial} | {stage_id}"
+        thinking = identity["native_think"] is not False
+        mode = "thinking" if thinking else "no thinking"
+        label = f"{identity['name']} | {mode} | {repo} | {arm} | trial {trial} | {stage_id}"
         print(f"{label} | started on {identity['endpoint']}", flush=True)
         isolation = public_check_sandbox.set(sandbox_public_check)
         clock = workflow.Clock(limits)
@@ -608,7 +628,7 @@ def run_arm(
                 proposer = (
                     partial(opencode_proposer, stage, adapter, clock, root)
                     if adapter is not None else partial(
-                        model.propose, thinking=identity["native_think"], ssh_port=port,
+                        native_proposer, thinking=identity["native_think"], ssh_port=port,
                         request_log=stage / "native-requests.ndjson", remaining=clock.remaining,
                     )
                 )
@@ -633,8 +653,10 @@ def run_arm(
 
         usage = stage_usage(stage, identity, arm)
         running = running_model_settings(identity) if usage["observed_requests"] else None
+        if running and running["error"]:
+            raise PortUnavailable(running["error"])
         if running and (
-            running["loaded_context"] not in (None, CONTEXT)
+            running["loaded_context"] not in (None, identity["model_context"])
             or running["digest"] not in (None, identity["digest"])
         ):
             usage["request_settings_verified"] = False
@@ -652,7 +674,7 @@ def run_arm(
         row = {
             "model": identity["name"], "dataset": repo, "arm": arm, "stage": stage_id,
             "endpoint": identity["endpoint"], "trial": trial,
-            "thinking": identity["native_think"] is not False,
+            "thinking": thinking,
             "public_selectors": selectors,
             "seed_fingerprint": expected["seed"],
             "inputs": fingerprints,
@@ -670,86 +692,71 @@ def run_arm(
         print(f"{label} | {row['termination_reason']} | {repair_seconds:.1f}s repair", flush=True)
 
 
-def checkpoint(out: Path, seen: set[Path], rows: list[dict], *, models: tuple[str, ...]) -> None:
-    new = set(out.glob("trial-*/*/*/*/stage_*/result.json")) - seen
-    if not new:
-        return
-    rows.extend(json.loads(path.read_text(encoding="utf-8")) for path in new)
-    seen.update(new)
-    rows.sort(key=lambda row: (
-        models.index(row["model"]), row["dataset"], ARMS.index(row["arm"]),
-        row["trial"], row["stage"],
-    ))
-    write_json(out / "results.json", rows)
-    summarize(out, rows, models=models)
+def stage_cells(row: dict) -> tuple[str, ...]:
+    outcomes = {True: "PASS", False: "FAIL", None: "—"}
+    usage = row["usage"]
+    tokens = []
+    for field in ("input_tokens", "output_tokens", "cached_input_tokens", "total_tokens"):
+        value = usage["tokens"][field]
+        observed = usage["observed_tokens"][field]
+        if value is not None:
+            tokens.append(f"{value:,}")
+        elif observed is not None:
+            tokens.append(f"{observed:,}†")
+        else:
+            tokens.append("—")
+    return (
+        outcomes[row["public_passed"]], outcomes[row["stage_hidden_passed"]],
+        outcomes[row["all_suites_passed"]], f"{row['repair_seconds']:.2f}",
+        *tokens, row["termination_reason"],
+    )
 
 
-def summarize(out: Path, rows: list[dict], *, models: tuple[str, ...]) -> None:
-    lines = [
-        "# Synthetic pipeline comparison", "",
-        "Pass counts use the number of scored stages as the denominator. False acceptances use "
-        "public passes with a known hidden result. Cumulative hidden correctness includes all "
-        "hidden suites through the current stage. All suites also includes the seed baseline.",
-        "",
-        "| Model | Dataset | Workflow | Stages | Public pass | Current hidden pass | "
-        "Cumulative hidden pass | All suites pass | Current false accepts | "
-        "Cumulative false accepts | Repair median (s) | Hidden eval median (s) |",
-        "| --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
-    ]
+def summarize(
+    out: Path, rows: list[dict], *, models: tuple[str, ...], stages: int,
+    thinking_modes: tuple[bool, ...] = (False,),
+) -> None:
+    tables = {(repo, name): {} for repo in DATASETS for name in models}
+    show_thinking = len(thinking_modes) > 1
+    for row in rows:
+        key = row["arm"], row["trial"], row["thinking"] if show_thinking else thinking_modes[0]
+        table = tables[row["dataset"], row["model"]]
+        table.setdefault(key, {})[row["stage"]] = stage_cells(row)
 
-    def count(group, key):
-        values = [row[key] for row in group if row[key] is not None]
-        return f"{sum(values)}/{len(values)}" if values else "—"
-
-    def middle(group, key):
-        return f"{median(row[key] for row in group):.2f}" if group else "—"
-
-    groups = {}
-    for name in models:
-        for repo in DATASETS:
-            for arm in ARMS:
-                key = name, repo, arm
-                group = [r for r in rows if (r["model"], r["dataset"], r["arm"]) == key]
-                groups[key] = group
-                accepted = [r for r in group if r["public_passed"]]
-                cells = [
-                    *key, len(group), count(group, "public_passed"),
-                    count(group, "stage_hidden_passed"), count(group, "cumulative_hidden_passed"),
-                    count(group, "all_suites_passed"), count(accepted, "false_acceptance"),
-                    count(accepted, "cumulative_false_acceptance"), middle(group, "repair_seconds"),
-                    middle(group, "hidden_evaluation_seconds"),
-                ]
-                lines.append("| " + " | ".join(map(str, cells)) + " |")
-
-    lines.extend([
-        "", "## Provider usage and termination", "",
-        "Token sums include observed provider counts. A partial sum shows its request coverage. "
-        "Cached input and reasoning are already included in input and output respectively. "
-        "Unknown request coverage means at least one turn lacks request telemetry.",
-        "",
-        "| Model | Dataset | Workflow | Input | Output | Cached input | Reasoning | Total | "
-        "Input and output coverage | Unobserved stages | Settings verified | Termination reasons |",
-        "| --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |",
-    ])
-    for key, group in groups.items():
-        usage = [r["usage"] for r in group]
-        requests = sum(u["observed_requests"] for u in usage)
-        unknown = sum(u["requests"] is None for u in usage)
-        denominator = f"{requests}+?" if unknown else str(requests)
-        fields = []
-        for field in TOKEN_FIELDS:
-            observed = sum(u["field_reports"][field] for u in usage)
-            total = sum(u["observed_tokens"][field] or 0 for u in usage)
-            fields.append(f"{total:,} ({observed}/{denominator})" if observed else "—")
-        complete = sum(u["complete_input_output_requests"] for u in usage)
-        reasons = Counter(r["termination_reason"] for r in group)
-        cells = [
-            *key, *fields, f"{complete}/{denominator}" if requests or unknown else "—",
-            unknown, count(usage, "request_settings_verified"),
-            ", ".join(f"{key} ×{n}" for key, n in sorted(reasons.items())) or "—",
-        ]
-        lines.append("| " + " | ".join(map(str, cells)) + " |")
-    (out / "comparison.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    stage_order = " / ".join(map(str, range(1, stages + 1)))
+    lines = ["# Synthetic pipeline comparison", ""]
+    multiple_models = len(models) > 1
+    if len(models) == 1:
+        lines.extend([f"Model `{models[0]}`", ""])
+    lines.append(
+        f"Values are listed in stage order **{stage_order}**. — means unavailable. "
+        "All pass covers the hidden suites through that stage and the seed baseline. "
+        "Cached tokens are included in input tokens. † marks a partial token count."
+    )
+    if show_thinking:
+        lines.append("Each workflow and trial has a row for each completed thinking setting.")
+    columns = (
+        "Public pass", "Current hidden pass", "All pass", "Repair time (s)",
+        "Input tokens", "Output tokens", "Cached tokens", "Total tokens", "Termination reasons",
+    )
+    missing = ("—",) * len(columns)
+    for (repo, name), journeys in tables.items():
+        heading = f"{repo} · `{name}`" if multiple_models else repo
+        lines.extend([
+            "", f"## {heading}", "",
+            "| " + " | ".join(("Workflow / trial", *columns)) + " |",
+            "| " + " | ".join(["---"] * (len(columns) + 1)) + " |",
+        ])
+        order = sorted(journeys, key=lambda key: (ARMS.index(key[0]), key[1], thinking_modes.index(key[2])))
+        for arm, trial, thinking in order:
+            journey = journeys[arm, trial, thinking]
+            values = [journey.get(f"stage_{stage:02d}", missing) for stage in range(1, stages + 1)]
+            workflow_trial = f"{arm} / {trial}"
+            if show_thinking:
+                workflow_trial += " (thinking)" if thinking else " (no thinking)"
+            cells = [workflow_trial, *(" / ".join(metric) for metric in zip(*values, strict=True))]
+            lines.append("| " + " | ".join(cells) + " |")
+    write_text(out / "comparison.md", "\n".join(lines) + "\n")
 
 
 def main() -> int:

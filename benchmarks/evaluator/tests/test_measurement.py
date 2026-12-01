@@ -211,18 +211,65 @@ def test_named_and_boolean_thinking_controls_and_counterbalanced_assignments():
     for repo, arm in pairs:
         assert {job["port"] for job in jobs if (job["dataset"], job["arm"]) == (repo, arm)} == set(ports)
 
+    filtered = assignments(ports, len(ports), ("gatekeeper-opencode",))
+    assert len(filtered) == 2 * len(ports)
+    assert {job["arm"] for job in filtered} == {"gatekeeper-opencode"}
+    for repo in ("clinic-billing", "parcel-dispatch"):
+        assert {job["port"] for job in filtered if job["dataset"] == repo} == set(ports)
 
-def test_ollama_preflight_only_fetches_metadata(monkeypatch):
+    larger_pool = tuple(range(11435, 11445))
+    assert {job["port"] for job in assignments(larger_pool, 2)} == set(larger_pool)
+
+
+def test_synthetic_comparison_keeps_stage_slots_and_partial_token_counts(tmp_path):
+    from benchmarks.run_synthetic_pipeline import summarize
+
+    first = {
+        "model": "test-model", "dataset": "clinic-billing", "arm": "gatekeeper-opencode",
+        "trial": 1, "stage": "stage_01", "public_passed": True, "stage_hidden_passed": True,
+        "all_suites_passed": False, "repair_seconds": 1.2, "termination_reason": "verified",
+        "usage": provider_usage([]),
+    }
+    third = {
+        **first, "stage": "stage_03", "public_passed": False, "stage_hidden_passed": None,
+        "repair_seconds": 6.5, "termination_reason": "stage_deadline",
+        "usage": provider_usage([[
+            {"type": "request", "id": 1},
+            {"type": "request", "id": 2},
+            {"type": "usage", "id": 1, "usage": {"prompt_tokens": 10, "completion_tokens": 2}},
+        ]]),
+    }
+    summarize(tmp_path, [third, first], models=("test-model",), stages=4)
+
+    report = (tmp_path / "comparison.md").read_text(encoding="utf-8")
+    assert report.count("| Workflow / trial |") == 2
+    assert "## clinic-billing" in report and "## parcel-dispatch" in report
+    assert (
+        "| gatekeeper-opencode / 1 | PASS / — / FAIL / — | PASS / — / — / — | "
+        "FAIL / — / FAIL / — | 1.20 / — / 6.50 / — | 0 / — / 10† / — | "
+        "0 / — / 2† / — | 0 / — / — / — | 0 / — / 12† / — | "
+        "verified / — / stage_deadline / — |"
+    ) in report
+
+
+@pytest.mark.parametrize(
+    ("name", "context", "thinking", "expected_error"),
+    [
+        ("bonsai-2:27b", 32_768, False, None),
+        ("qwen3:14b-8k", 8192, True, None),
+        ("qwen3:14b-8k", 32_768, True, "must declare num_ctx 8192"),
+    ],
+)
+def test_ollama_preflight_only_fetches_metadata(monkeypatch, name, context, thinking, expected_error):
     from benchmarks import run_synthetic_parallel as runner
 
     client = httpx.Client
-    name = "bonsai-2:27b"
     seen = []
     responses = {
         ("GET", "/api/tags"): {"models": [{"name": name, "digest": "test-digest"}]},
         ("GET", "/api/version"): {"version": "test-version"},
         ("POST", "/api/show"): {
-            "parameters": "num_ctx 32768",
+            "parameters": f"num_ctx {context}",
             "thinking": {"values": [False, True], "default": True},
         },
     }
@@ -238,10 +285,223 @@ def test_ollama_preflight_only_fetches_metadata(monkeypatch):
             **kwargs, transport=httpx.MockTransport(respond),
         ),
     )
-    identity = runner.model_identity(name, "http://127.0.0.1:11435", False)
-    assert identity["digest"] == "test-digest"
-    assert identity["native_think"] is False
+    endpoint = "http://127.0.0.1:11435"
+    if expected_error:
+        with pytest.raises(ValueError, match=expected_error):
+            runner.model_identity(name, endpoint, thinking)
+    else:
+        identity = runner.model_identity(name, endpoint, thinking)
+        assert identity["digest"] == "test-digest"
+        assert identity["model_context"] == context
+        assert identity["native_think"] is thinking
     assert seen == list(responses)
+
+
+def test_synthetic_output_collision_preserves_previous_campaign(tmp_path):
+    from benchmarks.run_synthetic_parallel import campaign_directory
+
+    requested = tmp_path / "campaign"
+    previous = campaign_directory(requested)
+    assert previous == requested
+    (previous / "results.json").write_text("previous results")
+
+    current = campaign_directory(requested)
+    assert current.parent == requested.parent
+    assert current.name.startswith("campaign-")
+    assert current.is_dir() and not list(current.iterdir())
+    assert (previous / "results.json").read_text() == "previous results"
+
+
+@pytest.mark.parametrize("resume_ports", [(11437, 11438), (11438,), (11437, 11438, 11439), (11439,)])
+def test_synthetic_campaign_resumes_and_reports_every_model_and_setting(tmp_path, monkeypatch, resume_ports):
+    import json
+
+    from benchmarks import run_synthetic_parallel as runner
+
+    out = runner.campaign_directory(tmp_path / "campaign", resume=True)
+    ports = (11437, 11438)
+    plan = {
+        "models": ["first-model", "second-model"],
+        "thinking_modes": [True, False],
+        "ports": list(ports),
+        "arms": ["gatekeeper-opencode"],
+        "stages": 1,
+        "trials": None,
+    }
+    calls = []
+    assigned = {}
+
+    def run_config(
+        _ctx, _probes, _out, _config_dir, name, thinking, pending, _manifest,
+        _binary, _ripgrep, _limits, _save_manifest, complete,
+    ):
+        calls.append((name, thinking, len(pending)))
+        assigned[name, thinking] = {job["port"] for job in pending.values()}
+        for index, (folder, job) in enumerate(pending.items()):
+            stage = folder / "stage_01"
+            stage.mkdir(parents=True, exist_ok=True)
+            runner.write_json(stage / "result.json", {
+                **job, "stage": stage.name, "model": name, "thinking": thinking,
+                "endpoint": runner.endpoint(job["port"]), "usage": {
+                    **provider_usage([]), "request_settings_verified": None,
+                },
+                "public_passed": thinking, "stage_hidden_passed": thinking,
+                "all_suites_passed": thinking, "repair_seconds": 3.5,
+                "termination_reason": "verified" if thinking else "no_patch",
+            })
+            if len(calls) == 2 and index == 1:
+                raise KeyboardInterrupt
+            complete(folder, job)
+
+    monkeypatch.setattr(runner, "run_configuration", run_config)
+    with pytest.raises(KeyboardInterrupt):
+        runner.run_campaign(out, plan, tmp_path, tmp_path, runner.Limits())
+    assert calls == [("first-model", True, 4), ("first-model", False, 4)]
+    initial_rows = json.loads((out / "results.json").read_text())
+    assert len(initial_rows) == 5
+    legacy_marker = (
+        out / "thinking" / "trial-001" / "first-model" / "clinic-billing" / "gatekeeper-opencode" / runner.COMPLETE
+    )
+    runner.write_json(legacy_marker, {"stages": 1})
+
+    plan["ports"] = list(resume_ports)
+    runner.run_campaign(out, plan, tmp_path, tmp_path, runner.Limits())
+    assert calls[2:] == [
+        ("first-model", False, 3), ("second-model", True, 4), ("second-model", False, 4),
+    ]
+    assert assigned["first-model", False] == set(resume_ports)
+    assert assigned["second-model", True] == set(resume_ports)
+    assert assigned["second-model", False] == set(resume_ports)
+    rows = json.loads((out / "results.json").read_text())
+    assert len(rows) == 16
+    assert all(row in rows for row in initial_rows)
+    manifest = json.loads((out / "manifest.json").read_text())
+    assert manifest["ports"] == list(resume_ports)
+    assert manifest["trials"] == 2
+    report = (out / "comparison.md").read_text()
+    assert report.count("| Workflow / trial |") == 4
+    assert report.count("| gatekeeper-opencode / 1 (thinking) | PASS |") == 4
+    assert report.count("| gatekeeper-opencode / 1 (no thinking) | FAIL |") == 4
+
+    runner.run_campaign(out, plan, tmp_path, tmp_path, runner.Limits())
+    assert len(calls) == 5
+    with pytest.raises(ValueError, match="campaign settings differ for stages"):
+        runner.run_campaign(out, {**plan, "stages": 2}, tmp_path, tmp_path, runner.Limits())
+
+
+@pytest.mark.parametrize("worker_detects_failure", [False, True])
+def test_synthetic_scheduler_stops_all_workers_on_port_failure(monkeypatch, worker_detects_failure):
+    from benchmarks import run_synthetic_parallel as runner
+
+    ports = (11437, 11438, 11439)
+    pending = {"first": {"port": ports[0]}, "second": {"port": ports[1]}, "third": {"port": ports[0]}}
+    started = []
+    stopped = []
+    checks = []
+
+    class Worker:
+        pid = None
+        sentinel = 0
+        exitcode = None
+
+        def __init__(self, folder):
+            self.folder = folder
+
+        def start(self):
+            self.pid = 1
+            started.append(self.folder)
+
+        def is_alive(self):
+            return self.exitcode is None
+
+        def terminate(self):
+            self.exitcode = 130
+            stopped.append(self.folder)
+
+        def join(self, timeout):
+            pass
+
+        def close(self):
+            pass
+
+    def check_ports():
+        checks.append(True)
+        if len(checks) == 2:
+            raise runner.PortUnavailable("idle Ollama port 11439")
+
+    failed_worker = Worker("first")
+
+    def wait_for_workers(_sentinels, **_kwargs):
+        if worker_detects_failure:
+            failed_worker.exitcode = runner.PORT_UNAVAILABLE
+
+    monkeypatch.setattr(runner, "wait", wait_for_workers)
+    with pytest.raises(runner.PortUnavailable):
+        runner.run_jobs(
+            pending, ports, check_ports,
+            lambda folder, _job: failed_worker if folder == "first" else Worker(folder),
+            lambda *_args: pytest.fail("An interrupted journey was committed"),
+        )
+    assert started == ["first", "second"]
+    assert stopped == (["second"] if worker_detects_failure else ["first", "second"])
+    assert set(pending) == {"first", "second", "third"}
+
+
+@pytest.mark.parametrize("mismatch", [None, "thinking", "no-thinking"])
+def test_synthetic_configuration_waits_and_rechecks_ports(tmp_path, monkeypatch, mismatch):
+    from concurrent.futures import ThreadPoolExecutor
+
+    from benchmarks import run_synthetic_parallel as runner
+
+    ports = (11437, 11438)
+    settings = {"digest": "digest", "ollama_version": "version", "model_context": 8192}
+    saved = {
+        "thinking": {"test-model": {"11435": {**settings, "native_think": True, "reasoning_effort": "medium"}}},
+        "no-thinking": {"test-model": {"11436": {**settings, "native_think": False, "reasoning_effort": "none"}}},
+    }
+    if mismatch:
+        next(iter(saved[mismatch]["test-model"].values()))["digest"] = "old digest"
+    manifest = {
+        "ports": ports, "thinking_modes": [True, False], "model_identity": saved,
+        "models": ["test-model"], "stages": 1,
+    }
+    pending = {tmp_path / "journey": {"port": ports[0]}}
+    health_checks = []
+    sleeps = []
+    attempts = []
+
+    def identify(_name, url, *, thinking):
+        health_checks.append(url)
+        return {**settings, "native_think": thinking, "reasoning_effort": "medium"}
+
+    def run_jobs(jobs, *_args):
+        attempts.append(tuple(jobs))
+        if len(attempts) == 1:
+            raise runner.PortUnavailable("Port disconnected mid-journey")
+        jobs.clear()
+
+    monkeypatch.setattr(runner, "model_identity", identify)
+    monkeypatch.setattr(runner, "run_jobs", run_jobs)
+    monkeypatch.setattr(runner.time, "sleep", sleeps.append)
+    def run():
+        with ThreadPoolExecutor(max_workers=len(ports)) as probes:
+            runner.run_configuration(
+                None, probes, tmp_path, tmp_path, "test-model", True, pending, manifest,
+                tmp_path, tmp_path, runner.Limits(), lambda: None, lambda *_args: None,
+            )
+
+    if mismatch:
+        message = "saved campaign" if mismatch == "thinking" else "between thinking settings"
+        with pytest.raises(ValueError, match=message):
+            run()
+        assert not attempts
+        return
+
+    run()
+    assert attempts == [(tmp_path / "journey",)] * 2
+    assert sleeps == [runner.RETRY_INTERVAL]
+    assert sorted(health_checks) == sorted([runner.endpoint(port) for port in ports] * 2)
+    assert set(saved["thinking"]["test-model"]) == {"11435", "11437", "11438"}
 
 
 @pytest.mark.skipif(sys.platform != "darwin", reason="macOS sandbox profile")
