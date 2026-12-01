@@ -107,7 +107,9 @@ class PublicResults:
         self.collected = sorted(item.nodeid for item in session.items)
 
     def pytest_runtest_logreport(self, report: Any) -> None:
-        status = "xfail" if hasattr(report, "wasxfail") else str(report.outcome)
+        status = str(report.outcome)
+        if hasattr(report, "wasxfail"):
+            status = "xpass" if status == "passed" else "xfail"
         self.results.setdefault(report.nodeid, {})[report.when] = status
 
 

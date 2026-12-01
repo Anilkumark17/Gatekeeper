@@ -82,7 +82,7 @@ Both entry points run `full-gatekeeper`, `opencode`, and `gatekeeper-opencode` w
 
 ## Compare three workflows with two Ollama forwards
 
-On each inference server, create the same 32K model tag if the existing tag does not already declare `num_ctx 32768`. For example:
+Use an Ollama tag that declares the same `num_ctx` on each inference server. The runner reads that setting for each model and requires exactly 8,192 for `qwen3:14b-8k`. For a 32K Bonsai tag, use this Modelfile:
 
 ```text
 FROM bonsai-2:27b
@@ -103,6 +103,6 @@ Each endpoint runs one worker and starts its next assigned journey as soon as it
 
 Thinking defaults to off. In that mode the native API sends `think: false` and OpenCode sends `reasoning_effort: "none"`. With `--thinking`, OpenCode sends `"medium"`. Native Gatekeeper sends `true` for boolean-only models or `"medium"` for models that advertise that named level. On models with named levels, Ollama can resolve a native `true` request to the model default. Setup checks Ollama metadata. The runner records outgoing settings during repair and checks the loaded context afterward when Ollama reports it. [Ollama compatibility mapping](https://docs.ollama.com/api/openai-compatibility)
 
-The three workflows start from matching seed contents and get the same task descriptions and public test selectors at each stage. Later stages carry forward each workflow's accepted source changes. All three use a 32K context, temperature 0, and up to 2,048 generated tokens per request. Repair time covers diagnosis, retrieval, inference, retries, public verification, and patch application under one 600-second stage deadline. Hidden evaluation runs separately on a fresh copy per suite using the same evaluator inputs.
+The three workflows start from matching seed contents and get the same task descriptions and public test selectors at each stage. Later stages carry forward each workflow's accepted source changes. All three use the selected model's context limit (8,192 for `qwen3:14b-8k`), temperature 0, and up to 2,048 generated tokens per request. Repair time covers diagnosis, retrieval, inference, retries, public verification, and patch application under one 600-second stage deadline. Hidden evaluation runs separately on a fresh copy per suite using the same evaluator inputs.
 
 The manifest records endpoint assignments, hardware labels, software versions, Git revision, and input fingerprints. `comparison.md` and `results.json` report public verification, current and cumulative hidden correctness, false acceptances, both timing measures, usage coverage, and termination. Cache and reasoning counts are subsets of input and output. Missing fields appear as `null` in JSON. Raw model traces and verifier artifacts are under `trial-NNN/<model>/<dataset>/<workflow>/stage_NN/`.

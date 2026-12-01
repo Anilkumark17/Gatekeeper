@@ -7,6 +7,7 @@ import hashlib
 import importlib.util
 import json
 import os
+import posixpath
 import re
 import sqlite3
 import tomllib
@@ -29,6 +30,16 @@ _DECLARATION = re.compile(
     r"(?m)^\s*(?:(?:export|async|default)\s+)*(?:def|class|function|const|interface|type)"
     r"\s+(\w+)"
 )
+CPP_SUFFIXES = frozenset({".c", ".cc", ".cpp", ".cxx", ".h", ".hh", ".hpp", ".hxx"})
+JVM_SUFFIXES = frozenset({".java", ".scala"})
+EXTRA_SUFFIXES = CPP_SUFFIXES | JVM_SUFFIXES
+_CPP_INCLUDE = re.compile(r'(?m)^[ \t]*#[ \t]*include[ \t]*["<]([^"<>\n]+)[">]')
+_JVM_IMPORT = re.compile(r"(?m)^[ \t]*import[ \t]+(?:static[ \t]+)?([\w$]+(?:\.[\w$*]+)+)")
+_NATIVE_SYMBOL = re.compile(
+    r"\b(?:class|struct|enum|interface|namespace|object|record|def)[ \t]+(\w+)"
+    r"|\b([A-Za-z_]\w*)[ \t]*\("
+)
+_POM_SYMBOL = re.compile(r"<(?:artifactId|groupId|\w+(?:\.\w+)*\.version)>\s*([^<]+)")
 _PY_IMPORT = re.compile(r"(?m)^\s*(?:from\s+([.\w]+)\s+import\s+([\w, ]*)|import\s+([\w., ]+))")
 _JS_IMPORT = re.compile(r"""(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\(\s*)['"]([^'"]+)['"]""")
 
@@ -55,6 +66,15 @@ class File:
     hash: str
     symbols: str
     imports: str
+
+
+def native_lookup(path: Path, text: str) -> tuple[list[str], list[tuple[str, int]]]:
+    if path.name == "pom.xml":
+        return _POM_SYMBOL.findall(text), []
+    pattern = _CPP_INCLUDE if path.suffix in CPP_SUFFIXES else _JVM_IMPORT
+    refs = [(match[1], text.count("\n", 0, match.start()) + 1) for match in pattern.finditer(text)]
+    names = [declaration or function for declaration, function in _NATIVE_SYMBOL.findall(text)]
+    return list(dict.fromkeys(names)), refs
 
 
 def component(path: str) -> str:
@@ -86,7 +106,13 @@ def sync_lookup(db: sqlite3.Connection, root: Path) -> tuple[dict[str, File], in
             rel = path.relative_to(root).as_posix()
             if not eligible(rel) or path.is_symlink():
                 continue
-            if path.suffix != ".py" and not language_for_path(rel) and name.lower() not in DOCS:
+            native = path.suffix in EXTRA_SUFFIXES or name == "pom.xml"
+            if (
+                not native
+                and path.suffix != ".py"
+                and not language_for_path(rel)
+                and name.lower() not in DOCS
+            ):
                 continue
             try:
                 stat = path.stat()
@@ -101,7 +127,10 @@ def sync_lookup(db: sqlite3.Connection, root: Path) -> tuple[dict[str, File], in
             except OSError:
                 continue
             text = data.decode("utf-8", errors="replace")
-            if path.suffix == ".py":
+            if native:
+                names_, native_refs = native_lookup(path, text)
+                refs = [ref for ref, _ in native_refs]
+            elif path.suffix == ".py":
                 refs = []
                 for module, imported, absolute in _PY_IMPORT.findall(text):
                     if module:
@@ -112,7 +141,7 @@ def sync_lookup(db: sqlite3.Connection, root: Path) -> tuple[dict[str, File], in
                             refs.append(f"{module}{sep}{names[0]}" if module else names[0])
             else:
                 refs = _JS_IMPORT.findall(text)
-            symbols = " ".join(_DECLARATION.findall(text)[:128])
+            symbols = " ".join((names_ if native else _DECLARATION.findall(text))[:128])
             indexed[rel] = File(digest(data), symbols, "\n".join(dict.fromkeys(refs)))
             row = indexed[rel]
             db.execute(
@@ -130,12 +159,32 @@ class Dependencies:
         self.paths = frozenset(files)
         self.config = load_config(root)
         self.modules: dict[str, str] = {}
+        self.jvm_modules: dict[str, str] = {}
+        self.headers: dict[str, list[str]] = {}
         for path in sorted(self.paths):
-            if path.endswith(".py"):
+            path_obj = Path(path)
+            if path_obj.suffix in CPP_SUFFIXES:
+                self.headers.setdefault(path_obj.name, []).append(path)
+            elif path_obj.suffix in JVM_SUFFIXES:
+                parts = path_obj.with_suffix("").parts
+                language = path_obj.suffix.removeprefix(".")
+                if language in parts[:-1]:
+                    name = ".".join(parts[parts.index(language) + 1 :])
+                    self.jvm_modules.setdefault(name, path)
+            elif path.endswith(".py"):
                 name = path.removeprefix("src/").removesuffix(".py").replace("/", ".")
                 self.modules.setdefault(name.removesuffix(".__init__"), path)
 
     def resolve(self, path: str, ref: str) -> str | None:
+        suffix = Path(path).suffix
+        if suffix in CPP_SUFFIXES:
+            local = posixpath.normpath(posixpath.join(posixpath.dirname(path), ref))
+            if local in self.paths:
+                return local
+            headers = self.headers.get(ref, [])
+            return headers[0] if len(headers) == 1 else None
+        if suffix in JVM_SUFFIXES:
+            return self.jvm_modules.get(ref) or self.jvm_modules.get(ref.rpartition(".")[0])
         if not path.endswith(".py"):
             dest = resolve_specifier(path, ref, self.paths, self.config)
             return dest if dest in self.paths else None
@@ -157,6 +206,10 @@ class Dependencies:
         }
 
     def precise(self, path: str, source: bytes) -> tuple[str, list[tuple[str, int]], bool]:
+        path_obj = Path(path)
+        if path_obj.suffix in EXTRA_SUFFIXES or path_obj.name == "pom.xml":
+            names, includes = native_lookup(path_obj, source.decode("utf-8", errors="replace"))
+            return ", ".join(names[:15])[:200], includes, False
         if path.endswith(".py"):
             try:
                 tree = ast.parse(source)

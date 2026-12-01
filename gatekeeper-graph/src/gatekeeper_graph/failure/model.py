@@ -1,4 +1,4 @@
-"""A tool-free repair proposer using the configured Ollama endpoint."""
+"""Tool-free repair proposals using ranked source and observed failures."""
 
 from __future__ import annotations
 
@@ -15,6 +15,9 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import urlsplit
 
+import httpx
+from pydantic import BaseModel, ConfigDict, Field, ValidationError
+
 if __name__ == "__main__":
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
@@ -27,6 +30,7 @@ from gatekeeper_graph.memory.opencode import DEFAULT_MODEL, DEFAULT_URL
 
 _TRACE_PROMPT_BYTES = 12_000
 _FULL_SOURCE_BYTES = 4_096
+_REPAIR_INSTRUCTIONS = "You repair public application failures. Output one JSON object."
 _ISSUE_METADATA = {
     "environment",
     "environment details",
@@ -40,6 +44,12 @@ _ISSUE_METADATA = {
 _ISSUE_LOGS = {"log output", "relevant log output", "stack trace", "traceback"}
 _MARKDOWN_FENCE = re.compile(r"^ {0,3}(`{3,}|~{3,})(.*)$")
 _MARKDOWN_HEADING = re.compile(r"^ {0,3}(#{1,6})\s+(.+?)\s*#*\s*$")
+OPENAI_RESPONSES_URL = "https://api.openai.com/v1/responses"
+
+
+class Proposal(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    edits: list[Edit] = Field(min_length=1, max_length=8)
 
 
 def tunnel_port(base_url: str, *, allowed_port: int | None = None) -> int:
@@ -237,48 +247,7 @@ def _add_ranked_source(
     return prompt
 
 
-def propose(
-    workspace: Path,
-    evidence: dict[str, Any],
-    timeout: float,
-    tokens: int,
-    *,
-    thinking: bool | str | None = None,
-    ssh_port: int | None = None,
-    request_log: Path | None = None,
-    remaining: Callable[[], float] | None = None,
-) -> dict[str, Any]:
-    config = load_config()
-    if config.provider not in {"ollama_http", "langchain_ollama"}:
-        raise ValueError("failure repair requires a local Ollama provider")
-    defaults = LLMConfig()
-    base_url = (
-        os.environ.get("GATEKEEPER_LLM_BASE_URL")
-        or os.environ.get("GATEKEEPER_PROVIDER_URL")
-        or os.environ.get("OLLAMA_HOST")
-        or (config.base_url if config.base_url != defaults.base_url else DEFAULT_URL)
-    )
-    port = tunnel_port(base_url, allowed_port=ssh_port)
-    config.base_url = f"http://127.0.0.1:{port}"
-    name = (
-        os.environ.get("GATEKEEPER_LLM_MODEL")
-        or os.environ.get("GATEKEEPER_MODEL")
-        or (config.model if config.model != defaults.model else DEFAULT_MODEL)
-    )
-    config.model = name.removeprefix("ollama/")
-    # Reserve generation tokens independently of the input and wall-clock cap.
-    output = min(config.num_predict, tokens // 3) if tokens else config.num_predict
-    context = min(config.num_ctx, tokens - output) if tokens else config.num_ctx
-    if (output < 32 and (tokens or output != -1)) or context < 128:
-        raise ValueError("model token budget is too small")
-    config = config.model_copy(
-        update={
-            "num_ctx": context,
-            "num_predict": output,
-            "timeout_s": timeout,
-            "retries": 0,
-        }
-    )
+def proposal_prompt(workspace: Path, evidence: dict[str, Any], context: int) -> str:
     paths = list(
         dict.fromkeys(path for candidate in evidence["ranking"] for path in candidate["paths"])
     )
@@ -327,9 +296,54 @@ def propose(
     prompt = _add_ranked_source(workspace, paths, evidence, prompt, limit)
     if "\nFILE " not in prompt:
         raise ValueError("no ranked public source fits the model input budget")
+    return prompt
+
+
+def propose(
+    workspace: Path,
+    evidence: dict[str, Any],
+    timeout: float,
+    tokens: int,
+    *,
+    thinking: bool | str | None = None,
+    ssh_port: int | None = None,
+    request_log: Path | None = None,
+    remaining: Callable[[], float] | None = None,
+) -> dict[str, Any]:
+    config = load_config()
+    if config.provider not in {"ollama_http", "langchain_ollama"}:
+        raise ValueError("failure repair requires a local Ollama provider")
+    defaults = LLMConfig()
+    base_url = (
+        os.environ.get("GATEKEEPER_LLM_BASE_URL")
+        or os.environ.get("GATEKEEPER_PROVIDER_URL")
+        or os.environ.get("OLLAMA_HOST")
+        or (config.base_url if config.base_url != defaults.base_url else DEFAULT_URL)
+    )
+    port = tunnel_port(base_url, allowed_port=ssh_port)
+    config.base_url = f"http://127.0.0.1:{port}"
+    name = (
+        os.environ.get("GATEKEEPER_LLM_MODEL")
+        or os.environ.get("GATEKEEPER_MODEL")
+        or (config.model if config.model != defaults.model else DEFAULT_MODEL)
+    )
+    config.model = name.removeprefix("ollama/")
+    # Reserve generation tokens independently of the input and wall-clock cap.
+    output = min(config.num_predict, tokens // 3) if tokens else config.num_predict
+    context = min(config.num_ctx, tokens - output) if tokens else config.num_ctx
+    if (output < 32 and (tokens or output != -1)) or context < 128:
+        raise ValueError("model token budget is too small")
+    config = config.model_copy(
+        update={
+            "num_ctx": context,
+            "num_predict": output,
+            "timeout_s": timeout,
+            "retries": 0,
+        }
+    )
     payload = {
         "config": config.model_dump(),
-        "prompt": prompt,
+        "prompt": proposal_prompt(workspace, evidence, context),
         "thinking": thinking,
         "ssh_port": ssh_port,
     }
@@ -357,15 +371,127 @@ def propose(
     return {**json.loads(process.output), "endpoint": config.base_url, "model": config.model}
 
 
-def _worker() -> None:
-    from pydantic import BaseModel, ConfigDict, Field, ValidationError
+def propose_openai(
+    workspace: Path,
+    evidence: dict[str, Any],
+    timeout: float,
+    tokens: int,
+    *,
+    model: str,
+    effort: str,
+    context: int,
+    prompt_log: Path,
+) -> dict[str, Any]:
+    key = os.environ.get("OPENAI_API_KEY")
+    if not key:
+        raise ValueError("Set OPENAI_API_KEY for standalone OpenAI repair proposals")
+    output = tokens // 3 if tokens else None
+    if output is not None:
+        context = min(context, tokens - output)
+        if output < 32 or context < 128:
+            raise ValueError("model token budget is too small")
+    prompt = proposal_prompt(workspace, evidence, context)
+    prompt_log.write_text(prompt, encoding="utf-8")
+    payload: dict[str, Any] = {
+        "model": model,
+        "reasoning": {"effort": effort},
+        "instructions": _REPAIR_INSTRUCTIONS,
+        "input": prompt,
+        "store": False,
+        "text": {
+            "format": {
+                "type": "json_schema",
+                "name": "repair_proposal",
+                "strict": True,
+                "schema": Proposal.model_json_schema(),
+            }
+        },
+    }
+    if output is not None:
+        payload["max_output_tokens"] = output
+    process = execute(
+        [sys.executable, "-I", "-B", str(Path(__file__).resolve()), "--openai-worker"],
+        workspace,
+        {"PATH": os.defpath, "OPENAI_API_KEY": key},
+        timeout,
+        stdin=json.dumps(payload).encode(),
+        output_limit=max(OUTPUT_BYTES, context * 32),
+    )
+    metadata = {"endpoint": OPENAI_RESPONSES_URL, "model": model, "reasoning_effort": effort}
+    if process.error or process.returncode:
+        status = "timeout" if process.error == "timeout" else "transport_error"
+        return {**metadata, "status": status, "tokens": None, "edits": []}
+    return {**json.loads(process.output), **metadata}
 
+
+def _parse_proposal(raw: str, output_limit: int | None) -> dict[str, Any]:
+    try:
+        edits = Proposal.model_validate_json(
+            raw.strip().removeprefix("```json").removesuffix("```")
+        )
+        return {"status": "proposed", **edits.model_dump()}
+    except ValidationError as exc:
+        return {
+            "status": "invalid_model_output",
+            "edits": [],
+            "raw_output": raw,
+            "validation_errors": exc.errors(
+                include_input=False, include_context=False, include_url=False
+            ),
+            "output_token_limit": output_limit,
+        }
+
+
+def _openai_worker() -> None:
+    payload = json.load(sys.stdin)
+    try:
+        with httpx.Client(trust_env=False) as client:
+            response = client.post(
+                OPENAI_RESPONSES_URL,
+                headers={"Authorization": f"Bearer {os.environ['OPENAI_API_KEY']}"},
+                json=payload,
+                timeout=None,
+            )
+            response.raise_for_status()
+            data = response.json()
+    except (httpx.HTTPError, ValueError) as exc:
+        detail = (
+            f"OpenAI API returned HTTP {exc.response.status_code}"
+            if isinstance(exc, httpx.HTTPStatusError)
+            else type(exc).__name__
+        )
+        print(
+            json.dumps({"status": "transport_error", "detail": detail, "tokens": None, "edits": []})
+        )
+        return
+
+    usage = data.get("usage") or {}
+    stats = {
+        "prompt_tokens": usage.get("input_tokens"),
+        "cached_input_tokens": (usage.get("input_tokens_details") or {}).get("cached_tokens"),
+        "output_tokens": usage.get("output_tokens"),
+    }
+    raw = "".join(
+        part["text"]
+        for item in data.get("output", [])
+        if item["type"] == "message"
+        for part in item.get("content", [])
+        if part["type"] == "output_text"
+    )
+    result = _parse_proposal(raw, payload.get("max_output_tokens"))
+    if data.get("status") != "completed":
+        result = {
+            "status": "invalid_model_output",
+            "edits": [],
+            "raw_output": raw,
+            "detail": (data.get("incomplete_details") or {}).get("reason") or data.get("status"),
+        }
+    print(json.dumps({**result, "tokens": usage.get("total_tokens"), "usage": stats}))
+
+
+def _worker() -> None:
     from gatekeeper_graph.llm.errors import LLMUnavailable
     from gatekeeper_graph.llm.ollama_http import OllamaHttpClient
-
-    class Proposal(BaseModel):
-        model_config = ConfigDict(extra="forbid")
-        edits: list[Edit] = Field(min_length=1, max_length=8)
 
     payload = json.load(sys.stdin)
     config = LLMConfig.model_validate(payload["config"])
@@ -385,15 +511,23 @@ def _worker() -> None:
 
     def observe(kind: str, data: dict[str, Any]) -> None:
         with Path(payload["request_log"]).open("a", encoding="utf-8") as log:
-            log.write(json.dumps({
-                "type": kind, "id": payload["request_id"], "kind": "primary", **data,
-            }) + "\n")
+            log.write(
+                json.dumps(
+                    {
+                        "type": kind,
+                        "id": payload["request_id"],
+                        "kind": "primary",
+                        **data,
+                    }
+                )
+                + "\n"
+            )
 
     try:
         raw, stats = OllamaHttpClient(
             config, think=thinking, observe=observe if "request_log" in payload else None
         ).generate_text(
-            "You repair public application failures. Output one JSON object.",
+            _REPAIR_INSTRUCTIONS,
             payload["prompt"],
             schema=Proposal,
         )
@@ -405,23 +539,11 @@ def _worker() -> None:
         if stats.prompt_tokens is not None and stats.output_tokens is not None
         else None
     )
-    try:
-        edits = Proposal.model_validate_json(
-            raw.strip().removeprefix("```json").removesuffix("```")
-        )
-        result: dict[str, Any] = {"status": "proposed", **edits.model_dump()}
-    except ValidationError as exc:
-        result = {
-            "status": "invalid_model_output",
-            "edits": [],
-            "raw_output": raw,
-            "validation_errors": exc.errors(
-                include_input=False, include_context=False, include_url=False
-            ),
-            "output_token_limit": config.num_predict,
-        }
+    result = _parse_proposal(raw, config.num_predict)
     print(json.dumps({**result, "tokens": tokens, "usage": stats.model_dump()}))
 
 
 if __name__ == "__main__" and sys.argv[1:] == ["--worker"]:
     _worker()
+elif __name__ == "__main__" and sys.argv[1:] == ["--openai-worker"]:
+    _openai_worker()

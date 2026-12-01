@@ -9,6 +9,7 @@ import re
 import shutil
 import subprocess
 import sys
+import sysconfig
 import time
 from collections import defaultdict
 from contextlib import suppress
@@ -52,6 +53,39 @@ from gatekeeper_graph.memory.graph import Memory
 
 LENGTHS = (3, 4, 5, 6)
 REPOS = ("django/django", "sympy/sympy")
+DISTINCT_CASES = {
+    3: ("django__django-pull-20471", "sphinx-doc__sphinx-pull-13391"),
+    4: ("sympy__sympy-pull-28869", "django__django-pull-18979"),
+    5: ("sphinx-doc__sphinx-pull-13798", "sympy__sympy-pull-27422"),
+    6: ("pylint-dev__pylint-pull-10546", "django__django-pull-19602"),
+}
+EXTRA_TEST_DEPS = {
+    "sphinx-doc/sphinx": (
+        "sphinx>=8.2,<8.3", "html5lib", "defusedxml", "typing-extensions",
+    ),
+    "pylint-dev/pylint": ("pylint>=3.3,<3.4",),
+    "matplotlib/matplotlib": (
+        "numpy>=1.26,<2.3", "contourpy", "cycler", "fonttools", "kiwisolver",
+        "packaging", "pillow", "pyparsing", "python-dateutil", "setuptools",
+    ),
+    "scikit-learn/scikit-learn": ("numpy>=1.26,<2.3", "scipy", "joblib", "threadpoolctl"),
+    "astropy/astropy": (
+        "numpy>=1.26,<2.3", "astropy-iers-data", "pyerfa", "pyyaml",
+        "pytest-astropy", "packaging", "matplotlib>=3.10,<3.11",
+    ),
+    "pydata/xarray": (
+        "numpy>=1.26,<2.3", "pandas>=2.2,<3", "packaging", "scipy",
+        "dask[array]", "bottleneck", "numbagg", "cftime", "flox", "sparse",
+    ),
+}
+ARTIFACT_PROJECTS = {"matplotlib/matplotlib", "scikit-learn/scikit-learn", "astropy/astropy", "pydata/xarray"}
+# These additions can be installed on resume without rewriting existing campaign manifests.
+ADDITIONAL_TEST_DEPS = {
+    "sphinx-doc/sphinx": {"cython": "Cython>=3.0,<4", "setuptools": "setuptools"},
+    "pydata/xarray": {"numexpr": "numexpr>=2.10,<3"},
+}
+TEST_INSTALL_TIMEOUT = 1800
+SEED_FETCH_TIMEOUT = 1800
 TEST_DEPS = (
     "asgiref>=3.9,<4",
     "sqlparse>=0.5,<0.6",
@@ -62,10 +96,19 @@ TEST_DEPS = (
 CHECK_SCRIPT = Path(__file__).with_name("evaluator") / "realistic_check.py"
 PYTEST_BOOTSTRAP = Path(runner.__file__).with_name("_check.py")
 PASS = {"setup": "passed", "call": "passed", "teardown": "passed"}
+XFAIL = {**PASS, "call": "xfail"}
+XPASS = {**PASS, "call": "xpass"}
+
+
+def source_package(case: dict) -> str:
+    return {
+        "matplotlib/matplotlib": "lib/matplotlib",
+        "scikit-learn/scikit-learn": "sklearn",
+    }.get(case["repo"], case["repo"].split("/")[-1])
 
 
 def supported_sources(case: dict) -> bool:
-    package = case["repo"].split("/")[-1]
+    package = source_package(case)
     paths = case["modified_files"]
     files = dict.fromkeys(paths, ("", 0))
     return bool(paths) and all(
@@ -76,17 +119,23 @@ def supported_sources(case: dict) -> bool:
     )
 
 
-def select_cases(directory: Path, lengths: tuple[int, ...]) -> dict[str, dict]:
+def select_cases(
+    directory: Path, lengths: tuple[int, ...], *, distinct_repos: bool = False,
+    case_ids: dict[int, tuple[str, ...]] | None = None,
+) -> dict[str, dict]:
     cases = {}
     for length in lengths:
         rows = json.loads((directory / f"len_{length}.json").read_text(encoding="utf-8"))
-        for repo in REPOS:
+        fixed = DISTINCT_CASES if distinct_repos else case_ids
+        selected = fixed[length] if fixed is not None else REPOS
+        field = "instance_id" if fixed is not None else "repo"
+        for name in selected:
             case = next(
-                (row for row in rows if row["repo"] == repo and supported_sources(row)), None
+                (row for row in rows if row[field] == name and supported_sources(row)), None
             )
             if case is None:
                 raise ValueError(
-                    f"No compatible length-{length} instance for {repo} in {directory}"
+                    f"No compatible length-{length} instance for {name} in {directory}"
                 )
             key = case["instance_id"]
             if not re.fullmatch(r"[\w.-]+-pull-\d+", key) or not re.fullmatch(
@@ -94,7 +143,7 @@ def select_cases(directory: Path, lengths: tuple[int, ...]) -> dict[str, dict]:
                 case["base_commit"],
             ):
                 raise ValueError(
-                    f"Invalid instance ID or base commit for {repo} at length {length}"
+                    f"Invalid instance ID or base commit for {name} at length {length}"
                 )
             if (
                 key in cases
@@ -125,23 +174,97 @@ def selectors(case: dict, field: str) -> list[str]:
     return list(dict.fromkeys(names))
 
 
+def truncated_node(node: str) -> bool:
+    return "[" in node and not node.endswith("]")
+
+
+def stage_selectors(inputs: Path, case: dict) -> tuple[list[str], list[str], frozenset[str]]:
+    report = inputs / f"{case['instance_id']}-reference.json"
+    reference = json.loads(report.read_text(encoding="utf-8"))
+    resolved = reference.get("resolved_selectors")
+    if resolved is None:
+        resolved = [selectors(case, "fail_to_pass"), selectors(case, "pass_to_pass")]
+    targets, regressions = resolved
+    return targets, regressions, frozenset(reference.get("expected_failures", ()))
+
+
 def apply_patch(root: Path, diff: str, remaining) -> None:
-    workspace.git(
-        root,
-        remaining,
-        "apply",
-        "--whitespace=nowarn",
-        "--recount",
-        "--unidiff-zero",
-        "-",
-        stdin=(diff.rstrip("\n") + "\n").encode(),
-        standalone=True,
-    )
+    args = ("apply", "--whitespace=nowarn", "--unidiff-zero")
+    options = {"stdin": (diff.rstrip("\n") + "\n").encode(), "standalone": True}
+    # Trust the hunk headers first. Some staged diffs have extra blank separators.
+    try:
+        workspace.git(root, remaining, *args, "-", **options)
+    except workflow.Exhausted:
+        raise
+    except ValueError as original:
+        try:
+            workspace.git(root, remaining, *args, "--recount", "-", **options)
+        except workflow.Exhausted:
+            raise
+        except ValueError as retry:
+            raise original from retry
 
 
 def advance_prefix(root: Path, case: dict, index: int) -> None:
     for diff in case["stages"][index]["patches"]:
         apply_patch(root, diff, lambda: TIMEOUT)
+
+
+def test_artifacts(inputs: Path, case: dict) -> Path:
+    name = case["instance_id"]
+    if case["repo"] == "matplotlib/matplotlib":
+        name += "-pybind11-2"
+    return inputs / "native-test-artifacts" / name
+
+
+def build_test_artifacts(inputs: Path, seed: Path, case: dict) -> None:
+    destination = test_artifacts(inputs, case)
+    if case["repo"] not in ARTIFACT_PROJECTS or destination.is_dir():
+        return
+    destination.parent.mkdir(exist_ok=True)
+    with TemporaryDirectory(prefix="native-build-", dir=destination.parent) as temporary:
+        scratch = Path(temporary)
+        source = scratch / "source"
+        shutil.copytree(seed, source, symlinks=True)
+        target = scratch / "installed"
+        env = {**os.environ, "SETUPTOOLS_SCM_PRETEND_VERSION": case["version"]}
+        print(f"Building test artifacts | {case['instance_id']}", flush=True)
+        build_options = []
+        if case["repo"] == "matplotlib/matplotlib":
+            # This revision relies on pybind11 2.x distinguishing int and float in std::variant.
+            constraints = scratch / "build-constraints.txt"
+            constraints.write_text("pybind11<3\n", encoding="utf-8")
+            build_options = ["--build-constraints", str(constraints)]
+        subprocess.run(
+            [
+                "uv", "pip", "install", "--python", sys.executable,
+                "--no-deps", "--target", str(target), *build_options, str(source),
+            ],
+            check=True,
+            env=env,
+            timeout=1800,
+        )
+        package = source_package(case)
+        artifacts = scratch / "artifacts"
+        if case["repo"] == "pydata/xarray":
+            # Discover the Dask chunk manager while importing code from the tested checkout.
+            (metadata,) = target.glob("xarray-*.dist-info")
+            shutil.copytree(metadata, artifacts / metadata.name)
+            artifacts.rename(destination)
+            return
+        (artifacts / package).mkdir(parents=True)
+        installed = target / Path(package).name
+        extensions = list(installed.rglob("*.so"))
+        if not extensions:
+            raise ValueError(f"No native extensions were built for {case['instance_id']}")
+        for file in extensions + list(installed.rglob("*.dylib")) + [
+            installed / "_version.py", installed / "version.py",
+        ]:
+            if file.is_file():
+                output = artifacts / package / file.relative_to(installed)
+                output.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(file, output)
+        artifacts.rename(destination)
 
 
 def check_project(
@@ -152,6 +275,7 @@ def check_project(
     timeout: float,
     *,
     selectors_: list[str] | None = None,
+    collect_only: bool = False,
     argv=None,
     expect=None,
 ) -> dict:
@@ -160,12 +284,14 @@ def check_project(
     with TemporaryDirectory(prefix="realistic-tests-", dir=original.parent) as temporary:
         root = Path(temporary) / "checkout"
         shutil.copytree(original, root, ignore=shutil.ignore_patterns(".git", "__pycache__"))
+        if case["repo"] in ARTIFACT_PROJECTS:
+            shutil.copytree(test_artifacts(python.parents[2], case), root, dirs_exist_ok=True)
         apply_patch(root, case["test_patch"], remaining)
         runtime = root / ".benchmark-runtime"
         runtime.mkdir()
         receipt = runtime / "outcomes.json"
         env = {
-            "PATH": os.defpath,
+            "PATH": os.pathsep.join((str(python.parent), os.defpath)),
             "HOME": str(runtime),
             "TMPDIR": str(runtime),
             "XDG_CACHE_HOME": str(runtime),
@@ -173,6 +299,9 @@ def check_project(
             "NO_COLOR": "1",
             "PYTHONHASHSEED": "0",
         }
+        readable = (root, python.parent.parent, Path(sysconfig.get_path("include")))
+        if case["repo"] == "scikit-learn/scikit-learn":
+            readable += (Path("/opt/homebrew/opt/libomp/lib/libomp.dylib"),)
         command = sandbox_command(
             [
                 str(python),
@@ -182,9 +311,10 @@ def check_project(
                 case["repo"].split("/")[-1],
                 str(receipt),
                 str(PYTEST_BOOTSTRAP),
+                *(["--collect-only"] if collect_only else []),
                 *selectors_,
             ],
-            readable=(root, python.parent.parent),
+            readable=readable,
             writable=(root,),
             executables=(python, CHECK_SCRIPT, PYTEST_BOOTSTRAP),
         )
@@ -219,86 +349,182 @@ def check_project(
     }
 
 
-def score(run: dict, nodes: list[str]) -> bool | None:
+def score(run: dict, nodes: list[str], expected_failures: frozenset[str] = frozenset()) -> bool | None:
     if run["status"] in {"execution_error", "timeout"}:
         return None
-    return all(run["tests"].get(node) == PASS for node in nodes)
+    for node in nodes:
+        outcomes = run["tests"].get(node)
+        if outcomes == PASS or (node in expected_failures and outcomes in (XFAIL, XPASS)):
+            continue
+        return False
+    return True
+
+
+def resolve_selectors(check, targets: list[str], regressions: list[str]) -> tuple[list[str], list[str]]:
+    partials = list(dict.fromkeys(node for node in targets + regressions if truncated_node(node)))
+    if not partials:
+        return targets, regressions
+    functions = list(dict.fromkeys(node.partition("[")[0] for node in partials))
+    result = check(selectors_=functions, collect_only=True)
+    if result["exit_code"] != 0 or result["error"] or not result["collected"]:
+        raise ValueError(f"Could not collect benchmark test IDs for {functions}\n{result['output']}")
+    matches = {}
+    for node in partials:
+        # The dataset stores the portion of these IDs before the first space.
+        matches[node] = [exact for exact in result["collected"] if exact.startswith(f"{node} ")]
+        if not matches[node]:
+            raise ValueError(f"No collected test ID matches the benchmark selector {node}")
+
+    def expand(nodes):
+        return list(dict.fromkeys(exact for node in nodes for exact in matches.get(node, [node])))
+
+    return expand(targets), expand(regressions)
+
+
+def download_seed(destination: Path, repo: str, commit: str) -> None:
+    command = ["git", "fetch", "--no-tags", "--depth=1", f"https://github.com/{repo}.git", commit]
+    for attempt in (1, 2):
+        with TemporaryDirectory(prefix="checkout-", dir=destination.parent) as temporary:
+            root = Path(temporary) / "seed"
+            root.mkdir()
+            workspace.git(root, lambda: 30, "init", "--quiet", "--template=")
+            print(f"Fetching {repo} at {commit[:12]} | attempt {attempt}/2", flush=True)
+            try:
+                subprocess.run(command, cwd=root, check=True, timeout=SEED_FETCH_TIMEOUT)
+            except (subprocess.CalledProcessError, subprocess.TimeoutExpired) as exc:
+                reason = (
+                    f"timed out after {SEED_FETCH_TIMEOUT}s"
+                    if isinstance(exc, subprocess.TimeoutExpired)
+                    else f"exited with status {exc.returncode}"
+                )
+                if attempt == 2:
+                    raise RuntimeError(
+                        f"Git fetch for {repo} at {commit} {reason}. Use --resume to retry."
+                    ) from exc
+                print(f"Git fetch for {repo} {reason}. Retrying.", file=sys.stderr, flush=True)
+                continue
+            workspace.git(root, lambda: 30, "checkout", "--quiet", "--detach", commit)
+            root.rename(destination)
+            return
 
 
 def fetch_seed(destination: Path, case: dict) -> None:
     commit = case["base_commit"]
     if not destination.is_dir():
-        with TemporaryDirectory(prefix="checkout-", dir=destination.parent) as temporary:
-            root = Path(temporary) / "seed"
-            root.mkdir()
-            workspace.git(root, lambda: 30, "init", "--quiet", "--template=")
-            subprocess.run(
-                [
-                    "git",
-                    "fetch",
-                    "--quiet",
-                    "--depth=1",
-                    f"https://github.com/{case['repo']}.git",
-                    commit,
-                ],
-                cwd=root,
-                check=True,
-                timeout=300,
-            )
-            workspace.git(root, lambda: 30, "checkout", "--quiet", "--detach", "FETCH_HEAD")
-            root.rename(destination)
+        download_seed(destination, case["repo"], commit)
     actual = workspace.git(destination, lambda: 30, "rev-parse", "HEAD").decode().strip()
-    dirty = workspace.git(destination, lambda: 30, "status", "--porcelain", "--untracked-files=all")
+    dirty = workspace.git(
+        destination, lambda: 30, "status", "--porcelain", "--untracked-files=all"
+    ).splitlines()
+    if actual == commit and dirty and case["repo"] == "sphinx-doc/sphinx":
+        # Sphinx stores these deliberately Latin-1 fixtures as raw blobs despite
+        # declaring a working-tree encoding. Git status re-encodes them to UTF-8.
+        for path in ("tests/roots/test-root/wrongenc.inc", "tests/roots/test-warnings/wrongenc.inc"):
+            entry = f" M {path}".encode()
+            source = destination / path
+            if entry not in dirty or source.is_symlink() or source.stat().st_mode & 0o111:
+                continue
+            raw = workspace.git(destination, lambda: 30, "hash-object", "--no-filters", "--", path)
+            blob = workspace.git(destination, lambda: 30, "rev-parse", f"HEAD:{path}")
+            if raw == blob:
+                dirty.remove(entry)
     if actual != commit or dirty:
         raise ValueError(f"Seed checkout differs from the requested revision at {destination}")
 
 
-def prepare(out: Path, limits: workflow.Limits, *, cases: dict[str, dict]) -> None:
-    inputs = out / "inputs"
-    inputs.mkdir(exist_ok=True)
+def test_dependencies(cases: dict[str, dict]) -> tuple[str, ...]:
+    repos = dict.fromkeys(case["repo"] for case in cases.values())
+    return (*TEST_DEPS, *(dep for repo in repos for dep in EXTRA_TEST_DEPS.get(repo, ())))
+
+
+def prepare_test_environment(inputs: Path, cases: dict[str, dict]) -> Path:
     python = inputs / "env/bin/python"
-    if not (inputs / "test-environment.json").is_file():
-        uv = shutil.which("uv")
-        if not uv:
-            raise FileNotFoundError("uv is required to create the benchmark test environment")
+    receipt = inputs / "test-environment.json"
+    create_env = not python.is_file() or not (inputs / "env/pyvenv.cfg").is_file()
+    has_receipt = not create_env and receipt.is_file()
+    installed = json.loads(receipt.read_text(encoding="utf-8")) if has_receipt else []
+    additional = {
+        name: requirement
+        for case in cases.values()
+        for name, requirement in ADDITIONAL_TEST_DEPS.get(case["repo"], {}).items()
+    }
+    names = {line.partition("==")[0].casefold() for line in installed}
+    missing = tuple(requirement for name, requirement in additional.items() if name not in names)
+    if has_receipt and not missing:
+        return python
+
+    uv = shutil.which("uv")
+    if not uv:
+        raise FileNotFoundError("uv is required to create the benchmark test environment")
+    if create_env:
+        receipt.unlink(missing_ok=True)
         subprocess.run(
             [uv, "venv", "--allow-existing", "--python", sys.executable, str(python.parent.parent)],
             check=True,
             timeout=120,
         )
+    dependencies = missing if has_receipt else (*test_dependencies(cases), *missing)
+    try:
         subprocess.run(
-            [uv, "pip", "install", "--python", str(python), *TEST_DEPS], check=True, timeout=300
+            [uv, "pip", "install", "--python", str(python), *dependencies],
+            check=True,
+            timeout=TEST_INSTALL_TIMEOUT,
         )
-        installed = subprocess.check_output(
-            [uv, "pip", "freeze", "--python", str(python)], text=True, timeout=30
-        )
-        write_json(inputs / "test-environment.json", installed.splitlines())
+    except subprocess.TimeoutExpired as exc:
+        raise RuntimeError(
+            f"Benchmark test dependency installation timed out after {TEST_INSTALL_TIMEOUT}s. "
+            "Use --resume to retry with the existing environment."
+        ) from exc
+    installed = subprocess.check_output(
+        [uv, "pip", "freeze", "--python", str(python)], text=True, timeout=30
+    )
+    write_json(receipt, installed.splitlines())
+    return python
 
+
+def prepare(out: Path, limits: workflow.Limits, *, cases: dict[str, dict]) -> None:
+    inputs = out / "inputs"
+    inputs.mkdir(exist_ok=True)
+    python = prepare_test_environment(inputs, cases)
     for key, case in cases.items():
         seed = inputs / key
         fetch_seed(seed, case)
+        build_test_artifacts(inputs, seed, case)
         report = inputs / f"{key}-reference.json"
         if report.is_file() and json.loads(report.read_text(encoding="utf-8")).get("passed"):
             continue
         targets = selectors(case, "fail_to_pass")
         regressions = selectors(case, "pass_to_pass")
-        nodes = list(dict.fromkeys(targets + regressions))
         print(f"Reference checks | {key}", flush=True)
         with TemporaryDirectory(prefix="reference-", dir=inputs) as temporary:
             root = Path(temporary) / "checkout"
             shutil.copytree(seed, root, ignore=shutil.ignore_patterns(".git"))
             for index in range(case["num_stages"]):
                 advance_prefix(root, case, index)
-            result = check_project(
+            check = partial(
+                check_project,
                 python,
                 case,
                 root,
                 lambda: limits.test_seconds,
                 limits.test_seconds,
-                selectors_=nodes,
             )
-        passed = score(result, nodes) is True
-        write_json(report, {"passed": passed, **result})
+            targets, regressions = resolve_selectors(check, targets, regressions)
+            nodes = list(dict.fromkeys(targets + regressions))
+            result = check(selectors_=nodes)
+        expected_failures = frozenset(
+            node for node in regressions if node not in targets and result["tests"].get(node) == XFAIL
+        )
+        passed = score(result, nodes, expected_failures) is True
+        write_json(
+            report,
+            {
+                **result,
+                "passed": passed,
+                "resolved_selectors": [targets, regressions],
+                "expected_failures": sorted(expected_failures),
+            },
+        )
         if not passed:
             raise ValueError(f"Reference checks did not pass for {key}. See {report}")
 
@@ -413,7 +639,7 @@ def run_journey(
     case = cases[key]
     if expected != case_metadata(case):
         raise ValueError(f"Benchmark inputs changed for {key}")
-    targets, regressions = selectors(case, "fail_to_pass"), selectors(case, "pass_to_pass")
+    targets, regressions, expected_failures = stage_selectors(inputs, case)
     nodes = list(dict.fromkeys(targets + regressions))
     public_check = partial(check_project, inputs / "env/bin/python", case)
     thinking = identity["native_think"] is not False
@@ -429,9 +655,12 @@ def run_journey(
             stage.mkdir()
             root = Path(temporary) / "workspace"
             shutil.copytree(prefix_root, root, symlinks=True)
-            prior = workspace.git(root, lambda: 30, "diff", "HEAD", "--no-ext-diff").decode()
+            package = case["repo"].split("/")[-1]
+            prior = workspace.git(
+                root, lambda: 30, "diff", "HEAD", "--no-ext-diff", "--", package
+            ).decode()
             if prior:
-                workspace.git(root, lambda: 30, "add", "--update")
+                workspace.git(root, lambda: 30, "add", "--update", "--", package)
             prompt = task_prompt(case, prefix, prior)
             write_text(stage / "prompt.txt", prompt + "\n")
             label = f"{key} | {arm} | trial {trial} | {stage.name} | {prefix} prior edits"
@@ -478,7 +707,9 @@ def run_journey(
                 or running["digest"] not in (None, identity["digest"])
             ):
                 usage["request_settings_verified"] = False
-            diff = workspace.git(root, lambda: 30, "diff", "--no-ext-diff").decode()
+            diff = workspace.git(
+                root, lambda: 30, "diff", "--no-ext-diff", "--", package
+            ).decode()
             after = before
             evaluation_seconds = 0.0
             if diff:
@@ -502,7 +733,7 @@ def run_journey(
                 "input_sha256": expected["sha256"],
                 **result,
                 "stage_hidden_passed": score(after, targets),
-                "all_suites_passed": score(after, nodes),
+                "all_suites_passed": score(after, nodes, expected_failures),
                 "repair_seconds": round(repair_seconds, 3),
                 "hidden_evaluation_seconds": round(evaluation_seconds, 3),
                 "usage": usage,
@@ -527,6 +758,7 @@ def summarize(out: Path, rows: list[dict], *, stages: dict[str, int]) -> None:
         "",
         "Each stage starts with the listed number of reference edits. "
         "All tests covers the dataset's fail-to-pass and pass-to-pass tests. "
+        "Regression tests may retain an expected failure observed on the reference solution. "
         "— means unavailable. † marks a partial token count.",
     ]
     columns = (
@@ -575,16 +807,24 @@ def main() -> int:
         help="directory containing the filter's len_N.json outputs",
     )
     parser.add_argument(
+        "--distinct-repos",
+        action="store_true",
+        help="select two repositories per length, with a different pair at each length",
+    )
+    parser.add_argument(
         "--dry-run", action="store_true", help="print selected instances without running them"
     )
     args = parser.parse_args()
     try:
-        cases = select_cases(args.dataset_dir, (args.stages,) if args.stages else LENGTHS)
+        cases = select_cases(
+            args.dataset_dir, (args.stages,) if args.stages else LENGTHS,
+            distinct_repos=args.distinct_repos,
+        )
     except (OSError, ValueError, KeyError) as exc:
         parser.error(str(exc))
     metadata = {key: case_metadata(case) for key, case in cases.items()}
     plan = campaign_plan(parser, args, metadata)
-    plan["test_dependencies"] = list(TEST_DEPS)
+    plan["test_dependencies"] = list(test_dependencies(cases))
     if args.dry_run:
         print(
             json.dumps(

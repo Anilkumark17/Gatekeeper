@@ -1,4 +1,4 @@
-r"""Compare Full Gatekeeper, OpenCode, and Gatekeeper with OpenCode.
+r"""Compare Gatekeeper, OpenCode, and Codex on ChainSWE.
 
 From the Gatekeeper repository root, with the model installed on each Ollama
 endpoint, run the following command.
@@ -7,8 +7,10 @@ endpoint, run the following command.
       --out out/chainswe_eval --ports 11437 11438
 
 The defaults are xarray, bonsai-2:27b, thinking enabled, and 500 seconds per
-task. Repeat --repo to select nox, kinto, openmdao, xarray, wtforms, or one of
-their exact chain IDs. Use one port per worker, with up to four workers.
+task. Repeat --repo to select nox, kinto, openmdao, xarray, wtforms, or any
+exact chain ID in the dataset. Use one port per worker, with up to four workers.
+Use --trials to repeat the comparison from fresh checkouts. Each trial gets
+its own run directory, and the order of the ports rotates between trials.
 Full Gatekeeper and OpenCode are eligible immediately. The wrapped arm waits
 for both arms for its chain, while free workers can start other chains.
 
@@ -18,6 +20,17 @@ Cached and uncached input counts are reported when supplied by the provider.
 Append --control codex to run a Codex CLI control before the other arms,
 using gpt-5.6-luna at low reasoning effort. Use --control-only to run just
 the Codex control. Completed controls are reused from the same --out directory.
+
+To compare Codex with and without Gatekeeper using fresh controls and no Ollama:
+
+    gatekeeper-graph/.venv/bin/python -u gatekeeper-graph/benchmarks/chainswe/compare.py \
+      --out out/chainswe_eval --repo xarray --arm gatekeeper-codex --control codex
+
+The standalone arm can call the OpenAI Responses API with OPENAI_API_KEY.
+
+    gatekeeper-graph/.venv/bin/python -u gatekeeper-graph/benchmarks/chainswe/compare.py \
+      --out out/chainswe_eval --repo xarray --arm full-gatekeeper \
+      --full-gatekeeper-provider openai --openai-model gpt-5.6-luna
 """
 
 from __future__ import annotations
@@ -37,6 +50,7 @@ from concurrent.futures import FIRST_COMPLETED, ProcessPoolExecutor, as_complete
 from contextlib import suppress
 from dataclasses import replace
 from functools import partial
+from hashlib import sha256
 from importlib.util import find_spec
 from pathlib import Path
 from tempfile import TemporaryDirectory, mkdtemp
@@ -64,12 +78,16 @@ ARMS = {
     "full-gatekeeper": "Complete Gatekeeper",
     "gatekeeper-opencode": "Gatekeeper with OpenCode",
     "codex": "Codex control",
+    "gatekeeper-codex": "Gatekeeper with Codex",
 }
 WRAPPED_ARM = "gatekeeper-opencode"
-DIAGNOSIS_ARMS = {"full-gatekeeper", WRAPPED_ARM}
+WRAPPED_CODEX_ARM = "gatekeeper-codex"
+DIAGNOSIS_ARMS = {"full-gatekeeper", WRAPPED_ARM, WRAPPED_CODEX_ARM}
 DEFAULT_ARMS = ("full-gatekeeper", "opencode", WRAPPED_ARM)
 OPENCODE_ARMS = {"opencode", "opencode-diagnosis", "graph-context", WRAPPED_ARM}
+CODEX_ARMS = {"codex", WRAPPED_CODEX_ARM}
 CODEX_MODEL = "gpt-5.6-luna"
+CODEX_EFFORT = "low"
 SELECTION = (
     (3, "OpenMDAO_OpenMDAO_20221112_b3f338e351df5ce6"),
     (3, "pydata_xarray_20220318_6e680102a1f51403"),
@@ -148,30 +166,32 @@ def resolve_dataset_dir(dataset: Path | None) -> Path:
 def load_selection(
     dataset: Path | None, out: Path, repos: list[str] | None = None
 ) -> list[dict[str, Any]]:
+    requested = {repo.casefold() for repo in repos or ()}
     chosen = {}
+    explicit = {}
     inventory = {}
     dataset_dir = resolve_dataset_dir(dataset)
-    for length in (3, 4, 5):
+    splits = sorted(dataset_dir.glob("len_*.parquet")) + list(dataset_dir.glob("unique.parquet"))
+    if not splits:
+        raise ValueError(f"No ChainSWE parquet splits found in {dataset_dir}")
+    for split in splits:
         eligible = []
-        split = dataset_dir / f"len_{length}.parquet"
-        rows = read_table(split).to_pylist() if split.exists() or length < 5 else []
+        rows = read_table(split).to_pylist()
         for row in rows:
+            chain_id = row["continuous_id"]
+            exact_match = chain_id.casefold() in requested
             fixes = row["bug_fixes"]
+            length = len(fixes)
+            key = (length, chain_id)
+            curated_split = split.stem == f"len_{length}" and (length in (3, 4) or key in SELECTION)
+            if not (curated_split or exact_match):
+                continue
             sizes = []
             for task in fixes:
                 diff = PatchSet(task["patch"])
                 sizes.append(diff.added + diff.removed)
-            # Filter condition: first 2 tasks < 7 LOC, all tasks < 100 LOC (< 50 for len_3)
-            limit = 50 if length == 3 else 100
-            if (
-                len(fixes) != length
-                or (length < 5 and (max(sizes) >= limit or max(sizes[:2]) >= 7))
-                or (length == 5 and (length, row["continuous_id"]) not in SELECTION)
-            ):
-                continue
-            chain_id = row["continuous_id"]
             meta = {
-                "split": f"len_{length}",
+                "split": split.stem,
                 "chain_id": chain_id,
                 "repo": row["repo"],
                 "base_commit": row["base_commit"],
@@ -180,9 +200,15 @@ def load_selection(
                     for task, count in zip(fixes, sizes, strict=True)
                 ],
             }
-            eligible.append(meta)
-            chosen[length, chain_id] = {**row, "summary": meta}
-        inventory[f"len_{length}"] = {"scanned": len(rows), "eligible": eligible}
+            chain = {**row, "summary": meta}
+            if exact_match:
+                explicit.setdefault(chain_id, chain)
+            limit = 50 if length == 3 else 100
+            if curated_split and (length == 5 or (max(sizes) < limit and max(sizes[:2]) < 7)):
+                eligible.append(meta)
+                if key in SELECTION:
+                    chosen[key] = chain
+        inventory[split.stem] = {"scanned": len(rows), "eligible": eligible}
     selected = [chosen[key] for key in SELECTION if key in chosen]
     if repos:
         aliases = {
@@ -190,11 +216,15 @@ def load_selection(
             for chain in selected
             for alias in (name(chain), chain["repo"], chain["continuous_id"])
         }
+        aliases.update({chain_id.casefold(): chain_id for chain_id in explicit})
         unknown = [repo for repo in repos if repo.casefold() not in aliases]
         if unknown:
             raise ValueError(f"unknown --repo value(s): {', '.join(unknown)}")
         wanted = {aliases[repo.casefold()] for repo in repos}
-        selected = [chain for chain in selected if chain["continuous_id"] in wanted]
+        candidates = {chain["continuous_id"]: chain for chain in selected}
+        for chain_id, chain in explicit.items():
+            candidates.setdefault(chain_id, chain)
+        selected = [chain for chain_id, chain in candidates.items() if chain_id in wanted]
     save(
         out / "selection.json",
         {
@@ -209,6 +239,15 @@ def load_selection(
 
 def name(chain: dict[str, Any]) -> str:
     return chain["repo"].rsplit("/", 1)[1].lower()
+
+
+def chain_output_name(chain: dict[str, Any]) -> str:
+    chain_id = chain["continuous_id"]
+    if (len(chain["bug_fixes"]), chain_id) in SELECTION:
+        return name(chain)
+    if re.fullmatch(r"[a-zA-Z0-9_.-]{1,200}", chain_id) and chain_id not in {".", ".."}:
+        return chain_id
+    return f"chain-{sha256(chain_id.encode()).hexdigest()}"
 
 
 def pristine(seed: Path, root: Path, commit: str) -> None:
@@ -355,7 +394,7 @@ def evaluate(check: Any, root: Path, task: dict[str, Any], timeout: float) -> di
 
 def preflight(chain: dict[str, Any], out: Path, timeout: float) -> None:
     repo = name(chain)
-    base = out / "reference" / repo
+    base = out / "reference" / chain_output_name(chain)
     base.mkdir(parents=True, exist_ok=True)
     root = base / "checkout"
     if root.exists():
@@ -456,7 +495,8 @@ def diagnose(
     *,
     port: int | None = None,
     thinking: bool = True,
-    editor: OpenCode | None = None,
+    wrapped: workflow.Proposer | None = None,
+    openai_model: str | None = None,
 ) -> dict[str, Any]:
     memory = Memory(run.parent / "workspace.sqlite3", root, "chainswe")
     with memory.graph(BUDGET):
@@ -475,8 +515,19 @@ def diagnose(
             )
             return execute(*args, **kwargs)
 
-        if editor is not None:
-            response = wrapped_proposal(editor, run.parent, copy, report, seconds, attempt)
+        if wrapped is not None:
+            response = wrapped(copy, report, seconds, attempt)
+        elif openai_model is not None:
+            response = model.propose_openai(
+                copy,
+                report,
+                seconds,
+                tokens,
+                model=openai_model,
+                effort=CODEX_EFFORT,
+                context=CONTEXT_LIMIT,
+                prompt_log=run.parent / f"model-input-{attempt}.txt",
+            )
         else:
             with patch.object(model, "execute", capture):
                 response = model.propose(
@@ -569,10 +620,17 @@ def native_usage(turn: dict) -> dict:
 
 
 def wrapped_proposal(
-    editor: OpenCode, directory: Path, source: Path, report: dict, seconds: float, attempt: int
+    root: Path,
+    directory: Path,
+    source: Path,
+    report: dict,
+    seconds: float,
+    attempt: int,
+    *,
+    editor: OpenCode | None,
+    codex: Path | None,
 ) -> dict:
     clock = workflow.Clock(workflow.Limits(total_seconds=seconds))
-    root = editor.root
     scope = report["snapshot"]["scope"]
     before = workspace.snapshot(root, scope, clock.remaining)
     ranked = dict.fromkeys(path for item in report["ranking"] for path in item["paths"])
@@ -587,26 +645,43 @@ def wrapped_proposal(
     (directory / f"model-input-{attempt}.txt").write_text(prompt, encoding="utf-8")
     try:
         remaining = clock.remaining()
-        config = replace(editor.config, timeout=remaining - min(30, remaining / 2), turn_tokens=0)
-        with (
-            patch.object(editor, "config", config),
-            patch.dict(os.environ, opencode_environment(root), clear=True),
-        ):
-            turn = editor.turn(prompt, verbose=False)
-        save(directory / f"opencode-attempt-{attempt:02d}.json", turn)
-        counts = native_usage(turn)
-        total = (
-            counts["input_tokens"] + counts["output_tokens"]
-            if counts["input_tokens"] is not None and counts["output_tokens"] is not None
-            else None
-        )
-        stop = turn["stop_reason"]
-        result = {
-            "status": stop if stop in {"timeout", "error"} else "no_patch",
-            "opencode_stop": stop,
-            "tokens": total,
-            "token_usage": counts,
-        }
+        turn_timeout = remaining - min(30, remaining / 2)
+        if codex is not None:
+            turn = codex_turn(
+                codex, root, directory, prompt, turn_timeout, trace=f"codex-attempt-{attempt:02d}"
+            )
+            stop = turn["stop"]
+            result = {
+                "status": {"error": "transport_error", "timeout": "timeout"}.get(stop, "no_patch"),
+                "codex_stop": stop,
+                "tokens": turn["tokens"],
+                "token_usage": {key: turn[key] for key in token_counts(None, None, None)},
+            }
+            if stop == "error":
+                return result
+        elif editor is not None:
+            config = replace(editor.config, timeout=turn_timeout, turn_tokens=0)
+            with (
+                patch.object(editor, "config", config),
+                patch.dict(os.environ, opencode_environment(root), clear=True),
+            ):
+                turn = editor.turn(prompt, verbose=False)
+            save(directory / f"opencode-attempt-{attempt:02d}.json", turn)
+            counts = native_usage(turn)
+            total = (
+                counts["input_tokens"] + counts["output_tokens"]
+                if counts["input_tokens"] is not None and counts["output_tokens"] is not None
+                else None
+            )
+            stop = turn["stop_reason"]
+            result = {
+                "status": stop if stop in {"timeout", "error"} else "no_patch",
+                "opencode_stop": stop,
+                "tokens": total,
+                "token_usage": counts,
+            }
+        else:
+            raise ValueError("A coding agent is required for wrapped proposals")
         after = workspace.snapshot(root, scope, clock.remaining)
         changed = [path for path in before if before[path] != after.get(path)]
         if before.keys() != after.keys() or any(
@@ -641,8 +716,10 @@ def graph_members(snapshot: dict[str, Any]) -> tuple[set[str], set[tuple[str, st
     )
 
 
-def codex_turn(binary: Path, root: Path, directory: Path, prompt: str, timeout: float) -> dict:
-    answer = directory / "codex-final.txt"
+def codex_turn(
+    binary: Path, root: Path, directory: Path, prompt: str, timeout: float, *, trace: str = "codex"
+) -> dict:
+    answer = directory / f"{trace}-final.txt"
     filesystem = (
         '{ ":minimal" = "read", '
         f'{json.dumps(str(root))} = "write", '
@@ -658,7 +735,7 @@ def codex_turn(binary: Path, root: Path, directory: Path, prompt: str, timeout: 
         "--model",
         CODEX_MODEL,
         "-c",
-        'model_reasoning_effort="low"',
+        f'model_reasoning_effort="{CODEX_EFFORT}"',
         "-c",
         'default_permissions="chainswe"',
         "-c",
@@ -689,10 +766,10 @@ def codex_turn(binary: Path, root: Path, directory: Path, prompt: str, timeout: 
         "timeout" if run.error == "timeout" else "completed" if run.returncode == 0 else "error"
     )
     save(
-        directory / "codex.json",
+        directory / f"{trace}.json",
         {
             "model": CODEX_MODEL,
-            "reasoning_effort": "low",
+            "reasoning_effort": CODEX_EFFORT,
             "usage": usage,
             "stop_reason": status,
             "exit_code": run.returncode,
@@ -717,13 +794,13 @@ def codex_turn(binary: Path, root: Path, directory: Path, prompt: str, timeout: 
 def saved_control(out: Path, chain: dict[str, Any]) -> list[Path]:
     """Find the longest completed prefix from one earlier run of this chain."""
     revision = json.loads((out / "selection.json").read_text())["revision"]
-    repo = name(chain)
+    output_name = chain_output_name(chain)
     best: list[Path] = []
     keys = [task["swebench_instance_id"] for task in chain["bug_fixes"]]
     for previous in [*sorted(out.parent.glob("run-*")), out.parent]:
         if previous == out:
             continue
-        trial = previous / "runs" / repo / "codex"
+        trial = previous / "runs" / output_name / "codex"
         if not trial.is_dir():
             continue
         prefix = []
@@ -743,7 +820,7 @@ def saved_control(out: Path, chain: dict[str, Any]) -> list[Path]:
                     or row["stop"] not in {"completed", "timeout"}
                     or trace["stop_reason"] != row["stop"]
                     or trace["model"] != CODEX_MODEL
-                    or trace["reasoning_effort"] != "low"
+                    or trace["reasoning_effort"] != CODEX_EFFORT
                     or (row["status"] == "resolved" and not (task / "proposed.diff").is_file())
                 ):
                     break
@@ -765,10 +842,11 @@ def link_control(trial: Path, tasks: list[Path]) -> None:
 def run_control(chain: dict[str, Any], out: Path, binary: Path, timeout: float) -> None:
     locks = out.parent / ".control-locks"
     locks.mkdir(exist_ok=True)
-    with (locks / f"{name(chain)}.lock").open("a") as lock:
+    output_name = chain_output_name(chain)
+    with (locks / f"{output_name}.lock").open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
         reused = saved_control(out, chain)
-        trial = out / "runs" / name(chain) / "codex"
+        trial = out / "runs" / output_name / "codex"
         if len(reused) == len(chain["bug_fixes"]):
             link_control(trial, reused)
         else:
@@ -787,15 +865,18 @@ def run_arm(
     reused: Sequence[Path] = (),
     thinking: bool = True,
     model_name: str = MODEL,
+    openai_model: str | None = None,
 ) -> None:
     repo = name(chain)
-    trial = out / "runs" / repo / arm
+    if arm in CODEX_ARMS and binary is None:
+        raise ValueError("The Codex CLI is required for this arm")
+    trial = out / "runs" / chain_output_name(chain) / arm
     trial.mkdir(parents=True)
     root = trial / "checkout"
     pristine(out / "seeds" / repo, root, chain["base_commit"])
     check = partial(test_check, out / "env" / repo / "bin/python", repo)
     os.chdir(out)
-    if arm != "codex":
+    if arm not in CODEX_ARMS and openai_model is None:
         model._require_ssh_listener(port)
         os.environ.update(
             {
@@ -862,7 +943,7 @@ def run_arm(
     memory = native.memory if native is not None else None
     if arm in DIAGNOSIS_ARMS:
         memory = Memory(trial / "initial.sqlite3", root, "chainswe-initial")
-    codex = binary if arm == "codex" else None
+    codex = binary if arm in CODEX_ARMS else None
     previous = None
     if memory is not None:
         with memory.graph(BUDGET):
@@ -887,8 +968,12 @@ def run_arm(
             "repo": repo,
             "task": key,
             "arm": arm,
-            "port": port if codex is None else None,
+            "port": port if arm not in CODEX_ARMS and openai_model is None else None,
         }
+        if arm in CODEX_ARMS:
+            row.update(model=CODEX_MODEL, reasoning_effort=CODEX_EFFORT)
+        elif openai_model is not None:
+            row.update(model=openai_model, reasoning_effort=CODEX_EFFORT, provider="openai")
         try:
             row.update(
                 run_task(
@@ -903,8 +988,10 @@ def run_arm(
                     editor=native if arm == WRAPPED_ARM else None,
                     port=port,
                     thinking=thinking,
-                    codex=codex,
+                    codex=codex if arm == "codex" else None,
+                    wrapped_codex=codex if arm == WRAPPED_CODEX_ARM else None,
                     diagnostician=diagnostician,
+                    openai_model=openai_model,
                 ),
             )
         except (OSError, ValueError, subprocess.SubprocessError) as exc:
@@ -955,10 +1042,12 @@ def run_task(
     timeout: float,
     *,
     codex: Path | None = None,
+    wrapped_codex: Path | None = None,
     diagnostician: OpenCode | None = None,
     editor: OpenCode | None = None,
     port: int | None = None,
     thinking: bool = True,
+    openai_model: str | None = None,
 ) -> dict[str, Any]:
     row: dict[str, Any] = {}
     scored = directory / "verification-checkout"
@@ -1028,6 +1117,11 @@ def run_task(
                 regressions = [target]
             with suppress(ValueError):
                 row["prior_revision"] = git(scored, "rev-parse", "HEAD^").strip()
+            wrapped = (
+                partial(wrapped_proposal, root, directory, editor=editor, codex=wrapped_codex)
+                if editor is not None or wrapped_codex is not None
+                else None
+            )
             report = diagnose(
                 scored,
                 directory / "diagnosis",
@@ -1039,7 +1133,8 @@ def run_task(
                 row.get("prior_revision"),
                 port=port,
                 thinking=thinking,
-                editor=editor,
+                wrapped=wrapped,
+                openai_model=openai_model,
             )
             proposal = report.get("proposal") or {}
             diff = proposal.get("diff", "")
@@ -1073,7 +1168,10 @@ def run_task(
             git(root, "add", "-AN", "--", ".")
             diff = git(root, "diff", "HEAD", "--no-ext-diff", "--binary")
         if not diff.strip():
-            if codex is not None and row["stop"] == "error":
+            if (codex is not None and row["stop"] == "error") or (
+                (wrapped_codex is not None or openai_model is not None)
+                and row["stop"] == "transport_error"
+            ):
                 return {**row, "status": "infrastructure_error"}
             return {**row, "status": "invalid_fixture" if anomalous else "no_patch"}
         (directory / "proposed.diff").write_text(diff)
@@ -1103,17 +1201,21 @@ def run_task(
 
 def summarize(out: Path) -> None:
     trials = out / "runs"
-    rows = [json.loads(path.read_text()) for path in trials.glob("*/*/*/result.json")]
+    results = [
+        (path.relative_to(out), json.loads(path.read_text()))
+        for path in trials.glob("*/*/*/result.json")
+    ]
     errors = sorted(trials.glob("*/*/error.json"))
-    rows.sort(key=lambda row: (row["repo"], list(ARMS).index(row["arm"]), row["task"]))
-    save(out / "results.json", rows)
+    results.sort(
+        key=lambda item: (item[0].parts[1], list(ARMS).index(item[1]["arm"]), item[1]["task"])
+    )
+    save(out / "results.json", [row for _, row in results])
     lines = [
         "# ChainSWE comparison",
         "",
         "[Detailed report](report.md) · [Model outputs](model-outputs.md)",
         "",
-        f"Model {configured_model(out)}. Reference changed lines are additions plus deletions. "
-        "The first two tasks each change fewer than 7 lines and every task changes fewer than 100.",
+        f"Model {configured_model(out)}. Reference changed lines are additions plus deletions.",
         "",
         "Each arm carries forward its accepted edits. Model requests use the issue and observed "
         "local test output. Reference patches are used in a separate validation checkout.",
@@ -1122,13 +1224,14 @@ def summarize(out: Path) -> None:
         "and listed pytest node IDs. The OpenMDAO 2718 tests reward reversing the prior fix. "
         "The issue asks for a Windows CI change, so 2718 has no scored verdict.",
         "",
-        "| Repository | Task | Configuration | Result | Stop | Seconds | Cached input | Uncached input | Output |",
+        "| Repository or chain | Task | Configuration | Result | Stop | Seconds | "
+        "Cached input | Uncached input | Output |",
         "| --- | --- | --- | --- | --- | ---: | ---: | ---: | ---: |",
     ]
-    for row in rows:
-        detail = f"runs/{row['repo']}/{row['arm']}/{row['task']}/result.json"
+    for detail, row in results:
+        output_name = detail.parts[1]
         lines.append(
-            f"| {row['repo']} | {row['task']} | {ARMS[row['arm']]} | "
+            f"| {output_name} | {row['task']} | {ARMS[row['arm']]} | "
             f"[{row['status']}]({detail}) | {row.get('stop', '')} | {row.get('seconds') or ''} | "
             + " | ".join(
                 str(row.get(k)) if row.get(k) is not None else "—"
@@ -1152,15 +1255,15 @@ def write_output_index(out: Path, chains: list[dict[str, Any]], arms: list[str])
         "",
         "Links appear as model outputs are saved for this run.",
         "",
-        "| Repository | Task | Configuration | Input text | Model outputs | Diagnosis |",
+        "| Repository or chain | Task | Configuration | Input text | Model outputs | Diagnosis |",
         "| --- | --- | --- | --- | --- | --- |",
     ]
     for chain in chains:
-        repo = name(chain)
+        output_name = chain_output_name(chain)
         for task in chain["bug_fixes"]:
             key = task["swebench_instance_id"]
             for arm in arms:
-                directory = Path("runs") / repo / arm / key
+                directory = Path("runs") / output_name / arm / key
                 full = arm in DIAGNOSIS_ARMS
                 file = (
                     "model-outputs.json"
@@ -1179,17 +1282,18 @@ def write_output_index(out: Path, chains: list[dict[str, Any]], arms: list[str])
                     if (out / diagnosis_path).is_file()
                     else ""
                 )
-                if arm == WRAPPED_ARM:
+                if arm in {WRAPPED_ARM, WRAPPED_CODEX_ARM}:
+                    backend = "codex" if arm == WRAPPED_CODEX_ARM else "opencode"
                     links = [
                         f"[{trace.stem}]({trace.relative_to(out)})"
-                        for trace in sorted((out / directory).glob("opencode-attempt-*.json"))
+                        for trace in sorted((out / directory).glob(f"{backend}-attempt-*.json"))
                     ]
                     output = " · ".join(filter(None, [output, *links]))
                 if not output and not diagnosis:
                     continue
                 inputs = " · ".join(input_links(out, directory))
                 lines.append(
-                    f"| {repo} | {key} | {ARMS[arm]} | {inputs} | {output} | {diagnosis} |"
+                    f"| {output_name} | {key} | {ARMS[arm]} | {inputs} | {output} | {diagnosis} |"
                 )
     return write_markdown(out / "model-outputs.md", lines)
 
@@ -1232,9 +1336,9 @@ def write_report(out: Path, chains: list[dict[str, Any]], arms: list[str]) -> Pa
         "",
         "[Comparison](comparison.md) · [Model outputs](model-outputs.md)",
         "",
-        f"Model `{configured_model(out)}`. Graph additions count node IDs and edge triples present after the "
-        "turn that were absent before it. Complete Gatekeeper compares the turn's workspace "
-        "graph with its diagnosis graph. Older turns use the previous saved snapshot.",
+        f"Model `{configured_model(out)}`. Graph additions count node IDs and edge triples "
+        "present after the turn that were absent before it. Complete Gatekeeper compares the "
+        "turn's workspace graph with its diagnosis graph. Older turns use the previous snapshot.",
         "",
     ]
     for chain in chains:
@@ -1247,7 +1351,7 @@ def write_report(out: Path, chains: list[dict[str, Any]], arms: list[str]) -> Pa
             "",
         ]
         for arm in arms:
-            trial = Path("runs") / name(chain) / arm
+            trial = Path("runs") / chain_output_name(chain) / arm
             initial = trial / "initial-graph.json"
             previous_size = saved_graph_size(out / initial)
             lines += [f"### {ARMS[arm]}", ""]
@@ -1304,6 +1408,9 @@ def write_report(out: Path, chains: list[dict[str, Any]], arms: list[str]) -> Pa
                 if full.is_file():
                     lines += [f"[Gatekeeper model responses]({directory}/model-outputs.json)", ""]
                     lines += report_block(full.read_text(), "json")
+                if arm == WRAPPED_CODEX_ARM:
+                    for trace in sorted(root.glob("codex-attempt-*.json")):
+                        lines += [f"[{trace.stem}]({directory}/{trace.name})", ""]
                 for file, label in (
                     ("proposed.diff", "Proposed patch"),
                     ("rejected.diff", "Rejected patch"),
@@ -1408,7 +1515,21 @@ def main() -> int:
     parser.add_argument("--timeout", type=float, default=500)
     parser.add_argument("--ports", nargs="+", type=int, default=OLLAMA_PORTS, metavar="PORT")
     parser.add_argument(
+        "--trials", type=int, default=1, help="Number of independent comparison runs"
+    )
+    parser.add_argument(
         "--model", default=MODEL, help="installed Ollama tag (default: %(default)s)"
+    )
+    parser.add_argument(
+        "--full-gatekeeper-provider",
+        choices=("ollama", "openai"),
+        default="ollama",
+        help="Model provider for the standalone full-gatekeeper arm",
+    )
+    parser.add_argument(
+        "--openai-model",
+        default=CODEX_MODEL,
+        help="OpenAI API model for full-gatekeeper at low effort (default: %(default)s)",
     )
     parser.add_argument("--thinking", action=argparse.BooleanOptionalAction, default=True)
     parser.add_argument("--configs", dest="arm", action="extend", nargs="+", choices=ARMS)
@@ -1419,7 +1540,7 @@ def main() -> int:
         "--repo",
         action="append",
         metavar="REPO_OR_CHAIN_ID",
-        help="Select by repository name or ChainSWE chain ID (repeatable)",
+        help="Select a curated repository or any chain ID in the dataset (repeatable)",
     )
     parser.add_argument("--arm", action="append", choices=ARMS)
     parser.add_argument("-control", "--control", choices=("codex",), help="Add a control arm")
@@ -1437,6 +1558,10 @@ def main() -> int:
         parser.error("--workers must equal the number of --ports")
     if not 0 < args.timeout < float("inf"):
         parser.error("--timeout must be finite and positive")
+    if args.trials < 1:
+        parser.error("--trials must be positive")
+    if args.trials > 1 and args.phase != "run":
+        parser.error("--trials applies to the run phase")
     args.repo = args.repo or ["xarray"]
     if args.control_only:
         if args.phase != "run" or any(arm != "codex" for arm in (args.arm or ())):
@@ -1463,7 +1588,15 @@ def main() -> int:
             ):
                 future.result()
         return 0
-    return run_comparison(out, chains, args)
+    selection = out / "selection.json"
+    exit_code = 0
+    for trial in range(1, args.trials + 1):
+        if trial > 1:
+            out = Path(mkdtemp(prefix="run-", dir=parent))
+            shutil.copyfile(selection, out / selection.name)
+        print_artifact(f"Trial {trial}/{args.trials}", out)
+        exit_code |= run_comparison(out, chains, args, trial_number=trial)
+    return exit_code
 
 
 def link_run_inputs(out: Path, args: argparse.Namespace) -> None:
@@ -1473,7 +1606,18 @@ def link_run_inputs(out: Path, args: argparse.Namespace) -> None:
 
 def configured_model(out: Path) -> str:
     config = out / "run-config.json"
-    return json.loads(config.read_text())["model"] if config.is_file() else MODEL
+    if not config.is_file():
+        return MODEL
+    settings = json.loads(config.read_text())
+    model = settings["model"]
+    codex = settings.get("codex_model")
+    openai = settings.get("openai_model")
+    models = [model] if settings.get("ports") or not (codex or openai) else []
+    if codex:
+        models.append(f"{codex} (Codex CLI, {settings['codex_reasoning_effort']} effort)")
+    if openai:
+        models.append(f"{openai} (OpenAI API, {settings['openai_reasoning_effort']} effort)")
+    return ", ".join(models)
 
 
 def preflight_model(name: str, ports: Sequence[int]) -> None:
@@ -1487,34 +1631,62 @@ def preflight_model(name: str, ports: Sequence[int]) -> None:
             available = {entry["name"]: entry.get("digest") for entry in entries}
             if not available.get(name):
                 raise ValueError(
-                    f"port {port} does not serve {name!r}; installed tags: {', '.join(sorted(available))}"
+                    f"port {port} does not serve {name!r}; "
+                    f"installed tags: {', '.join(sorted(available))}"
                 )
             digests.add(available[name])
     if len(digests) != 1:
         raise ValueError(f"selected ports serve different digests for {name!r}")
 
 
-def run_comparison(out: Path, chains: list[dict[str, Any]], args: argparse.Namespace) -> int:
+def run_comparison(
+    out: Path, chains: list[dict[str, Any]], args: argparse.Namespace, *, trial_number: int
+) -> int:
     arms = list(dict.fromkeys(args.arm or DEFAULT_ARMS))
     if args.control == "codex" and "codex" not in arms:
         arms.append("codex")
     priority = {"codex": 0, "full-gatekeeper": 1}
     arms.sort(key=lambda arm: priority.get(arm, 2))
+    openai_model = (
+        args.openai_model
+        if "full-gatekeeper" in arms and args.full_gatekeeper_provider == "openai"
+        else None
+    )
+    use_ollama = any(
+        arm not in CODEX_ARMS and not (arm == "full-gatekeeper" and openai_model is not None)
+        for arm in arms
+    )
+    use_codex = any(arm in CODEX_ARMS for arm in arms)
+    reuse_control = "codex" in arms and WRAPPED_CODEX_ARM not in arms
+    offset = (trial_number - 1) % len(args.ports)
+    ports = args.ports[offset:] + args.ports[:offset]
     save(
         out / "run-config.json",
         {
-            "model": args.model,
-            "thinking": args.thinking,
-            "ports": args.ports,
+            "model": args.model if use_ollama else openai_model or CODEX_MODEL,
+            "thinking": args.thinking if use_ollama else None,
+            "ports": ports if use_ollama else [],
+            "codex_model": CODEX_MODEL if use_codex else None,
+            "codex_reasoning_effort": CODEX_EFFORT if use_codex else None,
+            "openai_model": openai_model,
+            "openai_reasoning_effort": CODEX_EFFORT if openai_model is not None else None,
+            "reuse_codex_control": reuse_control,
             "workers": args.workers,
+            "trial": trial_number,
+            "trials": args.trials,
             "timeout": args.timeout,
             "arms": arms,
             "model_token_budget": None,
         },
     )
-    if any(arm != "codex" for arm in arms):
+    if openai_model is not None and not os.environ.get("OPENAI_API_KEY"):
+        detail = "Set OPENAI_API_KEY for the full-gatekeeper OpenAI backend."
+        save(out / "setup-error.json", {"model": openai_model, "detail": detail})
+        print(detail, file=sys.stderr, flush=True)
+        return 1
+    if use_ollama:
         try:
-            preflight_model(args.model, args.ports)
+            preflight_model(args.model, ports)
         except (OSError, ValueError, httpx.HTTPError, subprocess.SubprocessError) as exc:
             save(out / "setup-error.json", {"model": args.model, "detail": str(exc)})
             print(f"Model setup failed: {exc}", file=sys.stderr, flush=True)
@@ -1526,15 +1698,15 @@ def run_comparison(out: Path, chains: list[dict[str, Any]], args: argparse.Names
     print_artifact("Model outputs", output_index)
     print_artifact("Detailed report", report)
 
-    if any(arm != "codex" for arm in arms):
+    if use_ollama:
         (out / "gatekeeper.toml").write_text(
             f'[llm]\nnum_ctx = {CONTEXT_LIMIT}\nnum_predict = -1\nkeep_alive = "-1s"\n'
         )
     jobs = []
     for chain in chains:
         for arm in arms:
-            trial = out / "runs" / name(chain) / arm
-            if arm == "codex":
+            trial = out / "runs" / chain_output_name(chain) / arm
+            if arm == "codex" and reuse_control:
                 reused = saved_control(out, chain)
                 if len(reused) == len(chain["bug_fixes"]):
                     link_control(trial, reused)
@@ -1567,13 +1739,14 @@ def run_comparison(out: Path, chains: list[dict[str, Any]], args: argparse.Names
 
     run_failed = False
     ready = []
-    codex = shutil.which("codex") if any(arm == "codex" for _, arm, _ in jobs) else None
+    codex_command = shutil.which("codex") if use_codex else None
+    codex = Path(codex_command).resolve() if codex_command else None
     for chain, arm, trial in jobs:
         if native_error is not None and arm in OPENCODE_ARMS:
             record_error(trial, native_error)
             run_failed = True
             continue
-        if arm == "codex" and codex is None:
+        if arm in CODEX_ARMS and codex is None:
             record_error(trial, FileNotFoundError("Could not find the Codex CLI on PATH."))
             run_failed = True
             continue
@@ -1583,11 +1756,12 @@ def run_comparison(out: Path, chains: list[dict[str, Any]], args: argparse.Names
 
     groups = (
         [job for job in ready if job[1] == "codex"],
-        [job for job in ready if job[1] != "codex"],
+        [job for job in ready if job[1] == WRAPPED_CODEX_ARM],
+        [job for job in ready if job[1] not in CODEX_ARMS],
     )
     with ProcessPoolExecutor(max_workers=args.workers) as pool:
         for pending in groups:
-            idle = list(args.ports)
+            idle = list(ports)
             futures = {}
             while pending or futures:
                 for port in idle[:]:
@@ -1609,12 +1783,13 @@ def run_comparison(out: Path, chains: list[dict[str, Any]], args: argparse.Names
                         break
                     chain, arm, trial = pending.pop(index)
                     idle.remove(port)
-                    backend = CODEX_MODEL if arm == "codex" else f"Ollama port {port}"
-                    print(f"Starting {name(chain)} {arm} on {backend}", flush=True)
-                    if arm == "codex" and codex:
-                        future = pool.submit(
-                            run_control, chain, out, Path(codex).resolve(), args.timeout
-                        )
+                    api_model = openai_model if arm == "full-gatekeeper" else None
+                    backend = (
+                        CODEX_MODEL if arm in CODEX_ARMS else api_model or f"Ollama port {port}"
+                    )
+                    print(f"Starting {trial.parent.name} {arm} on {backend}", flush=True)
+                    if arm == "codex" and reuse_control and codex is not None:
+                        future = pool.submit(run_control, chain, out, codex, args.timeout)
                     else:
                         future = pool.submit(
                             run_arm,
@@ -1622,11 +1797,12 @@ def run_comparison(out: Path, chains: list[dict[str, Any]], args: argparse.Names
                             out,
                             arm,
                             port,
-                            binary,
+                            codex if arm in CODEX_ARMS else binary,
                             ripgrep,
                             args.timeout,
                             thinking=args.thinking,
                             model_name=args.model,
+                            openai_model=api_model,
                         )
                     futures[future] = trial, port
                 done, _ = wait(futures, timeout=1, return_when=FIRST_COMPLETED)

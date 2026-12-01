@@ -17,6 +17,7 @@ from dataclasses import asdict
 from functools import partial
 from multiprocessing import get_context, parent_process
 from multiprocessing.connection import wait
+from multiprocessing.reduction import DupFd
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from threading import Thread
@@ -29,6 +30,7 @@ from benchmarks.run_synthetic_parallel import (
     COMPLETE,
     DEFAULT_MODELS,
     DEFAULT_PORTS,
+    HEALTH_INTERVAL,
     PORT_UNAVAILABLE,
     RETRY_INTERVAL,
     JourneyInterrupted,
@@ -39,7 +41,7 @@ from benchmarks.run_synthetic_parallel import (
     mode_directory,
     model_identity,
     read_journey,
-    run_jobs,
+    stop_workers,
 )
 from benchmarks.run_synthetic_pipeline import (
     ARMS,
@@ -119,7 +121,23 @@ def campaign_plan(parser, args, inputs: dict) -> dict:
     }
 
 
-def run_worker(config: Path, journey, args: tuple) -> None:
+class _WorkerLock:
+    """Share the controller's locked file description with spawned workers."""
+
+    def __init__(self, fd: int):
+        self.fd = fd
+
+    def __reduce__(self):
+        return self._restore, (DupFd(self.fd),)
+
+    @staticmethod
+    def _restore(duplicate):
+        fd = duplicate.detach()
+        os.set_inheritable(fd, False)
+        return _WorkerLock(fd)
+
+
+def run_worker(config: Path, journey, args: tuple, lock: _WorkerLock | None = None) -> None:
     def interrupt(_signum, _frame):
         signal.signal(signal.SIGTERM, signal.SIG_IGN)
         raise JourneyInterrupted
@@ -141,6 +159,9 @@ def run_worker(config: Path, journey, args: tuple) -> None:
         raise SystemExit(PORT_UNAVAILABLE) from exc
     except JourneyInterrupted:
         raise SystemExit(130) from None
+    finally:
+        if lock is not None:
+            os.close(lock.fd)
 
 
 def load_manifest(out: Path, plan: dict, provenance: dict) -> dict:
@@ -163,8 +184,48 @@ def load_manifest(out: Path, plan: dict, provenance: dict) -> dict:
     return manifest | plan
 
 
+def run_repository_jobs(pending, ports, check_ports, make_worker, complete):
+    running = {}
+    try:
+        while pending:
+            for port, (process, folder, job) in list(running.items()):
+                status = process.exitcode
+                if status is None:
+                    continue
+                if status == PORT_UNAVAILABLE:
+                    raise PortUnavailable(f"Ollama port {port} | interrupted {folder}")
+                if status:
+                    raise RuntimeError(f"Journey exited with status {status} | {folder}")
+                complete(folder, job)
+                del pending[folder]
+                del running[port]
+                process.close()
+            if not pending:
+                break
+            check_ports()
+            active = {folder for _, folder, _ in running.values()}
+            queued = iter((folder, job) for folder, job in pending.items() if folder not in active)
+            for port in ports:
+                if port in running:
+                    continue
+                item = next(queued, None)
+                if item is None:
+                    break
+                folder, job = item
+                job = {**job, "port": port}
+                process = make_worker(folder, job)
+                running[port] = process, folder, job
+                process.start()
+            wait(
+                [process.sentinel for process, _, _ in running.values()],
+                timeout=HEALTH_INTERVAL,
+            )
+    finally:
+        stop_workers(process for process, _, _ in running.values())
+
+
 def run_configuration(
-    ctx, probes, out, config, name, thinking, pending, manifest, journey, complete
+    ctx, probes, out, config, name, thinking, pending, manifest, journey, complete, lock
 ):
     ports = tuple(manifest["ports"])
     config.mkdir(parents=True, exist_ok=True)
@@ -177,6 +238,8 @@ def run_configuration(
 
     def make_worker(folder, job):
         archive_interrupted(out, folder)
+        manifest["assignments"].append({"model": name, "thinking": thinking, **job})
+        write_json(out / "manifest.json", manifest)
         dataset = job["dataset"]
         expected = manifest["inputs"][dataset]
         args = (
@@ -188,7 +251,7 @@ def run_configuration(
             job["trial"],
             expected,
         )
-        return ctx.Process(target=run_worker, args=(config, journey, args))
+        return ctx.Process(target=run_worker, args=(config, journey, args, lock))
 
     print(f"{label} | {len(pending)} journeys remaining", flush=True)
     while pending:
@@ -201,13 +264,19 @@ def run_configuration(
             model_keys = ("digest", "ollama_version", "model_context")
             keys = (*model_keys, "native_think", "reasoning_effort")
             saved = recorded.get(mode, {})
-            if any(
-                value[key] != first[key]
-                for value in (*identities.values(), *saved.values())
-                for key in keys
-            ):
+            differences = []
+            for source, endpoints in (("active", identities), ("saved", saved)):
+                for port, value in endpoints.items():
+                    for key in keys:
+                        if value[key] != first[key]:
+                            differences.append(
+                                f"{source} port {port} {key}={value[key]!r}, "
+                                f"port {ports[0]} {key}={first[key]!r}"
+                            )
+            if differences:
                 raise ValueError(
-                    f"Ollama settings differ across ports or from the saved campaign | {label}"
+                    f"Ollama settings differ across ports or from the saved campaign | {label}\n"
+                    + "\n".join(differences)
                 )
             if any(saved[port] != value for port, value in identities.items() if port in saved):
                 raise ValueError(f"Ollama settings differ from the saved endpoint | {label}")
@@ -221,21 +290,21 @@ def run_configuration(
                 f"temperature = {TEMPERATURE}\n",
                 encoding="utf-8",
             )
-            run_jobs(pending, ports, check_ports, make_worker, complete)
+            run_repository_jobs(pending, ports, check_ports, make_worker, complete)
         except PortUnavailable as exc:
             print(f"{label} | {exc} | waiting for all Ollama ports", file=sys.stderr, flush=True)
             time.sleep(RETRY_INTERVAL)
 
 
-def run_campaign(out, manifest, journey, prepare, render):
-    models, modes, ports = manifest["models"], manifest["thinking_modes"], manifest["ports"]
+def run_campaign(out, manifest, journey, prepare, render, *, lock):
+    models, modes = manifest["models"], manifest["thinking_modes"]
     inputs, arms = manifest["inputs"], manifest["arms"]
     stages = {dataset: case["length"] for dataset, case in inputs.items()}
     journeys = [
-        (trial, arm, dataset)
+        (trial, dataset, arm)
         for trial in range(1, manifest["trials"] + 1)
-        for arm in arms
         for dataset in inputs
+        for arm in arms
     ]
     rows, configurations = [], []
 
@@ -267,8 +336,7 @@ def run_campaign(out, manifest, journey, prepare, render):
             model_dir = quote(name, safe="")
             root = out / mode_directory(thinking) if len(modes) > 1 else out
             pending = {}
-            load = dict.fromkeys(ports, 0)
-            for trial, arm, dataset in journeys:
+            for trial, dataset, arm in journeys:
                 job = {"trial": trial, "dataset": dataset, "arm": arm}
                 folder = root / f"trial-{trial:03d}" / model_dir / dataset / arm
                 marker = folder / COMPLETE
@@ -285,12 +353,7 @@ def run_campaign(out, manifest, journey, prepare, render):
                         )
                     )
                     continue
-                port = min(load, key=load.__getitem__)
-                load[port] += stages[dataset]
-                pending[folder] = {**job, "port": port}
-                manifest["assignments"].append(
-                    {"model": name, "thinking": thinking, **pending[folder]}
-                )
+                pending[folder] = job
             if pending:
                 configurations.append((name, thinking, root / "model-configs" / model_dir, pending))
 
@@ -302,7 +365,7 @@ def run_campaign(out, manifest, journey, prepare, render):
         if configurations:
             prepare()
         ctx = get_context("spawn")
-        with ThreadPoolExecutor(max_workers=len(ports)) as probes:
+        with ThreadPoolExecutor(max_workers=len(manifest["ports"])) as probes:
             for name, thinking, config, pending in configurations:
                 run_configuration(
                     ctx,
@@ -315,6 +378,7 @@ def run_campaign(out, manifest, journey, prepare, render):
                     manifest,
                     journey,
                     partial(complete, name, thinking),
+                    lock,
                 )
     except (
         OSError,
@@ -367,7 +431,7 @@ def run_cli_campaign(parser, args, plan, *, prepare, journey, render) -> int:
             try:
                 fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
             except BlockingIOError as exc:
-                raise ValueError(f"A benchmark process is already using {out}") from exc
+                raise ValueError(f"A benchmark controller or worker is still using {out}") from exc
             manifest = load_manifest(out, plan, provenance)
             run_campaign(
                 out,
@@ -377,6 +441,7 @@ def run_cli_campaign(parser, args, plan, *, prepare, journey, render) -> int:
                 ),
                 partial(prepare, out, limits),
                 render,
+                lock=_WorkerLock(lock.fileno()),
             )
     except KeyboardInterrupt:
         print(f"Interrupted | checkpoints saved in {out}", file=sys.stderr, flush=True)

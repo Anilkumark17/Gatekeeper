@@ -49,8 +49,13 @@ def django_checks(root: Path, selectors: list[str], results: dict) -> int:
 
 def main() -> int:
     project, receipt, bootstrap, *selectors = sys.argv[1:]
+    collect_only = selectors[:1] == ["--collect-only"]
+    if collect_only:
+        selectors = selectors[1:]
     root = Path.cwd()
     sys.path.insert(0, str(root))
+    if project == "matplotlib":
+        sys.path.insert(0, str(root / "lib"))
     results = {}
     collected = None
     try:
@@ -60,6 +65,12 @@ def main() -> int:
             import pytest
 
             evidence = runpy.run_path(bootstrap)["PublicResults"]()
+            plugins = [evidence]
+            if project == "astropy":
+                plugins.extend(
+                    ["pytest_astropy_header.display", "pytest_doctestplus.plugin",
+                     "pytest_remotedata.plugin"]
+                )
             config = next(
                 (
                     name
@@ -78,10 +89,11 @@ def main() -> int:
                     "no:cacheprovider",
                     "--tb=short",
                     "-q",
+                    *(["--collect-only"] if collect_only else []),
                     "--",
                     *selectors,
                 ],
-                plugins=[evidence],
+                plugins=plugins,
             )
             results = evidence.results
             collected = evidence.collected
